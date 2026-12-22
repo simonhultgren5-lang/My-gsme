@@ -109,6 +109,12 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
+/**
+ * A circle on the arena floor becomes an oval that is this much wider than its radius times tileScaleX
+ * (the square root of 2, from the isometric view). Using it everywhere keeps what you see equal to what hits.
+ */
+private const val GROUND_CIRCLE = 1.41421f
+
 @Composable
 fun ArenaScreen(
     playerLevel: Int,
@@ -289,7 +295,7 @@ fun ArenaScreen(
             // Expanding boss slam telegraphs
             state.enemies.filter { it.telegraphTimer > 0f }.forEach { boss ->
                 val center = iso(boss.x, boss.y)
-                val rx = boss.telegraphRadius * tileScaleX * 1.15f
+                val rx = boss.telegraphRadius * tileScaleX * GROUND_CIRCLE
                 val ry = rx * 0.56f
                 val progress = 1f - (boss.telegraphTimer / boss.telegraphDuration).coerceIn(0f, 1f)
                 drawOval(
@@ -314,7 +320,7 @@ fun ArenaScreen(
             state.voidRifts.forEach { rift ->
                 val center = iso(rift.x, rift.y)
                 val alpha = (rift.life / rift.maxLife).coerceIn(0f, 1f)
-                val rx = rift.radius * tileScaleX * 0.92f
+                val rx = rift.radius * tileScaleX * GROUND_CIRCLE
                 val ry = rx * 0.56f
                 drawOval(
                     brush = Brush.radialGradient(
@@ -340,7 +346,7 @@ fun ArenaScreen(
                 drawFlameWave(
                     center = iso(wave.x, wave.y),
                     screenAngleDeg = Math.toDegrees(atan2((dx + dy).toDouble(), (dx - dy).toDouble())).toFloat(),
-                    radiusPx = wave.range * tileScaleX * 1.3f,
+                    radiusPx = wave.range * tileScaleX * GROUND_CIRCLE,
                     progress = 1f - (wave.life / wave.maxLife).coerceIn(0f, 1f)
                 )
             }
@@ -349,7 +355,7 @@ fun ArenaScreen(
             state.slashArcs.forEach { arc ->
                 val alpha = (arc.life / arc.maxLife).coerceIn(0f, 1f)
                 val center = iso(arc.x, arc.y)
-                val r = arc.range * tileScaleX * 0.96f
+                val r = arc.range * tileScaleX * GROUND_CIRCLE
                 val arcColor = when (arc.colorKey) {
                     ParticleColor.FROST -> Color(0xFF4CC9FF)
                     ParticleColor.VIOLET -> violet
@@ -377,8 +383,8 @@ fun ArenaScreen(
                         startAngle = screenAngleDeg - 62f,
                         sweepAngle = 124f,
                         useCenter = false,
-                        topLeft = Offset(center.x - r, center.y - r * 0.62f),
-                        size = Size(r * 2f, r * 1.24f),
+                        topLeft = Offset(center.x - r, center.y - r * 0.56f),
+                        size = Size(r * 2f, r * 1.12f),
                         style = Stroke(width = 16f * alpha, cap = StrokeCap.Round)
                     )
                 }
