@@ -1,0 +1,11 @@
+{
+  "assets": [
+    {
+      "asset_id": "99d16c33-22c5-4106-b4fd-835d2e8e312d",
+      "sha12": null,
+      "label": "Gem icon sheet 4x2: cleave, bolt, flame wave, dash, echo, kindle, widen, split",
+      "used": false,
+      "note": "Generated for 9 credits (gpt-image-2, medium, 1K) but never downloaded: api.spritecook.ai was blocked in the build session. The gem_*.webp files in the app are drawn with code instead."
+    }
+  ]
+}

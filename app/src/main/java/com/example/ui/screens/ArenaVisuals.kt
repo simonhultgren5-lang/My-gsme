@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import com.example.data.models.ArenaEnemy
 import com.example.data.models.ArenaEnemyType
 import com.example.data.models.ArenaPlayer
@@ -279,84 +280,107 @@ internal fun DrawScope.drawArenaLootDrop(
     rarity: RarityTier,
     age: Float
 ) {
+    val tier = rarity.ordinal
     val isLeg = rarity == RarityTier.MYTHIC
     val isEpic = rarity == RarityTier.UNIQUE
-    val pulse = 0.84f + 0.16f * sin(age * (if (isLeg) 8.5f else 5.2f))
-    val pillarH = (38f + rarity.ordinal * 40f) * pulse
-    val outerW = if (isLeg) 36f else if (isEpic) 26f else if (rarity.ordinal >= 2) 20f else 12f
-    val coreW = if (isLeg) 10f else if (isEpic) 7f else 4f
+    val pulse = 0.9f + 0.1f * sin(age * (if (isLeg) 7f else 4.5f))
 
-    // Ground glow halo & Legendary rotating-feel double ring
-    if (rarity.ordinal >= RarityTier.RARE.ordinal) {
-        val haloR = if (isLeg) 30f * pulse else if (isEpic) 22f else 17f
+    // Rarity ladder: every step is clearly taller and wider. Common is only a small glint.
+    val beamH: Float
+    val glowHalfW: Float
+    val coreW: Float
+    val ringR: Float
+    val gemR: Float
+    when (rarity) {
+        RarityTier.COMMON -> { beamH = 28f; glowHalfW = 9f; coreW = 1.6f; ringR = 0f; gemR = 5f }
+        RarityTier.MAGIC -> { beamH = 110f; glowHalfW = 14f; coreW = 2.4f; ringR = 15f; gemR = 7f }
+        RarityTier.RARE -> { beamH = 190f; glowHalfW = 21f; coreW = 3.2f; ringR = 22f; gemR = 8f }
+        RarityTier.UNIQUE -> { beamH = 290f; glowHalfW = 30f; coreW = 4.2f; ringR = 31f; gemR = 9.5f }
+        RarityTier.MYTHIC -> { beamH = 420f; glowHalfW = 42f; coreW = 5.6f; ringR = 43f; gemR = 11f }
+    }
+
+    // Ground ring, squashed like the rest of the isometric floor
+    if (ringR > 0f) {
+        val ringTopLeft = Offset(pos.x - ringR, pos.y - ringR * 0.56f)
+        val ringSize = Size(ringR * 2f, ringR * 1.12f)
+        drawOval(color = col.copy(alpha = 0.3f * pulse), topLeft = ringTopLeft, size = ringSize)
         drawOval(
-            color = col.copy(alpha = if (isLeg) 0.38f else 0.22f),
-            topLeft = Offset(pos.x - haloR, pos.y - haloR * 0.45f),
-            size = Size(haloR * 2f, haloR * 0.9f)
+            color = col.copy(alpha = 0.85f * pulse),
+            topLeft = ringTopLeft,
+            size = ringSize,
+            style = Stroke(width = if (isLeg) 3f else 2f)
         )
-        if (isLeg) {
+        // Epic and Legendary send a slow ripple outward
+        if (isLeg || isEpic) {
+            val ripple = (age * 0.8f) % 1f
+            val rr = ringR * (0.5f + 0.9f * ripple)
             drawOval(
-                color = gold.copy(alpha = 0.92f * pulse),
-                topLeft = Offset(pos.x - haloR * 0.95f, pos.y - haloR * 0.43f),
-                size = Size(haloR * 1.9f, haloR * 0.86f),
-                style = Stroke(width = 2.6f)
-            )
-            drawOval(
-                color = col.copy(alpha = 0.72f * pulse),
-                topLeft = Offset(pos.x - haloR * 0.58f, pos.y - haloR * 0.26f),
-                size = Size(haloR * 1.16f, haloR * 0.52f),
+                color = (if (isLeg) gold else col).copy(alpha = 0.6f * (1f - ripple)),
+                topLeft = Offset(pos.x - rr, pos.y - rr * 0.56f),
+                size = Size(rr * 2f, rr * 1.12f),
                 style = Stroke(width = 1.8f)
             )
         }
     }
 
-    // Outer wide soft rarity pillar
-    drawRect(
-        brush = Brush.verticalGradient(
-            colors = listOf(Color.Transparent, col.copy(alpha = 0.38f * pulse), col.copy(alpha = 0.85f)),
-            startY = pos.y - pillarH,
-            endY = pos.y
-        ),
-        topLeft = Offset(pos.x - outerW * 0.5f, pos.y - pillarH),
-        size = Size(outerW, pillarH)
-    )
-    // Inner hot white-gold beam core for Legendaries/Epics
-    if (rarity.ordinal >= RarityTier.RARE.ordinal) {
+    // Outer glow: one radial gradient squeezed sideways, so the sides and the top both fade out softly
+    scale(scaleX = glowHalfW / beamH, scaleY = 1f, pivot = pos) {
         drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Color.Transparent, Color.White.copy(alpha = if (isLeg) 0.85f else 0.45f)),
-                startY = pos.y - pillarH * 0.92f,
-                endY = pos.y
+            brush = Brush.radialGradient(
+                0f to col.copy(alpha = 0.62f * pulse),
+                0.3f to col.copy(alpha = 0.34f * pulse),
+                0.65f to col.copy(alpha = 0.12f * pulse),
+                1f to col.copy(alpha = 0f),
+                center = pos,
+                radius = beamH
             ),
-            topLeft = Offset(pos.x - coreW * 0.5f, pos.y - pillarH * 0.92f),
-            size = Size(coreW, pillarH * 0.92f)
+            topLeft = Offset(pos.x - beamH, pos.y - beamH),
+            size = Size(beamH * 2f, beamH)
         )
     }
 
-    // Rising shimmer sparks along beam for Epic & Legendary drops
+    // Thin bright core, strongest at the ground and faint higher up where damage numbers float
+    val coreH = beamH * 0.88f
+    val core = Path().apply {
+        moveTo(pos.x - coreW * 0.5f, pos.y)
+        lineTo(pos.x, pos.y - coreH)
+        lineTo(pos.x + coreW * 0.5f, pos.y)
+        close()
+    }
+    drawPath(
+        path = core,
+        brush = Brush.verticalGradient(
+            0f to Color.White.copy(alpha = 0f),
+            0.6f to Color.White.copy(alpha = 0.42f * pulse),
+            1f to Color.White.copy(alpha = (if (tier == 0) 0.6f else 0.95f) * pulse),
+            startY = pos.y - coreH,
+            endY = pos.y
+        )
+    )
+
+    // Rising sparks for Epic & Legendary drops
     if (isLeg || isEpic) {
         val count = if (isLeg) 4 else 2
         for (i in 0 until count) {
-            val t = ((age * 1.1f + i / count.toFloat()) % 1f)
-            val sy = pos.y - t * pillarH * 0.85f
-            val sx = pos.x + sin(age * 6f + i * 2.2f) * (if (isLeg) 12f else 8f)
+            val t = (age * 0.7f + i / count.toFloat()) % 1f
             drawCircle(
-                color = if (i % 2 == 0) Color.White.copy(alpha = 1f - t) else gold.copy(alpha = 1f - t),
+                color = (if (i % 2 == 0) Color.White else gold).copy(alpha = 1f - t),
                 radius = if (isLeg) 2.8f else 2f,
-                center = Offset(sx, sy)
+                center = Offset(
+                    pos.x + sin(age * 3f + i * 2.2f) * glowHalfW * 0.4f,
+                    pos.y - t * beamH * 0.8f
+                )
             )
         }
     }
 
     // Faceted hovering relic diamond at ground drop anchor
-    val bob = sin(age * 4.5f) * 3.5f
-    val cy = pos.y - 10f + bob
-    val dr = if (isLeg) 11f else 8f
+    val cy = pos.y - (if (tier == 0) 6f else 10f) + sin(age * 4.5f) * (if (tier == 0) 1.5f else 3.5f)
     val gem = Path().apply {
-        moveTo(pos.x, cy - dr)
-        lineTo(pos.x + dr * 0.8f, cy)
-        lineTo(pos.x, cy + dr)
-        lineTo(pos.x - dr * 0.8f, cy)
+        moveTo(pos.x, cy - gemR)
+        lineTo(pos.x + gemR * 0.8f, cy)
+        lineTo(pos.x, cy + gemR)
+        lineTo(pos.x - gemR * 0.8f, cy)
         close()
     }
     drawPath(gem, color = col)
@@ -364,6 +388,116 @@ internal fun DrawScope.drawArenaLootDrop(
     if (isLeg) {
         drawCircle(color = Color.White, radius = 3.5f, center = Offset(pos.x, cy))
     }
+}
+
+private val flameTongueHeights = floatArrayOf(1f, 0.82f, 1.1f, 0.76f, 1.04f, 0.88f, 1.12f, 0.8f, 0.96f)
+
+/** Fills [path] with a curved band whose outer edge is a row of flame tongues that all hook the same way. */
+private fun buildFlameBand(
+    path: Path,
+    center: Offset,
+    angleDeg: Float,
+    halfAngleDeg: Float,
+    innerR: Float,
+    outerR: Float,
+    tongueH: Float
+) {
+    val n = flameTongueHeights.size
+    val degToRad = Math.PI.toFloat() / 180f
+    val start = (angleDeg - halfAngleDeg) * degToRad
+    val step = 2f * halfAngleDeg * degToRad / n
+    fun px(a: Float, r: Float) = center.x + cos(a) * r
+    fun py(a: Float, r: Float) = center.y + sin(a) * r
+
+    path.reset()
+    path.moveTo(px(start, innerR), py(start, innerR))
+    path.lineTo(px(start, outerR), py(start, outerR))
+    for (i in 0 until n) {
+        val a = start + i * step
+        val u = (i + 0.5f) / n
+        val th = tongueH * flameTongueHeights[i] * (0.55f + 0.45f * sin(u * Math.PI.toFloat()))
+        path.quadraticTo(
+            px(a + step * 0.1f, outerR + th * 0.75f), py(a + step * 0.1f, outerR + th * 0.75f),
+            px(a + step * 0.72f, outerR + th), py(a + step * 0.72f, outerR + th)
+        )
+        path.quadraticTo(
+            px(a + step * 0.66f, outerR + th * 0.3f), py(a + step * 0.66f, outerR + th * 0.3f),
+            px(a + step, outerR), py(a + step, outerR)
+        )
+    }
+    for (i in n downTo 0) {
+        val a = start + i * step
+        path.lineTo(px(a, innerR), py(a, innerR))
+    }
+    path.close()
+}
+
+// screenAngleDeg is the angle BEFORE the vertical squash: x = center.x + cos(a) * r, y = center.y + sin(a) * r * 0.56f, with a from screenAngleDeg - 50 to screenAngleDeg + 50.
+internal fun DrawScope.drawFlameWave(center: Offset, screenAngleDeg: Float, radiusPx: Float, progress: Float) {
+    val p = progress.coerceIn(0f, 1f)
+    if (p >= 1f || radiusPx <= 0f) return
+    val eased = 1f - (1f - p) * (1f - p)
+    val fade = if (p < 0.55f) 1f else (1f - p) / 0.45f
+    val front = radiusPx * (0.25f + 0.63f * eased)
+    val tongue = radiusPx * 0.12f
+    // The tail lets go of the caster as the wave rolls out
+    val back = front * (0.1f + 0.45f * p)
+    val reach = front + tongue
+    val path = Path()
+
+    scale(scaleX = 1f, scaleY = 0.56f, pivot = center) {
+        // Ember body: dark and see-through at the back, orange towards the front
+        buildFlameBand(path, center, screenAngleDeg, 50f, back, front, tongue)
+        drawPath(
+            path = path,
+            brush = Brush.radialGradient(
+                back / reach to Color(0xFF7A1805).copy(alpha = 0f),
+                (back + (front - back) * 0.45f) / reach to Color(0xFFD63C0A).copy(alpha = 0.55f * fade),
+                (back + (front - back) * 0.82f) / reach to Color(0xFFFF8A1F).copy(alpha = 0.9f * fade),
+                front / reach to Color(0xFFFFB648).copy(alpha = 0.92f * fade),
+                1f to Color(0xFFF0520F).copy(alpha = 0.7f * fade),
+                center = center,
+                radius = reach
+            )
+        )
+        // Hot front edge
+        buildFlameBand(path, center, screenAngleDeg, 46f, front - radiusPx * 0.10f, front - radiusPx * 0.02f, tongue * 0.55f)
+        drawPath(path, color = Color(0xFFFFC65A).copy(alpha = 0.8f * fade))
+        // Pale core
+        buildFlameBand(path, center, screenAngleDeg, 42f, front - radiusPx * 0.055f, front - radiusPx * 0.025f, tongue * 0.32f)
+        drawPath(path, color = Color(0xFFFFF4D0).copy(alpha = 0.95f * fade))
+    }
+}
+
+/** Small flames on a burning enemy. Draw it right after the enemy. Five flat paths and no gradients, so 60 at once is fine. */
+internal fun DrawScope.drawBurning(pos: Offset, radPx: Float, elapsed: Float) {
+    // Position-based seed keeps neighbours out of step with each other
+    val seed = pos.x * 0.037f + pos.y * 0.021f
+    val path = Path()
+    for (i in 0 until 3) {
+        val middle = i == 1
+        val phase = seed + i * 2.1f
+        val flicker = 0.78f + 0.22f * sin(elapsed * 13f + phase * 1.7f)
+        val flameH = radPx * (if (middle) 1.15f else 0.85f) * flicker
+        val baseX = pos.x + (i - 1) * radPx * 0.52f
+        val baseY = pos.y - radPx * (if (middle) 0.62f else 0.36f)
+        val lean = sin(elapsed * 8f + phase) * radPx * 0.16f
+        buildFlameTongue(path, baseX, baseY, flameH, radPx * 0.2f, lean)
+        drawPath(path, color = Color(0xFFFF5E14).copy(alpha = 0.88f))
+        if (i != 2) {
+            buildFlameTongue(path, baseX, baseY, flameH * 0.55f, radPx * 0.1f, lean * 0.5f)
+            drawPath(path, color = Color(0xFFFFE39A).copy(alpha = 0.95f))
+        }
+    }
+}
+
+private fun buildFlameTongue(path: Path, x: Float, y: Float, h: Float, halfW: Float, lean: Float) {
+    path.reset()
+    path.moveTo(x - halfW, y)
+    path.quadraticTo(x - halfW * 0.9f, y - h * 0.5f, x + lean, y - h)
+    path.quadraticTo(x + halfW * 1.1f, y - h * 0.4f, x + halfW, y)
+    path.quadraticTo(x, y + halfW * 0.7f, x - halfW, y)
+    path.close()
 }
 
 internal fun DrawScope.drawArenaEnemy(
