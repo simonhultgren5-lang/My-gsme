@@ -78,6 +78,11 @@ data class ArenaPlayer(
     val cleaveMaxCd: Float = 0.46f,
     val boltCd: Float = 0f,
     val boltMaxCd: Float = 1.35f,
+    val flameCd: Float = 0f,
+    val flameMaxCd: Float = 3.2f,
+    val chainCd: Float = 0f,
+    val critHealCd: Float = 0f,
+    val bladestormCd: Float = 0f,
     val dashCd: Float = 0f,
     val dashMaxCd: Float = 2.3f,
     val hurtFlash: Float = 0f,
@@ -106,7 +111,10 @@ data class ArenaEnemy(
     val telegraphTimer: Float = 0f,
     val telegraphDuration: Float = 1.1f,
     val telegraphRadius: Float = 0.38f,
-    val enraged: Boolean = false
+    val enraged: Boolean = false,
+    val burnTimer: Float = 0f,
+    val burnPerSecond: Float = 0f,
+    val burnTickCd: Float = 0f
 )
 
 data class ArenaProjectile(
@@ -119,8 +127,23 @@ data class ArenaProjectile(
     val damage: Float,
     val life: Float,
     val radius: Float,
-    val hitIds: Set<Long> = emptySet()
+    val hitIds: Set<Long> = emptySet(),
+    val burnFraction: Float = 0f
 )
+
+/** Visual for Flame Wave; the damage is dealt when it is cast. */
+data class ArenaFlameWave(
+    val id: Long,
+    val x: Float,
+    val y: Float,
+    val angleRad: Float,
+    val range: Float,
+    val life: Float = 0.35f,
+    val maxLife: Float = 0.35f
+)
+
+/** A repeat waiting to happen. Echoes never create new echoes. */
+data class PendingEcho(val skill: SkillGemId, val timer: Float)
 
 data class ArenaSlashArc(
     val id: Long,
@@ -205,6 +228,9 @@ data class ArenaState(
     val slashArcs: List<ArenaSlashArc> = emptyList(),
     val lightningArcs: List<ArenaLightningArc> = emptyList(),
     val voidRifts: List<ArenaVoidRift> = emptyList(),
+    val flameWaves: List<ArenaFlameWave> = emptyList(),
+    val gems: GemLoadout = GemLoadout(),
+    val pendingEchoes: List<PendingEcho> = emptyList(),
     val groundLoot: List<ArenaGroundLoot> = emptyList(),
     val floatingTexts: List<ArenaFloatingText> = emptyList(),
     val particles: List<ArenaParticle> = emptyList(),
@@ -255,7 +281,8 @@ data class ArenaState(
         mightLevel = mightLevel,
         arcanaLevel = arcanaLevel,
         fortuneLevel = fortuneLevel,
-        bestScore = maxOf(bestScore, score)
+        bestScore = maxOf(bestScore, score),
+        gems = gems
     )
 
     companion object {
@@ -324,6 +351,7 @@ data class ArenaState(
                 arcanaLevel = loadout.arcanaLevel,
                 fortuneLevel = loadout.fortuneLevel,
                 bestScore = loadout.bestScore,
+                gems = GemRules.normalize(loadout.gems, loadout.heroLevel),
                 dungeon = dungeon,
                 wave = 1,
                 spawnQueue = 4 + LootBalanceConfig.extraEnemiesPerWave(scaledLevel),

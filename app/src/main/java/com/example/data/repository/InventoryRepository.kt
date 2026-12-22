@@ -3,11 +3,15 @@ package com.example.data.repository
 import android.content.Context
 import com.example.data.models.CharacterAttributes
 import com.example.data.models.EquipmentSlot
+import com.example.data.models.GemLoadout
+import com.example.data.models.GemRules
 import com.example.data.models.LegendaryId
 import com.example.data.models.LootAffix
 import com.example.data.models.LootBalanceConfig
 import com.example.data.models.LootItem
 import com.example.data.models.RarityTier
+import com.example.data.models.SkillGemId
+import com.example.data.models.SupportGemId
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -19,7 +23,8 @@ data class HeroLoadout(
     val mightLevel: Int = 0,
     val arcanaLevel: Int = 0,
     val fortuneLevel: Int = 0,
-    val bestScore: Int = 0
+    val bestScore: Int = 0,
+    val gems: GemLoadout = GemLoadout()
 )
 
 data class ItemComparison(
@@ -109,6 +114,7 @@ class InventoryRepository(context: Context? = null) {
                 eqObj.put(slot.name, encodeItem(item))
             }
             root.put("equipped", eqObj)
+            root.put("gems", encodeGems(loadout.gems))
             return root.toString()
         }
 
@@ -142,8 +148,39 @@ class InventoryRepository(context: Context? = null) {
                 mightLevel = root.optInt("mightLevel", 0).coerceIn(0, 5),
                 arcanaLevel = root.optInt("arcanaLevel", 0).coerceIn(0, 5),
                 fortuneLevel = root.optInt("fortuneLevel", 0).coerceIn(0, 5),
-                bestScore = root.optInt("bestScore", 0).coerceAtLeast(0)
+                bestScore = root.optInt("bestScore", 0).coerceAtLeast(0),
+                gems = GemRules.normalize(decodeGems(root.optJSONObject("gems")), heroLevel)
             )
+        }
+
+        private fun encodeGems(gems: GemLoadout): JSONObject {
+            val obj = JSONObject()
+            val skills = JSONArray()
+            gems.skills.forEach { skills.put(it.name) }
+            obj.put("skills", skills)
+            val supports = JSONObject()
+            gems.supports.forEach { (skill, list) ->
+                val arr = JSONArray()
+                list.forEach { arr.put(it.name) }
+                supports.put(skill.name, arr)
+            }
+            obj.put("supports", supports)
+            return obj
+        }
+
+        /** Saves from before gems have no "gems" field and get the starting skills. */
+        private fun decodeGems(obj: JSONObject?): GemLoadout {
+            if (obj == null) return GemLoadout()
+            fun names(arr: JSONArray?): List<String> =
+                if (arr == null) emptyList() else (0 until arr.length()).map { arr.optString(it) }
+            val skills = names(obj.optJSONArray("skills"))
+                .mapNotNull { n -> SkillGemId.entries.firstOrNull { it.name == n } }
+            val supportsObj = obj.optJSONObject("supports")
+            val supports = SkillGemId.entries.associateWith { skill ->
+                names(supportsObj?.optJSONArray(skill.name))
+                    .mapNotNull { n -> SupportGemId.entries.firstOrNull { it.name == n } }
+            }.filterValues { it.isNotEmpty() }
+            return GemLoadout(skills, supports)
         }
 
         private fun encodeItem(item: LootItem): JSONObject {

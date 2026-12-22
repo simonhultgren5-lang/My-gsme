@@ -1,0 +1,163 @@
+package com.example.data.models
+
+import kotlin.math.roundToInt
+
+/** Tags decide which supports can go into which skill. */
+enum class GemTag(val label: String) {
+    ATTACK("Attack"),
+    SPELL("Spell"),
+    AREA("Area"),
+    PROJECTILE("Projectile"),
+    FIRE("Fire")
+}
+
+enum class SkillGemId(
+    val title: String,
+    val description: String,
+    val unlockLevel: Int,
+    val tags: Set<GemTag>
+) {
+    CLEAVE(
+        "Cleave", "Swing your weapon at everything in front of you.",
+        1, setOf(GemTag.ATTACK, GemTag.AREA)
+    ),
+    BOLT(
+        "Arcane Bolt", "Fire a bolt that passes through enemies.",
+        1, setOf(GemTag.SPELL, GemTag.PROJECTILE)
+    ),
+    FLAME_WAVE(
+        "Flame Wave", "A wide wave of fire that leaves enemies burning.",
+        3, setOf(GemTag.SPELL, GemTag.AREA, GemTag.FIRE)
+    )
+}
+
+enum class SupportGemId(
+    val title: String,
+    val description: String,
+    val unlockLevel: Int,
+    val requiredTag: GemTag?
+) {
+    KINDLE("Kindle", "Hits set enemies on fire for 60% of the damage over 3 seconds.", 2, null),
+    SPLIT("Split", "Fires 2 more projectiles. Each deals 25% less damage.", 3, GemTag.PROJECTILE),
+    ECHO("Echo", "The skill repeats once by itself for 45% of the damage.", 4, null),
+    WIDEN("Widen", "35% larger area.", 5, GemTag.AREA)
+}
+
+/** What a skill's supports add up to. */
+data class SkillMods(
+    val more: Float = 1f,
+    val areaMult: Float = 1f,
+    val extraProjectiles: Int = 0,
+    val echo: Boolean = false,
+    val burnFraction: Float = 0f
+)
+
+data class GemLoadout(
+    val skills: List<SkillGemId> = listOf(SkillGemId.CLEAVE, SkillGemId.BOLT),
+    val supports: Map<SkillGemId, List<SupportGemId>> = emptyMap()
+) {
+    fun supportsOf(skill: SkillGemId): List<SupportGemId> = supports[skill].orEmpty()
+
+    fun ownerOf(support: SupportGemId): SkillGemId? =
+        supports.entries.firstOrNull { support in it.value }?.key
+
+    fun modsFor(skill: SkillGemId): SkillMods {
+        val s = supportsOf(skill)
+        val innateBurn = if (GemTag.FIRE in skill.tags) GemRules.FIRE_SKILL_BURN else 0f
+        return SkillMods(
+            more = if (SupportGemId.SPLIT in s) GemRules.SPLIT_LESS else 1f,
+            areaMult = if (SupportGemId.WIDEN in s) GemRules.WIDEN_AREA else 1f,
+            extraProjectiles = if (SupportGemId.SPLIT in s) 2 else 0,
+            echo = SupportGemId.ECHO in s,
+            burnFraction = innateBurn + if (SupportGemId.KINDLE in s) GemRules.KINDLE_BURN else 0f
+        )
+    }
+}
+
+object GemRules {
+    const val MAX_SKILL_SLOTS = 4
+    const val MAX_SUPPORTS = 3
+
+    const val KINDLE_BURN = 0.60f
+    const val FIRE_SKILL_BURN = 0.30f
+    const val BURN_SECONDS = 3f
+    const val BURN_TICK = 0.5f
+    const val SPLIT_LESS = 0.75f
+    const val WIDEN_AREA = 1.35f
+    const val ECHO_POWER = 0.45f
+    const val ECHO_DELAY = 0.28f
+
+    const val FLAME_WAVE_RANGE = 0.58f
+    const val FLAME_WAVE_HALF_ANGLE = 0.87f
+    const val FLAME_WAVE_SPELL_MULT = 1.55f
+
+    fun skillSlots(level: Int): Int = when {
+        level >= 12 -> 4
+        level >= 5 -> 3
+        else -> 2
+    }
+
+    fun supportSockets(level: Int): Int = when {
+        level >= 12 -> 3
+        level >= 6 -> 2
+        level >= 2 -> 1
+        else -> 0
+    }
+
+    fun fits(skill: SkillGemId, support: SupportGemId): Boolean =
+        support.requiredTag == null || support.requiredTag in skill.tags
+
+    /** Removes anything the hero may not use yet, so old or edited saves stay valid. */
+    fun normalize(gems: GemLoadout, level: Int): GemLoadout {
+        val skills = gems.skills.distinct()
+            .filter { it.unlockLevel <= level }
+            .take(skillSlots(level))
+            .ifEmpty { listOf(SkillGemId.CLEAVE) }
+        val used = mutableSetOf<SupportGemId>()
+        val supports = SkillGemId.entries.associateWith { skill ->
+            gems.supportsOf(skill)
+                .filter { it.unlockLevel <= level && fits(skill, it) }
+                .take(supportSockets(level))
+                .filter { used.add(it) }
+        }.filterValues { it.isNotEmpty() }
+        return GemLoadout(skills, supports)
+    }
+
+    /** Puts a skill on the bar or takes it off. The last skill always stays. */
+    fun toggleSkill(gems: GemLoadout, skill: SkillGemId, level: Int): GemLoadout = when {
+        skill.unlockLevel > level -> gems
+        skill in gems.skills -> if (gems.skills.size > 1) gems.copy(skills = gems.skills - skill) else gems
+        gems.skills.size >= skillSlots(level) -> gems
+        else -> gems.copy(skills = gems.skills + skill)
+    }
+
+    /** Sockets or removes a support. There is one copy of each, so it moves from its old skill. */
+    fun toggleSupport(gems: GemLoadout, skill: SkillGemId, support: SupportGemId, level: Int): GemLoadout {
+        val here = gems.supportsOf(skill)
+        if (support in here) return gems.copy(supports = gems.supports + (skill to (here - support)))
+        if (support.unlockLevel > level || !fits(skill, support) || here.size >= supportSockets(level)) return gems
+        val moved = gems.supports.mapValues { it.value - support }
+        return gems.copy(supports = moved + (skill to (here + support)))
+    }
+
+    fun unlockedAt(level: Int): List<String> =
+        SkillGemId.entries.filter { it.unlockLevel == level && level > 1 }.map { it.title } +
+            SupportGemId.entries.filter { it.unlockLevel == level }.map { it.title }
+
+    /** True when an unlocked gem is lying unused and there is room for it. */
+    fun hasSomethingToPlace(gems: GemLoadout, level: Int): Boolean {
+        val freeSkill = gems.skills.size < skillSlots(level) &&
+            SkillGemId.entries.any { it.unlockLevel <= level && it !in gems.skills }
+        val freeSupport = SupportGemId.entries.any { s ->
+            s.unlockLevel <= level && gems.ownerOf(s) == null &&
+                gems.skills.any { fits(it, s) && gems.supportsOf(it).size < supportSockets(level) }
+        }
+        return freeSkill || freeSupport
+    }
+}
+
+/** The one damage calculation: base x (1 + all increased) x more x crit. */
+object DamageMath {
+    fun hit(base: Float, increased: Float = 0f, more: Float = 1f, critMult: Float = 1f): Int =
+        (base * (1f + increased) * more * critMult).roundToInt().coerceAtLeast(1)
+}

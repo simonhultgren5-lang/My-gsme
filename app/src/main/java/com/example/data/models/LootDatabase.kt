@@ -210,6 +210,10 @@ object LootBalanceConfig {
     const val STORM_CHAIN_MAX_TARGETS = 3
     const val STORM_CHAIN_DMG_MULT = 0.65f
 
+    // Triggered effects need a cooldown, or Bladestorm + chain lightning + crit healing feed each other.
+    const val BLADESTORM_COOLDOWN = 6f // counted from the start of the spin
+    const val STORM_CHAIN_COOLDOWN = 0.25f
+    const val BLOOD_CRIT_HEAL_COOLDOWN = 0.25f
     const val BLOOD_CRIT_HEAL_PCT = 0.04f
     const val BLOOD_KILL_HEAL_PCT = 0.10f
     const val BLOOD_LOW_HP_THRESHOLD = 0.55f

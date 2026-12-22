@@ -5,6 +5,7 @@ import com.example.data.models.ArenaBoon
 import com.example.data.models.ArenaDungeon
 import com.example.data.models.ArenaEnemy
 import com.example.data.models.ArenaEnemyType
+import com.example.data.models.ArenaFlameWave
 import com.example.data.models.ArenaFloatingText
 import com.example.data.models.ArenaGroundLoot
 import com.example.data.models.ArenaLightningArc
@@ -16,8 +17,14 @@ import com.example.data.models.ArenaSlashArc
 import com.example.data.models.ArenaSoundEvent
 import com.example.data.models.ArenaState
 import com.example.data.models.ArenaVoidRift
+import com.example.data.models.DamageMath
 import com.example.data.models.EquipmentSlot
 import com.example.data.models.ForgeCrafting
+import com.example.data.models.GemRules
+import com.example.data.models.PendingEcho
+import com.example.data.models.SkillGemId
+import com.example.data.models.SkillMods
+import com.example.data.models.SupportGemId
 import com.example.data.models.LegendaryId
 import com.example.data.models.LootBalanceConfig
 import com.example.data.models.LootItem
@@ -37,6 +44,136 @@ object ArenaEngine {
     private const val ARENA_BOUND = 0.92f
 
     fun step(
+        state: ArenaState,
+        dtRaw: Float,
+        moveX: Float,
+        moveY: Float
+    ): ArenaState {
+        val frozen = state.phase != ArenaPhase.PLAYING || state.hitStopRemaining > 0f
+        val ready = if (frozen) state else stepGems(state, dtRaw.coerceIn(0.001f, 0.045f))
+        return stepCore(ready, dtRaw, moveX, moveY)
+    }
+
+    /** Burning, echoes and gem cooldowns. Runs before the main step, which handles the deaths. */
+    private fun stepGems(state: ArenaState, dt: Float): ArenaState {
+        var nextId = state.nextId
+        val texts = state.floatingTexts.toMutableList()
+        val enemies = state.enemies.map { e ->
+            if (e.burnTimer <= 0f) return@map e
+            val tick = e.burnTickCd - dt
+            val timer = (e.burnTimer - dt).coerceAtLeast(0f)
+            if (tick > 0f && timer > 0f) return@map e.copy(burnTimer = timer, burnTickCd = tick)
+            // The last tick only counts the time that has passed since the one before it.
+            val dmg = DamageMath.hit(e.burnPerSecond * (GemRules.BURN_TICK - tick.coerceAtLeast(0f)).coerceAtMost(GemRules.BURN_TICK))
+            texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.05f, "$dmg", isCrit = false, life = 0.5f, maxLife = 0.5f))
+            e.copy(
+                hp = e.hp - dmg,
+                burnTimer = timer,
+                burnTickCd = GemRules.BURN_TICK + tick.coerceAtMost(0f),
+                burnPerSecond = if (timer > 0f) e.burnPerSecond else 0f
+            )
+        }
+        val waves = state.flameWaves.mapNotNull { w -> (w.life - dt).takeIf { it > 0f }?.let { w.copy(life = it) } }
+        val echoes = state.pendingEchoes.map { it.copy(timer = it.timer - dt) }
+        var next = state.copy(
+            enemies = enemies,
+            floatingTexts = texts,
+            flameWaves = waves,
+            pendingEchoes = echoes.filter { it.timer > 0f },
+            player = state.player.copy(
+                flameCd = (state.player.flameCd - dt).coerceAtLeast(0f),
+                chainCd = (state.player.chainCd - dt).coerceAtLeast(0f),
+                critHealCd = (state.player.critHealCd - dt).coerceAtLeast(0f),
+                bladestormCd = (state.player.bladestormCd - dt).coerceAtLeast(0f)
+            ),
+            nextId = nextId
+        )
+        echoes.filter { it.timer <= 0f }.forEach { next = castSkill(next, it.skill, isEcho = true) }
+        return next
+    }
+
+    fun castSkill(state: ArenaState, skill: SkillGemId, isEcho: Boolean = false): ArenaState = when (skill) {
+        SkillGemId.CLEAVE -> triggerCleave(state, isEcho)
+        SkillGemId.BOLT -> triggerBolt(state, isEcho)
+        SkillGemId.FLAME_WAVE -> triggerFlameWave(state, isEcho)
+    }
+
+    private fun withEcho(state: ArenaState, skill: SkillGemId, mods: SkillMods, isEcho: Boolean): ArenaState =
+        if (isEcho || !mods.echo) state
+        else state.copy(pendingEchoes = state.pendingEchoes + PendingEcho(skill, GemRules.ECHO_DELAY))
+
+    /** The strongest burn wins; a new hit renews the time. */
+    private fun ArenaEnemy.ignite(damage: Int, fraction: Float): ArenaEnemy {
+        if (fraction <= 0f) return this
+        val perSecond = damage * fraction / GemRules.BURN_SECONDS
+        val burning = burnTimer > 0f
+        return copy(
+            burnTimer = GemRules.BURN_SECONDS,
+            burnPerSecond = if (burning) maxOf(burnPerSecond, perSecond) else perSecond,
+            burnTickCd = if (burning) burnTickCd else GemRules.BURN_TICK
+        )
+    }
+
+    fun toggleSkillGem(state: ArenaState, skill: SkillGemId): ArenaState =
+        state.copy(gems = GemRules.toggleSkill(state.gems, skill, state.player.level))
+
+    fun toggleSupportGem(state: ArenaState, skill: SkillGemId, support: SupportGemId): ArenaState =
+        state.copy(gems = GemRules.toggleSupport(state.gems, skill, support, state.player.level))
+
+    fun triggerFlameWave(state: ArenaState, isEcho: Boolean = false): ArenaState {
+        if (state.phase != ArenaPhase.PLAYING) return state
+        if (!isEcho && (state.player.flameCd > 0f || SkillGemId.FLAME_WAVE !in state.gems.skills)) return state
+        val mods = state.gems.modsFor(SkillGemId.FLAME_WAVE)
+        val p = state.player
+        var nextId = state.nextId
+        val range = GemRules.FLAME_WAVE_RANGE * mods.areaMult
+        val target = state.enemies.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
+            ?.takeIf { hypot(it.x - p.x, it.y - p.y) < range * 1.5f }
+        val angle = if (target != null) atan2(target.y - p.y, target.x - p.x) else atan2(p.facingY, p.facingX)
+        val power = mods.more * if (isEcho) GemRules.ECHO_POWER else 1f
+        val texts = state.floatingTexts.toMutableList()
+        val particles = state.particles.toMutableList()
+        var hits = 0
+        var anyCrit = false
+        val enemies = state.enemies.map { e ->
+            val dx = e.x - p.x
+            val dy = e.y - p.y
+            val dist = hypot(dx, dy)
+            val inFront = abs(wrapAngle(atan2(dy, dx) - angle)) <= GemRules.FLAME_WAVE_HALF_ANGLE || dist < 0.12f
+            if (dist > range + e.type.radius || !inFront) return@map e
+            hits++
+            val crit = p.bladestormTimer > 0f || Random.nextFloat() < p.critChance
+            if (crit) anyCrit = true
+            val dmg = DamageMath.hit(
+                p.spellPower * GemRules.FLAME_WAVE_SPELL_MULT,
+                more = power,
+                critMult = if (crit) p.critMultiplier else 1f
+            )
+            texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, if (crit) "CRIT $dmg!" else "$dmg", crit))
+            val d = dist.coerceAtLeast(0.01f)
+            e.copy(hp = e.hp - dmg, hitFlash = 0.16f, knockVx = dx / d * 0.5f, knockVy = dy / d * 0.5f)
+                .ignite(dmg, mods.burnFraction)
+        }
+        repeat(12) {
+            val a = angle + (Random.nextFloat() - 0.5f) * 2f * GemRules.FLAME_WAVE_HALF_ANGLE
+            particles.add(ArenaParticle(p.x, p.y, cos(a) * range * 2f, sin(a) * range * 2f, 0.4f, 0.4f, 4.5f, ParticleColor.EMBER))
+        }
+        val cd = (p.flameMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(1f)
+        val cast = state.copy(
+            player = p.copy(facingX = cos(angle), facingY = sin(angle), flameCd = if (isEcho) p.flameCd else cd),
+            enemies = enemies,
+            floatingTexts = texts,
+            particles = particles,
+            flameWaves = state.flameWaves + ArenaFlameWave(nextId++, p.x, p.y, angle, range),
+            hitStopRemaining = if (hits == 0) 0f else if (anyCrit) 0.04f else 0.02f,
+            shakeMagnitude = if (hits > 0) maxOf(state.shakeMagnitude, 7f) else state.shakeMagnitude,
+            soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE, CombatSfx.BOSS_SLAM),
+            nextId = nextId
+        )
+        return withEcho(cast, SkillGemId.FLAME_WAVE, mods, isEcho)
+    }
+
+    private fun stepCore(
         state: ArenaState,
         dtRaw: Float,
         moveX: Float,
@@ -199,11 +336,12 @@ object ArenaEngine {
                         texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.11f, "CRIT $dmg!", isCrit = true, isLegendaryProc = true))
                         shake = maxOf(shake, 6f)
 
-                        if (hasBloodCrown) {
+                        if (hasBloodCrown && player.critHealCd <= 0f) {
                             val heal = (player.maxHp * LootBalanceConfig.BLOOD_CRIT_HEAL_PCT).roundToInt().coerceAtLeast(1)
-                            player = player.copy(hp = (player.hp + heal).coerceAtMost(player.maxHp), crimsonPulseTimer = 0.22f)
+                            player = player.copy(hp = (player.hp + heal).coerceAtMost(player.maxHp), crimsonPulseTimer = 0.22f, critHealCd = LootBalanceConfig.BLOOD_CRIT_HEAL_COOLDOWN)
                         }
-                        if (hasStormkeeper) {
+                        if (hasStormkeeper && player.chainCd <= 0f) {
+                            player = player.copy(chainCd = LootBalanceConfig.STORM_CHAIN_COOLDOWN)
                             nextId = triggerChainTempest(enemies, idx, player, lightnings, texts, particles, nextId)
                         }
                     }
@@ -446,7 +584,7 @@ object ArenaEngine {
                     if (hypot(np.x - e.x, np.y - e.y) <= e.type.radius + np.radius) {
                         hitIds.add(e.id)
                         val isCrit = player.bladestormTimer > 0f || Random.nextFloat() < player.critChance
-                        val dmg = (np.damage * if (isCrit) player.critMultiplier else 1f).roundToInt().coerceAtLeast(1)
+                        val dmg = DamageMath.hit(np.damage, critMult = if (isCrit) player.critMultiplier else 1f)
                         val chilled = if (hasFrostHeart) LootBalanceConfig.FROST_CHILL_DURATION else e.chillTimer
                         enemies[idx] = e.copy(
                             hp = e.hp - dmg,
@@ -454,7 +592,7 @@ object ArenaEngine {
                             chillTimer = chilled,
                             knockVx = np.vx * 0.20f,
                             knockVy = np.vy * 0.20f
-                        )
+                        ).ignite(dmg, np.burnFraction)
                         texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.08f, if (isCrit) "$dmg!" else "$dmg", isCrit))
                         val sparkColor = if (hasFrostHeart) ParticleColor.FROST else ParticleColor.CYAN
                         repeat(4) {
@@ -463,11 +601,12 @@ object ArenaEngine {
                         }
                         if (isCrit) {
                             hitStop = maxOf(hitStop, 0.024f)
-                            if (hasBloodCrown) {
+                            if (hasBloodCrown && player.critHealCd <= 0f) {
                                 val heal = (player.maxHp * LootBalanceConfig.BLOOD_CRIT_HEAL_PCT).roundToInt().coerceAtLeast(1)
-                                player = player.copy(hp = (player.hp + heal).coerceAtMost(player.maxHp), crimsonPulseTimer = 0.24f)
+                                player = player.copy(hp = (player.hp + heal).coerceAtMost(player.maxHp), crimsonPulseTimer = 0.24f, critHealCd = LootBalanceConfig.BLOOD_CRIT_HEAL_COOLDOWN)
                             }
-                            if (hasStormkeeper) {
+                            if (hasStormkeeper && player.chainCd <= 0f) {
+                                player = player.copy(chainCd = LootBalanceConfig.STORM_CHAIN_COOLDOWN)
                                 nextId = triggerChainTempest(enemies, idx, player, lightnings, texts, particles, nextId)
                             }
                         }
@@ -476,8 +615,8 @@ object ArenaEngine {
                             activeBannerText = "RIFT SINGULARITY!"
                             activeBannerTimer = 1.1f
                         }
-                        if (hasMagmaReaver && player.bladestormTimer <= 0f && Random.nextFloat() < LegendaryId.MAGMA_REAVER.procChance * 0.7f) {
-                            player = player.copy(bladestormTimer = LootBalanceConfig.BLADESTORM_DURATION_SEC, bladestormTickCd = 0f)
+                        if (hasMagmaReaver && player.bladestormTimer <= 0f && player.bladestormCd <= 0f && Random.nextFloat() < LegendaryId.MAGMA_REAVER.procChance * 0.7f) {
+                            player = player.copy(bladestormTimer = LootBalanceConfig.BLADESTORM_DURATION_SEC, bladestormTickCd = 0f, bladestormCd = LootBalanceConfig.BLADESTORM_COOLDOWN)
                             activeBannerText = "BLADESTORM! (2s ALL CRIT)"
                             activeBannerTimer = 2.0f
                             soundEvent = ArenaSoundEvent(nextId++, RarityTier.MYTHIC)
@@ -710,8 +849,12 @@ object ArenaEngine {
         )
     }
 
-    fun triggerCleave(state: ArenaState): ArenaState {
-        if (state.phase != ArenaPhase.PLAYING || state.player.cleaveCd > 0f) return state
+    fun triggerCleave(state: ArenaState, isEcho: Boolean = false): ArenaState {
+        if (state.phase != ArenaPhase.PLAYING) return state
+        if (!isEcho && (state.player.cleaveCd > 0f || SkillGemId.CLEAVE !in state.gems.skills)) return state
+        val mods = state.gems.modsFor(SkillGemId.CLEAVE)
+        val power = mods.more * if (isEcho) GemRules.ECHO_POWER else 1f
+        val reach = state.player.cleaveRange * mods.areaMult
         var nextId = state.nextId
         var p = state.player
 
@@ -726,7 +869,7 @@ object ArenaEngine {
         val target = state.enemies.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
         val aimX: Float
         val aimY: Float
-        if (target != null && hypot(target.x - p.x, target.y - p.y) < p.cleaveRange * 1.45f) {
+        if (target != null && hypot(target.x - p.x, target.y - p.y) < reach * 1.45f) {
             val d = hypot(target.x - p.x, target.y - p.y).coerceAtLeast(0.001f)
             aimX = (target.x - p.x) / d
             aimY = (target.y - p.y) / d
@@ -752,7 +895,7 @@ object ArenaEngine {
             val dx = e.x - p.x
             val dy = e.y - p.y
             val dist = hypot(dx, dy)
-            if (dist <= p.cleaveRange + e.type.radius) {
+            if (dist <= reach + e.type.radius) {
                 val eAngle = atan2(dy, dx)
                 val diff = abs(wrapAngle(eAngle - aimAngle))
                 if (diff <= 1.25f || dist < 0.16f) {
@@ -760,7 +903,7 @@ object ArenaEngine {
                     val isCrit = p.bladestormTimer > 0f || Random.nextFloat() < p.critChance
                     if (isCrit) anyCrit = true
                     val raw = rollAttackDamage(p, lowHpMult)
-                    val dmg = (raw * if (isCrit) p.critMultiplier else 1f).roundToInt().coerceAtLeast(1)
+                    val dmg = DamageMath.hit(raw, more = power, critMult = if (isCrit) p.critMultiplier else 1f)
                     val kx = if (dist > 0.01f) dx / dist else aimX
                     val ky = if (dist > 0.01f) dy / dist else aimY
                     enemies[i] = e.copy(
@@ -768,18 +911,19 @@ object ArenaEngine {
                         hitFlash = 0.16f,
                         knockVx = kx * 0.65f,
                         knockVy = ky * 0.65f
-                    )
+                    ).ignite(dmg, mods.burnFraction)
                     texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, if (isCrit) "CRIT $dmg!" else "$dmg", isCrit))
                     repeat(5) {
                         val a = eAngle + (Random.nextFloat() - 0.5f) * 1.1f
                         particles.add(ArenaParticle(e.x, e.y, cos(a) * 0.55f, sin(a) * 0.55f, 0.28f, 0.28f, 4f, if (isCrit) ParticleColor.GOLD else ParticleColor.EMBER))
                     }
 
-                    if (isCrit && hasBloodCrown) {
+                    if (isCrit && hasBloodCrown && p.critHealCd <= 0f) {
                         val heal = (p.maxHp * LootBalanceConfig.BLOOD_CRIT_HEAL_PCT).roundToInt().coerceAtLeast(1)
-                        p = p.copy(hp = (p.hp + heal).coerceAtMost(p.maxHp), crimsonPulseTimer = 0.24f)
+                        p = p.copy(hp = (p.hp + heal).coerceAtMost(p.maxHp), crimsonPulseTimer = 0.24f, critHealCd = LootBalanceConfig.BLOOD_CRIT_HEAL_COOLDOWN)
                     }
-                    if (isCrit && hasStormkeeper) {
+                    if (isCrit && hasStormkeeper && p.chainCd <= 0f) {
+                        p = p.copy(chainCd = LootBalanceConfig.STORM_CHAIN_COOLDOWN)
                         nextId = triggerChainTempest(enemies, i, p, lightnings, texts, particles, nextId)
                     }
                     if (hasVoidcaller && Random.nextFloat() < LegendaryId.VOIDCALLER.procChance && rifts.size < 2) {
@@ -787,9 +931,9 @@ object ArenaEngine {
                         bannerText = "RIFT SINGULARITY!"
                         bannerTimer = 1.2f
                     }
-                    if (hasMagmaReaver && p.bladestormTimer <= 0f && Random.nextFloat() < LegendaryId.MAGMA_REAVER.procChance) {
+                    if (hasMagmaReaver && p.bladestormTimer <= 0f && p.bladestormCd <= 0f && Random.nextFloat() < LegendaryId.MAGMA_REAVER.procChance) {
                         triggeredBladestorm = true
-                        p = p.copy(bladestormTimer = LootBalanceConfig.BLADESTORM_DURATION_SEC, bladestormTickCd = 0f)
+                        p = p.copy(bladestormTimer = LootBalanceConfig.BLADESTORM_DURATION_SEC, bladestormTickCd = 0f, bladestormCd = LootBalanceConfig.BLADESTORM_COOLDOWN)
                         bannerText = "BLADESTORM! (2s ALL CRIT)"
                         bannerTimer = 2.0f
                     }
@@ -802,7 +946,7 @@ object ArenaEngine {
             x = p.x,
             y = p.y,
             angleRad = aimAngle,
-            range = p.cleaveRange,
+            range = reach,
             life = 0.22f,
             maxLife = 0.22f,
             colorKey = when {
@@ -815,8 +959,8 @@ object ArenaEngine {
         // Haste directly accelerates attack speed!
         val effectiveCd = (p.cleaveMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.14f)
 
-        return state.copy(
-            player = p.copy(facingX = aimX, facingY = aimY, cleaveCd = effectiveCd),
+        val cast = state.copy(
+            player = p.copy(facingX = aimX, facingY = aimY, cleaveCd = if (isEcho) p.cleaveCd else effectiveCd),
             enemies = enemies,
             slashArcs = arcs,
             lightningArcs = lightnings,
@@ -832,15 +976,19 @@ object ArenaEngine {
             activeBannerTimer = bannerTimer,
             nextId = nextId
         )
+        return withEcho(cast, SkillGemId.CLEAVE, mods, isEcho)
     }
 
-    fun triggerBolt(state: ArenaState): ArenaState {
-        if (state.phase != ArenaPhase.PLAYING || state.player.boltCd > 0f) return state
+    fun triggerBolt(state: ArenaState, isEcho: Boolean = false): ArenaState {
+        if (state.phase != ArenaPhase.PLAYING) return state
+        if (!isEcho && (state.player.boltCd > 0f || SkillGemId.BOLT !in state.gems.skills)) return state
+        val mods = state.gems.modsFor(SkillGemId.BOLT)
+        val power = mods.more * if (isEcho) GemRules.ECHO_POWER else 1f
         var nextId = state.nextId
         var p = state.player
         val target = state.enemies.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
         val baseAngle = if (target != null) atan2(target.y - p.y, target.x - p.x) else atan2(p.facingY, p.facingX)
-        val count = p.boltCount
+        val count = p.boltCount + mods.extraProjectiles
         val spreadStep = 0.22f
         val newBolts = (0 until count).map { idx ->
             val offset = (idx - (count - 1) / 2f) * spreadStep
@@ -852,7 +1000,8 @@ object ArenaEngine {
                 y = p.y + sin(ang) * 0.08f,
                 vx = cos(ang) * 1.72f,
                 vy = sin(ang) * 1.72f,
-                damage = p.spellPower * 1.20f, // Spells scale cleanly with Spellpower (Intelligence)
+                burnFraction = mods.burnFraction,
+                damage = p.spellPower * 1.20f * power, // Spells scale cleanly with Spellpower (Intelligence)
                 life = 1.25f,
                 radius = 0.055f
             )
@@ -865,9 +1014,9 @@ object ArenaEngine {
         var bannerText = state.activeBannerText
         var bannerTimer = state.activeBannerTimer
 
-        val castCount = p.boltCastCounter + 1
+        val castCount = if (isEcho) p.boltCastCounter else p.boltCastCounter + 1
         val hasFrostHeart = LegendaryId.FROSTBOUND_HEART in p.activeLegendaries
-        if (hasFrostHeart && castCount % 3 == 0) {
+        if (!isEcho && hasFrostHeart && castCount % 3 == 0) {
             arcs.add(ArenaSlashArc(nextId++, p.x, p.y, 0f, LootBalanceConfig.FROST_NOVA_RADIUS, 0.34f, 0.34f, isNova = true, colorKey = ParticleColor.FROST))
             repeat(16) {
                 val a = it * (2f * PI.toFloat() / 16f)
@@ -889,11 +1038,11 @@ object ArenaEngine {
         p = p.copy(
             facingX = cos(baseAngle),
             facingY = sin(baseAngle),
-            boltCd = effectiveCd,
+            boltCd = if (isEcho) p.boltCd else effectiveCd,
             boltCastCounter = castCount
         )
 
-        return state.copy(
+        val cast = state.copy(
             player = p,
             enemies = enemies,
             projectiles = state.projectiles + newBolts,
@@ -905,10 +1054,11 @@ object ArenaEngine {
             soundEvent = ArenaSoundEvent(
                 nextId++,
                 RarityTier.MAGIC,
-                if (hasFrostHeart && castCount % 3 == 0) CombatSfx.FROST_NOVA else CombatSfx.BOLT
+                if (!isEcho && hasFrostHeart && castCount % 3 == 0) CombatSfx.FROST_NOVA else CombatSfx.BOLT
             ),
             nextId = nextId
         )
+        return withEcho(cast, SkillGemId.BOLT, mods, isEcho)
     }
 
     fun triggerDash(state: ArenaState, moveX: Float, moveY: Float): ArenaState {

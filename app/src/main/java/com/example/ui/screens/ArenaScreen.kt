@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Checkroom
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DirectionsRun
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -83,11 +84,13 @@ import com.example.data.models.ArenaBoon
 import com.example.data.models.ArenaEnemyType
 import com.example.data.models.ArenaPhase
 import com.example.data.models.ArenaState
+import com.example.data.models.GemRules
 import com.example.data.models.KnowledgeCategory
 import com.example.data.models.KnowledgePhase
 import com.example.data.models.KnowledgeSource
 import com.example.data.models.ParticleColor
 import com.example.data.models.RarityTier
+import com.example.data.models.SkillGemId
 import com.example.data.models.VaultDraft
 import com.example.data.repository.GrindSimulatorEngine
 import com.example.data.repository.InventoryRepository
@@ -123,6 +126,7 @@ fun ArenaScreen(
     }
     var inventoryOpen by remember { mutableStateOf(false) }
     var adminOpen by remember { mutableStateOf(false) }
+    var gemsOpen by remember { mutableStateOf(false) }
     var joyX by remember { mutableFloatStateOf(0f) }
     var joyY by remember { mutableFloatStateOf(0f) }
     var joyActive by remember { mutableStateOf(false) }
@@ -180,12 +184,12 @@ fun ArenaScreen(
     }
 
     // Auto-save inventory, equipped gear, masteries, shards, and best score
-    LaunchedEffect(state.backpack, state.equipped, state.shards, state.lootItemLevel, state.mightLevel, state.arcanaLevel, state.fortuneLevel, state.bestScore, state.player.level) {
+    LaunchedEffect(state.backpack, state.equipped, state.shards, state.lootItemLevel, state.mightLevel, state.arcanaLevel, state.fortuneLevel, state.bestScore, state.player.level, state.gems) {
         inventoryRepo.save(state.toLoadout())
     }
 
     // 60fps simulation loop (pauses cleanly while Bag/Admin sheets are open)
-    val paused = inventoryOpen || adminOpen
+    val paused = inventoryOpen || adminOpen || gemsOpen
     LaunchedEffect(state.phase, paused) {
         if (state.phase != ArenaPhase.PLAYING || paused) return@LaunchedEffect
         var prevNanos = 0L
@@ -329,6 +333,18 @@ fun ArenaScreen(
                 )
             }
 
+            // Flame Wave rolls over the floor, under the characters
+            state.flameWaves.forEach { wave ->
+                val dx = cos(wave.angleRad)
+                val dy = sin(wave.angleRad)
+                drawFlameWave(
+                    center = iso(wave.x, wave.y),
+                    screenAngleDeg = Math.toDegrees(atan2((dx + dy).toDouble(), (dx - dy).toDouble())).toFloat(),
+                    radiusPx = wave.range * tileScaleX * 1.3f,
+                    progress = 1f - (wave.life / wave.maxLife).coerceIn(0f, 1f)
+                )
+            }
+
             // Slash arcs & nova rings (color-coded by element / Legendary)
             state.slashArcs.forEach { arc ->
                 val alpha = (arc.life / arc.maxLife).coerceIn(0f, 1f)
@@ -424,6 +440,9 @@ fun ArenaScreen(
                         gold = gold,
                         danger = danger
                     )
+                    if (e.burnTimer > 0f) {
+                        drawBurning(iso(e.x, e.y), e.type.radius * tileScaleX * 1.1f, state.elapsedSeconds + e.id * 0.37f)
+                    }
                 })
             }
 
@@ -698,17 +717,20 @@ fun ArenaScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom
         ) {
-            Surface(
-                color = surfaceColor.copy(alpha = 0.68f),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, outlineColor.copy(alpha = 0.45f))
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f, fill = false)
             ) {
-                Text(
-                    text = "Drag anywhere\nto move",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = forge.mutedText,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                if (state.wave == 1 && state.elapsedSeconds < 12f) {
+                    Text(
+                        text = "Drag anywhere to move",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = forge.mutedText
+                    )
+                }
+                GemMenuButton(
+                    hasNew = GemRules.hasSomethingToPlace(state.gems, state.player.level),
+                    onClick = { gemsOpen = true }
                 )
             }
 
@@ -729,32 +751,37 @@ fun ArenaScreen(
                         state = ArenaEngine.triggerDash(state, (joyX + joyY), (joyY - joyX))
                     }
                 )
-                SkillPadButton(
-                    label = "Bolt",
-                    icon = Icons.Rounded.Bolt,
-                    accent = cyan,
-                    cooldownRemaining = state.player.boltCd,
-                    cooldownMax = state.player.boltMaxCd / state.player.attackSpeedMult.coerceAtLeast(1f),
-                    sizeDp = 64,
-                    tag = "arena_skill_bolt",
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        state = ArenaEngine.triggerBolt(state)
+                // The first skill sits closest to the thumb
+                state.gems.skills.reversed().forEach { skill ->
+                    val p = state.player
+                    val first = skill == state.gems.skills.first()
+                    val (left, max) = when (skill) {
+                        SkillGemId.CLEAVE -> p.cleaveCd to p.cleaveMaxCd
+                        SkillGemId.BOLT -> p.boltCd to p.boltMaxCd
+                        SkillGemId.FLAME_WAVE -> p.flameCd to p.flameMaxCd
                     }
-                )
-                SkillPadButton(
-                    label = "Cleave",
-                    icon = Icons.Rounded.Whatshot,
-                    accent = amber,
-                    cooldownRemaining = state.player.cleaveCd,
-                    cooldownMax = state.player.cleaveMaxCd / state.player.attackSpeedMult.coerceAtLeast(1f),
-                    sizeDp = 74,
-                    tag = "arena_skill_cleave",
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        state = ArenaEngine.triggerCleave(state)
-                    }
-                )
+                    SkillPadButton(
+                        label = skill.shortLabel(),
+                        icon = when (skill) {
+                            SkillGemId.CLEAVE -> Icons.Rounded.Whatshot
+                            SkillGemId.BOLT -> Icons.Rounded.Bolt
+                            SkillGemId.FLAME_WAVE -> Icons.Rounded.LocalFireDepartment
+                        },
+                        accent = when (skill) {
+                            SkillGemId.CLEAVE -> amber
+                            SkillGemId.BOLT -> cyan
+                            SkillGemId.FLAME_WAVE -> danger
+                        },
+                        cooldownRemaining = left,
+                        cooldownMax = max / p.attackSpeedMult.coerceAtLeast(1f),
+                        sizeDp = if (first) 74 else 62,
+                        tag = "arena_skill_${skill.name.lowercase()}",
+                        onClick = {
+                            haptics.performHapticFeedback(if (first) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove)
+                            state = ArenaEngine.castSkill(state, skill)
+                        }
+                    )
+                }
             }
         }
 
@@ -773,6 +800,14 @@ fun ArenaScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     ForgeTagPill("LEVEL ${state.player.level} UNLOCKED", gold)
+                    val newGems = GemRules.unlockedAt(state.player.level)
+                    if (newGems.isNotEmpty()) {
+                        Text(
+                            text = "New gem: ${newGems.joinToString(" and ")}",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = cyan
+                        )
+                    }
                     Text("Choose a Forge Boon", style = MaterialTheme.typography.headlineSmall)
                     state.boonChoices.forEach { boon ->
                         ForgeCard(
@@ -955,6 +990,17 @@ fun ArenaScreen(
                         )
                     )
                 }
+            )
+        }
+
+        // Skill & support gems
+        if (gemsOpen) {
+            ArenaGemSheet(
+                gems = state.gems,
+                level = state.player.level,
+                onDismiss = { gemsOpen = false },
+                onToggleSkill = { skill -> state = ArenaEngine.toggleSkillGem(state, skill) },
+                onToggleSupport = { skill, support -> state = ArenaEngine.toggleSupportGem(state, skill, support) }
             )
         }
 
