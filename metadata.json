@@ -1,0 +1,6 @@
+{
+  "name": "Emberforge",
+  "description": "2.5D ARPG design codex, progression & grind simulators, AI system analyst, and dynamic knowledge base for documenting prompts and iterations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

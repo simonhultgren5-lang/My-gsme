@@ -1,0 +1,135 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidPhase(phase) {
+      return phase in ['CONCEPT', 'EARLY', 'MID', 'ENDGAME', 'POST_LAUNCH'];
+    }
+
+    function isValidCategory(category) {
+      return category in ['COMBAT', 'SKILLS', 'LOOT', 'GRIND', 'FEEDBACK', 'PROMPT_LOG', 'FRAMEWORK'];
+    }
+
+    function isValidStatus(status) {
+      return status in ['DRAFT', 'TESTING', 'VALIDATED', 'ARCHIVED'];
+    }
+
+    function isValidSourceType(sourceType) {
+      return sourceType in ['MANUAL', 'AI_GENERATED'];
+    }
+
+    function isValidKnowledgeEntry(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.phase is string && isValidPhase(data.phase) &&
+             data.category is string && isValidCategory(data.category) &&
+             data.status is string && isValidStatus(data.status) &&
+             data.iterationVersion is int && data.iterationVersion >= 1 && data.iterationVersion <= 9999 &&
+             data.promptText is string && data.promptText.size() <= 4000 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 12000 &&
+             data.inspirationTags is list && data.inspirationTags.size() <= 8 &&
+             (data.inspirationTags.size() == 0 || (data.inspirationTags[0] is string && data.inspirationTags[0].size() <= 32)) &&
+             data.sourceType is string && isValidSourceType(data.sourceType) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/entries/{entryId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(entryId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'phase', 'category', 'status',
+                         'iterationVersion', 'promptText', 'content',
+                         'inspirationTags', 'sourceType', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'phase', 'category', 'status',
+                         'iterationVersion', 'promptText', 'content',
+                         'inspirationTags', 'sourceType', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidKnowledgeEntry(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       isValidKnowledgeEntry(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'phase', 'category', 'status',
+                         'iterationVersion', 'promptText', 'content',
+                         'inspirationTags', 'sourceType', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(entryId);
+
+      function isValidKnowledgeRevision(data, userId, entryId) {
+        return data.userId is string && data.userId == userId &&
+               data.entryId is string && data.entryId == entryId &&
+               data.versionNumber is int && data.versionNumber >= 1 && data.versionNumber <= 9999 &&
+               data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+               data.phase is string && isValidPhase(data.phase) &&
+               data.category is string && isValidCategory(data.category) &&
+               data.status is string && isValidStatus(data.status) &&
+               data.changeNote is string && data.changeNote.size() <= 500 &&
+               data.promptText is string && data.promptText.size() <= 4000 &&
+               data.content is string && data.content.size() >= 1 && data.content.size() <= 12000 &&
+               data.inspirationTags is list && data.inspirationTags.size() <= 8 &&
+               (data.inspirationTags.size() == 0 || (data.inspirationTags[0] is string && data.inspirationTags[0].size() <= 32)) &&
+               data.createdAt is timestamp && data.createdAt <= request.time;
+      }
+
+      match /revisions/{revisionId} {
+        allow list: if isOwner(userId) && isValidId(entryId);
+        allow get: if isOwner(userId) && isValidId(entryId) && isValidId(revisionId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidId(revisionId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'entryId', 'versionNumber', 'title',
+                           'phase', 'category', 'status', 'changeNote',
+                           'promptText', 'content', 'inspirationTags', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'entryId', 'versionNumber', 'title',
+                           'phase', 'category', 'status', 'changeNote',
+                           'promptText', 'content', 'inspirationTags', 'createdAt'
+                         ]) &&
+                         isValidKnowledgeRevision(incoming(), userId, entryId);
+
+        // Historical revision snapshots are immutable
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(entryId) && isValidId(revisionId);
+      }
+    }
+  }
+}

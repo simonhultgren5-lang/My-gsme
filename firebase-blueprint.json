@@ -1,0 +1,117 @@
+{
+  "entities": {
+    "KnowledgeEntry": {
+      "title": "KnowledgeEntry",
+      "description": "A versioned ARPG design note, prompt log, AI critique, or progression milestone stored in the user's dynamic knowledge base.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short entry headline (1-140 chars)."
+        },
+        "phase": {
+          "type": "string",
+          "enum": ["CONCEPT", "EARLY", "MID", "ENDGAME", "POST_LAUNCH"],
+          "description": "ARPG progression stage associated with this entry."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["COMBAT", "SKILLS", "LOOT", "GRIND", "FEEDBACK", "PROMPT_LOG", "FRAMEWORK"],
+          "description": "Design system category."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["DRAFT", "TESTING", "VALIDATED", "ARCHIVED"],
+          "description": "Lifecycle validation status."
+        },
+        "iterationVersion": {
+          "type": "integer",
+          "description": "Monotonic version number starting at 1."
+        },
+        "promptText": {
+          "type": "string",
+          "description": "Original prompt or design question (0-4000 chars)."
+        },
+        "content": {
+          "type": "string",
+          "description": "Research insight, spec body, or AI analysis (1-12000 chars)."
+        },
+        "inspirationTags": {
+          "type": "array",
+          "description": "Up to 8 short reference tags such as PoE, Diablo, Torchlight, Original."
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["MANUAL", "AI_GENERATED"],
+          "description": "Whether the entry was authored manually or logged from the AI Analyst."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned creation timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned last modification timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "phase",
+        "category",
+        "status",
+        "iterationVersion",
+        "promptText",
+        "content",
+        "inspirationTags",
+        "sourceType",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KnowledgeRevision": {
+      "title": "KnowledgeRevision",
+      "description": "An immutable version snapshot captured whenever a KnowledgeEntry is created or iterated.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "entryId": { "type": "string", "description": "Parent KnowledgeEntry document ID." },
+        "versionNumber": { "type": "integer", "description": "Version number for this snapshot." },
+        "title": { "type": "string", "description": "Snapshot title (1-140 chars)." },
+        "phase": { "type": "string", "enum": ["CONCEPT", "EARLY", "MID", "ENDGAME", "POST_LAUNCH"] },
+        "category": { "type": "string", "enum": ["COMBAT", "SKILLS", "LOOT", "GRIND", "FEEDBACK", "PROMPT_LOG", "FRAMEWORK"] },
+        "status": { "type": "string", "enum": ["DRAFT", "TESTING", "VALIDATED", "ARCHIVED"] },
+        "changeNote": { "type": "string", "description": "Concise summary of what changed in this iteration (0-500 chars)." },
+        "promptText": { "type": "string", "description": "Prompt text at this version (0-4000 chars)." },
+        "content": { "type": "string", "description": "Content body at this version (1-12000 chars)." },
+        "inspirationTags": { "type": "array", "description": "Up to 8 short reference tags." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server-assigned snapshot timestamp." }
+      },
+      "required": [
+        "userId", "entryId", "versionNumber", "title", "phase",
+        "category", "status", "changeNote", "promptText", "content",
+        "inspirationTags", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/entries/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/KnowledgeEntry"
+      },
+      "description": "Per-user dynamic ARPG knowledge base entries scoped strictly to the authenticated owner."
+    },
+    "/users/{userId}/entries/{entryId}/revisions/{revisionId}": {
+      "schema": {
+        "$ref": "#/entities/KnowledgeRevision"
+      },
+      "description": "Immutable per-entry version history snapshots scoped strictly to the authenticated owner."
+    }
+  }
+}
