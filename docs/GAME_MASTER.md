@@ -33,34 +33,48 @@ Code review only; nothing was built or run.
 - Full bag on pickup already gives shards; no separate victory leftover handling seen.
 - New build.yml written but not uploaded or run. Next: add it as .github/workflows/build.yml, get a green build, then redo the missing changes.
 
-## Current status, 22 Dec 2026 23:15
-Newest first. This replaces older status notes further down.
-- Work is on the branch claude/first-build; main is untouched. Claude can now push to GitHub.
-- First green Android build: commit faa024b (app plus unit tests). It has not been played on a phone yet.
-- The app starts without Firebase. Sign-in, Vault and the AI analyst need google-services.json.
-- Gems built: 2 skill slots, 3 at level 5, 4 at level 12. Supports per skill: 1 at level 2, 2 at level 6, 3 at level 12. One copy of each support.
-  - Skills: Cleave, Arcane Bolt, Flame Wave (level 3). Supports: Kindle (2), Split (3), Echo (4), Widen (5).
-- Trigger limits: chain lightning and crit healing at most every 0.25 s, Bladestorm at most every 6 s.
-- Attack areas are drawn at their real size. The boss ring was 19% too small before.
-- Eight gem icons, Flame Wave and burning effects, taller loot beams.
+## Current status, 23 Dec 2026 00:05
+This replaces older status notes further down.
 
-## Browser version (what the owner plays), 22 Dec 2026
-- The owner can only play in the browser. APK installation is stopped on his phone. **Every feature must reach the browser version first.**
+**What the owner says (this comes first)**
+- He can only play in the browser. APK installation is stopped on his phone.
+- It does not feel like a Diablo game to look at.
+- Everything is plain and basic, AI-prompted systems with useless and boring things. It must become a good ARPG with systems that work: visuals, code, combat, graphics and more.
+- Full freedom to remove what does not help. All agents must learn before they build.
+- Everything done is written in this file.
+
+**Rule until the new plan is ready:** no new systems on top. Find out what to keep, rebuild or delete first.
+
+**What he can open now** (Emberforge in the browser, version "Act 1")
+- Village of Ashford with quests, merchant and smith, four zones, the Forge Warden, gems, bag, saves. Each zone is still one room with waves.
+
+**Built but not in his version yet** (branch claude/first-build)
+- Maps instead of waves: a start room, about eight fight rooms that lead up the screen, side rooms with chests, a last room. Minimap and direction arrow. Packs sleep until you come near. Dying puts you back in the last cleared room.
+- Imps and brutes take turns to attack. Aim prefers the direction you move. A press during a cooldown is remembered.
+- New supports: Force (level 7), Swift (8), Chill (9).
+- New look: camera further out, torch light in the dark, worn stone, bones, blood that stays, props for each zone, life globe, quieter numbers.
+- Not finished: the Forge Warden hits too hard. A bot died 16 times against him. New numbers are written (life x4, damage x1.25) but not tested or committed. Before that change the bot cleared the other zones in 38-48 seconds without dying, so they are still short and easy.
+
+**Checks**
+- 41 rule tests passed before the last boss change. 1,000 random maps: every room can be reached.
+- The Android app builds and starts on emulators with Android 11 and 15. It has the rules but no village, and still opens on old design-tool screens (Codex, Systems, Grind Lab, Analyst, Vault).
+- No person has played the newer version. The combat test agent was stopped before it reported.
+
+**Running now**
+- Research "Making Emberforge a great ARPG": visuals and art pipeline, combat and enemy AI, engine and code, and an honest review of the game with three ideas for its own identity. The result is a plan for what to keep, rebuild and delete.
+
+**Waiting for the owner**
+- Finish the boss and put the newer version in the browser while the research runs?
+
+## Browser version
 - web/ holds it. web/build.sh compiles the same Kotlin rules as the Android app to JavaScript and packs one HTML file. Saves are kept in the browser.
-- Has: Act 1, gems, bag, item comparison, smith, merchant, boons, saving, sound. Missing compared with Android: masteries, crafting new items, dungeon choice, admin tools.
-- Played through by a bot in Chromium at phone size, not by a person yet.
-- The Android app starts without crashing on emulators with Android 11 and 15.
+- web/art.js: characters. web/props.js: things in the zones. docs/KNOWLEDGE.md: what we have learned, with sources. docs/ACT1_DESIGN.md: act plan (its wave tables now fill the map rooms).
 
-## Act 1, 22 Dec 2026 (playable in the browser)
-- Village of Ashford with quests, merchant (buys through Scrap, sells 4 items for shards) and smith (temper, reforge, upgrade). Four zones: Ashford Fields, Old Mine, Burned Village, Forge Depths with the Forge Warden. Plan and tables in docs/ACT1_DESIGN.md.
-- Experience and act progress are saved. Imps and brutes show a red ring 0.35 s and 0.6 s before they hit. A dungeon's extra enemy health now reaches every enemy.
-- Upgrading above Magic is blocked for items of level 10 and below.
-- A bot that dodges clears each zone in 53-82 seconds without dying. People will be slower, but zones are shorter than the 4-6 minute target.
-- The Android app has the rules but not the village screens yet.
-- New enemy art and skill buttons are in the Android app only.
+## SpriteCook
+19 of 28 free credits left. Images made there cannot be downloaded to this workspace, so art is drawn in code for now.
 
 ## Agents
-Roles are in .claude/agents. Each works on its own branch and nothing goes to main without the owner.
+Roles are in .claude/agents. Each works on its own branch and nothing goes to main without the owner. Every agent reads docs/KNOWLEDGE.md and this file first.
 - game-coder: rules and screens. graphics-artist: icons, effects, UI look (docs/ART_TASKS.md).
 - act-designer: zones, quests, pacing. combat-tester: simulated runs, balance, saves.
 
@@ -172,6 +186,8 @@ Open in Android Studio, add `.env` with GEMINI_API_KEY (never share it), remove 
 ## Change log
 - 22 Dec 2026: merged all notes; recorded the code changes and design decisions above.
 - 22 Dec 2026: added agent handoff section.
+
+- 22-23 Dec 2026: first green build, gems, Act 1, browser version, maps, knowledge file, new look, four agent roles, report on builds and endgame. Research on the whole game started.
 
 ## Handoff for a new agent
 The owner works from a phone and wants this file updated after every piece of work. First check whether the changes below are in the repo, then get a green build (`assembleDebug`, then `testDebugUnitTest`) before adding features. Older files LootCore.kt and Legendary_Items.md are obsolete.
