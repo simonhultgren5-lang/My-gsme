@@ -3,8 +3,12 @@ package com.example.ui.screens
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -28,17 +32,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Checkroom
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DirectionsRun
-import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -66,19 +66,23 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.ForgeSoundSynth
 import com.example.data.models.ArenaBoon
 import com.example.data.models.ArenaEnemyType
@@ -746,7 +750,7 @@ fun ArenaScreen(
             ) {
                 SkillPadButton(
                     label = "Dash",
-                    icon = Icons.Rounded.DirectionsRun,
+                    iconRes = R.drawable.gem_dash,
                     accent = violet,
                     cooldownRemaining = state.player.dashCd,
                     cooldownMax = state.player.dashMaxCd / state.player.attackSpeedMult.coerceAtLeast(1f),
@@ -768,11 +772,7 @@ fun ArenaScreen(
                     }
                     SkillPadButton(
                         label = skill.shortLabel(),
-                        icon = when (skill) {
-                            SkillGemId.CLEAVE -> Icons.Rounded.Whatshot
-                            SkillGemId.BOLT -> Icons.Rounded.Bolt
-                            SkillGemId.FLAME_WAVE -> Icons.Rounded.LocalFireDepartment
-                        },
+                        iconRes = skill.iconRes(),
                         accent = when (skill) {
                             SkillGemId.CLEAVE -> amber
                             SkillGemId.BOLT -> cyan
@@ -1038,7 +1038,7 @@ fun ArenaScreen(
 @Composable
 private fun SkillPadButton(
     label: String,
-    icon: ImageVector,
+    @DrawableRes iconRes: Int,
     accent: Color,
     cooldownRemaining: Float,
     cooldownMax: Float,
@@ -1047,43 +1047,62 @@ private fun SkillPadButton(
     onClick: () -> Unit
 ) {
     val ready = cooldownRemaining <= 0.01f
-    val progress = if (cooldownMax > 0f) (cooldownRemaining / cooldownMax).coerceIn(0f, 1f) else 0f
+    val fractionLeft = if (!ready && cooldownMax > 0f) (cooldownRemaining / cooldownMax).coerceIn(0f, 1f) else 0f
+
+    // A short flash when the cooldown ends, softer for skills that come back several times a second
+    val flash = remember { Animatable(0f) }
+    var wasCooling by remember { mutableStateOf(false) }
+    val flashPeak = if (cooldownMax < 1f) 0.4f else 1f
+    LaunchedEffect(ready) {
+        if (!ready) {
+            wasCooling = true
+            flash.snapTo(0f)
+        } else if (wasCooling) {
+            wasCooling = false
+            flash.snapTo(flashPeak)
+            flash.animateTo(0f, tween(durationMillis = 300))
+        }
+    }
+    val textShadow = Shadow(color = Color.Black, offset = Offset(0f, 2f), blurRadius = 8f)
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(sizeDp.dp)
             .clip(CircleShape)
-            .background(if (ready) accent.copy(alpha = 0.24f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.72f))
+            .background(Color(0xFF0B0C12))
             .clickable(enabled = ready, onClick = onClick)
             .testTag(tag)
     ) {
+        Image(
+            painter = painterResource(iconRes),
+            contentDescription = label,
+            alpha = if (ready) 1f else 0.7f,
+            modifier = Modifier.fillMaxSize()
+        )
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawCircle(
-                color = if (ready) accent else accent.copy(alpha = 0.35f),
-                style = Stroke(width = 3.dp.toPx())
-            )
-            if (!ready) {
-                drawArc(
-                    color = accent,
-                    startAngle = -90f,
-                    sweepAngle = 360f * (1f - progress),
-                    useCenter = false,
-                    style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
-                )
-            }
+            drawSkillCooldown(accent = accent, fractionLeft = fractionLeft, flash = flash.value)
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = if (ready) Color.White else accent.copy(alpha = 0.5f),
-                modifier = Modifier.size((sizeDp * 0.36f).dp)
-            )
+        if (ready) {
             Text(
-                text = if (ready) label else String.format("%.1f", cooldownRemaining),
-                style = MaterialTheme.typography.labelSmall,
-                color = if (ready) Color.White else accent.copy(alpha = 0.75f)
+                text = label,
+                style = MaterialTheme.typography.labelSmall.copy(shadow = textShadow),
+                color = Color.White,
+                maxLines = 1,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = (sizeDp * 0.12f).dp)
+            )
+        } else {
+            Text(
+                text = String.format("%.1f", cooldownRemaining.coerceAtLeast(0.1f)),
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontSize = (sizeDp * 0.28f).sp,
+                    fontWeight = FontWeight.Bold,
+                    shadow = textShadow
+                ),
+                color = Color.White,
+                maxLines = 1
             )
         }
     }
