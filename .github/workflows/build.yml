@@ -3,6 +3,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -34,3 +37,12 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
       - name: Unit tests
         run: gradle testDebugUnitTest --stacktrace
+      # One file, one commit: the phone can download it directly, without login or zip.
+      - name: Publish the APK for the phone
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/first-build'
+        run: |
+          mkdir /tmp/apk && cp app/build/outputs/apk/debug/app-debug.apk /tmp/apk/Emberforge.apk
+          cd /tmp/apk && echo "Built from ${GITHUB_SHA}" > version.txt
+          git init -q -b apk
+          git add . && git -c user.name=github-actions -c user.email=github-actions@github.com commit -qm "Emberforge ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" apk
