@@ -15,6 +15,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
+      # Same signing key every time, so a new APK installs over the old one and keeps the save.
+      - uses: actions/cache@v4
+        with:
+          path: debug.keystore
+          key: emberforge-debug-keystore-v1
       - name: Prepare local files
         run: |
           [ -f .env ] || cp .env.example .env

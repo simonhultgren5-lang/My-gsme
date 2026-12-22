@@ -63,6 +63,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.core.configureAppCheck
+import com.example.core.firebaseAuthOrNull
 import com.example.core.signOut
 import com.example.data.models.KnowledgeCategory
 import com.example.data.models.KnowledgePhase
@@ -81,9 +82,7 @@ import com.example.ui.theme.ForgeObsidian
 import com.example.ui.viewmodels.AiAnalystViewModel
 import com.example.ui.viewmodels.GrindLabViewModel
 import com.example.ui.viewmodels.KnowledgeVaultViewModel
-import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
 import kotlinx.coroutines.launch
 
 enum class ForgeTab(
@@ -125,13 +124,14 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun EmberforgeAppRoot() {
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-    DisposableEffect(Unit) {
-        val listener = FirebaseAuth.AuthStateListener { auth ->
-            currentUser = auth.currentUser
+    val auth = remember { firebaseAuthOrNull() }
+    var currentUser by remember { mutableStateOf(auth?.currentUser) }
+    DisposableEffect(auth) {
+        val listener = FirebaseAuth.AuthStateListener { changed ->
+            currentUser = changed.currentUser
         }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
+        auth?.addAuthStateListener(listener)
+        onDispose { auth?.removeAuthStateListener(listener) }
     }
 
     val context = LocalContext.current
@@ -312,7 +312,7 @@ private fun EmberforgeAppRoot() {
                             if (user == null || vaultVm == null) {
                                 AuthScreen(
                                     hasPendingDraft = pendingDraft != null,
-                                    onAuthSuccess = { currentUser = Firebase.auth.currentUser }
+                                    onAuthSuccess = { currentUser = auth?.currentUser }
                                 )
                             } else {
                                 VaultScreen(
