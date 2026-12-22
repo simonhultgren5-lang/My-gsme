@@ -91,7 +91,7 @@ class InventoryRepository(context: Context? = null) {
 
         fun encodeLoadout(loadout: HeroLoadout): String {
             val root = JSONObject()
-            root.put("heroLevel", loadout.heroLevel)
+            root.put("characterLevel", loadout.heroLevel)
             root.put("shards", loadout.shards)
             root.put("mightLevel", loadout.mightLevel)
             root.put("arcanaLevel", loadout.arcanaLevel)
@@ -114,7 +114,7 @@ class InventoryRepository(context: Context? = null) {
 
         fun decodeLoadout(raw: String): HeroLoadout {
             val root = JSONObject(raw)
-            val heroLevel = root.optInt("heroLevel", 1).coerceIn(1, 100)
+            val heroLevel = root.optInt("characterLevel", 1).coerceIn(1, 100)
             val shards = root.optInt("shards", 0).coerceAtLeast(0)
 
             val bagList = mutableListOf<LootItem>()

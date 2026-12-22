@@ -119,7 +119,7 @@ fun ArenaScreen(
     val inventoryRepo = remember(context) { InventoryRepository(context.applicationContext) }
     var state by remember {
         val savedLoadout = inventoryRepo.load()
-        mutableStateOf(ArenaState.initial(playerLevel, magicFindPercent, savedLoadout))
+        mutableStateOf(ArenaState.initial(savedLoadout.heroLevel, magicFindPercent, savedLoadout))
     }
     var inventoryOpen by remember { mutableStateOf(false) }
     var adminOpen by remember { mutableStateOf(false) }
@@ -180,7 +180,7 @@ fun ArenaScreen(
     }
 
     // Auto-save inventory, equipped gear, masteries, shards, and best score
-    LaunchedEffect(state.backpack, state.equipped, state.shards, state.lootItemLevel, state.mightLevel, state.arcanaLevel, state.fortuneLevel, state.bestScore) {
+    LaunchedEffect(state.backpack, state.equipped, state.shards, state.lootItemLevel, state.mightLevel, state.arcanaLevel, state.fortuneLevel, state.bestScore, state.player.level) {
         inventoryRepo.save(state.toLoadout())
     }
 

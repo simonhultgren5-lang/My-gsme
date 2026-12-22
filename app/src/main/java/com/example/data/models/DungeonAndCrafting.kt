@@ -146,6 +146,7 @@ object ForgeCrafting {
     fun craftForSlot(slot: EquipmentSlot, playerLevel: Int): LootItem {
         val roll = Random.nextFloat()
         val rarity = when {
+            playerLevel <= 10 -> RarityTier.MAGIC
             roll < 0.16f -> RarityTier.UNIQUE
             roll < 0.56f -> RarityTier.RARE
             else -> RarityTier.MAGIC

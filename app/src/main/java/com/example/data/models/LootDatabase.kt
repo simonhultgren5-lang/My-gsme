@@ -269,4 +269,25 @@ object LootBalanceConfig {
             activeLegendaries = legendaries
         )
     }
+
+    private fun expectedHit(level: Int): Float {
+        val str = BASE_STR + (level - 1) * 2
+        val dex = BASE_DEX + (level - 1) * 2
+        val crit = (BASE_CRIT_CHANCE + dex * CRIT_PER_DEX).coerceIn(0.05f, MAX_CRIT_CHANCE)
+        val critMult = BASE_CRIT_MULT + dex * CRIT_MULT_PER_DEX
+        return (20.48f * weaponLevelScale(level) + str * ATK_PER_STR) * (1f + crit * (critMult - 1f))
+    }
+
+    /** Enemy health follows the hero's expected hit, with extra toughness early. */
+    fun enemyHpScale(level: Int): Float {
+        val l = level.coerceIn(1, 100)
+        val early = (1f - (l - 1) / 29f).coerceIn(0f, 1f)
+        return expectedHit(l) / expectedHit(1) * (1f + 1.8f * early)
+    }
+
+    fun enemyDamageScale(level: Int): Float = (166f + 16f * (level.coerceIn(1, 100) - 1)) / 166f
+
+    fun extraEnemiesPerWave(level: Int): Int = ((level - 1) / 2).coerceIn(0, 30)
+
+    fun spawnDelay(level: Int): Float = (0.72f - level * 0.012f).coerceAtLeast(0.15f)
 }

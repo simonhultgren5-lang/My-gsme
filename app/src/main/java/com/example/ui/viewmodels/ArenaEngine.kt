@@ -272,7 +272,7 @@ object ArenaEngine {
             val sx = (cos(angle) * 0.86f).coerceIn(-ARENA_BOUND, ARENA_BOUND)
             val sy = (sin(angle) * 0.86f).coerceIn(-ARENA_BOUND, ARENA_BOUND)
             val waveMult = 1f + (wave - 1) * 0.28f
-            val levelMult = 1f + (state.lootItemLevel - 1) * 0.015f
+            val levelMult = LootBalanceConfig.enemyHpScale(state.lootItemLevel)
             val maxHp = type.baseHp * waveMult * levelMult
             enemies.add(
                 ArenaEnemy(
@@ -282,12 +282,12 @@ object ArenaEngine {
                     y = sy,
                     hp = maxHp,
                     maxHp = maxHp,
-                    damage = type.baseDamage * (1f + (wave - 1) * 0.14f) * (1f + (state.lootItemLevel - 1) * 0.008f),
+                    damage = type.baseDamage * (1f + (wave - 1) * 0.14f) * LootBalanceConfig.enemyDamageScale(state.lootItemLevel),
                     speed = type.speed
                 )
             )
             spawnQueue--
-            spawnTimer = if (type == ArenaEnemyType.BOSS) 1.0f else 0.72f
+            spawnTimer = if (type == ArenaEnemyType.BOSS) 1.0f else LootBalanceConfig.spawnDelay(state.lootItemLevel)
         }
 
         // Update enemies
@@ -445,7 +445,7 @@ object ArenaEngine {
                     if (e.id in hitIds || e.id in deadEnemyIds) continue
                     if (hypot(np.x - e.x, np.y - e.y) <= e.type.radius + np.radius) {
                         hitIds.add(e.id)
-                        val isCrit = Random.nextFloat() < player.critChance
+                        val isCrit = player.bladestormTimer > 0f || Random.nextFloat() < player.critChance
                         val dmg = (np.damage * if (isCrit) player.critMultiplier else 1f).roundToInt().coerceAtLeast(1)
                         val chilled = if (hasFrostHeart) LootBalanceConfig.FROST_CHILL_DURATION else e.chillTimer
                         enemies[idx] = e.copy(
@@ -525,16 +525,16 @@ object ArenaEngine {
                 }
 
                 val dropCount = when {
-                    e.type == ArenaEnemyType.BOSS -> 3
-                    e.type == ArenaEnemyType.BRUTE && Random.nextFloat() < 0.55f -> 1
-                    Random.nextFloat() < 0.32f -> 1
+                    e.type == ArenaEnemyType.BOSS -> 2
+                    e.type == ArenaEnemyType.BRUTE && Random.nextFloat() < 0.10f -> 1
+                    Random.nextFloat() < 0.03f -> 1
                     else -> 0
                 }
                 repeat(dropCount) { idx ->
                     val effectiveMf = state.magicFindPercent + state.dungeon.magicFindBonus + (state.fortuneLevel * 10f)
                     val rolled = if (e.type == ArenaEnemyType.BOSS && idx == 0) {
                         // First boss drop favors this dungeon's signature Legendary table!
-                        if (Random.nextFloat() < 0.45f) {
+                        if (state.lootItemLevel > 10 && Random.nextFloat() < 0.08f) {
                             GrindSimulatorEngine.rollLegendary(
                                 state.dungeon.favoredLegendaries.random(),
                                 state.lootItemLevel
@@ -617,6 +617,7 @@ object ArenaEngine {
 
         // Check death / level up / wave progression
         var phase = state.phase
+        var lootItemLevel = state.lootItemLevel
         var boonChoices = state.boonChoices
         if (player.hp <= 0f) {
             phase = ArenaPhase.DEFEAT
@@ -650,6 +651,7 @@ object ArenaEngine {
                 hp = (player.hp + computed.maxHp * 0.3f).coerceAtMost(computed.maxHp)
             )
             boonChoices = ArenaBoon.entries.shuffled().take(3)
+            lootItemLevel = newLevel
             phase = ArenaPhase.LEVEL_UP
             soundEvent = ArenaSoundEvent(nextId++, RarityTier.UNIQUE, CombatSfx.LEVEL_UP)
         } else if (spawnQueue == 0 && survivingEnemies.isEmpty()) {
@@ -657,13 +659,14 @@ object ArenaEngine {
                 remainingLoot.forEach {
                     collectedLoot.add(it.item)
                     if (backpack.size < LootBalanceConfig.INVENTORY_CAPACITY) backpack.add(0, it.item)
+                    else shards += (it.item.rarity.ordinal + 1) * 6
                 }
                 remainingLoot.clear()
                 phase = ArenaPhase.VICTORY
                 soundEvent = ArenaSoundEvent(nextId++, RarityTier.MYTHIC, CombatSfx.VICTORY)
             } else {
                 wave++
-                spawnQueue = if (wave == state.maxWaves) 6 else 8
+                spawnQueue = (if (wave == state.maxWaves) 6 else 8) + LootBalanceConfig.extraEnemiesPerWave(state.lootItemLevel)
                 spawnTimer = 0.8f
                 waveBanner = 2.0f
                 player = player.copy(hp = (player.hp + player.maxHp * 0.25f).coerceAtMost(player.maxHp))
@@ -682,6 +685,7 @@ object ArenaEngine {
             floatingTexts = texts,
             particles = particles,
             boonChoices = boonChoices,
+            lootItemLevel = lootItemLevel,
             collectedLoot = collectedLoot,
             backpack = backpack,
             shards = shards,
@@ -1118,7 +1122,7 @@ object ArenaEngine {
     }
 
     fun spawnBossNow(state: ArenaState): ArenaState {
-        val levelMult = 1f + (state.lootItemLevel - 1) * 0.015f
+        val levelMult = LootBalanceConfig.enemyHpScale(state.lootItemLevel)
         val hp = ArenaEnemyType.BOSS.baseHp * levelMult
         val boss = ArenaEnemy(
             id = state.nextId,
@@ -1127,7 +1131,7 @@ object ArenaEngine {
             y = -0.58f,
             hp = hp,
             maxHp = hp,
-            damage = ArenaEnemyType.BOSS.baseDamage * (1f + (state.lootItemLevel - 1) * 0.008f),
+            damage = ArenaEnemyType.BOSS.baseDamage * LootBalanceConfig.enemyDamageScale(state.lootItemLevel),
             speed = ArenaEnemyType.BOSS.speed
         )
         return state.copy(

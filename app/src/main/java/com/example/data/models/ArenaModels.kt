@@ -1,5 +1,7 @@
 package com.example.data.models
 
+import kotlin.math.pow
+
 import com.example.data.repository.HeroLoadout
 import com.example.data.repository.InventoryRepository
 import kotlin.random.Random
@@ -248,7 +250,7 @@ data class ArenaState(
     fun toLoadout(): HeroLoadout = HeroLoadout(
         backpack = backpack,
         equipped = equipped,
-        heroLevel = lootItemLevel,
+        heroLevel = player.level,
         shards = shards,
         mightLevel = mightLevel,
         arcanaLevel = arcanaLevel,
@@ -269,7 +271,7 @@ data class ArenaState(
         ): ArenaState {
             val scaledLevel = playerLevel.coerceIn(1, 100)
             val baseId = Random.nextLong(1, 1000)
-            val levelMult = (1f + (scaledLevel - 1) * 0.015f) * dungeon.enemyHpMult
+            val levelMult = LootBalanceConfig.enemyHpScale(scaledLevel) * dungeon.enemyHpMult
             val impHp = ArenaEnemyType.IMP.baseHp * levelMult
             val starterEnemies = listOf(
                 ArenaEnemy(
@@ -279,7 +281,7 @@ data class ArenaState(
                     y = -0.45f,
                     hp = impHp,
                     maxHp = impHp,
-                    damage = ArenaEnemyType.IMP.baseDamage * (1f + (scaledLevel - 1) * 0.008f),
+                    damage = ArenaEnemyType.IMP.baseDamage * LootBalanceConfig.enemyDamageScale(scaledLevel),
                     speed = ArenaEnemyType.IMP.speed
                 ),
                 ArenaEnemy(
@@ -289,18 +291,19 @@ data class ArenaState(
                     y = -0.38f,
                     hp = impHp,
                     maxHp = impHp,
-                    damage = ArenaEnemyType.IMP.baseDamage * (1f + (scaledLevel - 1) * 0.008f),
+                    damage = ArenaEnemyType.IMP.baseDamage * LootBalanceConfig.enemyDamageScale(scaledLevel),
                     speed = ArenaEnemyType.IMP.speed
                 )
             )
             val computed = LootBalanceConfig.computeHeroStats(
-                heroLevel = 1,
+                heroLevel = loadout.heroLevel,
                 equipped = loadout.equipped,
                 bonusAtkMult = 1f + loadout.mightLevel * 0.04f
             )
             return ArenaState(
                 player = ArenaPlayer(
-                    level = 1,
+                    level = loadout.heroLevel,
+                    xpToNext = 75f * 1.32f.pow(loadout.heroLevel - 1),
                     weaponMinDamage = computed.weaponMinDamage,
                     weaponMaxDamage = computed.weaponMaxDamage,
                     attackPower = computed.attackPower,
@@ -323,7 +326,7 @@ data class ArenaState(
                 bestScore = loadout.bestScore,
                 dungeon = dungeon,
                 wave = 1,
-                spawnQueue = 4,
+                spawnQueue = 4 + LootBalanceConfig.extraEnemiesPerWave(scaledLevel),
                 spawnTimer = 0.9f,
                 lootItemLevel = scaledLevel,
                 magicFindPercent = magicFindPercent,

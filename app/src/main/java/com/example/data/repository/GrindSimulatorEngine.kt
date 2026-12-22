@@ -139,13 +139,17 @@ object GrindSimulatorEngine {
 
         val total = weightedLegendary + weightedEpic + weightedRare + weightedUncommon + weightedCommon
         val roll = Random.nextFloat() * total
-        val rarity = when {
+        val rolledRarity = when {
             roll < weightedLegendary -> RarityTier.MYTHIC
             roll < weightedLegendary + weightedEpic -> RarityTier.UNIQUE
             roll < weightedLegendary + weightedEpic + weightedRare -> RarityTier.RARE
             roll < weightedLegendary + weightedEpic + weightedRare + weightedUncommon -> RarityTier.MAGIC
             else -> RarityTier.COMMON
         }
+        // Nothing endgame early: levels 1-10 give only Common and Magic.
+        val rarity = if (clampedLevel <= 10 && rolledRarity.ordinal > RarityTier.MAGIC.ordinal) {
+            if (Random.nextFloat() < 0.25f) RarityTier.MAGIC else RarityTier.COMMON
+        } else rolledRarity
 
         if (rarity == RarityTier.MYTHIC) {
             return rollLegendary(LegendaryId.entries.random(), clampedLevel, smartLootEnabled)
