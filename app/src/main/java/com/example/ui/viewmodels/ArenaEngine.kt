@@ -113,12 +113,33 @@ object ArenaEngine {
         SkillGemId.FLAME_WAVE -> triggerFlameWave(state, isEcho)
     }
 
+    /** The nearest enemy, but one in the direction the hero moves counts as closer than one behind. */
+    private fun aimTarget(state: ArenaState): ArenaEnemy? {
+        val p = state.player
+        return state.enemies.filter { it.awake && it.hp > 0f }.minByOrNull {
+            val dx = it.x - p.x
+            val dy = it.y - p.y
+            val d = hypot(dx, dy).coerceAtLeast(0.001f)
+            val ahead = (dx * p.facingX + dy * p.facingY) / d
+            d * (1.5f - 0.5f * ahead)
+        }
+    }
+
+    /** How many imps and brutes may wind up a blow at the same time. */
+    private fun maxAttackers(level: Int): Int = when {
+        level < 5 -> 2
+        level < 10 -> 3
+        level < 20 -> 4
+        else -> 5
+    }
+
     private fun withEcho(state: ArenaState, skill: SkillGemId, mods: SkillMods, isEcho: Boolean): ArenaState =
         if (isEcho || !mods.echo) state
         else state.copy(pendingEchoes = state.pendingEchoes + PendingEcho(skill, GemRules.ECHO_DELAY))
 
     /** The strongest burn wins; a new hit renews the time. */
-    private fun ArenaEnemy.ignite(damage: Int, fraction: Float): ArenaEnemy {
+    private fun ArenaEnemy.ignite(damage: Int, fraction: Float, chill: Boolean = false): ArenaEnemy {
+        if (chill) return copy(chillTimer = maxOf(chillTimer, GemRules.CHILL_SECONDS)).ignite(damage, fraction)
         if (fraction <= 0f) return this
         val perSecond = damage * fraction / GemRules.BURN_SECONDS
         val burning = burnTimer > 0f
@@ -142,7 +163,7 @@ object ArenaEngine {
         val p = state.player
         var nextId = state.nextId
         val range = GemRules.FLAME_WAVE_RANGE * mods.areaMult
-        val target = state.enemies.filter { it.awake }.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
+        val target = aimTarget(state)
             ?.takeIf { hypot(it.x - p.x, it.y - p.y) < range * 1.5f }
         val angle = if (target != null) atan2(target.y - p.y, target.x - p.x) else atan2(p.facingY, p.facingX)
         val power = mods.more * if (isEcho) GemRules.ECHO_POWER else 1f
@@ -167,13 +188,13 @@ object ArenaEngine {
             texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, if (crit) "CRIT $dmg!" else "$dmg", crit))
             val d = dist.coerceAtLeast(0.01f)
             e.copy(hp = e.hp - dmg, hitFlash = 0.16f, knockVx = dx / d * 0.5f, knockVy = dy / d * 0.5f)
-                .ignite(dmg, mods.burnFraction)
+                .ignite(dmg, mods.burnFraction, mods.chill)
         }
         repeat(12) {
             val a = angle + (Random.nextFloat() - 0.5f) * 2f * GemRules.FLAME_WAVE_HALF_ANGLE
             particles.add(ArenaParticle(p.x, p.y, cos(a) * range * 2f, sin(a) * range * 2f, 0.4f, 0.4f, 4.5f, ParticleColor.EMBER))
         }
-        val cd = (p.flameMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(1f)
+        val cd = (p.flameMaxCd * mods.cooldownMult / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(1f)
         val cast = state.copy(
             player = p.copy(facingX = cos(angle), facingY = sin(angle), flameCd = if (isEcho) p.flameCd else cd),
             enemies = enemies,
@@ -441,6 +462,9 @@ object ArenaEngine {
 
         // Update enemies
         val wokenPacks = mutableSetOf<Int>()
+        var attackGap = (state.attackGap - dt).coerceAtLeast(0f)
+        var attackers = enemies.count { it.telegraphTimer > 0f && it.type != ArenaEnemyType.BOSS }
+        val attackerLimit = maxAttackers(state.lootItemLevel)
         for (i in enemies.indices) {
             var e = enemies[i].copy(
                 hitFlash = (enemies[i].hitFlash - dt).coerceAtLeast(0f),
@@ -573,8 +597,13 @@ object ArenaEngine {
                     }
 
                     else -> {
-                        state.walk(e.x, e.y, e.x + (nx * effSpeed + sepX + e.knockVx) * dt, e.y + (ny * effSpeed + sepY + e.knockVy) * dt, e.type.radius * 0.7f).let { (ex, ey) -> e = e.copy(x = ex, y = ey) }
-                        if (dist < e.type.radius + 0.09f && e.attackCd <= 0f) {
+                        // Just struck, or no turn free: keep a small distance and wait
+                        val waits = e.attackCd > 0.55f || attackers >= attackerLimit
+                        val pace = if (!waits) effSpeed else if (dist < 0.24f) -0.35f * effSpeed else 0.45f * effSpeed
+                        state.walk(e.x, e.y, e.x + (nx * pace + sepX + e.knockVx) * dt, e.y + (ny * pace + sepY + e.knockVy) * dt, e.type.radius * 0.7f).let { (ex, ey) -> e = e.copy(x = ex, y = ey) }
+                        if (dist < e.type.radius + 0.09f && e.attackCd <= 0f && attackers < attackerLimit && attackGap <= 0f) {
+                            attackers++
+                            attackGap = 0.18f
                             val windUp = if (e.type == ArenaEnemyType.BRUTE) 0.60f else 0.35f
                             e = e.copy(telegraphTimer = windUp, telegraphDuration = windUp, telegraphRadius = e.type.radius + 0.12f)
                         }
@@ -615,7 +644,7 @@ object ArenaEngine {
                             chillTimer = chilled,
                             knockVx = np.vx * 0.20f,
                             knockVy = np.vy * 0.20f
-                        ).ignite(dmg, np.burnFraction)
+                        ).ignite(dmg, np.burnFraction, np.chill)
                         texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.08f, if (isCrit) "$dmg!" else "$dmg", isCrit))
                         val sparkColor = if (hasFrostHeart) ParticleColor.FROST else ParticleColor.CYAN
                         repeat(4) {
@@ -894,6 +923,7 @@ object ArenaEngine {
             actRun = actRun,
             chests = chests,
             clearedRooms = clearedRooms,
+            attackGap = attackGap,
             actReward = actReward,
             collectedLoot = collectedLoot,
             backpack = backpack,
@@ -936,7 +966,7 @@ object ArenaEngine {
             LootBalanceConfig.BLOOD_LOW_HP_ATK_MULT
         } else 1f
 
-        val target = state.enemies.filter { it.awake }.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
+        val target = aimTarget(state)
         val aimX: Float
         val aimY: Float
         if (target != null && hypot(target.x - p.x, target.y - p.y) < reach * 1.45f) {
@@ -981,7 +1011,7 @@ object ArenaEngine {
                         hitFlash = 0.16f,
                         knockVx = kx * 0.65f,
                         knockVy = ky * 0.65f
-                    ).ignite(dmg, mods.burnFraction)
+                    ).ignite(dmg, mods.burnFraction, mods.chill)
                     texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, if (isCrit) "CRIT $dmg!" else "$dmg", isCrit))
                     repeat(5) {
                         val a = eAngle + (Random.nextFloat() - 0.5f) * 1.1f
@@ -1027,7 +1057,7 @@ object ArenaEngine {
         )
 
         // Haste directly accelerates attack speed!
-        val effectiveCd = (p.cleaveMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.14f)
+        val effectiveCd = (p.cleaveMaxCd * mods.cooldownMult / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.14f)
 
         val cast = state.copy(
             player = p.copy(facingX = aimX, facingY = aimY, cleaveCd = if (isEcho) p.cleaveCd else effectiveCd),
@@ -1056,7 +1086,7 @@ object ArenaEngine {
         val power = mods.more * if (isEcho) GemRules.ECHO_POWER else 1f
         var nextId = state.nextId
         var p = state.player
-        val target = state.enemies.filter { it.awake }.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
+        val target = aimTarget(state)
         val baseAngle = if (target != null) atan2(target.y - p.y, target.x - p.x) else atan2(p.facingY, p.facingX)
         val count = p.boltCount + mods.extraProjectiles
         val spreadStep = 0.22f
@@ -1071,6 +1101,7 @@ object ArenaEngine {
                 vx = cos(ang) * 1.72f,
                 vy = sin(ang) * 1.72f,
                 burnFraction = mods.burnFraction,
+                chill = mods.chill,
                 damage = p.spellPower * 1.20f * power, // Spells scale cleanly with Spellpower (Intelligence)
                 life = 1.25f,
                 radius = 0.055f
@@ -1104,7 +1135,7 @@ object ArenaEngine {
             bannerTimer = 1.4f
         }
 
-        val effectiveCd = (p.boltMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.35f)
+        val effectiveCd = (p.boltMaxCd * mods.cooldownMult / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.35f)
         p = p.copy(
             facingX = cos(baseAngle),
             facingY = sin(baseAngle),

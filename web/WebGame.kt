@@ -59,12 +59,26 @@ object Game {
     fun takeOff(slot: String) { EquipmentSlot.entries.firstOrNull { it.label == slot }?.let { s = ArenaEngine.unequipSlot(s, it) } }
     fun equipBest() { s = ArenaEngine.equipBestGear(s) }
 
+    /** The floor plan. It never changes during a visit, so the page asks for it once. */
+    fun level(): dynamic {
+        val m = s.map ?: return null
+        fun rect(r: MapRect) = obj("x0" to r.x0, "y0" to r.y0, "x1" to r.x1, "y1" to r.y1)
+        return obj(
+            "rooms" to m.rooms.js { r -> rect(r.rect).also { o: dynamic -> o.kind = r.kind.name } },
+            "halls" to m.halls.js { rect(it) },
+            "pillars" to m.pillars.js { obj("x" to it.x, "y" to it.y, "r" to it.r) }
+        )
+    }
+
     fun view(): dynamic {
         val p = s.player
         return obj(
             "phase" to s.phase.name, "t" to s.elapsedSeconds, "wave" to s.wave, "waves" to s.maxWaves, "shake" to s.shakeMagnitude,
             "banner" to (if (s.activeBannerTimer > 0f) s.activeBannerText else null), "waveBanner" to s.waveBannerTimer,
-            "zone" to s.actRun?.zone?.name, "goal" to s.actRun?.zone?.goalText, "bossWave" to (if (s.actRun != null) s.actRun?.wave?.enemies?.containsKey(ArenaEnemyType.BOSS) == true else s.wave == s.maxWaves),
+            "zone" to s.actRun?.zone?.name, "goal" to s.actRun?.zone?.goalText, "bossWave" to (s.map == null && s.wave == s.maxWaves),
+            "room" to (s.map?.roomAt(p.x, p.y) ?: -1), "cleared" to s.clearedRooms.toTypedArray(),
+            "target" to s.map?.let { m -> m.fightRooms.firstOrNull { it !in s.clearedRooms }?.let { obj("x" to m.rooms[it].rect.cx, "y" to m.rooms[it].rect.cy, "room" to it) } },
+            "chests" to s.chests.js { obj("x" to it.x, "y" to it.y, "open" to it.opened) },
             "combo" to s.comboCount, "kills" to s.kills, "score" to s.score, "bag" to s.backpack.size,
             "sfx" to s.soundEvent?.let { obj("id" to it.id.toString(), "name" to (it.combatSfx?.name ?: ("LOOT_" + it.rarity.name))) },
             "p" to obj(
@@ -81,11 +95,11 @@ object Game {
                 obj("id" to k.name, "cd" to left, "max" to max / p.attackSpeedMult)
             },
             "gemDot" to GemRules.hasSomethingToPlace(s.gems, p.level),
-            "enemies" to s.enemies.js { e ->
+            "enemies" to s.enemies.filter { s.map == null || kotlin.math.abs(it.x - p.x) + kotlin.math.abs(it.y - p.y) < 3.2f }.js { e ->
                 obj(
                     "id" to e.id.toString(), "type" to e.type.name, "x" to e.x, "y" to e.y, "hp" to e.hp / e.maxHp, "flash" to e.hitFlash,
                     "chill" to e.chillTimer, "burn" to e.burnTimer, "tel" to e.telegraphTimer, "telMax" to e.telegraphDuration,
-                    "telR" to e.telegraphRadius, "rage" to e.enraged
+                    "telR" to e.telegraphRadius, "rage" to e.enraged, "sleep" to !e.awake
                 )
             },
             "shots" to s.projectiles.js { obj("x" to it.x, "y" to it.y, "vx" to it.vx, "vy" to it.vy, "mine" to it.fromPlayer) },

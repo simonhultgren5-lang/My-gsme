@@ -62,6 +62,9 @@ internal fun SupportGemId.iconRes(): Int = when (this) {
     SupportGemId.SPLIT -> R.drawable.gem_split
     SupportGemId.ECHO -> R.drawable.gem_echo
     SupportGemId.WIDEN -> R.drawable.gem_widen
+    SupportGemId.FORCE -> R.drawable.gem_force
+    SupportGemId.SWIFT -> R.drawable.gem_swift
+    SupportGemId.CHILL -> R.drawable.gem_chill
 }
 
 internal fun SkillGemId.shortLabel(): String = when (this) {

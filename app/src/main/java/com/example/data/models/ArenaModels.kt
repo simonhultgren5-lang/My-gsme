@@ -134,7 +134,8 @@ data class ArenaProjectile(
     val life: Float,
     val radius: Float,
     val hitIds: Set<Long> = emptySet(),
-    val burnFraction: Float = 0f
+    val burnFraction: Float = 0f,
+    val chill: Boolean = false
 )
 
 /** Visual for Flame Wave; the damage is dealt when it is cast. */
@@ -243,6 +244,8 @@ data class ArenaState(
     val map: ActMap? = null,
     val chests: List<ArenaChest> = emptyList(),
     val clearedRooms: Set<Int> = emptySet(),
+    /** Time until another enemy may start a blow, so they take turns. */
+    val attackGap: Float = 0f,
     val actReward: ActReward? = null,
     val groundLoot: List<ArenaGroundLoot> = emptyList(),
     val floatingTexts: List<ArenaFloatingText> = emptyList(),

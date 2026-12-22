@@ -146,4 +146,24 @@ class GemSystemTest {
         assertTrue("At most four chains a second, was $chains in two seconds", chains in 1..9)
         assertTrue("Healing is limited", cur.player.hp < cur.player.maxHp * 0.5f)
     }
+
+    @Test
+    fun enemiesTakeTurns() {
+        val crowd = (1L..8L).map { ArenaEnemy(it, ArenaEnemyType.IMP, 0.05f * it - 0.2f, 0.3f, 999f, 999f, 1f, 0.5f, attackCd = 0f) }
+        var s = arena(1, GemLoadout(), *crowd.toTypedArray())
+        repeat(200) {
+            s = ArenaEngine.step(s.copy(player = s.player.copy(hp = 100f)), 0.02f, 0f, 0f)
+            assertTrue(s.enemies.count { it.telegraphTimer > 0f } <= 2)
+        }
+        assertTrue("They do attack", s.elapsedSeconds > 0f && s.enemies.any { it.attackCd > 0f })
+    }
+
+    @Test
+    fun forceSwiftAndChillDoWhatTheySay() {
+        fun with(g: SupportGemId) = GemLoadout(supports = mapOf(SkillGemId.CLEAVE to listOf(g)))
+        assertEquals(1.30f, with(SupportGemId.FORCE).modsFor(SkillGemId.CLEAVE).more, 0.001f)
+        val plain = ArenaEngine.triggerCleave(arena(10, GemLoadout(), dummy(1))).player.cleaveCd
+        assertEquals(plain * 0.75f, ArenaEngine.triggerCleave(arena(10, with(SupportGemId.SWIFT), dummy(1))).player.cleaveCd, 0.01f)
+        assertTrue(ArenaEngine.triggerCleave(arena(10, with(SupportGemId.CHILL), dummy(1))).enemies[0].chillTimer > 1.5f)
+    }
 }

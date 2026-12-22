@@ -40,7 +40,10 @@ enum class SupportGemId(
     KINDLE("Kindle", "Hits set enemies on fire for 60% of the damage over 3 seconds.", 2, null),
     SPLIT("Split", "Fires 2 more projectiles. Each deals 25% less damage.", 3, GemTag.PROJECTILE),
     ECHO("Echo", "The skill repeats once by itself for 45% of the damage.", 4, null),
-    WIDEN("Widen", "35% larger area.", 5, GemTag.AREA)
+    WIDEN("Widen", "35% larger area.", 5, GemTag.AREA),
+    FORCE("Force", "30% more damage.", 7, null),
+    SWIFT("Swift", "25% shorter cooldown.", 8, null),
+    CHILL("Chill", "Hits slow enemies for 2 seconds.", 9, null)
 }
 
 /** What a skill's supports add up to. */
@@ -49,7 +52,9 @@ data class SkillMods(
     val areaMult: Float = 1f,
     val extraProjectiles: Int = 0,
     val echo: Boolean = false,
-    val burnFraction: Float = 0f
+    val burnFraction: Float = 0f,
+    val cooldownMult: Float = 1f,
+    val chill: Boolean = false
 )
 
 data class GemLoadout(
@@ -65,11 +70,13 @@ data class GemLoadout(
         val s = supportsOf(skill)
         val innateBurn = if (GemTag.FIRE in skill.tags) GemRules.FIRE_SKILL_BURN else 0f
         return SkillMods(
-            more = if (SupportGemId.SPLIT in s) GemRules.SPLIT_LESS else 1f,
+            more = (if (SupportGemId.SPLIT in s) GemRules.SPLIT_LESS else 1f) * (if (SupportGemId.FORCE in s) GemRules.FORCE_MORE else 1f),
             areaMult = if (SupportGemId.WIDEN in s) GemRules.WIDEN_AREA else 1f,
             extraProjectiles = if (SupportGemId.SPLIT in s) 2 else 0,
             echo = SupportGemId.ECHO in s,
-            burnFraction = innateBurn + if (SupportGemId.KINDLE in s) GemRules.KINDLE_BURN else 0f
+            burnFraction = innateBurn + if (SupportGemId.KINDLE in s) GemRules.KINDLE_BURN else 0f,
+            cooldownMult = if (SupportGemId.SWIFT in s) GemRules.SWIFT_COOLDOWN else 1f,
+            chill = SupportGemId.CHILL in s
         )
     }
 }
@@ -83,6 +90,9 @@ object GemRules {
     const val BURN_SECONDS = 3f
     const val BURN_TICK = 0.5f
     const val SPLIT_LESS = 0.75f
+    const val FORCE_MORE = 1.30f
+    const val SWIFT_COOLDOWN = 0.75f
+    const val CHILL_SECONDS = 2f
     const val WIDEN_AREA = 1.35f
     const val ECHO_POWER = 0.45f
     const val ECHO_DELAY = 0.28f
