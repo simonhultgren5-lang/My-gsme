@@ -1,0 +1,307 @@
+package com.example.data.models
+
+import com.example.data.repository.GrindSimulatorEngine
+
+/** One pack of enemies. The next pack comes when every enemy in this one is dead. */
+data class ActWave(val enemies: Map<ArenaEnemyType, Int>) {
+    val total: Int get() = enemies.values.sum()
+
+    /** The order to spawn in: types are mixed evenly and a boss always comes last. */
+    fun spawnOrder(): List<ArenaEnemyType> {
+        val normal = enemies.filterKeys { it != ArenaEnemyType.BOSS }
+        val mixed = normal.flatMap { (type, count) -> List(count) { i -> (i + 0.5f) / count to type } }
+            .sortedBy { it.first }
+            .map { it.second }
+        return mixed + List(enemies[ArenaEnemyType.BOSS] ?: 0) { ArenaEnemyType.BOSS }
+    }
+}
+
+private fun wave(imps: Int = 0, brutes: Int = 0, warlocks: Int = 0, boss: Int = 0) = ActWave(
+    mapOf(
+        ArenaEnemyType.IMP to imps,
+        ArenaEnemyType.BRUTE to brutes,
+        ArenaEnemyType.WARLOCK to warlocks,
+        ArenaEnemyType.BOSS to boss
+    ).filterValues { it > 0 }
+)
+
+/** An item that the normal loot generator rolls when the reward is given. */
+data class ActItemReward(val slot: EquipmentSlot, val rarity: RarityTier = RarityTier.MAGIC) {
+    fun roll(heroLevel: Int): LootItem = GrindSimulatorEngine.rollSpecific(rarity, slot, heroLevel)
+}
+
+data class ActReward(val shards: Int = 0, val xp: Int = 0, val item: ActItemReward? = null)
+
+enum class ActGoalType { CLEAR, RESCUE, BOSS }
+
+/** Things in the village that open during the act. */
+enum class VillageService(val title: String) {
+    MERCHANT("Merchant"),
+    FORGE("Forge")
+}
+
+/**
+ * The zones of Act 1 in the order they are played. The name is the id in the save file, so do not rename.
+ * The reward is the chest at the end and is given for the first clear only.
+ */
+enum class ActOneZone(
+    val title: String,
+    val levels: IntRange,
+    val theme: ArenaDungeon,
+    val goalType: ActGoalType,
+    val goalText: String,
+    val waves: List<ActWave>,
+    val firstClearReward: ActReward
+) {
+    ASHFORD_FIELDS(
+        title = "Ashford Fields",
+        levels = 1..3,
+        theme = ArenaDungeon.MOLTEN_FOUNDRY,
+        goalType = ActGoalType.CLEAR,
+        goalText = "Drive the imps out of the fields.",
+        waves = listOf(
+            wave(imps = 2), wave(imps = 3), wave(imps = 3),
+            wave(imps = 4), wave(imps = 4), wave(imps = 5),
+            wave(imps = 3), wave(imps = 5), wave(imps = 5),
+            wave(imps = 6), wave(imps = 5), wave(imps = 7)
+        ),
+        firstClearReward = ActReward(shards = 15, item = ActItemReward(EquipmentSlot.GLOVES))
+    ),
+    OLD_MINE(
+        title = "Old Mine",
+        levels = 4..6,
+        theme = ArenaDungeon.FROSTSPIRE_SANCTUM,
+        goalType = ActGoalType.RESCUE,
+        goalText = "Break through and free the blacksmith.",
+        waves = listOf(
+            wave(imps = 4), wave(imps = 3, brutes = 1), wave(imps = 5),
+            wave(imps = 4, brutes = 1), wave(imps = 6), wave(imps = 2, brutes = 2),
+            wave(imps = 7), wave(imps = 5, brutes = 1), wave(imps = 3, brutes = 2),
+            wave(imps = 8), wave(imps = 6, brutes = 1), wave(imps = 4, brutes = 3)
+        ),
+        firstClearReward = ActReward(shards = 25, item = ActItemReward(EquipmentSlot.HELM))
+    ),
+    BURNED_VILLAGE(
+        title = "Burned Village",
+        levels = 7..8,
+        theme = ArenaDungeon.ABYSSAL_CRYPT,
+        goalType = ActGoalType.CLEAR,
+        goalText = "Silence the warlocks in the ruins.",
+        waves = listOf(
+            wave(imps = 4, warlocks = 1), wave(imps = 6), wave(imps = 5, warlocks = 1),
+            wave(imps = 4, brutes = 1, warlocks = 1), wave(imps = 8), wave(imps = 4, warlocks = 2),
+            wave(imps = 5, brutes = 2), wave(imps = 6, warlocks = 2), wave(imps = 9),
+            wave(imps = 5, brutes = 1, warlocks = 1), wave(imps = 7, warlocks = 2), wave(imps = 4, brutes = 1, warlocks = 3)
+        ),
+        firstClearReward = ActReward(shards = 35, item = ActItemReward(EquipmentSlot.CUIRASS))
+    ),
+    FORGE_DEPTHS(
+        title = "Forge Depths",
+        levels = 9..10,
+        theme = ArenaDungeon.MOLTEN_FOUNDRY,
+        goalType = ActGoalType.BOSS,
+        goalText = "Reach the great forge and slay the Forge Warden.",
+        waves = listOf(
+            wave(imps = 6, brutes = 1), wave(imps = 5, warlocks = 2), wave(imps = 5, brutes = 2),
+            wave(imps = 9), wave(imps = 5, brutes = 1, warlocks = 1), wave(imps = 6, warlocks = 2),
+            wave(imps = 5, brutes = 2, warlocks = 1), wave(imps = 10), wave(imps = 4, brutes = 1, warlocks = 2),
+            wave(imps = 5, brutes = 2, warlocks = 2), wave(imps = 3, boss = 1)
+        ),
+        firstClearReward = ActReward(shards = 60, item = ActItemReward(EquipmentSlot.AMULET))
+    );
+
+    val totalEnemies: Int get() = waves.sumOf { it.total }
+
+    /** Enemy and loot level here. Follows the hero, but never leaves the zone's own range. */
+    fun enemyLevel(heroLevel: Int): Int = heroLevel.coerceIn(levels)
+
+    companion object {
+        fun fromId(raw: String?): ActOneZone? = entries.firstOrNull { it.name == raw }
+    }
+}
+
+/** A quest is done by clearing its zone. The name is the id in the save file, so do not rename. */
+enum class ActOneQuest(
+    val title: String,
+    val giver: String,
+    val text: String,
+    val zone: ActOneZone,
+    val reward: ActReward,
+    val unlocks: VillageService? = null
+) {
+    IMPS_IN_THE_FIELDS(
+        title = "Imps in the Fields",
+        giver = "Elder Maren",
+        text = "Imps are burning our fields. Drive them out, and the merchant will dare to open again.",
+        zone = ActOneZone.ASHFORD_FIELDS,
+        reward = ActReward(shards = 20, xp = 60),
+        unlocks = VillageService.MERCHANT
+    ),
+    THE_MISSING_SMITH(
+        title = "The Missing Smith",
+        giver = "Elder Maren",
+        text = "Our blacksmith went into the old mine and never came back. Bring Brannoc home.",
+        zone = ActOneZone.OLD_MINE,
+        reward = ActReward(shards = 40, xp = 150),
+        unlocks = VillageService.FORGE
+    ),
+    ASHES_OF_HOME(
+        title = "Ashes of Home",
+        giver = "Brannoc the Smith",
+        text = "Warlocks burned the village where I was born. Silence them, and I will forge you a weapon.",
+        zone = ActOneZone.BURNED_VILLAGE,
+        reward = ActReward(shards = 40, xp = 320, item = ActItemReward(EquipmentSlot.WEAPON))
+    ),
+    THE_FORGE_WARDEN(
+        title = "The Forge Warden",
+        giver = "Brannoc the Smith",
+        text = "The imps crawl out of the great forge below. Slay the Warden that keeps it burning.",
+        zone = ActOneZone.FORGE_DEPTHS,
+        reward = ActReward(shards = 100, xp = 250)
+    );
+
+    companion object {
+        fun fromId(raw: String?): ActOneQuest? = entries.firstOrNull { it.name == raw }
+    }
+}
+
+/** What is saved about Act 1. The default is a new game. Save the enum names. */
+data class ActOneProgress(
+    val clearedZones: Set<ActOneZone> = emptySet(),
+    val acceptedQuests: Set<ActOneQuest> = emptySet(),
+    val doneQuests: Set<ActOneQuest> = emptySet(),
+    val services: Set<VillageService> = emptySet()
+) {
+    val isComplete: Boolean get() = ActOneZone.entries.all { it in clearedZones }
+
+    companion object {
+        /** For a save made before Act 1 existed: the act starts from the beginning, but crafting stays open. */
+        fun forOldSave(): ActOneProgress = ActOneProgress(services = setOf(VillageService.FORGE))
+
+        /** Reads saved names. Unknown names and impossible combinations are dropped, never an error. */
+        fun fromSaved(
+            clearedZones: Collection<String>,
+            acceptedQuests: Collection<String>,
+            doneQuests: Collection<String>,
+            services: Collection<String>
+        ): ActOneProgress {
+            val cleared = ActOneZone.entries.takeWhile { it.name in clearedZones }.toSet()
+            val done = ActOneQuest.entries.filter { it.name in doneQuests && it.zone in cleared }.toSet()
+            val accepted = ActOneQuest.entries.filter {
+                it.name in acceptedQuests && it !in done && ActOneRules.isOpen(cleared, it.zone)
+            }.toSet()
+            val open = VillageService.entries.filter { it.name in services } + done.mapNotNull { it.unlocks }
+            return ActOneProgress(cleared, accepted, done, open.toSet())
+        }
+    }
+}
+
+/** One visit to a zone. It is not saved: leaving or dying starts the zone again. */
+data class ActOneRun(
+    val zone: ActOneZone,
+    val waveIndex: Int = 0,
+    val killed: Map<ArenaEnemyType, Int> = emptyMap()
+) {
+    val isCleared: Boolean get() = waveIndex >= zone.waves.size
+    val wave: ActWave? get() = zone.waves.getOrNull(waveIndex)
+}
+
+/** The new progress, and the reward to give now. The reward is null when there is nothing to give. */
+data class ActOneResult(val progress: ActOneProgress, val reward: ActReward? = null)
+
+/** What the game should point the player at. */
+sealed interface ActOneStep {
+    val hint: String
+
+    data class HandIn(val quest: ActOneQuest) : ActOneStep {
+        override val hint get() = "Return to ${quest.giver}"
+    }
+
+    data class Accept(val quest: ActOneQuest) : ActOneStep {
+        override val hint get() = "Speak with ${quest.giver}"
+    }
+
+    data class Play(val zone: ActOneZone) : ActOneStep {
+        override val hint get() = "Go to ${zone.title}"
+    }
+
+    data object ActComplete : ActOneStep {
+        override val hint get() = "Act 1 complete"
+    }
+}
+
+object ActOneRules {
+    /** A zone has many more kills than an old arena run, so each kill gives less. */
+    const val KILL_XP_MULT = 0.35f
+    const val KILL_SHARD_MULT = 0.25f
+
+    /** The Warden ends the act, so the fight has to last longer than in the old arena. */
+    const val BOSS_HP_MULT = 4f
+
+    internal fun isOpen(cleared: Set<ActOneZone>, zone: ActOneZone): Boolean =
+        ActOneZone.entries.take(zone.ordinal).all { it in cleared }
+
+    /** Cleared zones stay open and can be played again. */
+    fun openZones(progress: ActOneProgress): List<ActOneZone> =
+        ActOneZone.entries.filter { isOpen(progress.clearedZones, it) }
+
+    /** Null when the zone is still locked. A quest is not needed, so nobody can get stuck. */
+    fun startZone(progress: ActOneProgress, zone: ActOneZone): ActOneRun? =
+        if (isOpen(progress.clearedZones, zone)) ActOneRun(zone) else null
+
+    /** Counts a kill and moves to the next wave when the pack is dead. Kills that do not belong are ignored. */
+    fun recordKill(run: ActOneRun, type: ArenaEnemyType): ActOneRun {
+        val wave = run.wave ?: return run
+        val count = (run.killed[type] ?: 0) + 1
+        if (count > (wave.enemies[type] ?: 0)) return run
+        val killed = run.killed + (type to count)
+        return if (killed.values.sum() >= wave.total) run.copy(waveIndex = run.waveIndex + 1, killed = emptyMap())
+        else run.copy(killed = killed)
+    }
+
+    /** A new try after dying. The Warden can be fought again at once; other waves start the zone over. */
+    fun retry(run: ActOneRun): ActOneRun {
+        val atBoss = run.wave?.enemies?.containsKey(ArenaEnemyType.BOSS) == true
+        return ActOneRun(run.zone, if (atBoss) run.waveIndex else 0)
+    }
+
+    /** Saves a finished run. The chest is given the first time only. */
+    fun recordZoneClear(progress: ActOneProgress, run: ActOneRun): ActOneResult {
+        if (!run.isCleared || run.zone in progress.clearedZones || !isOpen(progress.clearedZones, run.zone)) {
+            return ActOneResult(progress)
+        }
+        return ActOneResult(progress.copy(clearedZones = progress.clearedZones + run.zone), run.zone.firstClearReward)
+    }
+
+    /** Quests that can be accepted now: their zone is open and they are not taken yet. */
+    fun availableQuests(progress: ActOneProgress): List<ActOneQuest> = ActOneQuest.entries.filter {
+        it !in progress.acceptedQuests && it !in progress.doneQuests && isOpen(progress.clearedZones, it.zone)
+    }
+
+    fun acceptQuest(progress: ActOneProgress, quest: ActOneQuest): ActOneProgress =
+        if (quest in availableQuests(progress)) progress.copy(acceptedQuests = progress.acceptedQuests + quest)
+        else progress
+
+    fun canHandIn(progress: ActOneProgress, quest: ActOneQuest): Boolean =
+        quest in progress.acceptedQuests && quest !in progress.doneQuests && quest.zone in progress.clearedZones
+
+    fun handInQuest(progress: ActOneProgress, quest: ActOneQuest): ActOneResult {
+        if (!canHandIn(progress, quest)) return ActOneResult(progress)
+        return ActOneResult(
+            progress.copy(
+                acceptedQuests = progress.acceptedQuests - quest,
+                doneQuests = progress.doneQuests + quest,
+                services = progress.services + setOfNotNull(quest.unlocks)
+            ),
+            quest.reward
+        )
+    }
+
+    /** Hand in first, then take new quests, then play the first zone that is not cleared. */
+    fun nextStep(progress: ActOneProgress): ActOneStep {
+        ActOneQuest.entries.firstOrNull { canHandIn(progress, it) }?.let { return ActOneStep.HandIn(it) }
+        availableQuests(progress).firstOrNull()?.let { return ActOneStep.Accept(it) }
+        return ActOneZone.entries.firstOrNull { it !in progress.clearedZones }
+            ?.let { ActOneStep.Play(it) } ?: ActOneStep.ActComplete
+    }
+}
