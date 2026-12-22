@@ -1,0 +1,550 @@
+# Game Master File
+Last updated: 22 December 2026. This replaces the separate notes.
+
+## 1. Vision
+Single-player 2.5D dark-fantasy action RPG. English in-game text. Start weak, grow through acts, end in a loot grind with large hordes. It should be fun and look good.
+Repo: https://github.com/simonhultgren5-lang/My-gsme (Android)
+
+## 2. Status
+**In the game already (from code review, not run):** inventory, equipment, five rarities (Common, Magic, Rare, Unique/Epic, Mythic), five legendaries, save/load, admin tools, crafting, dungeons, tests.
+
+**Changed, NOT compiled or tested, upload status unknown:**
+- Bladestorm: spell hits now crit during it
+- Loot left on victory with a full bag becomes shards
+- Hero level persists; loot level follows it
+- Enemy health and damage scale with the hero; extra toughness early
+- Bigger, faster hordes at higher levels
+- Much rarer drops; levels 1-10 give only Common/Magic
+- GitHub Actions build file
+
+| File | Folder under app/src/main/java/com/example/ |
+|---|---|
+| ArenaEngine.kt | ui/viewmodels/ |
+| ArenaScreen.kt | ui/screens/ |
+| ArenaModels.kt, LootDatabase.kt, DungeonAndCrafting.kt | data/models/ |
+| GrindSimulatorEngine.kt | data/repository/ |
+| build.yml | .github/workflows/ (repo root) |
+
+## Repo check, 22 Dec 2026 (commit 4105f29)
+Code review only; nothing was built or run.
+- Not in the repo: enemy HP/damage scaling, bigger and faster hordes, rarer drops, build.yml.
+- Saved hero level still comes from lootItemLevel.
+- Bolt hits do not get guaranteed crits during Bladestorm.
+- Full bag on pickup already gives shards; no separate victory leftover handling seen.
+- New build.yml written but not uploaded or run. Next: add it as .github/workflows/build.yml, get a green build, then redo the missing changes.
+
+## Latest repo check, 22 Dec 2026
+Commit 3ce8ef1 added the workflow text as a file named Build in the repo root, so Actions cannot run it. Move/rename to .github/workflows/build.yml. Fixed .kt files not uploaded yet. Checked again 22:30: no change. Claude can push only after the owner links GitHub to their Claude account.
+
+## Code fixes, 22 Dec 2026 (written, not uploaded)
+- Redone: hero level saves, bolt crits in Bladestorm, enemy scaling, bigger hordes, rarer drops, level 1-10 limits, shards for leftover loot on victory.
+- Saved hero level now uses the key characterLevel, so old saves start at level 1; items stay.
+- Game logic compiled and tests passed outside Android with stand-ins. ArenaScreen and the full APK are NOT built.
+- Visual target: the ruined-arena image (mood and readability, not a copy).
+
+## Playable web prototype, 22 Dec 2026
+emberforge_slice.html (from the first room): 3 imp waves, Forge Warden, dodgeable red warnings, two gear upgrades, sounds, forge and portal, Flame Wave (from wave 2, 4 s cooldown). Stormkeeper test drop from the Warden (crits chain to 3 enemies) with a short storm wave after; test only, since the design puts legendaries in Act 2. Separate from the Android app.
+Update, 22 Dec 2026 (late): new diagonal stone floor; braziers on stands; Forge Warden has his own look (armor, molten core, hammer), 1500 HP, falling fire and a faster second half; warlocks from wave 2 mark the ground in violet; only crits and finishers interrupt enemies; tall loot beam; hold Strike to keep attacking; no accidental restart.
+Balance by bots, 30 runs each: attack-only wins 10, one that dodges warnings wins 30. Checked with browser screenshots, not yet played by a person. A run takes about 40 s for a bot.
+
+## 3. Stats and combat
+- Strength: attack power. Intelligence: spellpower. Dexterity: critical hits. Vitality: health. Haste: attack and cast speed.
+- Weapons show a damage range.
+- Damage: (base + flat) x (1 + all increased) x each more x crit, then enemy defenses.
+- Cooldown: base / (1 + increased recovery rate).
+- Defenses (planned): armor with diminishing returns, resistances capped at 75%.
+- Ailments (planned): burn, poison, bleed, chill, freeze, shock.
+
+## 4. Gems and builds (planned)
+- No classes. Gems define the build.
+- Proposed slot colors: red attack, blue support, green passive, gold trigger.
+- Proposed: 2 skill slots growing to 4; up to 3 supports per skill; one gold slot late game.
+- Copies of passives stack. Tags decide what a gem affects.
+- Passive board: proposed 1 point per level.
+- Triggers need cooldowns and a chain limit.
+
+## 5. Acts
+**Act 1 (levels 1-10), proposed layout:** Ashford village (1-3, clear imps), old mine (4-6, rescue blacksmith, Flame Wave), burned village (7-8, Dash and first support), forge depths (9-10, Forge Warden).
+- Villages: merchant, blacksmith, quest giver.
+- Later: Act 2 (11-20), Act 3 (21-30), endgame rift maps (30-50).
+- Trading is with vendors. Upgrading at the blacksmith.
+- Separate test room that does not touch the real save.
+
+## 6. Legendaries (as written in the code)
+| Item | Slot | Effect |
+|---|---|---|
+| Magma Reaver | Weapon (axe) | Bladestorm: on hit, 2 s spin, all crits (18% melee, about 12.6% spells) |
+| Frostbound Heart | Amulet | Bolts chill; every 3rd cast makes a Frost Nova |
+| Voidcaller | Weapon (staff) | 22% on hit: rift pulls and damages |
+| Stormkeeper | Gloves | Crits chain lightning to 3 enemies |
+| Bloodforged Crown | Helm | Heal on crit and kill; +25% attack power when low |
+
+## Art direction (from inspiration images, 22 Dec 2026)
+Take the ideas; do not copy the art. Keep our own dark-fantasy identity.
+- Calm, dark floor. Bright color is for combat, loot and landmarks.
+- Town landmarks have their own light (forge warm, portal cool).
+- Enemy attacks show a ground warning before they land.
+- Each enemy type has a distinct silhouette.
+- Icons: one clear shape on dark. Icon color shows the effect; frame and beam show rarity.
+- Crits are big; ordinary hits stay small. Keep the screen center free of HUD.
+
+## Free resources (checked 22 Dec 2026)
+Check the license of every download; public code without a license is not free to reuse.
+- Sounds, CC0: https://kenney.nl/assets/rpg-audio
+- Particle sprites, CC0: https://kenney.nl/assets/particle-pack
+
+## Must-follow design rules
+**How it should feel**
+- The hero starts as a weakling: about 3 hits per basic enemy, small packs, plain gear.
+- Power and hordes grow steadily. Endgame means speeding through dungeons with damage everywhere and enemies that keep coming.
+- Nothing endgame early. Gear is rare, and equipping a find should feel useful and unique.
+- It must look good: readable effects, rarity beams, clear item comparison.
+
+**Builds**
+- No classes. Skill gems, supports, passives, triggers and gear combine freely, for very strong late-game combos.
+- Gems and passives can raise damage, tick rate, cooldown recovery, area and projectiles. Copies stack.
+- "Increased" bonuses add together; each "more" bonus multiplies. One shared damage calculation for every skill.
+- A keystone passive is big and has a drawback. Strong enemies should require defenses, not only damage.
+
+**Town and endgame**
+- Merchant sells basic gear and buys loot. Blacksmith upgrades +1 to +10; failure costs materials, never the item.
+- Later: enchanter rerolls one stat at a rising price; gambler sells unidentified items; shared stash.
+- Legendaries begin in Act 2, rarely.
+- Rift maps tiers 1-20 with modifiers that raise difficulty and rewards, a boss every fifth tier, and bad-luck protection for legendaries.
+
+**For the agent**
+- Build one playable step at a time and keep the build passing. Act 1 must be fun before Act 2.
+- Keep combat, art and sound where possible. Replace the arena wave mode and old item progression as acts are built (this overrides older "preserve everything" notes).
+- Borrow ideas from Path of Exile and Diablo; do not copy their art, names or code.
+
+## 7. Roadmap
+1. Get a green build and test on the phone.
+2. Gem slots, three skills, three supports.
+3. Act 1 villages, zones, quests, boss.
+4. Vendors, blacksmith, stash.
+5. Looks: rarity beams, item comparison, effects.
+6. Acts 2-3, then endgame.
+
+## 8. Working rules
+- **Owner rule:** stay updated all the time. After every piece of work, record it in this file, including new rules the owner gives. Check the repo before reporting its status.
+- Inspect code before changing it. Keep systems modular.
+- The first major goal: find gear, see rarity, pick up, equip, see stats change, use legendary effects.
+- Old roadmap milestones: inspection, loot, inventory, legendaries, ground visuals, admin and save, testing, polish.
+
+## 9. Running locally (from README)
+Open in Android Studio, add `.env` with GEMINI_API_KEY (never share it), remove the debugConfig signing line in app/build.gradle.kts if it causes trouble, run on device. Note: the GitHub build keeps that line.
+
+## 10. Open questions
+- Should legendaries stay on the ground when the bag is full?
+- Should spell Bladestorm chance be 18% too?
+
+## Change log
+- 22 Dec 2026: merged all notes; recorded the code changes and design decisions above.
+- 22 Dec 2026: added agent handoff section.
+
+## Handoff for a new agent
+The owner works from a phone and wants this file updated after every piece of work. First check whether the changes below are in the repo, then get a green build (`assembleDebug`, then `testDebugUnitTest`) before adding features. Older files LootCore.kt and Legendary_Items.md are obsolete.
+
+1. Bolt crits: `isCrit` is true while `player.bladestormTimer > 0f` (ArenaEngine).
+2. Victory with full bag: leftover loot adds `(rarity.ordinal + 1) * 6` shards.
+3. Hero level: `toLoadout()` saves `player.level`; `initial()` uses `loadout.heroLevel` for stats and level, with XP needed 75 x 1.32^(level-1). ArenaScreen starts runs at the saved level, replay keeps it, autosave watches it. Level-up sets `lootItemLevel`.
+4. Enemy HP multiplier (`enemyHpScale`, LootDatabase): expected hero hit at level / at level 1 (Magic weapon average 20.48 x weapon scale, plus Str x 1.6, with Dex crit), times 1 + 1.8 x clamp(1 - (L-1)/29, 0, 1).
+5. Enemy damage (`enemyDamageScale`): (166 + 16 x (L-1)) / 166.
+6. Extra enemies per wave: (L-1)/2, max 30. Spawn delay: max(0.15, 0.72 - L x 0.012) s.
+7. Drops: normal 3%, brute 10% then the 3% roll, boss 2 items. Boss signature legendary 8%, only above level 10.
+8. Level 10 and below: rolls above Magic become Magic (25%) or Common; crafting gives Magic.
+9. build.yml: JDK 21, Gradle 9.3.1, copies .env.example, creates debug.keystore if missing, uploads the APK.
+
+## Change log addition
+- 22 Dec 2026: attached all original notes below.
+- 22 Dec 2026: added must-follow design rules.
+
+# Appendix: original notes
+Unchanged. Where they differ from the sections above, the sections above are newer.
+
+---
+
+## Original file: Project_Overview_33b1cc13.md
+
+````markdown
+---
+tags:
+  - arpg
+  - project
+---
+
+# Project Overview
+
+## Vision
+
+Develop the existing single-player 2.5D ARPG into a cohesive dark-fantasy action RPG with satisfying combat and exciting loot.
+
+## Scope
+
+- **Project type:** Continue and improve the existing game.
+- **Mode:** Single-player.
+- **Primary development focus:** Loot and equipment.
+- **Visual direction:** Dark fantasy, readable combat effects, distinctive item drops.
+- **Language:** All in-game text should be English.
+
+## Design principles
+
+- Preserve working systems unless a change is agreed upon.
+- Build on the existing project rather than starting over.
+- Keep systems modular and documented.
+- Make loot exciting, understandable, and rewarding.
+- Coordinate graphics and code so visuals match actual game behavior.
+
+## Definition of the first major release
+
+The first major milestone is complete when players can find randomized equipment, identify its rarity, pick it up, equip it, see their character stats update, and use legendary effects in combat.
+
+````
+
+---
+
+## Original file: Shared_Gameplay_Requirements_3fe6b3fc.md
+
+````markdown
+---
+tags:
+  - gameplay
+  - requirements
+---
+
+# Shared Gameplay Requirements
+
+These requirements apply to both graphics and coding work.
+
+## Character attributes
+
+| Attribute | Intended effect |
+|---|---|
+| Strength | Provides Attack Power |
+| Intelligence | Provides Spellpower |
+| Dexterity | Supports critical specialization |
+| Vitality | Provides health |
+| Haste | Increases attack and cast speed |
+
+The exact formulas should be documented and balanced during implementation.
+
+## Weapons
+
+- Weapons should display a damage range, for example `46–82`.
+- Weapon damage is the weapon's core offensive stat.
+- Avoid adding unrelated primary stats directly to the weapon damage display.
+
+## Combat
+
+- Haste should make attacks happen faster.
+- Faster attacks should produce appropriately frequent damage numbers and combat feedback.
+- Spellcasting should use Spellpower.
+- Combat feedback must remain readable and performant.
+
+## Items
+
+- Equipment should support randomized stat rolls.
+- Item power should scale with level.
+- Legendary items should have distinctive unique effects.
+- All in-game text must be English.
+
+## Compatibility
+
+Before replacing an existing system, inspect it and document the impact. Preserve existing functionality wherever possible.
+
+````
+
+---
+
+## Original file: Development_Roadmap_f8292874.md
+
+````markdown
+---
+tags:
+  - roadmap
+  - milestones
+---
+
+# Development Roadmap
+
+## M1 — Project inspection and planning
+
+- [ ] Inspect existing code, assets, and project structure.
+- [ ] Document current gameplay and item systems.
+- [ ] Agree on shared architecture and naming.
+- [ ] List required art assets and implementation dependencies.
+
+**Completion criteria:** both agents understand the existing project and agree on how to extend it safely.
+
+## M2 — Loot foundation
+
+- [ ] Create or extend the item database.
+- [ ] Implement five rarity tiers.
+- [ ] Generate randomized equipment stats.
+- [ ] Scale item power with item/player level as designed.
+- [ ] Add basic rarity presentation.
+
+**Completion criteria:** enemies or loot sources can produce valid items with appropriate rarity and randomized stats.
+
+## M3 — Inventory and equipment
+
+- [ ] Implement inventory slots and item storage.
+- [ ] Implement equip and unequip behavior.
+- [ ] Show item comparisons.
+- [ ] Recalculate character stats when equipment changes.
+- [ ] Build or update inventory and equipment UI.
+
+**Completion criteria:** items can be collected, managed, equipped, and correctly affect the character.
+
+## M4 — Legendary equipment
+
+- [ ] Add all five legendary items.
+- [ ] Implement unique effects.
+- [ ] Add level scaling and randomized stat rolls.
+- [ ] Test legendary effects in combat.
+
+**Completion criteria:** all five legendary items work and their effects are visible and testable.
+
+See [[Legendary Items]].
+
+## M5 — Ground loot and visual effects
+
+- [ ] Add distinct ground visuals by rarity.
+- [ ] Add legendary glow, beams, or other standout effects.
+- [ ] Add floating item names.
+- [ ] Add pickup feedback.
+- [ ] Add combat animations and particles where needed.
+
+**Completion criteria:** players can quickly recognize valuable drops and understand combat feedback.
+
+## M6 — Admin tools and save/load
+
+- [ ] Add an admin item browser.
+- [ ] Add tools to generate or grant items.
+- [ ] Add stat and item testing controls.
+- [ ] Support legendary testing.
+- [ ] Save and load inventory/equipment reliably.
+
+**Completion criteria:** developers can inspect and test items without relying on random drops, and player progress persists.
+
+## M7 — Integration and testing
+
+- [ ] Integrate graphics and code.
+- [ ] Test equipment and randomized stats.
+- [ ] Test every legendary ability.
+- [ ] Test save/load and edge cases.
+- [ ] Fix bugs and optimize performance.
+
+**Completion criteria:** systems work together without breaking existing functionality.
+
+## M8 — Polish and expansion
+
+- [ ] Polish UI and combat feedback.
+- [ ] Balance loot frequency and item power.
+- [ ] Prepare architecture for crafting.
+- [ ] Plan dungeon-specific rewards.
+- [ ] Write release and maintenance documentation.
+
+**Completion criteria:** the core loot experience is polished and ready for the next content phase.
+
+````
+
+---
+
+## Original file: Legendary_Items_bce33805.md
+
+````markdown
+---
+tags:
+  - items
+  - legendary
+---
+
+# Legendary Items
+
+## Shared rules
+
+- Add five unique legendary items total.
+- Legendary items scale with the player's current level.
+- Their stats have randomized rolls, so copies can differ.
+- Each legendary has a recognizable identity and unique effect.
+- Effects must be implemented, tested, and documented—not just represented visually.
+
+## Planned items
+
+| Item | Theme / role | Unique effect |
+|---|---|---|
+| Magma Reaver | Two-handed magma axe | **Bladestorm:** spins for 2 seconds with guaranteed critical hits |
+| Frostbound Heart | Frost-themed legendary | To be designed |
+| Voidcaller | Void-themed legendary | To be designed |
+| Stormkeeper | Storm-themed legendary | To be designed |
+| Bloodforged Crown | Blood-themed legendary | To be designed |
+
+## Magma Reaver — required behavior
+
+- Two-handed axe.
+- Magma/fire visual identity.
+- Chance-on-hit effect named **Bladestorm**.
+- When triggered, the character spins for 2 seconds.
+- Hits during the effect are guaranteed critical hits.
+- The effect needs clear animation, visual effects, and combat feedback.
+
+## Design the remaining four
+
+For each item, document:
+
+- Equipment slot and weapon/armor type.
+- Visual theme.
+- Unique effect and trigger condition.
+- Gameplay role.
+- Level-scaling rules.
+- Randomized stat pool and roll ranges.
+- Visual/audio feedback requirements.
+- Testing cases.
+
+````
+
+---
+
+## Original file: Coding_Agent_Brief_d00ca0a7.md
+
+````markdown
+---
+tags:
+  - team
+  - coding
+  - brief
+---
+
+# Coding Agent Brief
+
+## Mission
+
+Extend the existing game with a robust loot-first foundation while preserving current functionality.
+
+## Responsibilities
+
+- Inspect the existing project before modifying it.
+- Implement the item database and loot generation.
+- Support five rarity tiers.
+- Generate randomized equipment attributes.
+- Scale item power with level.
+- Implement inventory and equipment management.
+- Integrate equipment with character stats and combat.
+- Implement legendary abilities.
+- Add the admin menu and item tools.
+- Implement reliable save/load for inventory and equipment.
+
+## Required gameplay rules
+
+- Strength provides Attack Power.
+- Intelligence provides Spellpower.
+- Dexterity supports critical specialization.
+- Vitality provides health.
+- Haste increases attack and cast speed.
+- Weapons display a min–max damage range.
+- All game text is English.
+
+## Legendary requirement
+
+Implement all five items in [[Legendary Items]]. Magma Reaver must have a chance-on-hit Bladestorm effect that lasts 2 seconds and guarantees critical hits during the effect.
+
+## Deliverables
+
+- [ ] Existing-system inspection notes
+- [ ] Item/loot data model
+- [ ] Loot generation
+- [ ] Inventory and equipment
+- [ ] Stat integration
+- [ ] Legendary effects
+- [ ] Admin item browser/tools
+- [ ] Save/load support
+- [ ] Test notes and known issues
+
+````
+
+---
+
+## Original file: Task_891cbb78.md
+
+````markdown
+---
+created: {{date}}
+status: todo
+priority: normal
+tags:
+  - task
+---
+
+# Task
+
+## Goal
+
+## Context
+
+## Steps
+
+- [ ]
+
+## Acceptance criteria
+
+## Notes
+
+````
+
+---
+
+## Original file: Meeting_Note_eacedab8.md
+
+````markdown
+---
+date: {{date}}
+tags:
+  - meeting
+---
+
+# Meeting Note — {{date}}
+
+## Attendees
+
+## Decisions
+
+## Tasks
+
+- [ ]
+
+## Blockers
+
+## Next check-in
+
+````
+
+---
+
+## Original file: README.md
+
+````markdown
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
+
+# Run and deploy your AI Studio app
+
+This contains everything you need to run your app locally.
+
+View your app in AI Studio: https://ai.studio/apps/2a07e987-310e-45d3-b220-9896e4cbc034
+
+## Run Locally
+
+**Prerequisites:**  [Android Studio](https://developer.android.com/studio)
+
+
+1. Open Android Studio
+2. Select **Open** and choose the directory containing this project
+3. Allow Android Studio to fix any incompatibilities as it imports the project.
+4. Create a file named `.env` in the project directory and set `GEMINI_API_KEY` in that file to your Gemini API key (see `.env.example` for an example)
+5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
+6. Run the app on an emulator or physical device
+7. If you have already published your app in AI Studio, please [request upload key reset](https://support.google.com/googleplay/android-developer/answer/9842756#zippy=%2Crequest-an-upload-key-reset) in Google Play Console.
+
+````
