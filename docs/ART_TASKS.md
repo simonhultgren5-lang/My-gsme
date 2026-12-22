@@ -2,9 +2,12 @@
 One task at a time, top to bottom. The rules are in .claude/agents/graphics-artist.md.
 
 ## Now
-- [ ] 1. Gem icons: cleave, bolt, flame wave, dash, echo, kindle, widen, split (one sheet, at most 9 credits)
-- [ ] 2. Effects: Flame Wave cone, burning enemies
-- [ ] 3. Loot beams by rarity: tall, bright core, readable among enemies
+- [x] 1. Gem icons: cleave, bolt, flame wave, dash, echo, kindle, widen, split (one sheet, at most 9 credits)
+  - Done: all eight painted with code as gem_*.webp; the SpriteCook sheet (9 credits) exists but could not be downloaded.
+- [x] 2. Effects: Flame Wave cone, burning enemies
+  - Done: drawFlameWave and drawBurning in ArenaVisuals.kt.
+- [x] 3. Loot beams by rarity: tall, bright core, readable among enemies
+  - Done: soft glow, thin bright core and ground ring; Common is only a glint.
 
 ## Next
 - [ ] 4. Enemy attack warnings for imps and brutes, same red language as the boss
