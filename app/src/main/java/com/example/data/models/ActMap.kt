@@ -3,7 +3,6 @@ package com.example.data.models
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.random.Random
 
 /** A rectangle of floor in world units. Up on the screen is towards smaller x and smaller y. */
@@ -76,7 +75,7 @@ data class ActMap(
             val rooms = mutableListOf<MapRoom>()
             val halls = mutableListOf<MapRect>()
             val chests = mutableListOf<Pair<Float, Float>>()
-            val fights = (zone.waves.size + 1) / 2
+            val fights = (zone.waves.size * 2 + 2) / 3
             fun size(big: Boolean) = if (big) 0.98f else 0.62f + random.nextFloat() * 0.26f
 
             rooms += MapRoom(MapRect(-0.55f, -0.55f, 0.55f, 0.55f), RoomKind.START)
@@ -124,10 +123,10 @@ data class ActMap(
             val spawns = mutableListOf<MapSpawn>()
             val path = rooms.indices.filter { rooms[it].kind == RoomKind.FIGHT || rooms[it].kind == RoomKind.FINAL }
             zone.waves.forEachIndexed { pack, wave ->
-                val room = path[min(pack / 2, path.lastIndex)]
+                val room = path[pack * fights / zone.waves.size]
                 val r = rooms[room].rect
                 // The first pack stands in the middle, the second further in
-                val deep = pack % 2 == 1
+                val deep = pack > 0 && (pack - 1) * fights / zone.waves.size == pack * fights / zone.waves.size
                 val ax = r.cx - if (deep) (r.x1 - r.x0) * 0.24f else 0f
                 val ay = r.cy - if (deep) (r.y1 - r.y0) * 0.24f else 0f
                 wave.spawnOrder().forEach { type ->

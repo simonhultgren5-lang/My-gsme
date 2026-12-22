@@ -1497,7 +1497,7 @@ object ArenaEngine {
         val base = ArenaState.initial(level, state.magicFindPercent, state.toLoadout(), zone.theme)
         val enemies = map.spawns.mapIndexed { i, spawn ->
             val hp = spawn.type.baseHp * LootBalanceConfig.enemyHpScale(level) *
-                if (spawn.type == ArenaEnemyType.BOSS) ActOneRules.BOSS_HP_MULT else 1f
+                if (spawn.type == ArenaEnemyType.BOSS) ActOneRules.BOSS_HP_MULT else ActOneRules.ENEMY_HP_MULT
             ArenaEnemy(
                 id = i + 1L,
                 type = spawn.type,
@@ -1505,7 +1505,7 @@ object ArenaEngine {
                 y = spawn.y,
                 hp = hp,
                 maxHp = hp,
-                damage = spawn.type.baseDamage * LootBalanceConfig.enemyDamageScale(level),
+                damage = spawn.type.baseDamage * LootBalanceConfig.enemyDamageScale(level) * ActOneRules.ENEMY_DAMAGE_MULT,
                 speed = spawn.type.speed,
                 awake = false,
                 room = spawn.room,

@@ -62,10 +62,10 @@ object Game {
     /** The floor plan. It never changes during a visit, so the page asks for it once. */
     fun level(): dynamic {
         val m = s.map ?: return null
-        fun rect(r: MapRect) = obj("x0" to r.x0, "y0" to r.y0, "x1" to r.x1, "y1" to r.y1)
+        fun rect(r: MapRect, kind: String?): dynamic = obj("x0" to r.x0, "y0" to r.y0, "x1" to r.x1, "y1" to r.y1, "kind" to kind)
         return obj(
-            "rooms" to m.rooms.js { r -> rect(r.rect).also { o: dynamic -> o.kind = r.kind.name } },
-            "halls" to m.halls.js { rect(it) },
+            "rooms" to m.rooms.js { rect(it.rect, it.kind.name) },
+            "halls" to m.halls.js { rect(it, null) },
             "pillars" to m.pillars.js { obj("x" to it.x, "y" to it.y, "r" to it.r) }
         )
     }
@@ -84,7 +84,7 @@ object Game {
             "p" to obj(
                 "x" to p.x, "y" to p.y, "fx" to p.facingX, "fy" to p.facingY, "hp" to p.hp, "maxHp" to p.maxHp, "xp" to p.xp / p.xpToNext,
                 "level" to p.level, "hurt" to p.hurtFlash, "dash" to p.dashTimer, "storm" to p.bladestormTimer, "spin" to p.spinAngleRad,
-                "dashCd" to p.dashCd, "dashMax" to maxOf(p.dashMaxCd / p.attackSpeedMult, 0.75f), "tier" to (s.equipped.values.maxOfOrNull { it.rarity.ordinal } ?: 0)
+                "dashCd" to p.dashCd, "dashMax" to maxOf(p.dashMaxCd / p.attackSpeedMult, 0.75f), "tier" to (s.equipped[EquipmentSlot.CUIRASS]?.rarity?.ordinal ?: 0)
             ),
             "skills" to s.gems.skills.js { k ->
                 val (left, max) = when (k) {
