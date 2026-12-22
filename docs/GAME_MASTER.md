@@ -33,8 +33,24 @@ Code review only; nothing was built or run.
 - Full bag on pickup already gives shards; no separate victory leftover handling seen.
 - New build.yml written but not uploaded or run. Next: add it as .github/workflows/build.yml, get a green build, then redo the missing changes.
 
-## Latest repo check, 22 Dec 2026
-Commit 3ce8ef1 added the workflow text as a file named Build in the repo root, so Actions cannot run it. Move/rename to .github/workflows/build.yml. Fixed .kt files not uploaded yet. Checked again 22:30: no change. Claude can push only after the owner links GitHub to their Claude account.
+## Current status, 22 Dec 2026 23:15
+Newest first. This replaces older status notes further down.
+- Work is on the branch claude/first-build; main is untouched. Claude can now push to GitHub.
+- First green Android build: commit faa024b (app plus unit tests). It has not been played on a phone yet.
+- The app starts without Firebase. Sign-in, Vault and the AI analyst need google-services.json.
+- Gems built: 2 skill slots, 3 at level 5, 4 at level 12. Supports per skill: 1 at level 2, 2 at level 6, 3 at level 12. One copy of each support.
+  - Skills: Cleave, Arcane Bolt, Flame Wave (level 3). Supports: Kindle (2), Split (3), Echo (4), Widen (5).
+- Trigger limits: chain lightning and crit healing at most every 0.25 s, Bladestorm at most every 6 s.
+- Attack areas are drawn at their real size. The boss ring was 19% too small before.
+- Eight gem icons, Flame Wave and burning effects, taller loot beams.
+
+## Agents
+Roles are in .claude/agents. Each works on its own branch and nothing goes to main without the owner.
+- game-coder: rules and screens. graphics-artist: icons, effects, UI look (docs/ART_TASKS.md).
+- act-designer: zones, quests, pacing. combat-tester: simulated runs, balance, saves.
+
+## Research
+Report "Endgame builds som skalar och stackar" (Swedish), delivered 22 Dec 2026. Suggestions not decided yet: a guardian at the end of every rift, a fixed enemy level per rift tier, first legendary guaranteed by the Act 2 boss, never turn a legendary into shards.
 
 ## Code fixes, 22 Dec 2026 (written, not uploaded)
 - Redone: hero level saves, bolt crits in Bladestorm, enemy scaling, bigger hordes, rarer drops, level 1-10 limits, shards for leftover loot on victory.
