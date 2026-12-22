@@ -231,6 +231,11 @@ data class ArenaState(
     val flameWaves: List<ArenaFlameWave> = emptyList(),
     val gems: GemLoadout = GemLoadout(),
     val pendingEchoes: List<PendingEcho> = emptyList(),
+    /** Act progress that is saved, and the zone being played now (null in the free arena). */
+    val act: ActOneProgress = ActOneProgress(),
+    val actRun: ActOneRun? = null,
+    val actQueue: List<ArenaEnemyType> = emptyList(),
+    val actReward: ActReward? = null,
     val groundLoot: List<ArenaGroundLoot> = emptyList(),
     val floatingTexts: List<ArenaFloatingText> = emptyList(),
     val particles: List<ArenaParticle> = emptyList(),
@@ -282,11 +287,15 @@ data class ArenaState(
         arcanaLevel = arcanaLevel,
         fortuneLevel = fortuneLevel,
         bestScore = maxOf(bestScore, score),
-        gems = gems
+        gems = gems,
+        xp = player.xp,
+        act = act
     )
 
     companion object {
         const val MAX_MASTERY_LEVEL = 5
+
+        fun xpForNext(level: Int): Float = 75f * 1.32f.pow(level - 1)
 
         fun masteryCost(currentLevel: Int): Int = 25 + currentLevel * 20
 
@@ -330,7 +339,8 @@ data class ArenaState(
             return ArenaState(
                 player = ArenaPlayer(
                     level = loadout.heroLevel,
-                    xpToNext = 75f * 1.32f.pow(loadout.heroLevel - 1),
+                    xpToNext = xpForNext(loadout.heroLevel),
+                    xp = loadout.xp.coerceIn(0f, xpForNext(loadout.heroLevel) - 1f),
                     weaponMinDamage = computed.weaponMinDamage,
                     weaponMaxDamage = computed.weaponMaxDamage,
                     attackPower = computed.attackPower,
@@ -352,6 +362,7 @@ data class ArenaState(
                 fortuneLevel = loadout.fortuneLevel,
                 bestScore = loadout.bestScore,
                 gems = GemRules.normalize(loadout.gems, loadout.heroLevel),
+                act = loadout.act,
                 dungeon = dungeon,
                 wave = 1,
                 spawnQueue = 4 + LootBalanceConfig.extraEnemiesPerWave(scaledLevel),

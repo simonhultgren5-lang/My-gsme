@@ -1,6 +1,11 @@
 package com.example.ui.viewmodels
 
 import com.example.core.CombatSfx
+import com.example.data.models.ActOneQuest
+import com.example.data.models.ActOneRules
+import com.example.data.models.ActOneRun
+import com.example.data.models.ActOneZone
+import com.example.data.models.ActReward
 import com.example.data.models.ArenaBoon
 import com.example.data.models.ArenaDungeon
 import com.example.data.models.ArenaEnemy
@@ -25,9 +30,11 @@ import com.example.data.models.PendingEcho
 import com.example.data.models.SkillGemId
 import com.example.data.models.SkillMods
 import com.example.data.models.SupportGemId
+import com.example.data.models.VillageService
 import com.example.data.models.LegendaryId
 import com.example.data.models.LootBalanceConfig
 import com.example.data.models.LootItem
+import com.example.data.models.MerchantRules
 import com.example.data.models.ParticleColor
 import com.example.data.models.RarityTier
 import com.example.data.repository.GrindSimulatorEngine
@@ -396,8 +403,10 @@ object ArenaEngine {
 
         // Spawn queued enemies around arena perimeter
         if (spawnQueue > 0 && spawnTimer <= 0f) {
+            val actType = state.actQueue.getOrNull(state.actQueue.size - spawnQueue)
             val spawnBoss = wave == state.maxWaves && spawnQueue == 1
             val type = when {
+                state.actRun != null -> actType ?: ArenaEnemyType.IMP
                 spawnBoss -> ArenaEnemyType.BOSS
                 wave == 1 -> if (Random.nextFloat() < 0.72f) ArenaEnemyType.IMP else ArenaEnemyType.BRUTE
                 else -> when (Random.nextFloat()) {
@@ -409,7 +418,13 @@ object ArenaEngine {
             val angle = Random.nextFloat() * (2f * PI.toFloat())
             val sx = (cos(angle) * 0.86f).coerceIn(-ARENA_BOUND, ARENA_BOUND)
             val sy = (sin(angle) * 0.86f).coerceIn(-ARENA_BOUND, ARENA_BOUND)
-            val waveMult = 1f + (wave - 1) * 0.28f
+            // Act zones set their own packs, so the old bonus per wave does not apply there
+            val inAct = state.actRun != null
+            val waveMult = when {
+                !inAct -> (1f + (wave - 1) * 0.28f) * state.dungeon.enemyHpMult
+                type == ArenaEnemyType.BOSS -> ActOneRules.BOSS_HP_MULT
+                else -> 1f
+            }
             val levelMult = LootBalanceConfig.enemyHpScale(state.lootItemLevel)
             val maxHp = type.baseHp * waveMult * levelMult
             enemies.add(
@@ -420,7 +435,7 @@ object ArenaEngine {
                     y = sy,
                     hp = maxHp,
                     maxHp = maxHp,
-                    damage = type.baseDamage * (1f + (wave - 1) * 0.14f) * LootBalanceConfig.enemyDamageScale(state.lootItemLevel),
+                    damage = type.baseDamage * (if (inAct) 1f else 1f + (wave - 1) * 0.14f) * LootBalanceConfig.enemyDamageScale(state.lootItemLevel),
                     speed = type.speed
                 )
             )
@@ -459,7 +474,16 @@ object ArenaEngine {
 
             if (e.telegraphTimer > 0f) {
                 val nextTele = e.telegraphTimer - dt
-                if (nextTele <= 0f) {
+                if (nextTele <= 0f && e.type != ArenaEnemyType.BOSS) {
+                    // Imps and brutes: step out of the ring in time and the blow misses
+                    if (dist <= e.telegraphRadius && player.invulnTimer <= 0f) {
+                        val dmg = e.damage.roundToInt()
+                        player = player.copy(hp = (player.hp - dmg).coerceAtLeast(0f), hurtFlash = 0.22f, invulnTimer = 0.45f)
+                        shake = maxOf(shake, 8f)
+                        texts.add(ArenaFloatingText(nextId++, player.x, player.y - 0.1f, "-$dmg", isCrit = false))
+                    }
+                    e = e.copy(telegraphTimer = 0f, attackCd = 1.15f)
+                } else if (nextTele <= 0f) {
                     shake = maxOf(shake, 16f)
                     hitStop = maxOf(hitStop, 0.045f)
                     soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE, CombatSfx.BOSS_SLAM)
@@ -556,12 +580,9 @@ object ArenaEngine {
                             x = (e.x + (nx * effSpeed + sepX + e.knockVx) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND),
                             y = (e.y + (ny * effSpeed + sepY + e.knockVy) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND)
                         )
-                        if (dist < e.type.radius + 0.09f && e.attackCd <= 0f && player.invulnTimer <= 0f) {
-                            val dmg = e.damage.roundToInt()
-                            player = player.copy(hp = (player.hp - dmg).coerceAtLeast(0f), hurtFlash = 0.22f, invulnTimer = 0.45f)
-                            shake = maxOf(shake, 8f)
-                            texts.add(ArenaFloatingText(nextId++, player.x, player.y - 0.1f, "-$dmg", isCrit = false))
-                            e = e.copy(attackCd = 1.15f)
+                        if (dist < e.type.radius + 0.09f && e.attackCd <= 0f) {
+                            val windUp = if (e.type == ArenaEnemyType.BRUTE) 0.60f else 0.35f
+                            e = e.copy(telegraphTimer = windUp, telegraphDuration = windUp, telegraphRadius = e.type.radius + 0.12f)
                         }
                     }
                 }
@@ -649,8 +670,9 @@ object ArenaEngine {
                 val comboMult = if (comboCount <= 1) 1f else (1f + (comboCount - 1) * 0.1f).coerceAtMost(2.5f)
                 val basePts = if (e.type == ArenaEnemyType.BOSS) 1000 else 100 + wave * 25
                 score += (basePts * comboMult).roundToInt()
-                shards += ((if (e.type == ArenaEnemyType.BOSS) 35 else 4) * state.dungeon.shardMult).roundToInt()
-                player = player.copy(xp = player.xp + e.type.xpReward)
+                val inAct = state.actRun != null
+                shards += ((if (e.type == ArenaEnemyType.BOSS) 35 else 4) * (if (inAct) ActOneRules.KILL_SHARD_MULT else state.dungeon.shardMult)).roundToInt()
+                player = player.copy(xp = player.xp + e.type.xpReward * (if (inAct) ActOneRules.KILL_XP_MULT else 1f))
                 if (hasBloodCrown) {
                     val heal = (player.maxHp * LootBalanceConfig.BLOOD_KILL_HEAL_PCT).roundToInt().coerceAtLeast(2)
                     player = player.copy(hp = (player.hp + heal).coerceAtMost(player.maxHp), crimsonPulseTimer = 0.30f)
@@ -757,6 +779,10 @@ object ArenaEngine {
         // Check death / level up / wave progression
         var phase = state.phase
         var lootItemLevel = state.lootItemLevel
+        var act = state.act
+        var actRun = state.actRun
+        var actQueue = state.actQueue
+        var actReward = state.actReward
         var boonChoices = state.boonChoices
         if (player.hp <= 0f) {
             phase = ArenaPhase.DEFEAT
@@ -790,7 +816,7 @@ object ArenaEngine {
                 hp = (player.hp + computed.maxHp * 0.3f).coerceAtMost(computed.maxHp)
             )
             boonChoices = ArenaBoon.entries.shuffled().take(3)
-            lootItemLevel = newLevel
+            lootItemLevel = state.actRun?.zone?.enemyLevel(newLevel) ?: newLevel
             phase = ArenaPhase.LEVEL_UP
             soundEvent = ArenaSoundEvent(nextId++, RarityTier.UNIQUE, CombatSfx.LEVEL_UP)
         } else if (spawnQueue == 0 && survivingEnemies.isEmpty()) {
@@ -802,13 +828,34 @@ object ArenaEngine {
                 }
                 remainingLoot.clear()
                 phase = ArenaPhase.VICTORY
+                actRun = actRun?.copy(waveIndex = state.maxWaves, killed = emptyMap())
+                actRun?.let { run ->
+                    val result = ActOneRules.recordZoneClear(act, run)
+                    act = result.progress
+                    actReward = result.reward
+                    result.reward?.let { reward ->
+                        shards += reward.shards
+                        reward.item?.roll(player.level)?.let { item ->
+                            collectedLoot.add(item)
+                            if (backpack.size < LootBalanceConfig.INVENTORY_CAPACITY) backpack.add(0, item)
+                            else shards += (item.rarity.ordinal + 1) * 6
+                        }
+                    }
+                }
                 soundEvent = ArenaSoundEvent(nextId++, RarityTier.MYTHIC, CombatSfx.VICTORY)
             } else {
                 wave++
-                spawnQueue = (if (wave == state.maxWaves) 6 else 8) + LootBalanceConfig.extraEnemiesPerWave(state.lootItemLevel)
+                val zone = actRun?.zone
+                if (zone != null) {
+                    actRun = actRun?.copy(waveIndex = wave - 1, killed = emptyMap())
+                    actQueue = zone.waves[wave - 1].spawnOrder()
+                    spawnQueue = actQueue.size
+                } else {
+                    spawnQueue = (if (wave == state.maxWaves) 6 else 8) + LootBalanceConfig.extraEnemiesPerWave(state.lootItemLevel)
+                }
                 spawnTimer = 0.8f
                 waveBanner = 2.0f
-                player = player.copy(hp = (player.hp + player.maxHp * 0.25f).coerceAtMost(player.maxHp))
+                player = player.copy(hp = (player.hp + player.maxHp * (if (actRun != null) 0.10f else 0.25f)).coerceAtMost(player.maxHp))
             }
         }
 
@@ -825,6 +872,10 @@ object ArenaEngine {
             particles = particles,
             boonChoices = boonChoices,
             lootItemLevel = lootItemLevel,
+            act = act,
+            actRun = actRun,
+            actQueue = actQueue,
+            actReward = actReward,
             collectedLoot = collectedLoot,
             backpack = backpack,
             shards = shards,
@@ -1336,6 +1387,8 @@ object ArenaEngine {
         val idx = state.backpack.indexOfFirst { it.id == itemId }
         if (idx < 0) return state
         val upgraded = ForgeCrafting.upgradeRarity(state.backpack[idx]) ?: return state
+        // Same rule as for drops: nothing above Magic before level 11
+        if (upgraded.itemLevel <= 10 && upgraded.rarity > RarityTier.MAGIC) return state
         val nextBag = state.backpack.toMutableList().also { it[idx] = upgraded }
         return state.copy(
             backpack = nextBag,
@@ -1360,6 +1413,61 @@ object ArenaEngine {
 
     fun switchDungeon(state: ArenaState, dungeon: ArenaDungeon): ArenaState =
         ArenaState.initial(state.lootItemLevel, state.magicFindPercent, state.toLoadout(), dungeon)
+
+    // --- Act 1 ---
+
+    /** Enters a zone, or returns the state unchanged when it is locked. */
+    fun startZone(state: ArenaState, zone: ActOneZone): ArenaState =
+        ActOneRules.startZone(state.act, zone)?.let { enter(state, it) } ?: state
+
+    fun retryZone(state: ArenaState): ArenaState =
+        state.actRun?.let { enter(state, ActOneRules.retry(it)) } ?: state
+
+    private fun enter(state: ArenaState, run: ActOneRun): ArenaState {
+        val zone = run.zone
+        val order = zone.waves[run.waveIndex].spawnOrder()
+        return ArenaState.initial(zone.enemyLevel(state.player.level), state.magicFindPercent, state.toLoadout(), zone.theme).copy(
+            enemies = emptyList(),
+            actRun = run,
+            actQueue = order,
+            spawnQueue = order.size,
+            wave = run.waveIndex + 1,
+            maxWaves = zone.waves.size
+        )
+    }
+
+    fun acceptQuest(state: ArenaState, quest: ActOneQuest): ArenaState =
+        state.copy(act = ActOneRules.acceptQuest(state.act, quest))
+
+    fun handInQuest(state: ArenaState, quest: ActOneQuest): ArenaState {
+        val result = ActOneRules.handInQuest(state.act, quest)
+        val reward = result.reward ?: return state
+        return giveReward(state.copy(act = result.progress), reward)
+    }
+
+    private fun giveReward(state: ArenaState, reward: ActReward): ArenaState {
+        var level = state.player.level
+        var xp = state.player.xp + reward.xp
+        while (level < 100 && xp >= ArenaState.xpForNext(level)) {
+            xp -= ArenaState.xpForNext(level)
+            level++
+        }
+        val item = reward.item?.roll(level)
+        val fits = state.backpack.size < LootBalanceConfig.INVENTORY_CAPACITY
+        val leveled = state.copy(
+            player = state.player.copy(level = level, xp = xp, xpToNext = ArenaState.xpForNext(level)),
+            shards = state.shards + reward.shards + if (item != null && !fits) (item.rarity.ordinal + 1) * 6 else 0,
+            backpack = if (item != null && fits) listOf(item) + state.backpack else state.backpack
+        )
+        return recalculateStats(leveled)
+    }
+
+    fun buyItem(state: ArenaState, item: LootItem): ArenaState {
+        val price = MerchantRules.price(item)
+        if (VillageService.MERCHANT !in state.act.services || state.shards < price) return state
+        if (state.backpack.size >= LootBalanceConfig.INVENTORY_CAPACITY) return state
+        return state.copy(shards = state.shards - price, backpack = listOf(item) + state.backpack)
+    }
 
     fun upgradeMastery(state: ArenaState, kind: String): ArenaState {
         val current = when (kind) {

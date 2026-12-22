@@ -47,12 +47,17 @@ Newest first. This replaces older status notes further down.
 ## Browser version (what the owner plays), 22 Dec 2026
 - The owner can only play in the browser. APK installation is stopped on his phone. **Every feature must reach the browser version first.**
 - web/ holds it. web/build.sh compiles the same Kotlin rules as the Android app to JavaScript and packs one HTML file. Saves are kept in the browser.
-- Has: gems, bag, item comparison, boons, boss, saving, sound. Missing compared with Android: crafting, masteries, dungeon choice, admin tools.
+- Has: Act 1, gems, bag, item comparison, smith, merchant, boons, saving, sound. Missing compared with Android: masteries, crafting new items, dungeon choice, admin tools.
 - Played through by a bot in Chromium at phone size, not by a person yet.
 - The Android app starts without crashing on emulators with Android 11 and 15.
 
-## Act 1 rules, 22 Dec 2026
-Branch claude/act1: four zones, quests, unlocks and tests, plan in docs/ACT1_DESIGN.md. Not connected to the game yet. Known bugs to fix with it: XP towards the next level is lost when a run ends; a dungeon's extra enemy health only reaches the first two imps.
+## Act 1, 22 Dec 2026 (playable in the browser)
+- Village of Ashford with quests, merchant (buys through Scrap, sells 4 items for shards) and smith (temper, reforge, upgrade). Four zones: Ashford Fields, Old Mine, Burned Village, Forge Depths with the Forge Warden. Plan and tables in docs/ACT1_DESIGN.md.
+- Experience and act progress are saved. Imps and brutes show a red ring 0.35 s and 0.6 s before they hit. A dungeon's extra enemy health now reaches every enemy.
+- Upgrading above Magic is blocked for items of level 10 and below.
+- A bot that dodges clears each zone in 53-82 seconds without dying. People will be slower, but zones are shorter than the 4-6 minute target.
+- The Android app has the rules but not the village screens yet.
+- New enemy art and skill buttons are in the Android app only.
 
 ## Agents
 Roles are in .claude/agents. Each works on its own branch and nothing goes to main without the owner.

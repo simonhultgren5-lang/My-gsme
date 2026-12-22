@@ -1,6 +1,7 @@
 package com.example.data.repository
 
 import android.content.Context
+import com.example.data.models.ActOneProgress
 import com.example.data.models.CharacterAttributes
 import com.example.data.models.EquipmentSlot
 import com.example.data.models.GemLoadout
@@ -24,7 +25,9 @@ data class HeroLoadout(
     val arcanaLevel: Int = 0,
     val fortuneLevel: Int = 0,
     val bestScore: Int = 0,
-    val gems: GemLoadout = GemLoadout()
+    val gems: GemLoadout = GemLoadout(),
+    val xp: Float = 0f,
+    val act: ActOneProgress = ActOneProgress()
 )
 
 data class ItemComparison(
@@ -115,6 +118,13 @@ class InventoryRepository(context: Context? = null) {
             }
             root.put("equipped", eqObj)
             root.put("gems", encodeGems(loadout.gems))
+            root.put("xp", loadout.xp.toInt())
+            root.put("act1", JSONObject().apply {
+                put("zones", nameArray(loadout.act.clearedZones.map { it.name }))
+                put("accepted", nameArray(loadout.act.acceptedQuests.map { it.name }))
+                put("done", nameArray(loadout.act.doneQuests.map { it.name }))
+                put("services", nameArray(loadout.act.services.map { it.name }))
+            })
             return root.toString()
         }
 
@@ -149,9 +159,26 @@ class InventoryRepository(context: Context? = null) {
                 arcanaLevel = root.optInt("arcanaLevel", 0).coerceIn(0, 5),
                 fortuneLevel = root.optInt("fortuneLevel", 0).coerceIn(0, 5),
                 bestScore = root.optInt("bestScore", 0).coerceAtLeast(0),
-                gems = GemRules.normalize(decodeGems(root.optJSONObject("gems")), heroLevel)
+                gems = GemRules.normalize(decodeGems(root.optJSONObject("gems")), heroLevel),
+                xp = root.optInt("xp", 0).coerceAtLeast(0).toFloat(),
+                act = decodeAct(root.optJSONObject("act1"))
             )
         }
+
+        private fun nameArray(names: List<String>) = JSONArray().also { arr -> names.forEach { arr.put(it) } }
+
+        private fun names(arr: JSONArray?): List<String> =
+            if (arr == null) emptyList() else (0 until arr.length()).map { arr.optString(it) }
+
+        /** Saves from before Act 1 start the act from the beginning, but keep crafting open. */
+        private fun decodeAct(obj: JSONObject?): ActOneProgress =
+            if (obj == null) ActOneProgress.forOldSave()
+            else ActOneProgress.fromSaved(
+                names(obj.optJSONArray("zones")),
+                names(obj.optJSONArray("accepted")),
+                names(obj.optJSONArray("done")),
+                names(obj.optJSONArray("services"))
+            )
 
         private fun encodeGems(gems: GemLoadout): JSONObject {
             val obj = JSONObject()
@@ -171,8 +198,6 @@ class InventoryRepository(context: Context? = null) {
         /** Saves from before gems have no "gems" field and get the starting skills. */
         private fun decodeGems(obj: JSONObject?): GemLoadout {
             if (obj == null) return GemLoadout()
-            fun names(arr: JSONArray?): List<String> =
-                if (arr == null) emptyList() else (0 until arr.length()).map { arr.optString(it) }
             val skills = names(obj.optJSONArray("skills"))
                 .mapNotNull { n -> SkillGemId.entries.firstOrNull { it.name == n } }
             val supportsObj = obj.optJSONObject("supports")

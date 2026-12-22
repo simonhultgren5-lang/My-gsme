@@ -24,6 +24,28 @@ object Game {
         } catch (_: Throwable) { null } ?: InventoryRepository.defaultStarterLoadout()
         s = ArenaState.initial(loadout.heroLevel, MAGIC_FIND, loadout)
     }
+    private var stock: List<LootItem> = emptyList()
+
+    fun zone(name: String) { s = ArenaEngine.startZone(s, ActOneZone.valueOf(name)); stock = emptyList() }
+    fun retry() { s = ArenaEngine.retryZone(s) }
+    fun accept(name: String) { s = ArenaEngine.acceptQuest(s, ActOneQuest.valueOf(name)) }
+    fun handIn(name: String) { s = ArenaEngine.handInQuest(s, ActOneQuest.valueOf(name)) }
+    fun buy(id: String) {
+        val i = stock.firstOrNull { it.id == id } ?: return
+        val before = s.backpack.size
+        s = ArenaEngine.buyItem(s, i)
+        if (s.backpack.size > before) stock = stock - i
+    }
+    fun forge(what: String, id: String) {
+        s = when (what) {
+            "temper" -> ArenaEngine.temperItem(s, id)
+            "reforge" -> ArenaEngine.reforgeItem(s, id)
+            else -> ArenaEngine.upgradeItemRarity(s, id)
+        }
+    }
+    /** Back in the village: rested, and the free arena no longer counts as a zone. */
+    fun rest() { s = ArenaState.initial(s.player.level, MAGIC_FIND, s.toLoadout()) }
+
     fun replay() { s = ArenaState.initial(s.player.level, MAGIC_FIND, s.toLoadout(), s.dungeon) }
     fun save(): String = InventoryRepository.encodeLoadout(s.toLoadout())
     fun step(dt: Double, mx: Double, my: Double) { s = ArenaEngine.step(s, dt.toFloat(), mx.toFloat(), my.toFloat()) }
@@ -34,6 +56,7 @@ object Game {
     fun support(skill: String, sup: String) { s = ArenaEngine.toggleSupportGem(s, SkillGemId.valueOf(skill), SupportGemId.valueOf(sup)) }
     fun equip(id: String) { s = ArenaEngine.equipItem(s, id) }
     fun salvage(id: String) { s = ArenaEngine.salvageItem(s, id) }
+    fun takeOff(slot: String) { EquipmentSlot.entries.firstOrNull { it.label == slot }?.let { s = ArenaEngine.unequipSlot(s, it) } }
     fun equipBest() { s = ArenaEngine.equipBestGear(s) }
 
     fun view(): dynamic {
@@ -41,6 +64,7 @@ object Game {
         return obj(
             "phase" to s.phase.name, "t" to s.elapsedSeconds, "wave" to s.wave, "waves" to s.maxWaves, "shake" to s.shakeMagnitude,
             "banner" to (if (s.activeBannerTimer > 0f) s.activeBannerText else null), "waveBanner" to s.waveBannerTimer,
+            "zone" to s.actRun?.zone?.name, "goal" to s.actRun?.zone?.goalText, "bossWave" to (if (s.actRun != null) s.actRun?.wave?.enemies?.containsKey(ArenaEnemyType.BOSS) == true else s.wave == s.maxWaves),
             "combo" to s.comboCount, "kills" to s.kills, "score" to s.score, "bag" to s.backpack.size,
             "sfx" to s.soundEvent?.let { obj("id" to it.id.toString(), "name" to (it.combatSfx?.name ?: ("LOOT_" + it.rarity.name))) },
             "p" to obj(
@@ -79,11 +103,20 @@ object Game {
         val d = i.stats - (eq?.stats ?: CharacterAttributes())
         fun stats(a: CharacterAttributes) = arrayOf(a.strength, a.intelligence, a.dexterity, a.vitality, a.haste)
         return obj(
-            "id" to i.id, "name" to i.name, "slot" to i.slotType.label, "r" to i.rarity.ordinal, "rarity" to i.rarity.label, "lvl" to i.itemLevel,
+            "id" to i.id, "name" to i.name, "slot" to i.slotType.label, "r" to i.rarity.ordinal, "rarity" to i.rarity.name.lowercase().replaceFirstChar { it.uppercase() }, "lvl" to i.itemLevel,
             "power" to i.itemPower, "dPower" to i.itemPower - (eq?.itemPower ?: 0), "min" to i.weaponMinDamage, "max" to i.weaponMaxDamage,
             "dMin" to i.weaponMinDamage - (eq?.weaponMinDamage ?: 0), "dMax" to i.weaponMaxDamage - (eq?.weaponMaxDamage ?: 0),
             "stats" to stats(i.stats), "dStats" to stats(d), "effect" to i.legendaryEffectDesc
         )
+    }
+
+    fun shop(): Array<dynamic> {
+        if (stock.isEmpty()) stock = MerchantRules.stock(s.player.level)
+        return stock.js { i ->
+            val o: dynamic = item(i, s.equipped[i.slotType])
+            o.price = MerchantRules.price(i)
+            o
+        }
     }
 
     fun menu(): dynamic {
@@ -101,6 +134,19 @@ object Game {
                     }
                 )
             },
+            "hint" to ActOneRules.nextStep(s.act).hint,
+            "zones" to ActOneZone.entries.js { z ->
+                obj("id" to z.name, "title" to z.title, "goal" to z.goalText, "from" to z.levels.first, "to" to z.levels.last,
+                    "open" to (z in ActOneRules.openZones(s.act)), "done" to (z in s.act.clearedZones))
+            },
+            "quests" to ActOneQuest.entries.filter { it in ActOneRules.availableQuests(s.act) || it in s.act.acceptedQuests }.js { q ->
+                obj("id" to q.name, "title" to q.title, "giver" to q.giver, "text" to q.text, "taken" to (q in s.act.acceptedQuests), "ready" to ActOneRules.canHandIn(s.act, q),
+                    "reward" to listOfNotNull("${q.reward.shards} shards", "${q.reward.xp} experience", q.reward.item?.let { "a Magic ${it.slot.label.lowercase()}" }, q.unlocks?.let { "opens the ${it.title.lowercase()}" }).joinToString(", "))
+            },
+            "actDone" to s.act.isComplete,
+            "merchant" to (VillageService.MERCHANT in s.act.services), "smith" to (VillageService.FORGE in s.act.services),
+            "chest" to s.actReward?.shards,
+            "costs" to obj("temper" to ForgeCrafting.COST_TEMPER_LEVEL, "reforge" to ForgeCrafting.COST_REFORGE_STATS, "upgrade" to ForgeCrafting.COST_UPGRADE_RARITY),
             "worn" to EquipmentSlot.entries.toList().js { sl -> obj("slot" to sl.label, "item" to s.equipped[sl]?.let { item(it, null) }) },
             "bag" to s.backpack.js { item(it, s.equipped[it.slotType]) },
             "drops" to s.collectedLoot.js { item(it, null) }
