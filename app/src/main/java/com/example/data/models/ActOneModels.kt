@@ -239,8 +239,8 @@ object ActOneRules {
     const val BOSS_HP_MULT = 5f
 
     /** Enemies take turns on the maps, so each of them is sturdier and hits harder than in the arena. */
-    const val ENEMY_HP_MULT = 1.35f
-    const val ENEMY_DAMAGE_MULT = 1.6f
+    const val ENEMY_HP_MULT = 1.9f
+    const val ENEMY_DAMAGE_MULT = 2.4f
 
     internal fun isOpen(cleared: Set<ActOneZone>, zone: ActOneZone): Boolean =
         ActOneZone.entries.take(zone.ordinal).all { it in cleared }
