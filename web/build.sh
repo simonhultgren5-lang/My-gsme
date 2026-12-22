@@ -1,0 +1,31 @@
+#!/bin/bash
+# Turns the shared game rules into JavaScript and packs one HTML file: web/build.sh <kotlinc dir> <out.html>
+set -e
+K=$1; OUT=$2; cd "$(dirname "$0")/.."; W=$(mktemp -d); J=app/src/main/java/com/example
+python3 - "$W" <<'P'
+import sys
+J='app/src/main/java/com/example/'; W=sys.argv[1]
+def enum(s,n):
+    i=s.index('enum class '+n); d=0
+    for k in range(s.index('{',i),len(s)):
+        d+={'{':1,'}':-1}.get(s[k],0)
+        if d==0: return s[i:k+1]
+s=open(J+'data/models/KnowledgeModels.kt').read()
+open(W+'/K.kt','w').write('package com.example.data.models\n'+'\n'.join(enum(s,n) for n in('KnowledgePhase','KnowledgeCategory','KnowledgeSource')))
+open(W+'/S.kt','w').write('package com.example.core\n'+enum(open(J+'core/ForgeSoundSynth.kt').read(),'CombatSfx'))
+P
+export JAVA_TOOL_OPTIONS=
+L=$K/lib/kotlin-stdlib-js.klib
+$K/bin/kotlinc-js -nowarn -libraries $L -Xir-produce-klib-dir -ir-output-dir $W/klib -ir-output-name game \
+  $(ls $J/data/models/*.kt | grep -v KnowledgeModels) $J/data/repository/{GrindSimulatorEngine,InventoryRepository,ArpgCodexRepository}.kt \
+  $J/ui/viewmodels/ArenaEngine.kt web/shim/*.kt web/WebGame.kt $W/K.kt $W/S.kt
+$K/bin/kotlinc-js -nowarn -libraries $L -Xir-produce-js -Xir-dce -Xir-minimized-member-names -module-kind plain -main noCall \
+  -Xinclude=$W/klib -ir-output-dir $W/js -ir-output-name game
+python3 - $W/js/game.js "$OUT" <<'P'
+import sys,base64,glob,os
+js=open(sys.argv[1]).read().replace('</script','<\\/script')
+h=open('web/index.html').read()
+icons=','.join('%s:"data:image/webp;base64,%s"'%(os.path.basename(f)[4:-5],base64.b64encode(open(f,'rb').read()).decode()) for f in sorted(glob.glob('app/src/main/res/drawable-nodpi/gem_*.webp')))
+h=h.replace('/*ART*/',open('web/art.js').read()).replace('/*RULES*/',js).replace('/*ICONS*/',icons)
+open(sys.argv[2],'w').write(h); print(len(js),len(h))
+P

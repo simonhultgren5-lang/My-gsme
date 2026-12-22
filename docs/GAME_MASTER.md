@@ -44,6 +44,16 @@ Newest first. This replaces older status notes further down.
 - Attack areas are drawn at their real size. The boss ring was 19% too small before.
 - Eight gem icons, Flame Wave and burning effects, taller loot beams.
 
+## Browser version (what the owner plays), 22 Dec 2026
+- The owner can only play in the browser. APK installation is stopped on his phone. **Every feature must reach the browser version first.**
+- web/ holds it. web/build.sh compiles the same Kotlin rules as the Android app to JavaScript and packs one HTML file. Saves are kept in the browser.
+- Has: gems, bag, item comparison, boons, boss, saving, sound. Missing compared with Android: crafting, masteries, dungeon choice, admin tools.
+- Played through by a bot in Chromium at phone size, not by a person yet.
+- The Android app starts without crashing on emulators with Android 11 and 15.
+
+## Act 1 rules, 22 Dec 2026
+Branch claude/act1: four zones, quests, unlocks and tests, plan in docs/ACT1_DESIGN.md. Not connected to the game yet. Known bugs to fix with it: XP towards the next level is lost when a run ends; a dungeon's extra enemy health only reaches the first two imps.
+
 ## Agents
 Roles are in .claude/agents. Each works on its own branch and nothing goes to main without the owner.
 - game-coder: rules and screens. graphics-artist: icons, effects, UI look (docs/ART_TASKS.md).
