@@ -8,6 +8,8 @@ One task at a time, top to bottom. The rules are in .claude/agents/graphics-arti
   - Done: drawFlameWave and drawBurning in ArenaVisuals.kt.
 - [x] 3. Loot beams by rarity: tall, bright core, readable among enemies
   - Done: soft glow, thin bright core and ground ring; Common is only a glint.
+- [x] 3b. Gem icons: force, swift, chill
+  - Done: painted with code in the same style.
 
 ## Next
 - [ ] 4. Enemy attack warnings for imps and brutes, same red language as the boss
@@ -24,5 +26,6 @@ One task at a time, top to bottom. The rules are in .claude/agents/graphics-arti
 - [ ] 9. Inventory and item comparison look
 - [ ] 10. Icons for normal gear: weapon, helm, chest, gloves, ring, amulet
 - [ ] 11. Act 1 places: Ashford village, old mine, burned village, forge depths
+  - Partly done: web/props.js has 16 props for the four zones plus a chest and a pillar. Left: wiring them into the maps, and the village itself.
 - [ ] 12. Merchant, blacksmith and quest giver portraits
 - [ ] 13. App icon and title screen
