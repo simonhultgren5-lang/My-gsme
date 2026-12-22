@@ -1,0 +1,73 @@
+# What we know about making this game
+Every agent reads this before starting. It turns the research into rules. Last updated 22 Dec 2026.
+[S] has a source at the bottom. [O] is our own rule or number: test it, change it, and write down what happened.
+
+## What players complain about most in small action RPGs [S1]
+In 4,490 Steam reviews of 12 games: slow progression and grind, too few builds that work, uneven difficulty, combat feel, weak enemies and bosses. The largest single complaint was combat that feels clunky and does not respond.
+So we fix in this order: response, fights, builds, rewards, looks.
+
+## 1. Response comes first
+- Damage starts right after the press. Weight comes from pose, sound and the enemy's reaction, never from a slow start [S2].
+- Dash cancels everything [S3]. A press during a cooldown is remembered for 0.25 s [O].
+- Aim helps the player: prefer the enemy in the direction the thumb points, then the nearest [O].
+- Medium juice beats none and beats extreme [S4]. A short freeze on hit, shake in the direction of the blow, particles that follow the blow.
+- Kills are the reward. How a monster dies matters more than how it lives [S5].
+
+## 2. Fights are fair and readable
+- Enemies take turns. Only a few close ones attack, the rest wait or circle [S6]. Ours: 2 at once below level 5, 3 below level 10, then up to 5 [O].
+- Every attack has a warning. The drawn shape is exactly what hits [S7].
+- After an attack the enemy gives the player a moment [S8].
+- One job per monster. Depth comes from mixing them [S5].
+- Three layers of contrast: dim floor, clearer characters, strongest effects and warnings [S9]. Red on the ground always means danger, nothing else is red there.
+- If players get stuck, lower monster life first [S8].
+
+## 3. Places, not waves
+- The player moves forward through rooms and meets packs. No more waves in one room in the acts (removed 22 Dec 2026).
+- Maps are hand-made rules plus chance, and are tested by building a thousand of them [S10].
+- Small rooms first, larger later [S11]. A direction hint is always visible. A side room is always worth the detour.
+- A death costs a little time, never the whole zone.
+- End with something: a chest, a rescue, a boss.
+
+## 4. Growth
+- Every level gives something you can feel [S12]. No empty levels.
+- Increased bonuses add up, each more bonus multiplies. Ordinary gear gives only increased.
+- "More" on a support: under 25% if it also does something useful, 30-35% for damage alone, 38-48% with a real drawback [S13].
+- A support changes what a skill does before it changes a number.
+- Defense has diminishing returns or a cap. Every "per point" bonus has a cap.
+- Triggered effects have a cooldown and never start another trigger.
+- Fewer items, better items. No trading means the game itself must be generous [S14].
+
+## 5. Teaching
+- Do, do not read. At most about eight words at a time [S15].
+- One new thing at a time, in a place where it is safe to fail.
+- Show a tip only to someone who needs it.
+
+## 6. Making it
+- Playable at every moment. Try big ideas in an evening before planning them [S16].
+- Drawing: paint still things once, avoid blur and text, cap particles, enemies and warnings degrade last [S17].
+- Reuse a place: darker, burning, or as a rift.
+- Nothing is sacred. Remove what does not make the game better.
+
+## What we do not know
+- Nobody has yet played this for longer than a few minutes. The owner's own impression beats every rule here.
+- We found no developer numbers for freeze time, warning time, drop rates or pack size. Ours are guesses.
+- S1 was sorted by an AI, from 12 games only. S6 is one designer's article about melee games.
+
+## Sources
+- S1 https://www.steampageanalyzer.com/blog/indie-action-rpg-mistakes-steam-reviews
+- S2 https://www.pathofexile.com/forum/view-thread/1657701
+- S3 https://www.shacknews.com/article/136923/path-of-exile-2-interview-closed-beta-pc-ps5-xbox-series-x-s
+- S4 https://arxiv.org/pdf/2011.09201
+- S5 https://gamespot.com/6282909/ and https://www.tentonhammer.com/articles/blizzcon-how-to-make-a-monster-in-diablo-iii-and-open-q-a
+- S6 https://gamedeveloper.com/design/enemy-design-and-enemy-ai-for-melee-combat-systems
+- S7 https://www.pathofexile.com/forum/view-thread/3695606
+- S8 https://pathofexile.com/forum/view-thread/3753015 and https://www.pathofexile.com/forum/view-thread/3743395
+- S9 https://game.watch.impress.co.jp/docs/news/518124.html
+- S10 https://pathofexile.com/forum/view-thread/1654235
+- S11 https://kotaku.com/hades-level-design-is-less-random-than-it-seems-1845254545
+- S12 https://us.forums.blizzard.com/en/d3/t/wyatt-cheng-qa-about-diablo-iii-development/51384
+- S13 https://www.pathofexile.com/forum/view-thread/3147157
+- S14 see the report "Endgame builds som skalar och stackar"
+- S15 https://gamedeveloper.com/design/gdc-2012-10-tutorial-tips-from-i-plants-vs-zombies-i-creator-george-fan
+- S16 https://gamedeveloper.com/design/7-design-lessons-from-the-history-of-diablo
+- S17 https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas

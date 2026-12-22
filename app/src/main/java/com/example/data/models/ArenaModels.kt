@@ -114,8 +114,14 @@ data class ArenaEnemy(
     val enraged: Boolean = false,
     val burnTimer: Float = 0f,
     val burnPerSecond: Float = 0f,
-    val burnTickCd: Float = 0f
+    val burnTickCd: Float = 0f,
+    // On a map, a pack sleeps until the hero comes near or hits it
+    val awake: Boolean = true,
+    val room: Int = -1,
+    val pack: Int = -1
 )
+
+data class ArenaChest(val x: Float, val y: Float, val opened: Boolean = false)
 
 data class ArenaProjectile(
     val id: Long,
@@ -234,7 +240,9 @@ data class ArenaState(
     /** Act progress that is saved, and the zone being played now (null in the free arena). */
     val act: ActOneProgress = ActOneProgress(),
     val actRun: ActOneRun? = null,
-    val actQueue: List<ArenaEnemyType> = emptyList(),
+    val map: ActMap? = null,
+    val chests: List<ArenaChest> = emptyList(),
+    val clearedRooms: Set<Int> = emptySet(),
     val actReward: ActReward? = null,
     val groundLoot: List<ArenaGroundLoot> = emptyList(),
     val floatingTexts: List<ArenaFloatingText> = emptyList(),

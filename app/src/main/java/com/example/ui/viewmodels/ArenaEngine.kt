@@ -1,12 +1,14 @@
 package com.example.ui.viewmodels
 
 import com.example.core.CombatSfx
+import com.example.data.models.ActMap
 import com.example.data.models.ActOneQuest
 import com.example.data.models.ActOneRules
 import com.example.data.models.ActOneRun
 import com.example.data.models.ActOneZone
 import com.example.data.models.ActReward
 import com.example.data.models.ArenaBoon
+import com.example.data.models.ArenaChest
 import com.example.data.models.ArenaDungeon
 import com.example.data.models.ArenaEnemy
 import com.example.data.models.ArenaEnemyType
@@ -49,6 +51,12 @@ import kotlin.random.Random
 
 object ArenaEngine {
     private const val ARENA_BOUND = 0.92f
+    private const val WAKE_DISTANCE = 0.85f
+
+    /** Keeps things on the floor: inside the arena, or inside the rooms of a map. */
+    private fun ArenaState.walk(ox: Float, oy: Float, nx: Float, ny: Float, size: Float = 0.05f): Pair<Float, Float> =
+        map?.move(ox, oy, nx, ny, size)
+            ?: (nx.coerceIn(-ARENA_BOUND, ARENA_BOUND) to ny.coerceIn(-ARENA_BOUND, ARENA_BOUND))
 
     fun step(
         state: ArenaState,
@@ -134,7 +142,7 @@ object ArenaEngine {
         val p = state.player
         var nextId = state.nextId
         val range = GemRules.FLAME_WAVE_RANGE * mods.areaMult
-        val target = state.enemies.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
+        val target = state.enemies.filter { it.awake }.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
             ?.takeIf { hypot(it.x - p.x, it.y - p.y) < range * 1.5f }
         val angle = if (target != null) atan2(target.y - p.y, target.x - p.x) else atan2(p.facingY, p.facingX)
         val power = mods.more * if (isEcho) GemRules.ECHO_POWER else 1f
@@ -235,10 +243,8 @@ object ArenaEngine {
                 Pair(nx * speedFactor, ny * speedFactor)
             } else Pair(0f, 0f)
         }
-        player = player.copy(
-            x = (player.x + vx * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND),
-            y = (player.y + vy * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND)
-        )
+        val (heroX, heroY) = state.walk(player.x, player.y, player.x + vx * dt, player.y + vy * dt)
+        player = player.copy(x = heroX, y = heroY)
 
         val enemies = state.enemies.toMutableList()
         val projectiles = state.projectiles.toMutableList()
@@ -371,10 +377,8 @@ object ArenaEngine {
                 val dist = hypot(dx, dy)
                 if (dist in 0.02f..rift.radius) {
                     val pull = LootBalanceConfig.VOID_RIFT_PULL_SPEED * dt * if (e.type == ArenaEnemyType.BOSS) 0.25f else 1f
-                    var updated = e.copy(
-                        x = (e.x + (dx / dist) * pull).coerceIn(-ARENA_BOUND, ARENA_BOUND),
-                        y = (e.y + (dy / dist) * pull).coerceIn(-ARENA_BOUND, ARENA_BOUND)
-                    )
+                    val (pulledX, pulledY) = state.walk(e.x, e.y, e.x + (dx / dist) * pull, e.y + (dy / dist) * pull)
+                    var updated = e.copy(x = pulledX, y = pulledY)
                     if (doDamage) {
                         val dmg = (player.spellPower * LootBalanceConfig.VOID_RIFT_SPELL_MULT * 0.4f).roundToInt().coerceAtLeast(1)
                         updated = updated.copy(hp = updated.hp - dmg, hitFlash = 0.1f)
@@ -403,10 +407,8 @@ object ArenaEngine {
 
         // Spawn queued enemies around arena perimeter
         if (spawnQueue > 0 && spawnTimer <= 0f) {
-            val actType = state.actQueue.getOrNull(state.actQueue.size - spawnQueue)
             val spawnBoss = wave == state.maxWaves && spawnQueue == 1
             val type = when {
-                state.actRun != null -> actType ?: ArenaEnemyType.IMP
                 spawnBoss -> ArenaEnemyType.BOSS
                 wave == 1 -> if (Random.nextFloat() < 0.72f) ArenaEnemyType.IMP else ArenaEnemyType.BRUTE
                 else -> when (Random.nextFloat()) {
@@ -418,13 +420,7 @@ object ArenaEngine {
             val angle = Random.nextFloat() * (2f * PI.toFloat())
             val sx = (cos(angle) * 0.86f).coerceIn(-ARENA_BOUND, ARENA_BOUND)
             val sy = (sin(angle) * 0.86f).coerceIn(-ARENA_BOUND, ARENA_BOUND)
-            // Act zones set their own packs, so the old bonus per wave does not apply there
-            val inAct = state.actRun != null
-            val waveMult = when {
-                !inAct -> (1f + (wave - 1) * 0.28f) * state.dungeon.enemyHpMult
-                type == ArenaEnemyType.BOSS -> ActOneRules.BOSS_HP_MULT
-                else -> 1f
-            }
+            val waveMult = (1f + (wave - 1) * 0.28f) * state.dungeon.enemyHpMult
             val levelMult = LootBalanceConfig.enemyHpScale(state.lootItemLevel)
             val maxHp = type.baseHp * waveMult * levelMult
             enemies.add(
@@ -435,7 +431,7 @@ object ArenaEngine {
                     y = sy,
                     hp = maxHp,
                     maxHp = maxHp,
-                    damage = type.baseDamage * (if (inAct) 1f else 1f + (wave - 1) * 0.14f) * LootBalanceConfig.enemyDamageScale(state.lootItemLevel),
+                    damage = type.baseDamage * (1f + (wave - 1) * 0.14f) * LootBalanceConfig.enemyDamageScale(state.lootItemLevel),
                     speed = type.speed
                 )
             )
@@ -444,6 +440,7 @@ object ArenaEngine {
         }
 
         // Update enemies
+        val wokenPacks = mutableSetOf<Int>()
         for (i in enemies.indices) {
             var e = enemies[i].copy(
                 hitFlash = (enemies[i].hitFlash - dt).coerceAtLeast(0f),
@@ -452,6 +449,12 @@ object ArenaEngine {
                 knockVx = enemies[i].knockVx * (1f - dt * 10f),
                 knockVy = enemies[i].knockVy * (1f - dt * 10f)
             )
+            if (!e.awake) {
+                val near = hypot(player.x - e.x, player.y - e.y) < WAKE_DISTANCE && state.map?.roomAt(player.x, player.y) == e.room
+                if (near || e.hp < e.maxHp) wokenPacks.add(e.pack)
+                enemies[i] = e
+                continue
+            }
             val moveSlow = if (e.chillTimer > 0f) LootBalanceConfig.FROST_CHILL_SLOW_MULT else 1f
             val dx = player.x - e.x
             val dy = player.y - e.y
@@ -526,7 +529,7 @@ object ArenaEngine {
                 var sepX = 0f
                 var sepY = 0f
                 for (j in enemies.indices) {
-                    if (i == j) continue
+                    if (i == j || !enemies[j].awake) continue
                     val ox = e.x - enemies[j].x
                     val oy = e.y - enemies[j].y
                     val od = hypot(ox, oy)
@@ -543,10 +546,7 @@ object ArenaEngine {
                     ArenaEnemyType.WARLOCK -> {
                         val desiredDist = 0.62f
                         val dirMult = if (dist > desiredDist + 0.08f) 1f else if (dist < desiredDist - 0.14f) -0.7f else 0f
-                        e = e.copy(
-                            x = (e.x + (nx * effSpeed * dirMult + sepX + e.knockVx) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND),
-                            y = (e.y + (ny * effSpeed * dirMult + sepY + e.knockVy) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND)
-                        )
+                        state.walk(e.x, e.y, e.x + (nx * effSpeed * dirMult + sepX + e.knockVx) * dt, e.y + (ny * effSpeed * dirMult + sepY + e.knockVy) * dt, e.type.radius * 0.7f).let { (ex, ey) -> e = e.copy(x = ex, y = ey) }
                         if (e.attackCd <= 0f) {
                             projectiles.add(
                                 ArenaProjectile(
@@ -566,20 +566,14 @@ object ArenaEngine {
                     }
 
                     ArenaEnemyType.BOSS -> {
-                        e = e.copy(
-                            x = (e.x + (nx * effSpeed + sepX + e.knockVx * 0.25f) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND),
-                            y = (e.y + (ny * effSpeed + sepY + e.knockVy * 0.25f) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND)
-                        )
+                        state.walk(e.x, e.y, e.x + (nx * effSpeed + sepX + e.knockVx * 0.25f) * dt, e.y + (ny * effSpeed + sepY + e.knockVy * 0.25f) * dt, e.type.radius * 0.7f).let { (ex, ey) -> e = e.copy(x = ex, y = ey) }
                         if (dist < 0.48f && e.attackCd <= 0f) {
                             e = e.copy(telegraphTimer = 1.05f, telegraphDuration = 1.05f, telegraphRadius = 0.42f)
                         }
                     }
 
                     else -> {
-                        e = e.copy(
-                            x = (e.x + (nx * effSpeed + sepX + e.knockVx) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND),
-                            y = (e.y + (ny * effSpeed + sepY + e.knockVy) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND)
-                        )
+                        state.walk(e.x, e.y, e.x + (nx * effSpeed + sepX + e.knockVx) * dt, e.y + (ny * effSpeed + sepY + e.knockVy) * dt, e.type.radius * 0.7f).let { (ex, ey) -> e = e.copy(x = ex, y = ey) }
                         if (dist < e.type.radius + 0.09f && e.attackCd <= 0f) {
                             val windUp = if (e.type == ArenaEnemyType.BRUTE) 0.60f else 0.35f
                             e = e.copy(telegraphTimer = windUp, telegraphDuration = windUp, telegraphRadius = e.type.radius + 0.12f)
@@ -590,12 +584,20 @@ object ArenaEngine {
             enemies[i] = e
         }
 
+        if (wokenPacks.isNotEmpty()) {
+            for (i in enemies.indices) {
+                val e = enemies[i]
+                // A short, uneven pause before a pack strikes, so the hero sees it first
+                if (!e.awake && e.pack in wokenPacks) enemies[i] = e.copy(awake = true, attackCd = 0.4f + Random.nextFloat() * 0.8f)
+            }
+        }
+
         // Update projectiles & collisions (Spells use Spellpower!)
         val deadEnemyIds = mutableSetOf<Long>()
         val nextProjectiles = mutableListOf<ArenaProjectile>()
         for (p in projectiles) {
             val np = p.copy(x = p.x + p.vx * dt, y = p.y + p.vy * dt, life = p.life - dt)
-            if (np.life <= 0f || np.x !in -1.08f..1.08f || np.y !in -1.08f..1.08f) continue
+            if (np.life <= 0f || (state.map?.blocksShot(np.x, np.y) ?: (np.x !in -1.08f..1.08f || np.y !in -1.08f..1.08f))) continue
 
             if (np.fromPlayer) {
                 val hitIds = np.hitIds.toMutableSet()
@@ -712,11 +714,12 @@ object ArenaEngine {
                         )
                     }
                     val spread = if (dropCount > 1) (idx - 1) * 0.18f else 0f
+                    val (dropX, dropY) = state.walk(e.x, e.y, e.x + spread, e.y + Random.nextFloat() * 0.08f)
                     loot.add(
                         ArenaGroundLoot(
                             id = nextId++,
-                            x = (e.x + spread).coerceIn(-0.82f, 0.82f),
-                            y = (e.y + Random.nextFloat() * 0.08f).coerceIn(-0.82f, 0.82f),
+                            x = dropX,
+                            y = dropY,
                             item = rolled
                         )
                     )
@@ -776,12 +779,34 @@ object ArenaEngine {
             }
         }
 
+        var chests = state.chests
+        var clearedRooms = state.clearedRooms
+        // Rooms that are now empty, and chests the hero walks up to
+        state.map?.let { map ->
+            for (room in map.fightRooms) {
+                if (room in clearedRooms || survivingEnemies.any { it.room == room }) continue
+                clearedRooms = clearedRooms + room
+                wave = clearedRooms.size.coerceAtMost(state.maxWaves - 1) + 1
+                player = player.copy(hp = (player.hp + player.maxHp * 0.15f).coerceAtMost(player.maxHp))
+            }
+            chests = chests.map { chest ->
+                if (chest.opened || hypot(player.x - chest.x, player.y - chest.y) > 0.17f) return@map chest
+                val item = GrindSimulatorEngine.rollLoot(state.magicFindPercent + 60f, 12, true, state.lootItemLevel)
+                val found = 6 + state.lootItemLevel * 2
+                shards += found
+                remainingLoot.add(ArenaGroundLoot(nextId++, chest.x, chest.y + 0.2f, item))
+                texts.add(ArenaFloatingText(nextId++, chest.x, chest.y - 0.1f, "+$found shards", isCrit = false, isHeal = true, life = 1.2f, maxLife = 1.2f))
+                soundEvent = ArenaSoundEvent(nextId++, RarityTier.UNIQUE)
+                chest.copy(opened = true)
+            }
+        }
+        val fightOver = state.map?.let { it.finalRoom in clearedRooms } ?: (spawnQueue == 0 && survivingEnemies.isEmpty())
+
         // Check death / level up / wave progression
         var phase = state.phase
         var lootItemLevel = state.lootItemLevel
         var act = state.act
         var actRun = state.actRun
-        var actQueue = state.actQueue
         var actReward = state.actReward
         var boonChoices = state.boonChoices
         if (player.hp <= 0f) {
@@ -819,8 +844,8 @@ object ArenaEngine {
             lootItemLevel = state.actRun?.zone?.enemyLevel(newLevel) ?: newLevel
             phase = ArenaPhase.LEVEL_UP
             soundEvent = ArenaSoundEvent(nextId++, RarityTier.UNIQUE, CombatSfx.LEVEL_UP)
-        } else if (spawnQueue == 0 && survivingEnemies.isEmpty()) {
-            if (wave >= state.maxWaves) {
+        } else if (fightOver) {
+            if (state.map != null || wave >= state.maxWaves) {
                 remainingLoot.forEach {
                     collectedLoot.add(it.item)
                     if (backpack.size < LootBalanceConfig.INVENTORY_CAPACITY) backpack.add(0, it.item)
@@ -828,7 +853,7 @@ object ArenaEngine {
                 }
                 remainingLoot.clear()
                 phase = ArenaPhase.VICTORY
-                actRun = actRun?.copy(waveIndex = state.maxWaves, killed = emptyMap())
+                actRun = actRun?.let { it.copy(waveIndex = it.zone.waves.size, killed = emptyMap()) }
                 actRun?.let { run ->
                     val result = ActOneRules.recordZoneClear(act, run)
                     act = result.progress
@@ -845,17 +870,10 @@ object ArenaEngine {
                 soundEvent = ArenaSoundEvent(nextId++, RarityTier.MYTHIC, CombatSfx.VICTORY)
             } else {
                 wave++
-                val zone = actRun?.zone
-                if (zone != null) {
-                    actRun = actRun?.copy(waveIndex = wave - 1, killed = emptyMap())
-                    actQueue = zone.waves[wave - 1].spawnOrder()
-                    spawnQueue = actQueue.size
-                } else {
-                    spawnQueue = (if (wave == state.maxWaves) 6 else 8) + LootBalanceConfig.extraEnemiesPerWave(state.lootItemLevel)
-                }
+                spawnQueue = (if (wave == state.maxWaves) 6 else 8) + LootBalanceConfig.extraEnemiesPerWave(state.lootItemLevel)
                 spawnTimer = 0.8f
                 waveBanner = 2.0f
-                player = player.copy(hp = (player.hp + player.maxHp * (if (actRun != null) 0.10f else 0.25f)).coerceAtMost(player.maxHp))
+                player = player.copy(hp = (player.hp + player.maxHp * 0.25f).coerceAtMost(player.maxHp))
             }
         }
 
@@ -874,7 +892,8 @@ object ArenaEngine {
             lootItemLevel = lootItemLevel,
             act = act,
             actRun = actRun,
-            actQueue = actQueue,
+            chests = chests,
+            clearedRooms = clearedRooms,
             actReward = actReward,
             collectedLoot = collectedLoot,
             backpack = backpack,
@@ -917,7 +936,7 @@ object ArenaEngine {
             LootBalanceConfig.BLOOD_LOW_HP_ATK_MULT
         } else 1f
 
-        val target = state.enemies.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
+        val target = state.enemies.filter { it.awake }.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
         val aimX: Float
         val aimY: Float
         if (target != null && hypot(target.x - p.x, target.y - p.y) < reach * 1.45f) {
@@ -1037,7 +1056,7 @@ object ArenaEngine {
         val power = mods.more * if (isEcho) GemRules.ECHO_POWER else 1f
         var nextId = state.nextId
         var p = state.player
-        val target = state.enemies.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
+        val target = state.enemies.filter { it.awake }.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
         val baseAngle = if (target != null) atan2(target.y - p.y, target.x - p.x) else atan2(p.facingY, p.facingX)
         val count = p.boltCount + mods.extraProjectiles
         val spreadStep = 0.22f
@@ -1420,19 +1439,58 @@ object ArenaEngine {
     fun startZone(state: ArenaState, zone: ActOneZone): ArenaState =
         ActOneRules.startZone(state.act, zone)?.let { enter(state, it) } ?: state
 
-    fun retryZone(state: ArenaState): ArenaState =
-        state.actRun?.let { enter(state, ActOneRules.retry(it)) } ?: state
+    /** After dying: back on your feet in the last room you cleared. What you killed stays dead. */
+    fun retryZone(state: ArenaState): ArenaState {
+        val map = state.map ?: return state
+        val at = map.rooms[state.clearedRooms.maxOrNull() ?: 0].rect
+        val p = state.player
+        return state.copy(
+            phase = ArenaPhase.PLAYING,
+            player = p.copy(x = at.cx, y = at.cy, hp = p.maxHp, invulnTimer = 1.5f, dashTimer = 0f, hurtFlash = 0f),
+            // Whoever is left goes back to sleep at full health
+            enemies = map.spawns.mapIndexedNotNull { i, spawn ->
+                state.enemies.firstOrNull { it.id == i + 1L }?.copy(
+                    x = spawn.x, y = spawn.y, awake = false, telegraphTimer = 0f, burnTimer = 0f, knockVx = 0f, knockVy = 0f
+                )?.let { it.copy(hp = it.maxHp) }
+            },
+            projectiles = emptyList(),
+            voidRifts = emptyList(),
+            pendingEchoes = emptyList(),
+            comboCount = 0
+        )
+    }
 
-    private fun enter(state: ArenaState, run: ActOneRun): ArenaState {
+    private fun enter(state: ArenaState, run: ActOneRun, map: ActMap = ActMap.build(run.zone)): ArenaState {
         val zone = run.zone
-        val order = zone.waves[run.waveIndex].spawnOrder()
-        return ArenaState.initial(zone.enemyLevel(state.player.level), state.magicFindPercent, state.toLoadout(), zone.theme).copy(
-            enemies = emptyList(),
+        val level = zone.enemyLevel(state.player.level)
+        val base = ArenaState.initial(level, state.magicFindPercent, state.toLoadout(), zone.theme)
+        val enemies = map.spawns.mapIndexed { i, spawn ->
+            val hp = spawn.type.baseHp * LootBalanceConfig.enemyHpScale(level) *
+                if (spawn.type == ArenaEnemyType.BOSS) ActOneRules.BOSS_HP_MULT else 1f
+            ArenaEnemy(
+                id = i + 1L,
+                type = spawn.type,
+                x = spawn.x,
+                y = spawn.y,
+                hp = hp,
+                maxHp = hp,
+                damage = spawn.type.baseDamage * LootBalanceConfig.enemyDamageScale(level),
+                speed = spawn.type.speed,
+                awake = false,
+                room = spawn.room,
+                pack = spawn.pack
+            )
+        }
+        return base.copy(
+            player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f),
+            enemies = enemies,
             actRun = run,
-            actQueue = order,
-            spawnQueue = order.size,
-            wave = run.waveIndex + 1,
-            maxWaves = zone.waves.size
+            map = map,
+            chests = map.chests.map { ArenaChest(it.first, it.second) },
+            spawnQueue = 0,
+            wave = 1,
+            maxWaves = map.fightRooms.size,
+            nextId = 10_000L
         )
     }
 
