@@ -37,7 +37,7 @@ val StatusSuccessDeep = Color(0xFF0E3B2B)
 val StatusWarning = Color(0xFFFFD147)
 
 val RarityCommon = Color(0xFFB4BAC8)
-val RarityMagic = Color(0xFF4DA6FF)
-val RarityRare = Color(0xFFFFD147)
-val RarityUnique = Color(0xFFFF8A2B)
-val RarityMythic = Color(0xFFC070FF)
+val RarityMagic = Color(0xFF42D68B)   // Uncommon
+val RarityRare = Color(0xFF4DA6FF)    // Rare
+val RarityUnique = Color(0xFFC070FF)  // Epic
+val RarityMythic = Color(0xFFFF8A2B)  // Legendary

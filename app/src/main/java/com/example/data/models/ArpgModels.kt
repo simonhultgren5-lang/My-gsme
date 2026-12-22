@@ -82,11 +82,11 @@ enum class RarityTier(
     val hitStopMs: Long,
     val feedbackCue: String
 ) {
-    COMMON("Common", 52f, 0, 0.25f, 0L, "Muted parchment label, soft clink"),
-    MAGIC("Magic", 28f, 2, 0.45f, 20L, "Sapphire glint, light chime"),
-    RARE("Rare", 14f, 4, 0.70f, 38L, "Golden pillar, crisp chord"),
-    UNIQUE("Unique", 4.8f, 5, 0.90f, 65L, "Molten ember beam, anvil gong, mini-shake"),
-    MYTHIC("Mythic", 1.2f, 6, 1.00f, 95L, "Runic violet flare, radiant ring, heavy haptic")
+    COMMON("Common", 50f, 0, 0.25f, 0L, "Muted parchment label, soft clink"),
+    MAGIC("Uncommon", 27f, 2, 0.48f, 20L, "Emerald glint, light chime"),
+    RARE("Rare", 14.5f, 3, 0.72f, 38L, "Sapphire pillar, crisp chord"),
+    UNIQUE("Epic", 6.2f, 4, 0.88f, 65L, "Runic violet flare, anvil gong, mini-shake"),
+    MYTHIC("Legendary", 2.3f, 5, 1.00f, 95L, "Molten amber pillar, radiant ring, heavy haptic")
 }
 
 data class FeedbackLoopTier(
@@ -173,8 +173,20 @@ data class LootItem(
     val baseStat: String,
     val affixes: List<LootAffix>,
     val chaseScore: Int,
-    val designNote: String
-)
+    val designNote: String,
+    val slotType: EquipmentSlot = EquipmentSlot.fromLabel(slot),
+    val weaponMinDamage: Int = 0,
+    val weaponMaxDamage: Int = 0,
+    val stats: CharacterAttributes = CharacterAttributes(),
+    val legendaryId: String? = null,
+    val legendaryEffectName: String? = null,
+    val legendaryEffectDesc: String? = null,
+    val itemPower: Int = chaseScore * 2
+) {
+    val isWeapon: Boolean get() = slotType == EquipmentSlot.WEAPON && weaponMaxDamage > 0
+    val isLegendary: Boolean get() = legendaryId != null || rarity == RarityTier.MYTHIC
+    val damageRangeText: String? get() = if (isWeapon) "$weaponMinDamage–$weaponMaxDamage" else null
+}
 
 // --- AI Analyst Models ---
 

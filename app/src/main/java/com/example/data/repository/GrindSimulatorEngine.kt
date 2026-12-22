@@ -1,9 +1,13 @@
 package com.example.data.repository
 
+import com.example.data.models.CharacterAttributes
+import com.example.data.models.EquipmentSlot
 import com.example.data.models.GrindSimParams
 import com.example.data.models.GrindSimPoint
 import com.example.data.models.GrindSimResult
+import com.example.data.models.LegendaryId
 import com.example.data.models.LootAffix
+import com.example.data.models.LootBalanceConfig
 import com.example.data.models.LootItem
 import com.example.data.models.RarityTier
 import java.util.UUID
@@ -99,38 +103,22 @@ object GrindSimulatorEngine {
         )
     }
 
-    private val slots = listOf("Weapon", "Helm", "Cuirass", "Gloves", "Ring", "Amulet")
+    private val slots = EquipmentSlot.entries
     private val baseNames = mapOf(
-        "Weapon" to listOf("Emberblade", "Stormhalberd", "Runescepter", "Sunhammer"),
-        "Helm" to listOf("Cinderhelm", "Spirecrown", "Vanguard Visor", "Astral Hood"),
-        "Cuirass" to listOf("Forgeplate", "Rune Mantle", "Iron Brigandine", "Starweave"),
-        "Gloves" to listOf("Anvil Grips", "Arcane Wraps", "Tempest Gauntlets", "Gilded Mitts"),
-        "Ring" to listOf("Signet", "Ember Band", "Void Loop", "Opal Coil"),
-        "Amulet" to listOf("Talisman", "Core Pendant", "Solar Locket", "Shard Choker")
+        EquipmentSlot.WEAPON to listOf("Emberblade", "War Axe", "Runestaff", "Sunhammer", "Reaver"),
+        EquipmentSlot.HELM to listOf("Cinderhelm", "Spirecrown", "Vanguard Visor", "Greathelm"),
+        EquipmentSlot.CUIRASS to listOf("Forgeplate", "Rune Mantle", "Iron Brigandine", "Starweave"),
+        EquipmentSlot.GLOVES to listOf("Anvil Grips", "Arcane Wraps", "Tempest Gauntlets", "Gilded Mitts"),
+        EquipmentSlot.RING to listOf("Signet", "Ember Band", "Void Loop", "Opal Coil"),
+        EquipmentSlot.AMULET to listOf("Talisman", "Core Pendant", "Solar Locket", "Shard Choker")
     )
-    private val uniqueNames = listOf(
-        "Cinderwake, the Smelted Oath",
-        "Aetheris, Compass of Sparks",
-        "Bellringer's Shattered Core",
-        "Torchbearer's Last Lantern",
-        "Valkyr's Prismatic Spindle",
-        "Riftcaller's Molten Seal"
-    )
-    private val prefixPool = listOf(
-        "+%d%% Fire & Ember Damage",
-        "+%d Maximum Life",
-        "Adds %d–%d Arcane Lightning Damage",
-        "+%d%% Armor & Ward Rating",
-        "+%d%% Skill Area of Effect",
-        "Recover %d%% Mana on Crit"
-    )
-    private val suffixPool = listOf(
-        "+%d%% Attack & Cast Speed",
-        "+%d%% Elemental Resistance",
-        "+%d%% Critical Strike Chance",
-        "+%d%% Movement Speed",
-        "Skills chain +%d additional time",
-        "+%d%% Chance to drop extra Shards"
+    private val epicNames = listOf(
+        "Cinderwake Oath",
+        "Aetheris Sparkband",
+        "Bellringer's Shard",
+        "Torchbearer's Lantern",
+        "Valkyr's Mantle",
+        "Riftforged Crest"
     )
 
     fun rollLoot(
@@ -140,112 +128,254 @@ object GrindSimulatorEngine {
         playerLevel: Int = 55
     ): LootItem {
         val clampedLevel = playerLevel.coerceIn(1, 100)
-        val tierBand = ArpgCodexRepository.activeAffixTierForLevel(clampedLevel)
         val mfFactor = 1f + (magicFindPercent / 100f)
-        val pityBonus = (pityStacks * 0.6f).coerceAtMost(18f)
+        val pityBonus = (pityStacks * 0.65f).coerceAtMost(20f)
 
-        val weightedMythic = (RarityTier.MYTHIC.dropWeight * mfFactor) + (pityBonus * 0.25f)
-        val weightedUnique = (RarityTier.UNIQUE.dropWeight * mfFactor) + (pityBonus * 0.75f)
+        val weightedLegendary = (RarityTier.MYTHIC.dropWeight * mfFactor) + (pityBonus * 0.30f)
+        val weightedEpic = (RarityTier.UNIQUE.dropWeight * mfFactor) + (pityBonus * 0.70f)
         val weightedRare = RarityTier.RARE.dropWeight * (1f + magicFindPercent / 200f)
-        val weightedMagic = RarityTier.MAGIC.dropWeight
+        val weightedUncommon = RarityTier.MAGIC.dropWeight
         val weightedCommon = (RarityTier.COMMON.dropWeight - pityBonus).coerceAtLeast(10f)
 
-        val total = weightedMythic + weightedUnique + weightedRare + weightedMagic + weightedCommon
+        val total = weightedLegendary + weightedEpic + weightedRare + weightedUncommon + weightedCommon
         val roll = Random.nextFloat() * total
         val rarity = when {
-            roll < weightedMythic -> RarityTier.MYTHIC
-            roll < weightedMythic + weightedUnique -> RarityTier.UNIQUE
-            roll < weightedMythic + weightedUnique + weightedRare -> RarityTier.RARE
-            roll < weightedMythic + weightedUnique + weightedRare + weightedMagic -> RarityTier.MAGIC
+            roll < weightedLegendary -> RarityTier.MYTHIC
+            roll < weightedLegendary + weightedEpic -> RarityTier.UNIQUE
+            roll < weightedLegendary + weightedEpic + weightedRare -> RarityTier.RARE
+            roll < weightedLegendary + weightedEpic + weightedRare + weightedUncommon -> RarityTier.MAGIC
             else -> RarityTier.COMMON
         }
 
-        val itemLevel = (clampedLevel + Random.nextInt(-1, 4)).coerceIn(1, 100)
-        val slot = slots.random()
+        if (rarity == RarityTier.MYTHIC) {
+            return rollLegendary(LegendaryId.entries.random(), clampedLevel, smartLootEnabled)
+        }
+        return rollSpecific(rarity, slots.random(), clampedLevel, smartLootEnabled)
+    }
+
+    fun rollLegendary(
+        legendaryId: LegendaryId,
+        playerLevel: Int,
+        smartLootEnabled: Boolean = true
+    ): LootItem {
+        val clampedLevel = playerLevel.coerceIn(1, 100)
+        val itemLevel = (clampedLevel + Random.nextInt(0, 3)).coerceIn(1, 100)
+        val tierBand = ArpgCodexRepository.activeAffixTierForLevel(itemLevel)
+        val budget = LootBalanceConfig.rarityBudgetMultiplier(RarityTier.MYTHIC)
+        val baseStatVal = LootBalanceConfig.primaryStatBase(itemLevel) * budget
+
+        val (wMin, wMax) = when (legendaryId) {
+            LegendaryId.MAGMA_REAVER -> computeWeaponRange(itemLevel, RarityTier.MYTHIC, twoHanded = true)
+            LegendaryId.VOIDCALLER -> computeWeaponRange(itemLevel, RarityTier.MYTHIC, twoHanded = true)
+            else -> 0 to 0
+        }
+
+        // Randomized stat rolls so two copies of the same Legendary always differ
+        fun rollStat(weight: Float): Int =
+            (baseStatVal * weight * (0.82f + Random.nextFloat() * 0.36f)).roundToInt().coerceAtLeast(2)
+
+        val stats = when (legendaryId) {
+            LegendaryId.MAGMA_REAVER -> CharacterAttributes(
+                strength = rollStat(1.35f),
+                vitality = rollStat(0.95f),
+                dexterity = rollStat(0.65f),
+                haste = rollStat(0.60f)
+            )
+            LegendaryId.FROSTBOUND_HEART -> CharacterAttributes(
+                intelligence = rollStat(1.35f),
+                vitality = rollStat(0.85f),
+                haste = rollStat(0.85f),
+                dexterity = rollStat(0.55f)
+            )
+            LegendaryId.VOIDCALLER -> CharacterAttributes(
+                intelligence = rollStat(1.45f),
+                haste = rollStat(0.75f),
+                dexterity = rollStat(0.70f),
+                vitality = rollStat(0.60f)
+            )
+            LegendaryId.STORMKEEPER -> CharacterAttributes(
+                dexterity = rollStat(1.25f),
+                haste = rollStat(1.05f),
+                strength = rollStat(0.65f),
+                intelligence = rollStat(0.70f)
+            )
+            LegendaryId.BLOODFORGED_CROWN -> CharacterAttributes(
+                strength = rollStat(1.15f),
+                vitality = rollStat(1.30f),
+                dexterity = rollStat(0.60f),
+                haste = rollStat(0.55f)
+            )
+        }
+
+        val affixes = buildAffixesFromStats(stats, tierBand.tierCode).toMutableList()
+        affixes.add(
+            LootAffix(
+                isPrefix = false,
+                statText = "${legendaryId.effectName}: ${legendaryId.effectDescription}",
+                tierLabel = "LEG"
+            )
+        )
+
+        val baseStat = when (legendaryId.slot) {
+            EquipmentSlot.WEAPON -> "Damage: $wMin–$wMax"
+            EquipmentSlot.CUIRASS -> "Armor: ${((55f * LootBalanceConfig.weaponLevelScale(itemLevel)) * 1.4f).roundToInt()}"
+            EquipmentSlot.HELM, EquipmentSlot.GLOVES -> "Ward: ${((28f * LootBalanceConfig.weaponLevelScale(itemLevel)) * 1.35f).roundToInt()}"
+            else -> "Implicit: +${(6 + itemLevel / 6)}% All Resist"
+        }
+        val itemPower = computeItemPower(itemLevel, RarityTier.MYTHIC, wMin, wMax, stats)
+        val chaseScore = (86 + (itemLevel / 9) + Random.nextInt(-3, 5)).coerceIn(80, 100)
+        val smartNote = if (smartLootEnabled) "Smart-rolled for Hero." else "Unfiltered roll."
+
+        return LootItem(
+            id = UUID.randomUUID().toString(),
+            name = legendaryId.displayName,
+            slot = legendaryId.slot.label,
+            rarity = RarityTier.MYTHIC,
+            itemLevel = itemLevel,
+            baseStat = baseStat,
+            affixes = affixes,
+            chaseScore = chaseScore,
+            designNote = "${legendaryId.itemSubType} · iLvl $itemLevel (${tierBand.tierCode}). ${legendaryId.effectName}: ${legendaryId.effectDescription} $smartNote",
+            slotType = legendaryId.slot,
+            weaponMinDamage = wMin,
+            weaponMaxDamage = wMax,
+            stats = stats,
+            legendaryId = legendaryId.name,
+            legendaryEffectName = legendaryId.effectName,
+            legendaryEffectDesc = legendaryId.effectDescription,
+            itemPower = itemPower
+        )
+    }
+
+    fun rollSpecific(
+        rarity: RarityTier,
+        slot: EquipmentSlot,
+        playerLevel: Int,
+        smartLootEnabled: Boolean = true
+    ): LootItem {
+        if (rarity == RarityTier.MYTHIC) {
+            val matching = LegendaryId.entries.filter { it.slot == slot }
+            val pick = if (matching.isNotEmpty()) matching.random() else LegendaryId.entries.random()
+            return rollLegendary(pick, playerLevel, smartLootEnabled)
+        }
+        val clampedLevel = playerLevel.coerceIn(1, 100)
+        val itemLevel = (clampedLevel + Random.nextInt(-1, 3)).coerceIn(1, 100)
+        val tierBand = ArpgCodexRepository.activeAffixTierForLevel(itemLevel)
+        val budget = LootBalanceConfig.rarityBudgetMultiplier(rarity)
         val baseItem = baseNames[slot]?.random() ?: "Relic"
         val itemName = when (rarity) {
-            RarityTier.MYTHIC, RarityTier.UNIQUE -> uniqueNames.random()
+            RarityTier.UNIQUE -> epicNames.random()
             RarityTier.RARE -> "Radiant $baseItem"
             RarityTier.MAGIC -> "Runed $baseItem"
             RarityTier.COMMON -> "Weathered $baseItem"
+            RarityTier.MYTHIC -> baseItem
         }
 
-        val affixes = mutableListOf<LootAffix>()
-        val maxPrefixAllowed = when (rarity) {
+        val (wMin, wMax) = if (slot == EquipmentSlot.WEAPON) {
+            computeWeaponRange(itemLevel, rarity, twoHanded = false)
+        } else 0 to 0
+
+        // Distribute attribute budget across 1..4 stats based on rarity
+        val statCount = when (rarity) {
             RarityTier.COMMON -> 0
-            RarityTier.MAGIC -> 1
-            else -> tierBand.maxPrefixes
+            RarityTier.MAGIC -> 2
+            RarityTier.RARE -> 3
+            RarityTier.UNIQUE -> 4
+            RarityTier.MYTHIC -> 5
         }
-        val maxSuffixAllowed = when (rarity) {
-            RarityTier.COMMON -> 0
-            RarityTier.MAGIC -> 1
-            else -> tierBand.maxSuffixes
+        val statBase = LootBalanceConfig.primaryStatBase(itemLevel) * budget
+        val pool = listOf("str", "int", "dex", "vit", "haste").shuffled().take(statCount)
+        fun rollFor(key: String): Int =
+            if (key in pool) (statBase * (0.52f + Random.nextFloat() * 0.45f)).roundToInt().coerceAtLeast(1) else 0
+
+        val stats = CharacterAttributes(
+            strength = rollFor("str"),
+            intelligence = rollFor("int"),
+            dexterity = rollFor("dex"),
+            vitality = rollFor("vit"),
+            haste = rollFor("haste")
+        )
+
+        val affixes = if (stats.isEmpty()) {
+            emptyList()
+        } else {
+            buildAffixesFromStats(stats, if (rarity == RarityTier.COMMON) "Base" else tierBand.tierCode)
         }
 
-        val chosenPrefixes = prefixPool.shuffled().take(maxPrefixAllowed)
-        val chosenSuffixes = suffixPool.shuffled().take(maxSuffixAllowed)
-        val tierTag = if (rarity == RarityTier.COMMON) "Base" else tierBand.tierCode
-        val levelScale = 1f + (itemLevel * 0.032f)
-
-        chosenPrefixes.forEach { template ->
-            val rawBase = when (rarity) {
-                RarityTier.MYTHIC -> Random.nextInt(14, 24)
-                RarityTier.UNIQUE -> Random.nextInt(10, 18)
-                else -> Random.nextInt(5, 13)
-            }
-            val scaledVal = (rawBase * tierBand.rollMultiplier * 0.55f).roundToInt().coerceAtLeast(3)
-            val text = if (template.contains("%d–%d")) {
-                val flatLo = (rawBase * levelScale).roundToInt()
-                template.format(flatLo, flatLo + Random.nextInt(6, 16) + itemLevel / 5)
-            } else if (template.contains("Maximum Life")) {
-                template.format((scaledVal * 4.5f).roundToInt())
-            } else {
-                template.format(scaledVal)
-            }
-            affixes.add(LootAffix(isPrefix = true, statText = text, tierLabel = tierTag))
-        }
-        chosenSuffixes.forEach { template ->
-            val scaled = if (template.contains("additional time")) {
-                if (itemLevel >= 85 || rarity == RarityTier.MYTHIC) 2 else 1
-            } else {
-                val rawBase = when (rarity) {
-                    RarityTier.MYTHIC -> Random.nextInt(9, 15)
-                    RarityTier.UNIQUE -> Random.nextInt(6, 12)
-                    else -> Random.nextInt(4, 9)
-                }
-                (rawBase * tierBand.rollMultiplier * 0.42f).roundToInt().coerceAtLeast(3)
-            }
-            affixes.add(LootAffix(isPrefix = false, statText = template.format(scaled), tierLabel = tierTag))
-        }
-
-        val rarityMult = 1f + rarity.ordinal * 0.35f
         val baseStat = when (slot) {
-            "Weapon" -> "Base DPS: ${(28 * levelScale * rarityMult).roundToInt()}"
-            "Cuirass" -> "Armor: ${(52 * levelScale * rarityMult).roundToInt()}"
-            "Helm", "Gloves" -> "Ward: ${(24 * levelScale * rarityMult).roundToInt()}"
-            else -> "Implicit: +${(2 + itemLevel / 10 + rarity.ordinal * 2)}% All Elemental Res"
+            EquipmentSlot.WEAPON -> "Damage: $wMin–$wMax"
+            EquipmentSlot.CUIRASS -> "Armor: ${((48f * LootBalanceConfig.weaponLevelScale(itemLevel)) * budget).roundToInt()}"
+            EquipmentSlot.HELM, EquipmentSlot.GLOVES -> "Ward: ${((22f * LootBalanceConfig.weaponLevelScale(itemLevel)) * budget).roundToInt()}"
+            else -> "Implicit: +${(2 + itemLevel / 10 + rarity.ordinal * 2)}% All Resist"
         }
 
-        val chaseScore = (15 + rarity.ordinal * 16 + (itemLevel / 5) + Random.nextInt(-4, 6)).coerceIn(5, 100)
-        val smartNote = if (smartLootEnabled) "Class-matched via 70/30 smart-loot." else "Unfiltered cross-class drop."
+        val itemPower = computeItemPower(itemLevel, rarity, wMin, wMax, stats)
+        val chaseScore = (15 + rarity.ordinal * 17 + (itemLevel / 5) + Random.nextInt(-4, 6)).coerceIn(5, 92)
+        val smartNote = if (smartLootEnabled) "Class-matched smart-loot." else "Unfiltered cross-class drop."
         val designNote = when (rarity) {
-            RarityTier.MYTHIC -> "Pinnacle iLvl $itemLevel (${tierBand.tierCode}) spike! Violet beacon & double haptic reward. $smartNote"
-            RarityTier.UNIQUE -> "Rule-breaking build anchor at iLvl $itemLevel (${tierBand.tierCode}). $smartNote"
-            RarityTier.RARE -> "Mid/endgame workhorse (${tierBand.tierCode} · ${maxPrefixAllowed}P/${maxSuffixAllowed}S). Salvage extras into shards. $smartNote"
-            RarityTier.MAGIC -> "Focused crafting base (${tierBand.tierCode}) with low affix noise. $smartNote"
-            RarityTier.COMMON -> "Low noise filler that makes rare pillar flares contrast sharply. $smartNote"
+            RarityTier.UNIQUE -> "Epic iLvl $itemLevel (${tierBand.tierCode}) powerhouse with high stat budget. $smartNote"
+            RarityTier.RARE -> "Rare iLvl $itemLevel (${tierBand.tierCode}) upgrade candidate. $smartNote"
+            RarityTier.MAGIC -> "Focused Uncommon iLvl $itemLevel (${tierBand.tierCode}) roll. $smartNote"
+            RarityTier.COMMON -> "Baseline Common iLvl $itemLevel item. $smartNote"
+            RarityTier.MYTHIC -> "Legendary drop."
         }
 
         return LootItem(
             id = UUID.randomUUID().toString(),
             name = itemName,
-            slot = slot,
+            slot = slot.label,
             rarity = rarity,
             itemLevel = itemLevel,
             baseStat = baseStat,
             affixes = affixes,
             chaseScore = chaseScore,
-            designNote = designNote
+            designNote = designNote,
+            slotType = slot,
+            weaponMinDamage = wMin,
+            weaponMaxDamage = wMax,
+            stats = stats,
+            itemPower = itemPower
         )
+    }
+
+    private fun computeWeaponRange(
+        itemLevel: Int,
+        rarity: RarityTier,
+        twoHanded: Boolean
+    ): Pair<Int, Int> {
+        val lvlScale = LootBalanceConfig.weaponLevelScale(itemLevel)
+        val rarityScale = LootBalanceConfig.rarityBudgetMultiplier(rarity)
+        val handScale = if (twoHanded) 1.24f else 1.0f
+        val variance = 0.88f + Random.nextFloat() * 0.24f
+        val minBase = 16f * lvlScale * rarityScale * handScale * variance
+        val spread = (1.42f + Random.nextFloat() * 0.28f)
+        val minDmg = minBase.roundToInt().coerceAtLeast(4)
+        val maxDmg = (minBase * spread).roundToInt().coerceAtLeast(minDmg + 4)
+        return minDmg to maxDmg
+    }
+
+    private fun buildAffixesFromStats(
+        stats: CharacterAttributes,
+        tierTag: String
+    ): List<LootAffix> {
+        val list = mutableListOf<LootAffix>()
+        if (stats.strength > 0) list.add(LootAffix(true, "+${stats.strength} Strength (Attack Power)", tierTag))
+        if (stats.intelligence > 0) list.add(LootAffix(true, "+${stats.intelligence} Intelligence (Spellpower)", tierTag))
+        if (stats.dexterity > 0) list.add(LootAffix(false, "+${stats.dexterity} Dexterity (Critical)", tierTag))
+        if (stats.vitality > 0) list.add(LootAffix(true, "+${stats.vitality} Vitality (Health)", tierTag))
+        if (stats.haste > 0) list.add(LootAffix(false, "+${stats.haste} Haste (Attack & Cast Speed)", tierTag))
+        return list
+    }
+
+    private fun computeItemPower(
+        itemLevel: Int,
+        rarity: RarityTier,
+        wMin: Int,
+        wMax: Int,
+        stats: CharacterAttributes
+    ): Int {
+        val statSum = stats.strength + stats.intelligence + stats.dexterity + stats.vitality + stats.haste
+        val weaponScore = (wMin + wMax) / 2
+        return (itemLevel * 2 + rarity.ordinal * 28 + statSum * 2 + weaponScore).coerceAtLeast(10)
     }
 }

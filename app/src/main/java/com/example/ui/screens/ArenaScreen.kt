@@ -30,6 +30,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Checkroom
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Replay
@@ -71,6 +73,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
@@ -86,8 +89,11 @@ import com.example.data.models.KnowledgeSource
 import com.example.data.models.ParticleColor
 import com.example.data.models.RarityTier
 import com.example.data.models.VaultDraft
+import com.example.data.repository.GrindSimulatorEngine
+import com.example.data.repository.InventoryRepository
 import com.example.ui.components.ForgeCard
 import com.example.ui.components.ForgeTagPill
+import com.example.ui.components.ItemArtBadge
 import com.example.ui.components.rarityColorFor
 import com.example.ui.theme.LocalForgeColors
 import com.example.ui.viewmodels.ArenaEngine
@@ -109,7 +115,14 @@ fun ArenaScreen(
 ) {
     BackHandler(onBack = onExit)
 
-    var state by remember { mutableStateOf(ArenaState.initial(playerLevel, magicFindPercent)) }
+    val context = LocalContext.current
+    val inventoryRepo = remember(context) { InventoryRepository(context.applicationContext) }
+    var state by remember {
+        val savedLoadout = inventoryRepo.load()
+        mutableStateOf(ArenaState.initial(playerLevel, magicFindPercent, savedLoadout))
+    }
+    var inventoryOpen by remember { mutableStateOf(false) }
+    var adminOpen by remember { mutableStateOf(false) }
     var joyX by remember { mutableFloatStateOf(0f) }
     var joyY by remember { mutableFloatStateOf(0f) }
     var joyActive by remember { mutableStateOf(false) }
@@ -153,20 +166,28 @@ fun ArenaScreen(
         }
     }
 
-    // Play synthesized audio cues on combat/loot events
+    // Play synthesized combat SFX or rarity loot chimes
     LaunchedEffect(state.soundEvent?.id, soundEnabled) {
         val evt = state.soundEvent
         if (soundEnabled && evt != null && evt.id != lastSoundId) {
             lastSoundId = evt.id
             scope.launch {
-                ForgeSoundSynth.playLootCue(evt.rarity)
+                val sfx = evt.combatSfx
+                if (sfx != null) ForgeSoundSynth.playCombatSfx(sfx)
+                else ForgeSoundSynth.playLootCue(evt.rarity)
             }
         }
     }
 
-    // 60fps simulation loop
-    LaunchedEffect(state.phase) {
-        if (state.phase != ArenaPhase.PLAYING) return@LaunchedEffect
+    // Auto-save inventory, equipped gear, masteries, shards, and best score
+    LaunchedEffect(state.backpack, state.equipped, state.shards, state.lootItemLevel, state.mightLevel, state.arcanaLevel, state.fortuneLevel, state.bestScore) {
+        inventoryRepo.save(state.toLoadout())
+    }
+
+    // 60fps simulation loop (pauses cleanly while Bag/Admin sheets are open)
+    val paused = inventoryOpen || adminOpen
+    LaunchedEffect(state.phase, paused) {
+        if (state.phase != ArenaPhase.PLAYING || paused) return@LaunchedEffect
         var prevNanos = 0L
         while (true) {
             withFrameNanos { nanos ->
@@ -176,7 +197,6 @@ fun ArenaScreen(
                 }
                 val dt = (nanos - prevNanos) / 1_000_000_000f
                 prevNanos = nanos
-                // Convert screen-space joystick input into isometric world axes
                 val worldMoveX = (joyX + joyY) * 0.78f
                 val worldMoveY = (joyY - joyX) * 0.78f
                 state = ArenaEngine.step(state, dt, worldMoveX, worldMoveY)
@@ -240,78 +260,27 @@ fun ArenaScreen(
             fun iso(wx: Float, wy: Float): Offset =
                 Offset(cx + (wx - wy) * tileScaleX, cy + (wx + wy) * tileScaleY)
 
-            // Ambient molten forge background glow
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(amber.copy(alpha = 0.20f), violet.copy(alpha = 0.08f), bgColor),
-                    center = Offset(cx, cy),
-                    radius = maxOf(w, h) * 0.72f
-                )
+            // Dungeon-themed environment, beveled flagstones, rotating rune circle, & 4 animated corner braziers
+            val dungeonAccent = Color(state.dungeon.accentHex)
+            val dungeonSecondary = Color(state.dungeon.secondaryHex)
+            val dungeonFloor = Color(state.dungeon.floorHex)
+            val dungeonFloorCenter = Color(state.dungeon.floorCenterHex)
+            drawArenaEnvironment(
+                cx = cx,
+                cy = cy,
+                w = w,
+                h = h,
+                tileScaleX = tileScaleX,
+                tileScaleY = tileScaleY,
+                elapsed = state.elapsedSeconds,
+                dungeonAccent = dungeonAccent,
+                dungeonSecondary = dungeonSecondary,
+                dungeonFloor = dungeonFloor,
+                dungeonFloorCenter = dungeonFloorCenter,
+                bgColor = bgColor,
+                surfaceColor = surfaceColor,
+                iso = ::iso
             )
-
-            // Isometric Diamond Arena Floor Platform
-            val top = iso(-1f, -1f)
-            val right = iso(1f, -1f)
-            val bottom = iso(1f, 1f)
-            val left = iso(-1f, 1f)
-
-            val cliffDepth = 26f
-            val cliffLeft = Path().apply {
-                moveTo(left.x, left.y)
-                lineTo(bottom.x, bottom.y)
-                lineTo(bottom.x, bottom.y + cliffDepth)
-                lineTo(left.x, left.y + cliffDepth)
-                close()
-            }
-            val cliffRight = Path().apply {
-                moveTo(bottom.x, bottom.y)
-                lineTo(right.x, right.y)
-                lineTo(right.x, right.y + cliffDepth)
-                lineTo(bottom.x, bottom.y + cliffDepth)
-                close()
-            }
-            drawPath(cliffLeft, bgColor.copy(alpha = 0.9f))
-            drawPath(cliffRight, surfaceColor.copy(alpha = 0.6f))
-
-            val floorPath = Path().apply {
-                moveTo(top.x, top.y)
-                lineTo(right.x, right.y)
-                lineTo(bottom.x, bottom.y)
-                lineTo(left.x, left.y)
-                close()
-            }
-            drawPath(
-                path = floorPath,
-                brush = Brush.radialGradient(
-                    colors = listOf(surfaceVar, surfaceColor),
-                    center = Offset(cx, cy),
-                    radius = tileScaleX * 1.35f
-                )
-            )
-
-            // Isometric stone grid lines
-            val gridSteps = 8
-            for (g in 1 until gridSteps) {
-                val t = -1f + (2f * g) / gridSteps
-                drawLine(outlineColor.copy(alpha = 0.3f), iso(t, -1f), iso(t, 1f), strokeWidth = 1.5f)
-                drawLine(outlineColor.copy(alpha = 0.3f), iso(-1f, t), iso(1f, t), strokeWidth = 1.5f)
-            }
-
-            // Glowing center arcane hearth circle
-            drawOval(
-                color = amber.copy(alpha = 0.14f),
-                topLeft = Offset(cx - tileScaleX * 0.28f, cy - tileScaleY * 0.28f),
-                size = Size(tileScaleX * 0.56f, tileScaleY * 0.56f)
-            )
-            drawOval(
-                color = amber.copy(alpha = 0.42f),
-                topLeft = Offset(cx - tileScaleX * 0.28f, cy - tileScaleY * 0.28f),
-                size = Size(tileScaleX * 0.56f, tileScaleY * 0.56f),
-                style = Stroke(width = 2.5f)
-            )
-
-            // Molten ember border rim
-            drawPath(floorPath, color = amber.copy(alpha = 0.62f), style = Stroke(width = 3.5f))
 
             // Expanding boss slam telegraphs
             state.enemies.filter { it.telegraphTimer > 0f }.forEach { boss ->
@@ -337,14 +306,46 @@ fun ArenaScreen(
                 )
             }
 
-            // Slash arcs & nova rings
+            // Voidcaller Rift Singularities (pull vortex rings)
+            state.voidRifts.forEach { rift ->
+                val center = iso(rift.x, rift.y)
+                val alpha = (rift.life / rift.maxLife).coerceIn(0f, 1f)
+                val rx = rift.radius * tileScaleX * 0.92f
+                val ry = rx * 0.56f
+                drawOval(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color.Black.copy(alpha = 0.78f * alpha), violet.copy(alpha = 0.55f * alpha), Color.Transparent),
+                        center = center,
+                        radius = rx
+                    ),
+                    topLeft = Offset(center.x - rx, center.y - ry),
+                    size = Size(rx * 2f, ry * 2f)
+                )
+                drawOval(
+                    color = violet.copy(alpha = 0.9f * alpha),
+                    topLeft = Offset(center.x - rx * 0.65f, center.y - ry * 0.65f),
+                    size = Size(rx * 1.3f, ry * 1.3f),
+                    style = Stroke(width = 3.5f)
+                )
+            }
+
+            // Slash arcs & nova rings (color-coded by element / Legendary)
             state.slashArcs.forEach { arc ->
                 val alpha = (arc.life / arc.maxLife).coerceIn(0f, 1f)
                 val center = iso(arc.x, arc.y)
                 val r = arc.range * tileScaleX * 0.96f
+                val arcColor = when (arc.colorKey) {
+                    ParticleColor.FROST -> Color(0xFF4CC9FF)
+                    ParticleColor.VIOLET -> violet
+                    ParticleColor.DANGER -> danger
+                    ParticleColor.CYAN -> cyan
+                    ParticleColor.CRIMSON -> Color(0xFFFF4B62)
+                    ParticleColor.GOLD -> gold
+                    ParticleColor.EMBER -> amber
+                }
                 if (arc.isNova) {
                     drawOval(
-                        color = amber.copy(alpha = alpha * 0.85f),
+                        color = arcColor.copy(alpha = alpha * 0.88f),
                         topLeft = Offset(center.x - r, center.y - r * 0.56f),
                         size = Size(r * 2f, r * 1.12f),
                         style = Stroke(width = 12f * alpha)
@@ -356,7 +357,7 @@ fun ArenaScreen(
                     val baseOriginY = (arc.x + arc.y) * 0.56f
                     val screenAngleDeg = Math.toDegrees(atan2((screenDirY - baseOriginY).toDouble(), (screenDirX - baseOriginX).toDouble())).toFloat()
                     drawArc(
-                        color = gold.copy(alpha = alpha * 0.92f),
+                        color = (if (arc.colorKey == ParticleColor.EMBER) gold else arcColor).copy(alpha = alpha * 0.92f),
                         startAngle = screenAngleDeg - 62f,
                         sweepAngle = 124f,
                         useCenter = false,
@@ -370,118 +371,94 @@ fun ArenaScreen(
             // Depth-sorted entities (player, enemies, ground loot)
             val renderItems = mutableListOf<Pair<Float, DrawScope.() -> Unit>>()
 
-            // Ground Loot with rarity vertical light pillars
+            // Ground Loot with tapered light pillars, shimmering sparks, gem relics & nameplates
             state.groundLoot.forEach { drop ->
                 val depth = drop.x + drop.y
                 val col = rarityPalette[drop.item.rarity] ?: rarityCommon
+                val isLeg = drop.item.rarity == RarityTier.MYTHIC
                 renderItems.add(depth to {
                     val pos = iso(drop.x, drop.y)
-                    val pulse = 0.82f + 0.18f * sin(drop.age * 5f)
-                    val pillarH = (36f + drop.item.rarity.ordinal * 28f) * pulse
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, col.copy(alpha = 0.42f * pulse), col.copy(alpha = 0.9f)),
-                            startY = pos.y - pillarH,
-                            endY = pos.y
-                        ),
-                        topLeft = Offset(pos.x - 10f, pos.y - pillarH),
-                        size = Size(20f, pillarH)
+                    drawArenaLootDrop(
+                        pos = pos,
+                        col = col,
+                        gold = gold,
+                        rarity = drop.item.rarity,
+                        age = drop.age
                     )
-                    drawOval(
-                        color = col.copy(alpha = 0.6f),
-                        topLeft = Offset(pos.x - 13f, pos.y - 6f),
-                        size = Size(26f, 12f)
+
+                    // Floating item nameplate near the drop
+                    val label = drop.item.name.take(20)
+                    textPaint.textSize = if (isLeg) 25f else 21f
+                    val tw = textPaint.measureText(label) + 18f
+                    val th = if (isLeg) 30f else 25f
+                    val ly = pos.y - (if (isLeg) 62f else 42f)
+                    drawRoundRect(
+                        color = Color(0xE00E111A),
+                        topLeft = Offset(pos.x - tw * 0.5f, ly - th + 6f),
+                        size = Size(tw, th),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(8f, 8f)
                     )
-                    drawCircle(color = col, radius = 7.5f, center = Offset(pos.x, pos.y - 4f))
+                    drawRoundRect(
+                        color = col.copy(alpha = 0.9f),
+                        topLeft = Offset(pos.x - tw * 0.5f, ly - th + 6f),
+                        size = Size(tw, th),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(8f, 8f),
+                        style = Stroke(width = if (isLeg) 2.5f else 1.5f)
+                    )
+                    textPaint.color = col.toArgb()
+                    drawContext.canvas.nativeCanvas.drawText(label, pos.x, ly, textPaint)
                 })
             }
 
-            // Enemies
+            // Distinct dark-fantasy enemy silhouettes
             state.enemies.forEach { e ->
                 val depth = e.x + e.y
                 renderItems.add(depth to {
-                    val pos = iso(e.x, e.y)
-                    val radPx = e.type.radius * tileScaleX * 1.1f
-                    val bodyH = radPx * 1.35f
-                    val fill = when {
-                        e.hitFlash > 0f -> Color.White
-                        e.type == ArenaEnemyType.BOSS -> violet
-                        e.type == ArenaEnemyType.BRUTE -> amber.copy(alpha = 0.85f)
-                        e.type == ArenaEnemyType.WARLOCK -> cyan
-                        else -> danger
-                    }
-                    // Ground shadow
-                    drawOval(
-                        color = Color.Black.copy(alpha = 0.48f),
-                        topLeft = Offset(pos.x - radPx * 0.95f, pos.y - radPx * 0.35f),
-                        size = Size(radPx * 1.9f, radPx * 0.72f)
+                    drawArenaEnemy(
+                        pos = iso(e.x, e.y),
+                        e = e,
+                        radPx = e.type.radius * tileScaleX * 1.1f,
+                        amber = amber,
+                        cyan = cyan,
+                        violet = violet,
+                        gold = gold,
+                        danger = danger
                     )
-                    // Body silhouette
-                    drawOval(
-                        color = fill,
-                        topLeft = Offset(pos.x - radPx * 0.72f, pos.y - bodyH),
-                        size = Size(radPx * 1.44f, bodyH)
-                    )
-                    // Glowing eyes / crown for boss
-                    drawCircle(Color.White, radius = (radPx * 0.14f).coerceAtLeast(2.5f), center = Offset(pos.x - radPx * 0.24f, pos.y - bodyH * 0.56f))
-                    drawCircle(Color.White, radius = (radPx * 0.14f).coerceAtLeast(2.5f), center = Offset(pos.x + radPx * 0.24f, pos.y - bodyH * 0.56f))
-                    if (e.type == ArenaEnemyType.BOSS) {
-                        drawCircle(gold, radius = radPx * 0.3f, center = Offset(pos.x, pos.y - bodyH - 8f), style = Stroke(4f))
-                    }
-                    // HP bar above damaged enemy or boss
-                    if (e.hp < e.maxHp || e.type == ArenaEnemyType.BOSS) {
-                        val bw = if (e.type == ArenaEnemyType.BOSS) radPx * 2.2f else radPx * 1.7f
-                        val bx = pos.x - bw * 0.5f
-                        val by = pos.y - bodyH - (if (e.type == ArenaEnemyType.BOSS) 22f else 12f)
-                        val frac = (e.hp / e.maxHp).coerceIn(0f, 1f)
-                        drawRect(Color.Black.copy(alpha = 0.7f), Offset(bx, by), Size(bw, 6f))
-                        drawRect(if (e.type == ArenaEnemyType.BOSS) violet else danger, Offset(bx, by), Size(bw * frac, 6f))
-                    }
                 })
             }
 
-            // Player hero
+            // Hero with flowing cape, horned helm, equipped weapon & Bladestorm dual axes
             val p = state.player
             renderItems.add((p.x + p.y) to {
-                val pos = iso(p.x, p.y)
-                val pr = 0.085f * tileScaleX * 1.05f
-                val ph = pr * 1.65f
-                // Soft hero aura
-                drawOval(
-                    color = cyan.copy(alpha = if (p.invulnTimer > 0f) 0.55f else 0.22f),
-                    topLeft = Offset(pos.x - pr * 1.35f, pos.y - pr * 0.52f),
-                    size = Size(pr * 2.7f, pr * 1.04f)
-                )
-                // Shadow
-                drawOval(
-                    color = Color.Black.copy(alpha = 0.52f),
-                    topLeft = Offset(pos.x - pr, pos.y - pr * 0.36f),
-                    size = Size(pr * 2f, pr * 0.74f)
-                )
-                // Armored torso & gold pauldrons
-                val heroColor = when {
-                    p.hurtFlash > 0f -> danger
-                    p.dashTimer > 0f -> cyan
-                    else -> amber
-                }
-                drawOval(
-                    color = heroColor,
-                    topLeft = Offset(pos.x - pr * 0.75f, pos.y - ph),
-                    size = Size(pr * 1.5f, ph)
-                )
-                drawCircle(
-                    color = gold,
-                    radius = pr * 0.42f,
-                    center = Offset(pos.x, pos.y - ph * 0.92f)
-                )
-                drawCircle(
-                    color = Color.White,
-                    radius = pr * 0.14f,
-                    center = Offset(pos.x, pos.y - ph * 0.94f)
+                drawArenaHero(
+                    pos = iso(p.x, p.y),
+                    p = p,
+                    pr = 0.085f * tileScaleX * 1.05f,
+                    tileScaleX = tileScaleX,
+                    elapsed = state.elapsedSeconds,
+                    amber = amber,
+                    cyan = cyan,
+                    gold = gold,
+                    danger = danger
                 )
             })
 
             renderItems.sortedBy { it.first }.forEach { it.second.invoke(this) }
+
+            // Stormkeeper jagged lightning arcs
+            state.lightningArcs.forEach { bolt ->
+                val a = (bolt.life / bolt.maxLife).coerceIn(0f, 1f)
+                val s1 = iso(bolt.x1, bolt.y1)
+                val s2 = iso(bolt.x2, bolt.y2)
+                val mid = Offset((s1.x + s2.x) * 0.5f + (Random.nextFloat() - 0.5f) * 26f, (s1.y + s2.y) * 0.5f - 18f)
+                val path = Path().apply {
+                    moveTo(s1.x, s1.y - 16f)
+                    lineTo(mid.x, mid.y)
+                    lineTo(s2.x, s2.y - 16f)
+                }
+                drawPath(path, color = cyan.copy(alpha = a), style = Stroke(width = 6f * a, cap = StrokeCap.Round))
+                drawPath(path, color = Color.White.copy(alpha = a), style = Stroke(width = 2.5f * a, cap = StrokeCap.Round))
+            }
 
             // Projectiles
             state.projectiles.forEach { proj ->
@@ -501,6 +478,8 @@ fun ArenaScreen(
                     ParticleColor.VIOLET -> violet
                     ParticleColor.GOLD -> gold
                     ParticleColor.DANGER -> danger
+                    ParticleColor.FROST -> Color(0xFF4CC9FF)
+                    ParticleColor.CRIMSON -> Color(0xFFFF4B62)
                 }
                 drawCircle(pc.copy(alpha = a), radius = pt.sizeDp.dp.toPx() * a, center = Offset(pos.x, pos.y - 8f))
             }
@@ -510,12 +489,13 @@ fun ArenaScreen(
                 val pos = iso(ft.x, ft.y)
                 val a = (ft.life / ft.maxLife).coerceIn(0f, 1f)
                 textPaint.textSize = when {
+                    ft.isLegendaryProc -> 36f
                     ft.isCrit -> 38f
-                    ft.isLoot -> 28f
-                    else -> 28f
+                    else -> 26f
                 }
                 val col = when {
                     ft.isLoot && ft.lootRarity != null -> rarityPalette[ft.lootRarity] ?: gold
+                    ft.isLegendaryProc -> Color(0xFFFFD147)
                     ft.isCrit -> gold
                     ft.isHeal -> success
                     ft.text.startsWith("-") -> danger
@@ -523,6 +503,20 @@ fun ArenaScreen(
                 }
                 textPaint.color = col.copy(alpha = a).toArgb()
                 drawContext.canvas.nativeCanvas.drawText(ft.text, pos.x, pos.y - 26f, textPaint)
+            }
+
+            // Atmospheric screen vignette + pulsing crimson Low-HP warning
+            drawArenaVignette(w, h)
+            if (state.phase == ArenaPhase.PLAYING && state.player.hp > 0f && state.player.hp / state.player.maxHp < 0.30f) {
+                val pulse = 0.22f + 0.16f * sin(state.elapsedSeconds * 7.5f)
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color.Transparent, Color.Transparent, danger.copy(alpha = pulse)),
+                        center = Offset(w * 0.5f, h * 0.5f),
+                        radius = maxOf(w, h) * 0.62f
+                    ),
+                    size = Size(w, h)
+                )
             }
 
             // Virtual joystick feedback ring
@@ -562,15 +556,36 @@ fun ArenaScreen(
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Exit arena", tint = MaterialTheme.colorScheme.onSurface)
                     }
-                    ForgeTagPill("WAVE ${state.wave}/${state.maxWaves}", amber)
+                    ForgeTagPill(state.dungeon.shortName.uppercase(), Color(state.dungeon.accentHex))
+                    ForgeTagPill("W${state.wave}/${state.maxWaves}", amber)
                     ForgeTagPill("LV ${state.player.level}", cyan)
+                    if (state.comboCount >= 2) {
+                        ForgeTagPill("${state.comboCount}x COMBO", gold)
+                    }
                 }
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    ForgeTagPill("${state.kills} KO", gold)
+                    IconButton(
+                        onClick = { inventoryOpen = true },
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(surfaceColor.copy(alpha = 0.84f))
+                            .testTag("arena_bag_button")
+                    ) {
+                        Icon(Icons.Rounded.Checkroom, contentDescription = "Open Inventory & Equipment", tint = gold)
+                    }
+                    IconButton(
+                        onClick = { adminOpen = true },
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(surfaceColor.copy(alpha = 0.84f))
+                            .testTag("arena_admin_button")
+                    ) {
+                        Icon(Icons.Rounded.Build, contentDescription = "Open Admin Tools", tint = cyan)
+                    }
                     IconButton(
                         onClick = { soundEnabled = !soundEnabled },
                         modifier = Modifier
@@ -587,7 +602,7 @@ fun ArenaScreen(
                 }
             }
 
-            // Compact HP + XP Bars
+            // Compact HP + XP Bars + Weapon DMG readout
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -608,8 +623,11 @@ fun ArenaScreen(
                             .clip(RoundedCornerShape(4.dp))
                     )
                 }
-                Column(modifier = Modifier.weight(0.7f)) {
-                    Text("XP", style = MaterialTheme.typography.labelSmall, color = cyan)
+                Column(modifier = Modifier.weight(0.75f)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("DMG ${state.player.weaponMinDamage}–${state.player.weaponMaxDamage}", style = MaterialTheme.typography.labelSmall, color = gold)
+                        Text("BAG ${state.backpack.size}", style = MaterialTheme.typography.labelSmall, color = cyan)
+                    }
                     LinearProgressIndicator(
                         progress = { (state.player.xp / state.player.xpToNext).coerceIn(0f, 1f) },
                         color = cyan,
@@ -622,8 +640,22 @@ fun ArenaScreen(
                 }
             }
 
-            // Wave Banner or Loot Pickup Toast
-            if (state.waveBannerTimer > 0f) {
+            // Legendary Proc Banner / Wave Banner / Loot Pickup Toast
+            if (state.activeBannerTimer > 0f && !state.activeBannerText.isNullOrBlank()) {
+                Surface(
+                    color = Color(0xE62B1206),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.5.dp, gold),
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                ) {
+                    Text(
+                        text = state.activeBannerText.orEmpty(),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = gold,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                    )
+                }
+            } else if (state.waveBannerTimer > 0f) {
                 Surface(
                     color = surfaceColor.copy(alpha = 0.86f),
                     shape = RoundedCornerShape(10.dp),
@@ -689,7 +721,7 @@ fun ArenaScreen(
                     icon = Icons.Rounded.DirectionsRun,
                     accent = violet,
                     cooldownRemaining = state.player.dashCd,
-                    cooldownMax = state.player.dashMaxCd * state.player.cooldownScale,
+                    cooldownMax = state.player.dashMaxCd / state.player.attackSpeedMult.coerceAtLeast(1f),
                     sizeDp = 58,
                     tag = "arena_skill_dash",
                     onClick = {
@@ -702,7 +734,7 @@ fun ArenaScreen(
                     icon = Icons.Rounded.Bolt,
                     accent = cyan,
                     cooldownRemaining = state.player.boltCd,
-                    cooldownMax = state.player.boltMaxCd * state.player.cooldownScale,
+                    cooldownMax = state.player.boltMaxCd / state.player.attackSpeedMult.coerceAtLeast(1f),
                     sizeDp = 64,
                     tag = "arena_skill_bolt",
                     onClick = {
@@ -715,7 +747,7 @@ fun ArenaScreen(
                     icon = Icons.Rounded.Whatshot,
                     accent = amber,
                     cooldownRemaining = state.player.cleaveCd,
-                    cooldownMax = state.player.cleaveMaxCd * state.player.cooldownScale,
+                    cooldownMax = state.player.cleaveMaxCd / state.player.attackSpeedMult.coerceAtLeast(1f),
                     sizeDp = 74,
                     tag = "arena_skill_cleave",
                     onClick = {
@@ -802,7 +834,7 @@ fun ArenaScreen(
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "Score ${state.score}  ·  ${state.kills} Defeated  ·  ${state.collectedLoot.size} Drops  ·  ${state.elapsedSeconds.roundToInt()}s",
+                        text = "Score ${state.score} (Best ${state.bestScore})  ·  ${state.kills} Defeated  ·  ${state.collectedLoot.size} Drops  ·  ${state.elapsedSeconds.roundToInt()}s",
                         style = MaterialTheme.typography.bodyMedium,
                         color = cyan
                     )
@@ -810,14 +842,21 @@ fun ArenaScreen(
                         Spacer(Modifier.height(10.dp))
                         val bc = rarityColorFor(best.rarity)
                         Surface(
-                            color = bc.copy(alpha = 0.1f),
+                            color = bc.copy(alpha = 0.12f),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, bc.copy(alpha = 0.6f))
+                            border = BorderStroke(1.dp, bc.copy(alpha = 0.65f))
                         ) {
-                            Column(modifier = Modifier.padding(12.dp)) {
-                                Text("BEST DROP · ${best.rarity.label.uppercase()} (iLvl ${best.itemLevel})", style = MaterialTheme.typography.labelSmall, color = bc)
-                                Text(best.name, style = MaterialTheme.typography.titleMedium, color = bc)
-                                Text("${best.slot} · Chase ${best.chaseScore}/100", style = MaterialTheme.typography.bodySmall, color = forge.mutedText)
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                ItemArtBadge(item = best, size = 56.dp)
+                                Column {
+                                    Text("BEST DROP · ${best.rarity.label.uppercase()} (iLvl ${best.itemLevel})", style = MaterialTheme.typography.labelSmall, color = bc)
+                                    Text(best.name, style = MaterialTheme.typography.titleMedium, color = bc)
+                                    Text("${best.slot} · Chase ${best.chaseScore}/100", style = MaterialTheme.typography.bodySmall, color = forge.mutedText)
+                                }
                             }
                         }
                     }
@@ -862,7 +901,7 @@ fun ArenaScreen(
                         }
 
                         Button(
-                            onClick = { state = ArenaState.initial(playerLevel, magicFindPercent) },
+                            onClick = { state = ArenaState.initial(state.lootItemLevel, state.magicFindPercent, state.toLoadout(), state.dungeon) },
                             colors = ButtonDefaults.buttonColors(containerColor = amber, contentColor = MaterialTheme.colorScheme.onPrimary),
                             modifier = Modifier
                                 .weight(1f)
@@ -876,6 +915,70 @@ fun ArenaScreen(
                     }
                 }
             }
+        }
+
+        // Inventory, Equipment & Forge Crafting Sheet
+        if (inventoryOpen) {
+            ArenaInventorySheet(
+                state = state,
+                onDismiss = { inventoryOpen = false },
+                onEquip = { itemId -> state = ArenaEngine.equipItem(state, itemId) },
+                onUnequip = { slot -> state = ArenaEngine.unequipSlot(state, slot) },
+                onSalvage = { itemId -> state = ArenaEngine.salvageItem(state, itemId) },
+                onEquipBest = { state = ArenaEngine.equipBestGear(state) },
+                onReforge = { itemId -> state = ArenaEngine.reforgeItem(state, itemId) },
+                onTemper = { itemId -> state = ArenaEngine.temperItem(state, itemId) },
+                onUpgradeRarity = { itemId -> state = ArenaEngine.upgradeItemRarity(state, itemId) },
+                onCraftSlot = { slot -> state = ArenaEngine.craftItemForSlot(state, slot) },
+                onUpgradeMastery = { kind -> state = ArenaEngine.upgradeMastery(state, kind) },
+                onLogItemToVault = { item ->
+                    inventoryOpen = false
+                    val body = buildString {
+                        appendLine("Slot: ${item.slot}  |  Rarity: ${item.rarity.label}  |  iLvl: ${item.itemLevel}  |  Power: ${item.itemPower}")
+                        appendLine("Primary: ${item.baseStat}")
+                        if (!item.stats.isEmpty()) {
+                            appendLine("Attributes: STR +${item.stats.strength}, INT +${item.stats.intelligence}, DEX +${item.stats.dexterity}, VIT +${item.stats.vitality}, HASTE +${item.stats.haste}")
+                        }
+                        if (!item.legendaryEffectName.isNullOrBlank()) {
+                            appendLine("Legendary Effect (${item.legendaryEffectName}): ${item.legendaryEffectDesc.orEmpty()}")
+                        }
+                    }.trim()
+                    onLogRunToVault(
+                        VaultDraft(
+                            title = "${item.rarity.label}: ${item.name}",
+                            phase = KnowledgePhase.ENDGAME,
+                            category = KnowledgeCategory.LOOT,
+                            promptText = "Equipped/looted item snapshot from Emberforge Arena",
+                            content = body,
+                            inspirationTags = listOf(item.rarity.label, item.slot, "Loot"),
+                            sourceType = KnowledgeSource.MANUAL
+                        )
+                    )
+                }
+            )
+        }
+
+        // Admin Item Browser & Test Sheet
+        if (adminOpen) {
+            ArenaAdminSheet(
+                state = state,
+                onDismiss = { adminOpen = false },
+                onGrantLegendary = { legId, equipNow ->
+                    val rolled = GrindSimulatorEngine.rollLegendary(legId, state.lootItemLevel)
+                    state = ArenaEngine.grantItem(state, rolled, autoEquip = equipNow)
+                },
+                onRollCustomItem = { rarity, slot ->
+                    val rolled = GrindSimulatorEngine.rollSpecific(rarity, slot, state.lootItemLevel)
+                    state = ArenaEngine.grantItem(state, rolled, autoEquip = false)
+                },
+                onLootLevelChange = { lvl -> state = ArenaEngine.setLootLevel(state, lvl) },
+                onMagicFindChange = { mf -> state = ArenaEngine.setMagicFind(state, mf) },
+                onSelectDungeon = { d -> state = ArenaEngine.switchDungeon(state, d) },
+                onTriggerBladestorm = { state = ArenaEngine.triggerBladestormNow(state) },
+                onSpawnLootShower = { state = ArenaEngine.spawnLootShower(state, 5) },
+                onSpawnBoss = { state = ArenaEngine.spawnBossNow(state) },
+                onClearBag = { state = ArenaEngine.clearBackpack(state) }
+            )
         }
     }
 }

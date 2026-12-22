@@ -12,6 +12,10 @@ import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
 
+enum class CombatSfx {
+    CLEAVE, CRIT, BOLT, DASH, BOSS_SLAM, BOSS_ENRAGE, FROST_NOVA, VOID_RIFT, BLADESTORM, LEVEL_UP, VICTORY
+}
+
 object ForgeSoundSynth {
 
     private const val SAMPLE_RATE = 22_050
@@ -35,6 +39,48 @@ object ForgeSoundSynth {
             }
         }
     }
+
+    suspend fun playCombatSfx(sfx: CombatSfx) {
+        if (activeTracks.get() >= MAX_CONCURRENT_TRACKS) return
+        withContext(Dispatchers.Default) {
+            try {
+                val samples = synthesizeCombat(sfx)
+                playPcm(samples)
+            } catch (_: Throwable) {
+                // Gracefully ignore audio errors on headless/muted emulators
+            }
+        }
+    }
+
+    private fun synthesizeCombat(sfx: CombatSfx): ShortArray {
+        val (dur, f0, f1, decay, amp) = when (sfx) {
+            CombatSfx.CLEAVE -> CombatTone(0.11, 240.0, 95.0, 22.0, 0.34)
+            CombatSfx.CRIT -> CombatTone(0.16, 420.0, 140.0, 16.0, 0.48)
+            CombatSfx.BOLT -> CombatTone(0.14, 620.0, 340.0, 18.0, 0.30)
+            CombatSfx.DASH -> CombatTone(0.12, 320.0, 120.0, 20.0, 0.28)
+            CombatSfx.BOSS_SLAM -> CombatTone(0.32, 130.0, 42.0, 7.5, 0.62)
+            CombatSfx.BOSS_ENRAGE -> CombatTone(0.45, 190.0, 88.0, 5.0, 0.58)
+            CombatSfx.FROST_NOVA -> CombatTone(0.28, 980.0, 420.0, 9.0, 0.38)
+            CombatSfx.VOID_RIFT -> CombatTone(0.34, 210.0, 62.0, 6.2, 0.44)
+            CombatSfx.BLADESTORM -> CombatTone(0.38, 175.0, 310.0, 5.4, 0.52)
+            CombatSfx.LEVEL_UP -> CombatTone(0.42, 440.0, 880.0, 5.2, 0.46)
+            CombatSfx.VICTORY -> CombatTone(0.65, 523.25, 1046.5, 3.2, 0.52)
+        }
+        val n = (SAMPLE_RATE * dur).toInt()
+        return ShortArray(n) { i ->
+            val t = i.toDouble() / SAMPLE_RATE
+            val progress = i.toDouble() / n.coerceAtLeast(1)
+            val freq = f0 + (f1 - f0) * progress
+            val env = exp(-t * decay) * (1.0 - exp(-t * 220.0))
+            val harmonic = sin(2.0 * PI * freq * t) + 0.35 * sin(2.0 * PI * freq * 2.0 * t)
+            (harmonic * env * amp * Short.MAX_VALUE)
+                .toInt()
+                .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+                .toShort()
+        }
+    }
+
+    private data class CombatTone(val dur: Double, val f0: Double, val f1: Double, val decay: Double, val amp: Double)
 
     private fun synthesizeCommonClink(): ShortArray {
         val durationSec = 0.14

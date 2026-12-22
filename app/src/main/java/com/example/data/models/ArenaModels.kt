@@ -1,5 +1,7 @@
 package com.example.data.models
 
+import com.example.data.repository.HeroLoadout
+import com.example.data.repository.InventoryRepository
 import kotlin.random.Random
 
 enum class ArenaPhase {
@@ -20,7 +22,7 @@ enum class ArenaEnemyType(
     IMP("Cinder Imp", 42f, 8f, 0.56f, 0.065f, 18f),
     BRUTE("Obsidian Brute", 105f, 16f, 0.34f, 0.095f, 34f),
     WARLOCK("Rift Warlock", 68f, 14f, 0.30f, 0.075f, 28f),
-    BOSS("Forge Warden", 520f, 26f, 0.28f, 0.145f, 120f)
+    BOSS("Forge Warden", 540f, 26f, 0.28f, 0.145f, 140f)
 }
 
 enum class ArenaBoon(
@@ -28,12 +30,12 @@ enum class ArenaBoon(
     val description: String,
     val shortTag: String
 ) {
-    WIDE_CLEAVE("Smelted Arc", "+35% Ember Cleave reach & +20% damage", "CLEAVE"),
-    TWIN_BOLT("Split Conduit", "Arcane Bolt fires +1 extra piercing bolt", "BOLT"),
-    DASH_NOVA("Cinder Wake", "Ember Dash erupts in a ring of fire", "DASH"),
-    CRIT_EDGE("Tempered Edge", "+14% Critical Chance & +0.4x Crit damage", "CRIT"),
-    VITAL_CORE("Molten Heart", "+40 Max HP & restore 45% health now", "VITAL"),
-    HASTE_FORGE("Quenched Tempo", "25% faster cooldowns & +12% move speed", "HASTE")
+    WIDE_CLEAVE("Smelted Arc", "+30% Cleave reach & +6 Strength", "STR"),
+    TWIN_BOLT("Split Conduit", "+1 Arcane Bolt & +8 Intelligence", "INT"),
+    DASH_NOVA("Cinder Wake", "Dash erupts in fire & +6 Haste", "HASTE"),
+    CRIT_EDGE("Tempered Edge", "+10 Dexterity & +10% Crit chance", "DEX"),
+    VITAL_CORE("Molten Heart", "+10 Vitality & restore 45% health", "VIT"),
+    HASTE_FORGE("Quenched Tempo", "+12 Haste & +12% move speed", "HASTE")
 }
 
 data class ArenaPlayer(
@@ -41,17 +43,29 @@ data class ArenaPlayer(
     val y: Float = 0.25f,
     val facingX: Float = 0.707f,
     val facingY: Float = -0.707f,
-    val hp: Float = 140f,
-    val maxHp: Float = 140f,
+    val hp: Float = 166f,
+    val maxHp: Float = 166f,
     val xp: Float = 0f,
     val xpToNext: Float = 75f,
     val level: Int = 1,
-    val attackPower: Float = 26f,
-    val critChance: Float = 0.18f,
-    val critMultiplier: Float = 1.85f,
+    val weaponMinDamage: Int = 12,
+    val weaponMaxDamage: Int = 20,
+    val attackPower: Float = 32f,
+    val spellPower: Float = 38f,
+    val critChance: Float = 0.16f,
+    val critMultiplier: Float = 1.77f,
+    val attackSpeedMult: Float = 1.14f,
+    val attributes: CharacterAttributes = CharacterAttributes(10, 10, 10, 12, 8),
+    val bonusStr: Int = 0,
+    val bonusInt: Int = 0,
+    val bonusDex: Int = 0,
+    val bonusVit: Int = 0,
+    val bonusHaste: Int = 0,
+    val bonusCritChance: Float = 0f,
     val moveSpeed: Float = 0.78f,
     val cleaveRange: Float = 0.44f,
     val boltCount: Int = 1,
+    val boltCastCounter: Int = 0,
     val cooldownScale: Float = 1f,
     val dashNova: Boolean = false,
     val invulnTimer: Float = 0f,
@@ -59,12 +73,18 @@ data class ArenaPlayer(
     val dashDirX: Float = 0f,
     val dashDirY: Float = 0f,
     val cleaveCd: Float = 0f,
-    val cleaveMaxCd: Float = 0.42f,
+    val cleaveMaxCd: Float = 0.46f,
     val boltCd: Float = 0f,
     val boltMaxCd: Float = 1.35f,
     val dashCd: Float = 0f,
-    val dashMaxCd: Float = 2.4f,
-    val hurtFlash: Float = 0f
+    val dashMaxCd: Float = 2.3f,
+    val hurtFlash: Float = 0f,
+    // Legendary active states
+    val bladestormTimer: Float = 0f,
+    val bladestormTickCd: Float = 0f,
+    val spinAngleRad: Float = 0f,
+    val crimsonPulseTimer: Float = 0f,
+    val activeLegendaries: Set<LegendaryId> = emptySet()
 )
 
 data class ArenaEnemy(
@@ -78,11 +98,13 @@ data class ArenaEnemy(
     val speed: Float,
     val attackCd: Float = 0.8f,
     val hitFlash: Float = 0f,
+    val chillTimer: Float = 0f,
     val knockVx: Float = 0f,
     val knockVy: Float = 0f,
     val telegraphTimer: Float = 0f,
     val telegraphDuration: Float = 1.1f,
-    val telegraphRadius: Float = 0.38f
+    val telegraphRadius: Float = 0.38f,
+    val enraged: Boolean = false
 )
 
 data class ArenaProjectile(
@@ -106,7 +128,28 @@ data class ArenaSlashArc(
     val range: Float,
     val life: Float,
     val maxLife: Float,
-    val isNova: Boolean = false
+    val isNova: Boolean = false,
+    val colorKey: ParticleColor = ParticleColor.EMBER
+)
+
+data class ArenaLightningArc(
+    val id: Long,
+    val x1: Float,
+    val y1: Float,
+    val x2: Float,
+    val y2: Float,
+    val life: Float,
+    val maxLife: Float
+)
+
+data class ArenaVoidRift(
+    val id: Long,
+    val x: Float,
+    val y: Float,
+    val radius: Float,
+    val life: Float,
+    val maxLife: Float,
+    val tickCd: Float = 0f
 )
 
 data class ArenaGroundLoot(
@@ -125,6 +168,7 @@ data class ArenaFloatingText(
     val isCrit: Boolean,
     val isHeal: Boolean = false,
     val isLoot: Boolean = false,
+    val isLegendaryProc: Boolean = false,
     val lootRarity: RarityTier? = null,
     val life: Float = 0.85f,
     val maxLife: Float = 0.85f
@@ -142,12 +186,13 @@ data class ArenaParticle(
 )
 
 enum class ParticleColor {
-    EMBER, CYAN, VIOLET, GOLD, DANGER
+    EMBER, CYAN, VIOLET, GOLD, DANGER, FROST, CRIMSON
 }
 
 data class ArenaSoundEvent(
     val id: Long,
-    val rarity: RarityTier
+    val rarity: RarityTier,
+    val combatSfx: com.example.core.CombatSfx? = null
 )
 
 data class ArenaState(
@@ -156,11 +201,23 @@ data class ArenaState(
     val enemies: List<ArenaEnemy> = emptyList(),
     val projectiles: List<ArenaProjectile> = emptyList(),
     val slashArcs: List<ArenaSlashArc> = emptyList(),
+    val lightningArcs: List<ArenaLightningArc> = emptyList(),
+    val voidRifts: List<ArenaVoidRift> = emptyList(),
     val groundLoot: List<ArenaGroundLoot> = emptyList(),
     val floatingTexts: List<ArenaFloatingText> = emptyList(),
     val particles: List<ArenaParticle> = emptyList(),
     val boonChoices: List<ArenaBoon> = emptyList(),
     val collectedLoot: List<LootItem> = emptyList(),
+    val backpack: List<LootItem> = emptyList(),
+    val equipped: Map<EquipmentSlot, LootItem> = emptyMap(),
+    val shards: Int = 25,
+    val mightLevel: Int = 0,
+    val arcanaLevel: Int = 0,
+    val fortuneLevel: Int = 0,
+    val bestScore: Int = 0,
+    val comboCount: Int = 0,
+    val comboTimer: Float = 0f,
+    val dungeon: ArenaDungeon = ArenaDungeon.MOLTEN_FOUNDRY,
     val wave: Int = 1,
     val maxWaves: Int = 3,
     val waveBannerTimer: Float = 1.6f,
@@ -176,19 +233,43 @@ data class ArenaState(
     val soundEvent: ArenaSoundEvent? = null,
     val nextId: Long = 1L,
     val latestPickup: LootItem? = null,
-    val pickupBannerTimer: Float = 0f
+    val pickupBannerTimer: Float = 0f,
+    val activeBannerText: String? = null,
+    val activeBannerTimer: Float = 0f
 ) {
     val bestDrop: LootItem?
         get() = collectedLoot.maxWithOrNull(
-            compareBy<LootItem> { it.rarity.ordinal }.thenBy { it.chaseScore }
+            compareBy<LootItem> { it.rarity.ordinal }.thenBy { it.itemPower }
         )
 
+    val comboMultiplier: Float
+        get() = if (comboCount <= 1) 1f else (1f + (comboCount - 1) * 0.1f).coerceAtMost(2.5f)
+
+    fun toLoadout(): HeroLoadout = HeroLoadout(
+        backpack = backpack,
+        equipped = equipped,
+        heroLevel = lootItemLevel,
+        shards = shards,
+        mightLevel = mightLevel,
+        arcanaLevel = arcanaLevel,
+        fortuneLevel = fortuneLevel,
+        bestScore = maxOf(bestScore, score)
+    )
+
     companion object {
-        fun initial(playerLevel: Int, magicFindPercent: Float): ArenaState {
+        const val MAX_MASTERY_LEVEL = 5
+
+        fun masteryCost(currentLevel: Int): Int = 25 + currentLevel * 20
+
+        fun initial(
+            playerLevel: Int,
+            magicFindPercent: Float,
+            loadout: HeroLoadout = InventoryRepository.defaultStarterLoadout(),
+            dungeon: ArenaDungeon = ArenaDungeon.MOLTEN_FOUNDRY
+        ): ArenaState {
             val scaledLevel = playerLevel.coerceIn(1, 100)
-            val statScale = 1f + (scaledLevel - 1) * 0.015f
             val baseId = Random.nextLong(1, 1000)
-            val levelMult = 1f + (scaledLevel - 1) * 0.012f
+            val levelMult = (1f + (scaledLevel - 1) * 0.015f) * dungeon.enemyHpMult
             val impHp = ArenaEnemyType.IMP.baseHp * levelMult
             val starterEnemies = listOf(
                 ArenaEnemy(
@@ -198,7 +279,7 @@ data class ArenaState(
                     y = -0.45f,
                     hp = impHp,
                     maxHp = impHp,
-                    damage = ArenaEnemyType.IMP.baseDamage,
+                    damage = ArenaEnemyType.IMP.baseDamage * (1f + (scaledLevel - 1) * 0.008f),
                     speed = ArenaEnemyType.IMP.speed
                 ),
                 ArenaEnemy(
@@ -208,18 +289,39 @@ data class ArenaState(
                     y = -0.38f,
                     hp = impHp,
                     maxHp = impHp,
-                    damage = ArenaEnemyType.IMP.baseDamage,
+                    damage = ArenaEnemyType.IMP.baseDamage * (1f + (scaledLevel - 1) * 0.008f),
                     speed = ArenaEnemyType.IMP.speed
                 )
+            )
+            val computed = LootBalanceConfig.computeHeroStats(
+                heroLevel = 1,
+                equipped = loadout.equipped,
+                bonusAtkMult = 1f + loadout.mightLevel * 0.04f
             )
             return ArenaState(
                 player = ArenaPlayer(
                     level = 1,
-                    attackPower = 26f * statScale,
-                    maxHp = 145f,
-                    hp = 145f
+                    weaponMinDamage = computed.weaponMinDamage,
+                    weaponMaxDamage = computed.weaponMaxDamage,
+                    attackPower = computed.attackPower,
+                    spellPower = computed.spellPower * (1f + loadout.arcanaLevel * 0.05f),
+                    critChance = computed.critChance,
+                    critMultiplier = computed.critMultiplier,
+                    attackSpeedMult = computed.attackSpeedMultiplier,
+                    attributes = computed.attributes,
+                    maxHp = computed.maxHp,
+                    hp = computed.maxHp,
+                    activeLegendaries = computed.activeLegendaries
                 ),
                 enemies = starterEnemies,
+                backpack = loadout.backpack,
+                equipped = loadout.equipped,
+                shards = loadout.shards,
+                mightLevel = loadout.mightLevel,
+                arcanaLevel = loadout.arcanaLevel,
+                fortuneLevel = loadout.fortuneLevel,
+                bestScore = loadout.bestScore,
+                dungeon = dungeon,
                 wave = 1,
                 spawnQueue = 4,
                 spawnTimer = 0.9f,

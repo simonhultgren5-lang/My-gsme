@@ -1,20 +1,31 @@
 package com.example.ui.viewmodels
 
+import com.example.core.CombatSfx
 import com.example.data.models.ArenaBoon
+import com.example.data.models.ArenaDungeon
 import com.example.data.models.ArenaEnemy
 import com.example.data.models.ArenaEnemyType
 import com.example.data.models.ArenaFloatingText
 import com.example.data.models.ArenaGroundLoot
+import com.example.data.models.ArenaLightningArc
 import com.example.data.models.ArenaParticle
 import com.example.data.models.ArenaPhase
+import com.example.data.models.ArenaPlayer
 import com.example.data.models.ArenaProjectile
 import com.example.data.models.ArenaSlashArc
 import com.example.data.models.ArenaSoundEvent
 import com.example.data.models.ArenaState
+import com.example.data.models.ArenaVoidRift
+import com.example.data.models.EquipmentSlot
+import com.example.data.models.ForgeCrafting
+import com.example.data.models.LegendaryId
+import com.example.data.models.LootBalanceConfig
+import com.example.data.models.LootItem
 import com.example.data.models.ParticleColor
 import com.example.data.models.RarityTier
 import com.example.data.repository.GrindSimulatorEngine
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -39,26 +50,32 @@ object ArenaEngine {
         var waveBanner = (state.waveBannerTimer - dt).coerceAtLeast(0f)
         var pickupBanner = (state.pickupBannerTimer - dt).coerceAtLeast(0f)
         var latestPickup = if (pickupBanner > 0f) state.latestPickup else null
+        var activeBannerTimer = (state.activeBannerTimer - dt).coerceAtLeast(0f)
+        var activeBannerText = if (activeBannerTimer > 0f) state.activeBannerText else null
         var soundEvent: ArenaSoundEvent? = null
 
-        // Hit-stop freeze frame still decays particles & shake subtly for crisp impact
         if (state.hitStopRemaining > 0f) {
             return state.copy(
                 hitStopRemaining = (state.hitStopRemaining - dt).coerceAtLeast(0f),
                 shakeMagnitude = shake,
                 waveBannerTimer = waveBanner,
                 pickupBannerTimer = pickupBanner,
-                latestPickup = latestPickup
+                latestPickup = latestPickup,
+                activeBannerTimer = activeBannerTimer,
+                activeBannerText = activeBannerText
             )
         }
 
+        val speedScale = state.player.attackSpeedMult.coerceAtLeast(1f)
         var player = state.player.copy(
             invulnTimer = (state.player.invulnTimer - dt).coerceAtLeast(0f),
             dashTimer = (state.player.dashTimer - dt).coerceAtLeast(0f),
             cleaveCd = (state.player.cleaveCd - dt).coerceAtLeast(0f),
             boltCd = (state.player.boltCd - dt).coerceAtLeast(0f),
             dashCd = (state.player.dashCd - dt).coerceAtLeast(0f),
-            hurtFlash = (state.player.hurtFlash - dt).coerceAtLeast(0f)
+            hurtFlash = (state.player.hurtFlash - dt).coerceAtLeast(0f),
+            crimsonPulseTimer = (state.player.crimsonPulseTimer - dt).coerceAtLeast(0f),
+            bladestormTickCd = (state.player.bladestormTickCd - dt).coerceAtLeast(0f)
         )
 
         // Move player
@@ -85,6 +102,14 @@ object ArenaEngine {
             val rem = it.life - dt
             if (rem > 0f) it.copy(life = rem) else null
         }.toMutableList()
+        val lightnings = state.lightningArcs.mapNotNull {
+            val rem = it.life - dt
+            if (rem > 0f) it.copy(life = rem) else null
+        }.toMutableList()
+        val rifts = state.voidRifts.mapNotNull {
+            val rem = it.life - dt
+            if (rem > 0f) it.copy(life = rem, tickCd = (it.tickCd - dt).coerceAtLeast(0f)) else null
+        }.toMutableList()
         val texts = state.floatingTexts.mapNotNull {
             val rem = it.life - dt
             if (rem > 0f) it.copy(y = it.y - dt * 0.16f, life = rem) else null
@@ -95,13 +120,141 @@ object ArenaEngine {
         }.toMutableList()
         val loot = state.groundLoot.map { it.copy(age = it.age + dt) }.toMutableList()
         val collectedLoot = state.collectedLoot.toMutableList()
+        val backpack = state.backpack.toMutableList()
+        var shards = state.shards
 
         var spawnQueue = state.spawnQueue
         var spawnTimer = state.spawnTimer - dt
         var wave = state.wave
         var kills = state.kills
         var score = state.score
+        var comboTimer = (state.comboTimer - dt).coerceAtLeast(0f)
+        var comboCount = if (comboTimer > 0f) state.comboCount else 0
         var hitStop = 0f
+
+        val hasBloodCrown = LegendaryId.BLOODFORGED_CROWN in player.activeLegendaries
+        val hasStormkeeper = LegendaryId.STORMKEEPER in player.activeLegendaries
+        val hasFrostHeart = LegendaryId.FROSTBOUND_HEART in player.activeLegendaries
+        val hasVoidcaller = LegendaryId.VOIDCALLER in player.activeLegendaries
+        val hasMagmaReaver = LegendaryId.MAGMA_REAVER in player.activeLegendaries
+
+        val lowHpMult = if (hasBloodCrown && player.hp / player.maxHp <= LootBalanceConfig.BLOOD_LOW_HP_THRESHOLD) {
+            LootBalanceConfig.BLOOD_LOW_HP_ATK_MULT
+        } else 1f
+
+        // Active MAGMA REAVER Bladestorm (2.0s spin, guaranteed critical hits)
+        if (player.bladestormTimer > 0f) {
+            val nextSpin = player.spinAngleRad + dt * 16f
+            val nextTimer = (player.bladestormTimer - dt).coerceAtLeast(0f)
+            player = player.copy(bladestormTimer = nextTimer, spinAngleRad = nextSpin)
+
+            if (Random.nextFloat() < 0.72f) {
+                val a = nextSpin + Random.nextFloat() * 0.6f
+                particles.add(
+                    ArenaParticle(
+                        player.x + cos(a) * 0.24f,
+                        player.y + sin(a) * 0.24f,
+                        cos(a) * 0.55f,
+                        sin(a) * 0.55f,
+                        0.22f,
+                        0.22f,
+                        4.8f,
+                        if (Random.nextBoolean()) ParticleColor.EMBER else ParticleColor.GOLD
+                    )
+                )
+            }
+
+            if (player.bladestormTickCd <= 0f) {
+                player = player.copy(bladestormTickCd = LootBalanceConfig.BLADESTORM_TICK_INTERVAL / speedScale.coerceAtMost(1.8f))
+                arcs.add(
+                    ArenaSlashArc(
+                        id = nextId++,
+                        x = player.x,
+                        y = player.y,
+                        angleRad = nextSpin,
+                        range = LootBalanceConfig.BLADESTORM_RADIUS,
+                        life = 0.20f,
+                        maxLife = 0.20f,
+                        isNova = true,
+                        colorKey = ParticleColor.EMBER
+                    )
+                )
+                for (idx in enemies.indices) {
+                    val e = enemies[idx]
+                    val dx = e.x - player.x
+                    val dy = e.y - player.y
+                    val dist = hypot(dx, dy)
+                    if (dist <= LootBalanceConfig.BLADESTORM_RADIUS + e.type.radius) {
+                        val baseRoll = rollAttackDamage(player, lowHpMult) * LootBalanceConfig.BLADESTORM_DAMAGE_MULT
+                        // Guaranteed critical hits during Bladestorm!
+                        val dmg = (baseRoll * player.critMultiplier).roundToInt().coerceAtLeast(1)
+                        val kx = if (dist > 0.01f) dx / dist else 1f
+                        val ky = if (dist > 0.01f) dy / dist else 0f
+                        enemies[idx] = e.copy(
+                            hp = e.hp - dmg,
+                            hitFlash = 0.14f,
+                            knockVx = kx * 0.35f,
+                            knockVy = ky * 0.35f
+                        )
+                        texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.11f, "CRIT $dmg!", isCrit = true, isLegendaryProc = true))
+                        shake = maxOf(shake, 6f)
+
+                        if (hasBloodCrown) {
+                            val heal = (player.maxHp * LootBalanceConfig.BLOOD_CRIT_HEAL_PCT).roundToInt().coerceAtLeast(1)
+                            player = player.copy(hp = (player.hp + heal).coerceAtMost(player.maxHp), crimsonPulseTimer = 0.22f)
+                        }
+                        if (hasStormkeeper) {
+                            nextId = triggerChainTempest(enemies, idx, player, lightnings, texts, particles, nextId)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Active VOIDCALLER Rift Singularities (pull inward + spell damage)
+        for (rIdx in rifts.indices) {
+            val rift = rifts[rIdx]
+            var doDamage = false
+            if (rift.tickCd <= 0f) {
+                rifts[rIdx] = rift.copy(tickCd = 0.28f)
+                doDamage = true
+            }
+            for (eIdx in enemies.indices) {
+                val e = enemies[eIdx]
+                val dx = rift.x - e.x
+                val dy = rift.y - e.y
+                val dist = hypot(dx, dy)
+                if (dist in 0.02f..rift.radius) {
+                    val pull = LootBalanceConfig.VOID_RIFT_PULL_SPEED * dt * if (e.type == ArenaEnemyType.BOSS) 0.25f else 1f
+                    var updated = e.copy(
+                        x = (e.x + (dx / dist) * pull).coerceIn(-ARENA_BOUND, ARENA_BOUND),
+                        y = (e.y + (dy / dist) * pull).coerceIn(-ARENA_BOUND, ARENA_BOUND)
+                    )
+                    if (doDamage) {
+                        val dmg = (player.spellPower * LootBalanceConfig.VOID_RIFT_SPELL_MULT * 0.4f).roundToInt().coerceAtLeast(1)
+                        updated = updated.copy(hp = updated.hp - dmg, hitFlash = 0.1f)
+                        texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.08f, "$dmg", isCrit = false, isLegendaryProc = true))
+                    }
+                    enemies[eIdx] = updated
+                }
+            }
+            if (Random.nextFloat() < 0.45f) {
+                val a = Random.nextFloat() * 2f * PI.toFloat()
+                val rr = rift.radius * 0.85f
+                particles.add(
+                    ArenaParticle(
+                        rift.x + cos(a) * rr,
+                        rift.y + sin(a) * rr,
+                        -cos(a) * 0.9f,
+                        -sin(a) * 0.9f,
+                        0.28f,
+                        0.28f,
+                        3.5f,
+                        ParticleColor.VIOLET
+                    )
+                )
+            }
+        }
 
         // Spawn queued enemies around arena perimeter
         if (spawnQueue > 0 && spawnTimer <= 0f) {
@@ -119,7 +272,7 @@ object ArenaEngine {
             val sx = (cos(angle) * 0.86f).coerceIn(-ARENA_BOUND, ARENA_BOUND)
             val sy = (sin(angle) * 0.86f).coerceIn(-ARENA_BOUND, ARENA_BOUND)
             val waveMult = 1f + (wave - 1) * 0.28f
-            val levelMult = 1f + (state.lootItemLevel - 1) * 0.012f
+            val levelMult = 1f + (state.lootItemLevel - 1) * 0.015f
             val maxHp = type.baseHp * waveMult * levelMult
             enemies.add(
                 ArenaEnemy(
@@ -129,7 +282,7 @@ object ArenaEngine {
                     y = sy,
                     hp = maxHp,
                     maxHp = maxHp,
-                    damage = type.baseDamage * (1f + (wave - 1) * 0.14f),
+                    damage = type.baseDamage * (1f + (wave - 1) * 0.14f) * (1f + (state.lootItemLevel - 1) * 0.008f),
                     speed = type.speed
                 )
             )
@@ -141,39 +294,73 @@ object ArenaEngine {
         for (i in enemies.indices) {
             var e = enemies[i].copy(
                 hitFlash = (enemies[i].hitFlash - dt).coerceAtLeast(0f),
+                chillTimer = (enemies[i].chillTimer - dt).coerceAtLeast(0f),
                 attackCd = (enemies[i].attackCd - dt).coerceAtLeast(0f),
                 knockVx = enemies[i].knockVx * (1f - dt * 10f),
                 knockVy = enemies[i].knockVy * (1f - dt * 10f)
             )
+            val moveSlow = if (e.chillTimer > 0f) LootBalanceConfig.FROST_CHILL_SLOW_MULT else 1f
             val dx = player.x - e.x
             val dy = player.y - e.y
             val dist = hypot(dx, dy).coerceAtLeast(0.001f)
             val nx = dx / dist
             val ny = dy / dist
 
+            // Boss Phase 2 Enrage transition below 50% HP!
+            if (e.type == ArenaEnemyType.BOSS && !e.enraged && e.hp > 0f && e.hp / e.maxHp <= 0.50f) {
+                e = e.copy(enraged = true, speed = e.speed * 1.25f)
+                activeBannerText = "FORGE WARDEN ENRAGED!"
+                activeBannerTimer = 2.0f
+                shake = maxOf(shake, 14f)
+                soundEvent = ArenaSoundEvent(nextId++, RarityTier.UNIQUE, CombatSfx.BOSS_ENRAGE)
+                repeat(16) {
+                    val a = it * (2f * PI.toFloat() / 16f)
+                    particles.add(ArenaParticle(e.x, e.y, cos(a) * 0.72f, sin(a) * 0.72f, 0.42f, 0.42f, 5f, ParticleColor.CRIMSON))
+                }
+            }
+
             if (e.telegraphTimer > 0f) {
                 val nextTele = e.telegraphTimer - dt
                 if (nextTele <= 0f) {
-                    // Boss slam detonation
                     shake = maxOf(shake, 16f)
                     hitStop = maxOf(hitStop, 0.045f)
-                    arcs.add(ArenaSlashArc(nextId++, e.x, e.y, 0f, e.telegraphRadius, 0.28f, 0.28f, isNova = true))
+                    soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE, CombatSfx.BOSS_SLAM)
+                    arcs.add(ArenaSlashArc(nextId++, e.x, e.y, 0f, e.telegraphRadius, 0.28f, 0.28f, isNova = true, colorKey = ParticleColor.DANGER))
                     repeat(14) {
                         val a = Random.nextFloat() * 2f * PI.toFloat()
                         val sp = 0.45f + Random.nextFloat() * 0.55f
                         particles.add(ArenaParticle(e.x, e.y, cos(a) * sp, sin(a) * sp, 0.45f, 0.45f, 5f, ParticleColor.DANGER))
+                    }
+                    // Phase 2 Enraged boss unleashes a 4-bolt radial ember ring on slam!
+                    if (e.enraged) {
+                        val base = atan2(player.y - e.y, player.x - e.x)
+                        repeat(4) { bIdx ->
+                            val ba = base + bIdx * (PI.toFloat() * 0.5f)
+                            projectiles.add(
+                                ArenaProjectile(
+                                    id = nextId++,
+                                    fromPlayer = false,
+                                    x = e.x,
+                                    y = e.y,
+                                    vx = cos(ba) * 0.96f,
+                                    vy = sin(ba) * 0.96f,
+                                    damage = e.damage * 0.65f,
+                                    life = 2.0f,
+                                    radius = 0.046f
+                                )
+                            )
+                        }
                     }
                     if (dist <= e.telegraphRadius && player.invulnTimer <= 0f) {
                         val dmg = e.damage.roundToInt()
                         player = player.copy(hp = (player.hp - dmg).coerceAtLeast(0f), hurtFlash = 0.28f, invulnTimer = 0.42f)
                         texts.add(ArenaFloatingText(nextId++, player.x, player.y - 0.1f, "-$dmg", isCrit = false))
                     }
-                    e = e.copy(telegraphTimer = 0f, attackCd = 2.6f)
+                    e = e.copy(telegraphTimer = 0f, attackCd = if (e.enraged) 1.9f else 2.6f)
                 } else {
                     e = e.copy(telegraphTimer = nextTele)
                 }
             } else {
-                // Separation from other enemies
                 var sepX = 0f
                 var sepY = 0f
                 for (j in enemies.indices) {
@@ -189,13 +376,14 @@ object ArenaEngine {
                     }
                 }
 
+                val effSpeed = e.speed * moveSlow
                 when (e.type) {
                     ArenaEnemyType.WARLOCK -> {
                         val desiredDist = 0.62f
                         val dirMult = if (dist > desiredDist + 0.08f) 1f else if (dist < desiredDist - 0.14f) -0.7f else 0f
                         e = e.copy(
-                            x = (e.x + (nx * e.speed * dirMult + sepX + e.knockVx) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND),
-                            y = (e.y + (ny * e.speed * dirMult + sepY + e.knockVy) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND)
+                            x = (e.x + (nx * effSpeed * dirMult + sepX + e.knockVx) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND),
+                            y = (e.y + (ny * effSpeed * dirMult + sepY + e.knockVy) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND)
                         )
                         if (e.attackCd <= 0f) {
                             projectiles.add(
@@ -217,8 +405,8 @@ object ArenaEngine {
 
                     ArenaEnemyType.BOSS -> {
                         e = e.copy(
-                            x = (e.x + (nx * e.speed + sepX + e.knockVx * 0.25f) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND),
-                            y = (e.y + (ny * e.speed + sepY + e.knockVy * 0.25f) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND)
+                            x = (e.x + (nx * effSpeed + sepX + e.knockVx * 0.25f) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND),
+                            y = (e.y + (ny * effSpeed + sepY + e.knockVy * 0.25f) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND)
                         )
                         if (dist < 0.48f && e.attackCd <= 0f) {
                             e = e.copy(telegraphTimer = 1.05f, telegraphDuration = 1.05f, telegraphRadius = 0.42f)
@@ -227,8 +415,8 @@ object ArenaEngine {
 
                     else -> {
                         e = e.copy(
-                            x = (e.x + (nx * e.speed + sepX + e.knockVx) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND),
-                            y = (e.y + (ny * e.speed + sepY + e.knockVy) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND)
+                            x = (e.x + (nx * effSpeed + sepX + e.knockVx) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND),
+                            y = (e.y + (ny * effSpeed + sepY + e.knockVy) * dt).coerceIn(-ARENA_BOUND, ARENA_BOUND)
                         )
                         if (dist < e.type.radius + 0.09f && e.attackCd <= 0f && player.invulnTimer <= 0f) {
                             val dmg = e.damage.roundToInt()
@@ -243,7 +431,7 @@ object ArenaEngine {
             enemies[i] = e
         }
 
-        // Update projectiles & collisions
+        // Update projectiles & collisions (Spells use Spellpower!)
         val deadEnemyIds = mutableSetOf<Long>()
         val nextProjectiles = mutableListOf<ArenaProjectile>()
         for (p in projectiles) {
@@ -258,19 +446,42 @@ object ArenaEngine {
                     if (hypot(np.x - e.x, np.y - e.y) <= e.type.radius + np.radius) {
                         hitIds.add(e.id)
                         val isCrit = Random.nextFloat() < player.critChance
-                        val dmg = (np.damage * if (isCrit) player.critMultiplier else 1f).roundToInt()
+                        val dmg = (np.damage * if (isCrit) player.critMultiplier else 1f).roundToInt().coerceAtLeast(1)
+                        val chilled = if (hasFrostHeart) LootBalanceConfig.FROST_CHILL_DURATION else e.chillTimer
                         enemies[idx] = e.copy(
                             hp = e.hp - dmg,
                             hitFlash = 0.14f,
-                            knockVx = np.vx * 0.22f,
-                            knockVy = np.vy * 0.22f
+                            chillTimer = chilled,
+                            knockVx = np.vx * 0.20f,
+                            knockVy = np.vy * 0.20f
                         )
                         texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.08f, if (isCrit) "$dmg!" else "$dmg", isCrit))
+                        val sparkColor = if (hasFrostHeart) ParticleColor.FROST else ParticleColor.CYAN
                         repeat(4) {
                             val a = Random.nextFloat() * 2f * PI.toFloat()
-                            particles.add(ArenaParticle(e.x, e.y, cos(a) * 0.4f, sin(a) * 0.4f, 0.25f, 0.25f, 3.5f, ParticleColor.CYAN))
+                            particles.add(ArenaParticle(e.x, e.y, cos(a) * 0.4f, sin(a) * 0.4f, 0.25f, 0.25f, 3.5f, sparkColor))
                         }
-                        if (isCrit) hitStop = maxOf(hitStop, 0.025f)
+                        if (isCrit) {
+                            hitStop = maxOf(hitStop, 0.024f)
+                            if (hasBloodCrown) {
+                                val heal = (player.maxHp * LootBalanceConfig.BLOOD_CRIT_HEAL_PCT).roundToInt().coerceAtLeast(1)
+                                player = player.copy(hp = (player.hp + heal).coerceAtMost(player.maxHp), crimsonPulseTimer = 0.24f)
+                            }
+                            if (hasStormkeeper) {
+                                nextId = triggerChainTempest(enemies, idx, player, lightnings, texts, particles, nextId)
+                            }
+                        }
+                        if (hasVoidcaller && Random.nextFloat() < LegendaryId.VOIDCALLER.procChance && rifts.size < 2) {
+                            rifts.add(ArenaVoidRift(nextId++, e.x, e.y, LootBalanceConfig.VOID_RIFT_RADIUS, 1.25f, 1.25f, 0.05f))
+                            activeBannerText = "RIFT SINGULARITY!"
+                            activeBannerTimer = 1.1f
+                        }
+                        if (hasMagmaReaver && player.bladestormTimer <= 0f && Random.nextFloat() < LegendaryId.MAGMA_REAVER.procChance * 0.7f) {
+                            player = player.copy(bladestormTimer = LootBalanceConfig.BLADESTORM_DURATION_SEC, bladestormTickCd = 0f)
+                            activeBannerText = "BLADESTORM! (2s ALL CRIT)"
+                            activeBannerTimer = 2.0f
+                            soundEvent = ArenaSoundEvent(nextId++, RarityTier.MYTHIC)
+                        }
                         if (enemies[idx].hp <= 0f) deadEnemyIds.add(e.id)
                     }
                 }
@@ -294,31 +505,52 @@ object ArenaEngine {
         for (e in enemies) {
             if (e.hp <= 0f || e.id in deadEnemyIds) {
                 kills++
-                score += if (e.type == ArenaEnemyType.BOSS) 1000 else 100 + wave * 25
+                comboCount = (comboCount + 1).coerceAtMost(25)
+                comboTimer = 3.5f
+                val comboMult = if (comboCount <= 1) 1f else (1f + (comboCount - 1) * 0.1f).coerceAtMost(2.5f)
+                val basePts = if (e.type == ArenaEnemyType.BOSS) 1000 else 100 + wave * 25
+                score += (basePts * comboMult).roundToInt()
+                shards += ((if (e.type == ArenaEnemyType.BOSS) 35 else 4) * state.dungeon.shardMult).roundToInt()
                 player = player.copy(xp = player.xp + e.type.xpReward)
-                val pColor = if (e.type == ArenaEnemyType.BOSS) ParticleColor.VIOLET else ParticleColor.EMBER
-                repeat(if (e.type == ArenaEnemyType.BOSS) 22 else 8) {
+                if (hasBloodCrown) {
+                    val heal = (player.maxHp * LootBalanceConfig.BLOOD_KILL_HEAL_PCT).roundToInt().coerceAtLeast(2)
+                    player = player.copy(hp = (player.hp + heal).coerceAtMost(player.maxHp), crimsonPulseTimer = 0.30f)
+                    texts.add(ArenaFloatingText(nextId++, player.x, player.y - 0.14f, "+$heal HP", isCrit = false, isHeal = true))
+                }
+                val pColor = if (e.type == ArenaEnemyType.BOSS) ParticleColor.GOLD else ParticleColor.EMBER
+                repeat(if (e.type == ArenaEnemyType.BOSS) 24 else 9) {
                     val a = Random.nextFloat() * 2f * PI.toFloat()
                     val sp = 0.35f + Random.nextFloat() * 0.65f
-                    particles.add(ArenaParticle(e.x, e.y, cos(a) * sp, sin(a) * sp, 0.4f, 0.4f, 4.5f, pColor))
+                    particles.add(ArenaParticle(e.x, e.y, cos(a) * sp, sin(a) * sp, 0.42f, 0.42f, 4.5f, pColor))
                 }
 
-                // Boss erupts 3 guaranteed high-roll loot items; regular enemies have smart drop chance
                 val dropCount = when {
                     e.type == ArenaEnemyType.BOSS -> 3
-                    e.type == ArenaEnemyType.BRUTE && Random.nextFloat() < 0.45f -> 1
-                    Random.nextFloat() < 0.24f -> 1
+                    e.type == ArenaEnemyType.BRUTE && Random.nextFloat() < 0.55f -> 1
+                    Random.nextFloat() < 0.32f -> 1
                     else -> 0
                 }
                 repeat(dropCount) { idx ->
-                    val mf = if (e.type == ArenaEnemyType.BOSS) state.magicFindPercent + 95f else state.magicFindPercent
-                    val rolled = GrindSimulatorEngine.rollLoot(
-                        magicFindPercent = mf,
-                        pityStacks = if (e.type == ArenaEnemyType.BOSS) 18 else (kills % 12),
-                        smartLootEnabled = true,
-                        playerLevel = state.lootItemLevel
-                    )
-                    val spread = if (dropCount > 1) (idx - 1) * 0.16f else 0f
+                    val effectiveMf = state.magicFindPercent + state.dungeon.magicFindBonus + (state.fortuneLevel * 10f)
+                    val rolled = if (e.type == ArenaEnemyType.BOSS && idx == 0) {
+                        // First boss drop favors this dungeon's signature Legendary table!
+                        if (Random.nextFloat() < 0.45f) {
+                            GrindSimulatorEngine.rollLegendary(
+                                state.dungeon.favoredLegendaries.random(),
+                                state.lootItemLevel
+                            )
+                        } else {
+                            GrindSimulatorEngine.rollLoot(effectiveMf + 115f, 22, true, state.lootItemLevel)
+                        }
+                    } else {
+                        GrindSimulatorEngine.rollLoot(
+                            magicFindPercent = if (e.type == ArenaEnemyType.BOSS) effectiveMf + 115f else effectiveMf,
+                            pityStacks = if (e.type == ArenaEnemyType.BOSS) 22 else (kills % 14),
+                            smartLootEnabled = true,
+                            playerLevel = state.lootItemLevel
+                        )
+                    }
+                    val spread = if (dropCount > 1) (idx - 1) * 0.18f else 0f
                     loot.add(
                         ArenaGroundLoot(
                             id = nextId++,
@@ -336,65 +568,105 @@ object ArenaEngine {
             }
         }
 
-        // Magnetic loot pickup
+        // Magnetic loot pickup -> adds to both run summary AND persistent Backpack
         val remainingLoot = mutableListOf<ArenaGroundLoot>()
         for (drop in loot) {
             val d = hypot(player.x - drop.x, player.y - drop.y)
             if (d < 0.14f) {
                 collectedLoot.add(drop.item)
-                score += drop.item.chaseScore * 4
+                if (backpack.size < LootBalanceConfig.INVENTORY_CAPACITY) {
+                    backpack.add(0, drop.item)
+                } else {
+                    shards += (drop.item.rarity.ordinal + 1) * 6
+                }
+                score += drop.item.itemPower * 2
                 latestPickup = drop.item
-                pickupBanner = 2.6f
+                pickupBanner = 2.8f
                 soundEvent = ArenaSoundEvent(nextId++, drop.item.rarity)
+                // Pickup burst ring particles
+                val pCol = when (drop.item.rarity) {
+                    RarityTier.MYTHIC -> ParticleColor.GOLD
+                    RarityTier.UNIQUE -> ParticleColor.VIOLET
+                    RarityTier.RARE -> ParticleColor.CYAN
+                    else -> ParticleColor.EMBER
+                }
+                repeat(8) {
+                    val a = it * (2f * PI.toFloat() / 8f)
+                    particles.add(ArenaParticle(drop.x, drop.y, cos(a) * 0.45f, sin(a) * 0.45f, 0.30f, 0.30f, 3.8f, pCol))
+                }
                 texts.add(
                     ArenaFloatingText(
                         id = nextId++,
                         x = drop.x,
                         y = drop.y - 0.1f,
-                        text = drop.item.name.take(22),
+                        text = "+ ${drop.item.name.take(22)}",
                         isCrit = false,
                         isLoot = true,
                         lootRarity = drop.item.rarity,
-                        life = 1.25f,
-                        maxLife = 1.25f
+                        life = 1.35f,
+                        maxLife = 1.35f
                     )
                 )
-            } else if (d < 0.34f && drop.age > 0.35f) {
-                val pull = 1.15f * dt / d.coerceAtLeast(0.01f)
+            } else if (d < 0.35f && drop.age > 0.35f) {
+                val pull = 1.25f * dt / d.coerceAtLeast(0.01f)
                 remainingLoot.add(drop.copy(x = drop.x + (player.x - drop.x) * pull, y = drop.y + (player.y - drop.y) * pull))
             } else {
                 remainingLoot.add(drop)
             }
         }
 
-        // Check death
+        // Check death / level up / wave progression
         var phase = state.phase
         var boonChoices = state.boonChoices
         if (player.hp <= 0f) {
             phase = ArenaPhase.DEFEAT
         } else if (player.xp >= player.xpToNext) {
+            val newLevel = player.level + 1
+            val computed = LootBalanceConfig.computeHeroStats(
+                heroLevel = newLevel,
+                equipped = state.equipped,
+                bonusStr = player.bonusStr,
+                bonusInt = player.bonusInt,
+                bonusDex = player.bonusDex,
+                bonusVit = player.bonusVit,
+                bonusHaste = player.bonusHaste,
+                bonusCritChance = player.bonusCritChance,
+                bonusAtkMult = 1f + state.mightLevel * 0.04f,
+                boonCooldownScale = player.cooldownScale
+            )
             player = player.copy(
                 xp = player.xp - player.xpToNext,
-                level = player.level + 1,
+                level = newLevel,
                 xpToNext = player.xpToNext * 1.32f,
-                hp = (player.hp + player.maxHp * 0.25f).coerceAtMost(player.maxHp)
+                weaponMinDamage = computed.weaponMinDamage,
+                weaponMaxDamage = computed.weaponMaxDamage,
+                attackPower = computed.attackPower,
+                spellPower = computed.spellPower * (1f + state.arcanaLevel * 0.05f),
+                critChance = computed.critChance,
+                critMultiplier = computed.critMultiplier,
+                attackSpeedMult = computed.attackSpeedMultiplier,
+                attributes = computed.attributes,
+                maxHp = computed.maxHp,
+                hp = (player.hp + computed.maxHp * 0.3f).coerceAtMost(computed.maxHp)
             )
             boonChoices = ArenaBoon.entries.shuffled().take(3)
             phase = ArenaPhase.LEVEL_UP
-            soundEvent = ArenaSoundEvent(nextId++, RarityTier.UNIQUE)
+            soundEvent = ArenaSoundEvent(nextId++, RarityTier.UNIQUE, CombatSfx.LEVEL_UP)
         } else if (spawnQueue == 0 && survivingEnemies.isEmpty()) {
             if (wave >= state.maxWaves) {
-                // Keep ground loot visible briefly? Collect remaining unpicked boss loot cleanly on victory
-                remainingLoot.forEach { collectedLoot.add(it.item) }
+                remainingLoot.forEach {
+                    collectedLoot.add(it.item)
+                    if (backpack.size < LootBalanceConfig.INVENTORY_CAPACITY) backpack.add(0, it.item)
+                }
                 remainingLoot.clear()
                 phase = ArenaPhase.VICTORY
-                soundEvent = ArenaSoundEvent(nextId++, RarityTier.MYTHIC)
+                soundEvent = ArenaSoundEvent(nextId++, RarityTier.MYTHIC, CombatSfx.VICTORY)
             } else {
                 wave++
                 spawnQueue = if (wave == state.maxWaves) 6 else 8
                 spawnTimer = 0.8f
                 waveBanner = 2.0f
-                player = player.copy(hp = (player.hp + player.maxHp * 0.22f).coerceAtMost(player.maxHp))
+                player = player.copy(hp = (player.hp + player.maxHp * 0.25f).coerceAtMost(player.maxHp))
             }
         }
 
@@ -404,33 +676,49 @@ object ArenaEngine {
             enemies = survivingEnemies,
             projectiles = nextProjectiles,
             slashArcs = arcs,
+            lightningArcs = lightnings,
+            voidRifts = rifts,
             groundLoot = remainingLoot,
             floatingTexts = texts,
             particles = particles,
             boonChoices = boonChoices,
             collectedLoot = collectedLoot,
+            backpack = backpack,
+            shards = shards,
             wave = wave,
             waveBannerTimer = waveBanner,
             spawnQueue = spawnQueue,
             spawnTimer = spawnTimer,
             kills = kills,
             score = score,
+            bestScore = maxOf(state.bestScore, score),
+            comboCount = comboCount,
+            comboTimer = comboTimer,
             elapsedSeconds = state.elapsedSeconds + dt,
             hitStopRemaining = hitStop,
             shakeMagnitude = shake,
             soundEvent = soundEvent ?: state.soundEvent,
             nextId = nextId,
             latestPickup = latestPickup,
-            pickupBannerTimer = pickupBanner
+            pickupBannerTimer = pickupBanner,
+            activeBannerText = activeBannerText,
+            activeBannerTimer = activeBannerTimer
         )
     }
 
     fun triggerCleave(state: ArenaState): ArenaState {
         if (state.phase != ArenaPhase.PLAYING || state.player.cleaveCd > 0f) return state
         var nextId = state.nextId
-        val p = state.player
+        var p = state.player
 
-        // Auto-face nearest enemy within generous range
+        val hasBloodCrown = LegendaryId.BLOODFORGED_CROWN in p.activeLegendaries
+        val hasStormkeeper = LegendaryId.STORMKEEPER in p.activeLegendaries
+        val hasVoidcaller = LegendaryId.VOIDCALLER in p.activeLegendaries
+        val hasMagmaReaver = LegendaryId.MAGMA_REAVER in p.activeLegendaries
+        val lowHpMult = if (hasBloodCrown && p.hp / p.maxHp <= LootBalanceConfig.BLOOD_LOW_HP_THRESHOLD) {
+            LootBalanceConfig.BLOOD_LOW_HP_ATK_MULT
+        } else 1f
+
         val target = state.enemies.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
         val aimX: Float
         val aimY: Float
@@ -447,8 +735,13 @@ object ArenaEngine {
         val enemies = state.enemies.toMutableList()
         val texts = state.floatingTexts.toMutableList()
         val particles = state.particles.toMutableList()
+        val lightnings = state.lightningArcs.toMutableList()
+        val rifts = state.voidRifts.toMutableList()
         var hitCount = 0
         var anyCrit = false
+        var bannerText = state.activeBannerText
+        var bannerTimer = state.activeBannerTimer
+        var triggeredBladestorm = false
 
         for (i in enemies.indices) {
             val e = enemies[i]
@@ -457,12 +750,13 @@ object ArenaEngine {
             val dist = hypot(dx, dy)
             if (dist <= p.cleaveRange + e.type.radius) {
                 val eAngle = atan2(dy, dx)
-                val diff = kotlin.math.abs(wrapAngle(eAngle - aimAngle))
+                val diff = abs(wrapAngle(eAngle - aimAngle))
                 if (diff <= 1.25f || dist < 0.16f) {
                     hitCount++
-                    val isCrit = Random.nextFloat() < p.critChance
+                    val isCrit = p.bladestormTimer > 0f || Random.nextFloat() < p.critChance
                     if (isCrit) anyCrit = true
-                    val dmg = (p.attackPower * if (isCrit) p.critMultiplier else 1f).roundToInt()
+                    val raw = rollAttackDamage(p, lowHpMult)
+                    val dmg = (raw * if (isCrit) p.critMultiplier else 1f).roundToInt().coerceAtLeast(1)
                     val kx = if (dist > 0.01f) dx / dist else aimX
                     val ky = if (dist > 0.01f) dy / dist else aimY
                     enemies[i] = e.copy(
@@ -476,6 +770,25 @@ object ArenaEngine {
                         val a = eAngle + (Random.nextFloat() - 0.5f) * 1.1f
                         particles.add(ArenaParticle(e.x, e.y, cos(a) * 0.55f, sin(a) * 0.55f, 0.28f, 0.28f, 4f, if (isCrit) ParticleColor.GOLD else ParticleColor.EMBER))
                     }
+
+                    if (isCrit && hasBloodCrown) {
+                        val heal = (p.maxHp * LootBalanceConfig.BLOOD_CRIT_HEAL_PCT).roundToInt().coerceAtLeast(1)
+                        p = p.copy(hp = (p.hp + heal).coerceAtMost(p.maxHp), crimsonPulseTimer = 0.24f)
+                    }
+                    if (isCrit && hasStormkeeper) {
+                        nextId = triggerChainTempest(enemies, i, p, lightnings, texts, particles, nextId)
+                    }
+                    if (hasVoidcaller && Random.nextFloat() < LegendaryId.VOIDCALLER.procChance && rifts.size < 2) {
+                        rifts.add(ArenaVoidRift(nextId++, e.x, e.y, LootBalanceConfig.VOID_RIFT_RADIUS, 1.25f, 1.25f, 0.05f))
+                        bannerText = "RIFT SINGULARITY!"
+                        bannerTimer = 1.2f
+                    }
+                    if (hasMagmaReaver && p.bladestormTimer <= 0f && Random.nextFloat() < LegendaryId.MAGMA_REAVER.procChance) {
+                        triggeredBladestorm = true
+                        p = p.copy(bladestormTimer = LootBalanceConfig.BLADESTORM_DURATION_SEC, bladestormTickCd = 0f)
+                        bannerText = "BLADESTORM! (2s ALL CRIT)"
+                        bannerTimer = 2.0f
+                    }
                 }
             }
         }
@@ -487,22 +800,32 @@ object ArenaEngine {
             angleRad = aimAngle,
             range = p.cleaveRange,
             life = 0.22f,
-            maxLife = 0.22f
+            maxLife = 0.22f,
+            colorKey = when {
+                hasMagmaReaver -> ParticleColor.EMBER
+                hasVoidcaller -> ParticleColor.VIOLET
+                else -> ParticleColor.EMBER
+            }
         )
 
+        // Haste directly accelerates attack speed!
+        val effectiveCd = (p.cleaveMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.14f)
+
         return state.copy(
-            player = p.copy(
-                facingX = aimX,
-                facingY = aimY,
-                cleaveCd = p.cleaveMaxCd * p.cooldownScale
-            ),
+            player = p.copy(facingX = aimX, facingY = aimY, cleaveCd = effectiveCd),
             enemies = enemies,
             slashArcs = arcs,
+            lightningArcs = lightnings,
+            voidRifts = rifts,
             floatingTexts = texts,
             particles = particles,
-            hitStopRemaining = if (anyCrit) 0.048f else if (hitCount > 0) 0.022f else 0f,
-            shakeMagnitude = if (anyCrit) maxOf(state.shakeMagnitude, 11f) else if (hitCount > 0) maxOf(state.shakeMagnitude, 5f) else state.shakeMagnitude,
-            soundEvent = if (anyCrit) ArenaSoundEvent(nextId++, RarityTier.RARE) else if (hitCount > 0) ArenaSoundEvent(nextId++, RarityTier.COMMON) else state.soundEvent,
+            hitStopRemaining = if (triggeredBladestorm || anyCrit) 0.046f else if (hitCount > 0) 0.020f else 0f,
+            shakeMagnitude = if (triggeredBladestorm) 14f else if (anyCrit) maxOf(state.shakeMagnitude, 10f) else if (hitCount > 0) maxOf(state.shakeMagnitude, 5f) else state.shakeMagnitude,
+            soundEvent = if (triggeredBladestorm) ArenaSoundEvent(nextId++, RarityTier.MYTHIC, CombatSfx.BLADESTORM)
+            else if (anyCrit) ArenaSoundEvent(nextId++, RarityTier.RARE, CombatSfx.CRIT)
+            else ArenaSoundEvent(nextId++, RarityTier.COMMON, CombatSfx.CLEAVE),
+            activeBannerText = bannerText,
+            activeBannerTimer = bannerTimer,
             nextId = nextId
         )
     }
@@ -510,13 +833,9 @@ object ArenaEngine {
     fun triggerBolt(state: ArenaState): ArenaState {
         if (state.phase != ArenaPhase.PLAYING || state.player.boltCd > 0f) return state
         var nextId = state.nextId
-        val p = state.player
+        var p = state.player
         val target = state.enemies.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
-        val baseAngle = if (target != null) {
-            atan2(target.y - p.y, target.x - p.x)
-        } else {
-            atan2(p.facingY, p.facingX)
-        }
+        val baseAngle = if (target != null) atan2(target.y - p.y, target.x - p.x) else atan2(p.facingY, p.facingX)
         val count = p.boltCount
         val spreadStep = 0.22f
         val newBolts = (0 until count).map { idx ->
@@ -527,21 +846,63 @@ object ArenaEngine {
                 fromPlayer = true,
                 x = p.x + cos(ang) * 0.08f,
                 y = p.y + sin(ang) * 0.08f,
-                vx = cos(ang) * 1.65f,
-                vy = sin(ang) * 1.65f,
-                damage = p.attackPower * 1.25f,
+                vx = cos(ang) * 1.72f,
+                vy = sin(ang) * 1.72f,
+                damage = p.spellPower * 1.20f, // Spells scale cleanly with Spellpower (Intelligence)
                 life = 1.25f,
                 radius = 0.055f
             )
         }
+
+        val enemies = state.enemies.toMutableList()
+        val arcs = state.slashArcs.toMutableList()
+        val texts = state.floatingTexts.toMutableList()
+        val particles = state.particles.toMutableList()
+        var bannerText = state.activeBannerText
+        var bannerTimer = state.activeBannerTimer
+
+        val castCount = p.boltCastCounter + 1
+        val hasFrostHeart = LegendaryId.FROSTBOUND_HEART in p.activeLegendaries
+        if (hasFrostHeart && castCount % 3 == 0) {
+            arcs.add(ArenaSlashArc(nextId++, p.x, p.y, 0f, LootBalanceConfig.FROST_NOVA_RADIUS, 0.34f, 0.34f, isNova = true, colorKey = ParticleColor.FROST))
+            repeat(16) {
+                val a = it * (2f * PI.toFloat() / 16f)
+                particles.add(ArenaParticle(p.x, p.y, cos(a) * 0.72f, sin(a) * 0.72f, 0.35f, 0.35f, 4.5f, ParticleColor.FROST))
+            }
+            for (i in enemies.indices) {
+                val e = enemies[i]
+                if (hypot(e.x - p.x, e.y - p.y) <= LootBalanceConfig.FROST_NOVA_RADIUS + e.type.radius) {
+                    val dmg = (p.spellPower * LootBalanceConfig.FROST_NOVA_SPELL_MULT).roundToInt().coerceAtLeast(1)
+                    enemies[i] = e.copy(hp = e.hp - dmg, hitFlash = 0.16f, chillTimer = LootBalanceConfig.FROST_CHILL_DURATION)
+                    texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.11f, "FROST $dmg", isCrit = false, isLegendaryProc = true))
+                }
+            }
+            bannerText = "GLACIAL NOVA!"
+            bannerTimer = 1.4f
+        }
+
+        val effectiveCd = (p.boltMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.35f)
+        p = p.copy(
+            facingX = cos(baseAngle),
+            facingY = sin(baseAngle),
+            boltCd = effectiveCd,
+            boltCastCounter = castCount
+        )
+
         return state.copy(
-            player = p.copy(
-                facingX = cos(baseAngle),
-                facingY = sin(baseAngle),
-                boltCd = p.boltMaxCd * p.cooldownScale
-            ),
+            player = p,
+            enemies = enemies,
             projectiles = state.projectiles + newBolts,
-            soundEvent = ArenaSoundEvent(nextId++, RarityTier.MAGIC),
+            slashArcs = arcs,
+            floatingTexts = texts,
+            particles = particles,
+            activeBannerText = bannerText,
+            activeBannerTimer = bannerTimer,
+            soundEvent = ArenaSoundEvent(
+                nextId++,
+                RarityTier.MAGIC,
+                if (hasFrostHeart && castCount % 3 == 0) CombatSfx.FROST_NOVA else CombatSfx.BOLT
+            ),
             nextId = nextId
         )
     }
@@ -564,11 +925,11 @@ object ArenaEngine {
         var arcs = state.slashArcs
         var texts = state.floatingTexts
         if (p.dashNova) {
-            arcs = arcs + ArenaSlashArc(nextId++, p.x, p.y, 0f, 0.42f, 0.3f, 0.3f, isNova = true)
+            arcs = arcs + ArenaSlashArc(nextId++, p.x, p.y, 0f, 0.42f, 0.3f, 0.3f, isNova = true, colorKey = ParticleColor.EMBER)
             val newTexts = texts.toMutableList()
             enemies = enemies.map { e ->
                 if (hypot(e.x - p.x, e.y - p.y) <= 0.42f + e.type.radius) {
-                    val dmg = (p.attackPower * 1.35f).roundToInt()
+                    val dmg = (p.spellPower * 1.15f).roundToInt().coerceAtLeast(1)
                     newTexts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, "$dmg!", true))
                     e.copy(hp = e.hp - dmg, hitFlash = 0.18f)
                 } else e
@@ -582,31 +943,334 @@ object ArenaEngine {
                 invulnTimer = 0.34f,
                 dashDirX = dx,
                 dashDirY = dy,
-                dashCd = p.dashMaxCd * p.cooldownScale
+                dashCd = (p.dashMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.75f)
             ),
             enemies = enemies,
             slashArcs = arcs,
             floatingTexts = texts,
             particles = particles,
+            soundEvent = ArenaSoundEvent(nextId++, RarityTier.COMMON, CombatSfx.DASH),
             nextId = nextId
         )
     }
 
     fun chooseBoon(state: ArenaState, boon: ArenaBoon): ArenaState {
         val p = state.player
-        val upgraded = when (boon) {
-            ArenaBoon.WIDE_CLEAVE -> p.copy(cleaveRange = p.cleaveRange * 1.3f, attackPower = p.attackPower * 1.2f)
-            ArenaBoon.TWIN_BOLT -> p.copy(boltCount = (p.boltCount + 1).coerceAtMost(5))
-            ArenaBoon.DASH_NOVA -> p.copy(dashNova = true, dashMaxCd = p.dashMaxCd * 0.85f)
-            ArenaBoon.CRIT_EDGE -> p.copy(critChance = (p.critChance + 0.14f).coerceAtMost(0.75f), critMultiplier = p.critMultiplier + 0.4f)
-            ArenaBoon.VITAL_CORE -> p.copy(maxHp = p.maxHp + 40f, hp = (p.hp + p.maxHp * 0.45f).coerceAtMost(p.maxHp + 40f))
-            ArenaBoon.HASTE_FORGE -> p.copy(cooldownScale = (p.cooldownScale * 0.78f).coerceAtLeast(0.45f), moveSpeed = (p.moveSpeed * 1.12f).coerceAtMost(1.18f))
+        val next = when (boon) {
+            ArenaBoon.WIDE_CLEAVE -> p.copy(cleaveRange = p.cleaveRange * 1.3f, bonusStr = p.bonusStr + 6)
+            ArenaBoon.TWIN_BOLT -> p.copy(boltCount = (p.boltCount + 1).coerceAtMost(5), bonusInt = p.bonusInt + 8)
+            ArenaBoon.DASH_NOVA -> p.copy(dashNova = true, bonusHaste = p.bonusHaste + 6)
+            ArenaBoon.CRIT_EDGE -> p.copy(bonusDex = p.bonusDex + 10, bonusCritChance = p.bonusCritChance + 0.10f)
+            ArenaBoon.VITAL_CORE -> p.copy(bonusVit = p.bonusVit + 10, hp = p.hp + p.maxHp * 0.45f)
+            ArenaBoon.HASTE_FORGE -> p.copy(bonusHaste = p.bonusHaste + 12, moveSpeed = (p.moveSpeed * 1.12f).coerceAtMost(1.18f))
         }
+        return recalculateStats(
+            state.copy(phase = ArenaPhase.PLAYING, player = next, boonChoices = emptyList()),
+            preserveHpRatio = false
+        )
+    }
+
+    // --- Inventory, Equipment & Stat Recalculation ---
+
+    fun recalculateStats(state: ArenaState, preserveHpRatio: Boolean = true): ArenaState {
+        val p = state.player
+        val hpRatio = if (p.maxHp > 0f) (p.hp / p.maxHp).coerceIn(0.1f, 1f) else 1f
+        val computed = LootBalanceConfig.computeHeroStats(
+            heroLevel = p.level,
+            equipped = state.equipped,
+            bonusStr = p.bonusStr,
+            bonusInt = p.bonusInt,
+            bonusDex = p.bonusDex,
+            bonusVit = p.bonusVit,
+            bonusHaste = p.bonusHaste,
+            bonusCritChance = p.bonusCritChance,
+            bonusAtkMult = 1f + state.mightLevel * 0.04f,
+            boonCooldownScale = p.cooldownScale
+        )
+        val newHp = if (preserveHpRatio) (computed.maxHp * hpRatio).coerceIn(1f, computed.maxHp) else p.hp.coerceAtMost(computed.maxHp)
+        return state.copy(
+            player = p.copy(
+                weaponMinDamage = computed.weaponMinDamage,
+                weaponMaxDamage = computed.weaponMaxDamage,
+                attackPower = computed.attackPower,
+                spellPower = computed.spellPower * (1f + state.arcanaLevel * 0.05f),
+                critChance = computed.critChance,
+                critMultiplier = computed.critMultiplier,
+                attackSpeedMult = computed.attackSpeedMultiplier,
+                attributes = computed.attributes,
+                maxHp = computed.maxHp,
+                hp = newHp,
+                activeLegendaries = computed.activeLegendaries
+            )
+        )
+    }
+
+    fun equipItem(state: ArenaState, itemId: String): ArenaState {
+        val idx = state.backpack.indexOfFirst { it.id == itemId }
+        if (idx < 0) return state
+        val item = state.backpack[idx]
+        val nextBag = state.backpack.toMutableList()
+        nextBag.removeAt(idx)
+        val prevEquipped = state.equipped[item.slotType]
+        if (prevEquipped != null) {
+            nextBag.add(idx.coerceAtMost(nextBag.size), prevEquipped)
+        }
+        val nextEquipped = state.equipped.toMutableMap()
+        nextEquipped[item.slotType] = item
+        return recalculateStats(
+            state.copy(
+                backpack = nextBag,
+                equipped = nextEquipped,
+                soundEvent = ArenaSoundEvent(state.nextId + 1, item.rarity),
+                nextId = state.nextId + 2
+            ),
+            preserveHpRatio = true
+        )
+    }
+
+    fun unequipSlot(state: ArenaState, slot: EquipmentSlot): ArenaState {
+        val item = state.equipped[slot] ?: return state
+        if (state.backpack.size >= LootBalanceConfig.INVENTORY_CAPACITY) return state
+        val nextEquipped = state.equipped.toMutableMap()
+        nextEquipped.remove(slot)
+        val nextBag = listOf(item) + state.backpack
+        return recalculateStats(state.copy(equipped = nextEquipped, backpack = nextBag), preserveHpRatio = true)
+    }
+
+    fun salvageItem(state: ArenaState, itemId: String): ArenaState {
+        val item = state.backpack.firstOrNull { it.id == itemId } ?: return state
+        val value = (item.rarity.ordinal + 1) * 8 + (item.itemLevel / 5)
+        return state.copy(
+            backpack = state.backpack.filterNot { it.id == itemId },
+            shards = state.shards + value
+        )
+    }
+
+    // --- Admin & Testing Tools ---
+
+    fun grantItem(state: ArenaState, item: LootItem, autoEquip: Boolean = false): ArenaState {
+        val nextBag = (listOf(item) + state.backpack).take(LootBalanceConfig.INVENTORY_CAPACITY)
+        val base = state.copy(
+            backpack = nextBag,
+            collectedLoot = listOf(item) + state.collectedLoot,
+            latestPickup = item,
+            pickupBannerTimer = 2.6f,
+            soundEvent = ArenaSoundEvent(state.nextId + 1, item.rarity),
+            nextId = state.nextId + 2
+        )
+        return if (autoEquip) equipItem(base, item.id) else base
+    }
+
+    fun equipBestGear(state: ArenaState): ArenaState {
+        var cur = state
+        EquipmentSlot.entries.forEach { slot ->
+            val bestInBag = cur.backpack.filter { it.slotType == slot }.maxByOrNull { it.itemPower }
+            val eq = cur.equipped[slot]
+            if (bestInBag != null && (eq == null || bestInBag.itemPower > eq.itemPower)) {
+                cur = equipItem(cur, bestInBag.id)
+            }
+        }
+        return cur
+    }
+
+    fun clearBackpack(state: ArenaState): ArenaState = state.copy(backpack = emptyList())
+
+    fun triggerBladestormNow(state: ArenaState): ArenaState {
+        val p = state.player
         return state.copy(
             phase = ArenaPhase.PLAYING,
-            player = upgraded,
-            boonChoices = emptyList()
+            player = p.copy(
+                bladestormTimer = LootBalanceConfig.BLADESTORM_DURATION_SEC,
+                bladestormTickCd = 0f
+            ),
+            activeBannerText = "BLADESTORM! (2s ALL CRIT)",
+            activeBannerTimer = 2.0f,
+            soundEvent = ArenaSoundEvent(state.nextId + 1, RarityTier.MYTHIC),
+            nextId = state.nextId + 2
         )
+    }
+
+    fun spawnLootShower(state: ArenaState, count: Int = 5): ArenaState {
+        var nextId = state.nextId
+        val loot = state.groundLoot.toMutableList()
+        repeat(count) { i ->
+            val ang = i * (2f * PI.toFloat() / count.coerceAtLeast(1))
+            val radius = 0.28f + Random.nextFloat() * 0.14f
+            val item = if (i == 0) {
+                GrindSimulatorEngine.rollLegendary(LegendaryId.entries.random(), state.lootItemLevel)
+            } else {
+                GrindSimulatorEngine.rollLoot(state.magicFindPercent + 80f, 18, true, state.lootItemLevel)
+            }
+            loot.add(
+                ArenaGroundLoot(
+                    id = nextId++,
+                    x = (state.player.x + cos(ang) * radius).coerceIn(-0.82f, 0.82f),
+                    y = (state.player.y + sin(ang) * radius).coerceIn(-0.82f, 0.82f),
+                    item = item
+                )
+            )
+        }
+        return state.copy(
+            groundLoot = loot,
+            soundEvent = ArenaSoundEvent(nextId++, RarityTier.MYTHIC),
+            nextId = nextId
+        )
+    }
+
+    fun spawnBossNow(state: ArenaState): ArenaState {
+        val levelMult = 1f + (state.lootItemLevel - 1) * 0.015f
+        val hp = ArenaEnemyType.BOSS.baseHp * levelMult
+        val boss = ArenaEnemy(
+            id = state.nextId,
+            type = ArenaEnemyType.BOSS,
+            x = 0f,
+            y = -0.58f,
+            hp = hp,
+            maxHp = hp,
+            damage = ArenaEnemyType.BOSS.baseDamage * (1f + (state.lootItemLevel - 1) * 0.008f),
+            speed = ArenaEnemyType.BOSS.speed
+        )
+        return state.copy(
+            phase = ArenaPhase.PLAYING,
+            enemies = state.enemies + boss,
+            activeBannerText = "FORGE WARDEN SPAWNED",
+            activeBannerTimer = 1.8f,
+            nextId = state.nextId + 1
+        )
+    }
+
+    fun setLootLevel(state: ArenaState, level: Int): ArenaState =
+        state.copy(lootItemLevel = level.coerceIn(1, 100))
+
+    fun setMagicFind(state: ArenaState, magicFind: Float): ArenaState =
+        state.copy(magicFindPercent = magicFind.coerceIn(0f, 300f))
+
+    // --- M8: Forge Crafting & Dungeon Selection ---
+
+    fun reforgeItem(state: ArenaState, itemId: String): ArenaState {
+        if (state.shards < ForgeCrafting.COST_REFORGE_STATS) return state
+        val idx = state.backpack.indexOfFirst { it.id == itemId }
+        if (idx < 0) return state
+        val reforged = ForgeCrafting.reforge(state.backpack[idx])
+        val nextBag = state.backpack.toMutableList().also { it[idx] = reforged }
+        return state.copy(
+            backpack = nextBag,
+            shards = state.shards - ForgeCrafting.COST_REFORGE_STATS,
+            soundEvent = ArenaSoundEvent(state.nextId + 1, reforged.rarity),
+            nextId = state.nextId + 2
+        )
+    }
+
+    fun temperItem(state: ArenaState, itemId: String): ArenaState {
+        if (state.shards < ForgeCrafting.COST_TEMPER_LEVEL) return state
+        val idx = state.backpack.indexOfFirst { it.id == itemId }
+        if (idx < 0) return state
+        val item = state.backpack[idx]
+        if (item.itemLevel >= 100) return state
+        val tempered = ForgeCrafting.temper(item)
+        val nextBag = state.backpack.toMutableList().also { it[idx] = tempered }
+        return state.copy(
+            backpack = nextBag,
+            shards = state.shards - ForgeCrafting.COST_TEMPER_LEVEL,
+            soundEvent = ArenaSoundEvent(state.nextId + 1, RarityTier.RARE),
+            nextId = state.nextId + 2
+        )
+    }
+
+    fun upgradeItemRarity(state: ArenaState, itemId: String): ArenaState {
+        if (state.shards < ForgeCrafting.COST_UPGRADE_RARITY) return state
+        val idx = state.backpack.indexOfFirst { it.id == itemId }
+        if (idx < 0) return state
+        val upgraded = ForgeCrafting.upgradeRarity(state.backpack[idx]) ?: return state
+        val nextBag = state.backpack.toMutableList().also { it[idx] = upgraded }
+        return state.copy(
+            backpack = nextBag,
+            shards = state.shards - ForgeCrafting.COST_UPGRADE_RARITY,
+            soundEvent = ArenaSoundEvent(state.nextId + 1, upgraded.rarity),
+            nextId = state.nextId + 2
+        )
+    }
+
+    fun craftItemForSlot(state: ArenaState, slot: EquipmentSlot): ArenaState {
+        if (state.shards < ForgeCrafting.COST_CRAFT_SLOT || state.backpack.size >= LootBalanceConfig.INVENTORY_CAPACITY) return state
+        val crafted = ForgeCrafting.craftForSlot(slot, state.lootItemLevel)
+        return state.copy(
+            backpack = listOf(crafted) + state.backpack,
+            shards = state.shards - ForgeCrafting.COST_CRAFT_SLOT,
+            latestPickup = crafted,
+            pickupBannerTimer = 2.4f,
+            soundEvent = ArenaSoundEvent(state.nextId + 1, crafted.rarity),
+            nextId = state.nextId + 2
+        )
+    }
+
+    fun switchDungeon(state: ArenaState, dungeon: ArenaDungeon): ArenaState =
+        ArenaState.initial(state.lootItemLevel, state.magicFindPercent, state.toLoadout(), dungeon)
+
+    fun upgradeMastery(state: ArenaState, kind: String): ArenaState {
+        val current = when (kind) {
+            "might" -> state.mightLevel
+            "arcana" -> state.arcanaLevel
+            "fortune" -> state.fortuneLevel
+            else -> return state
+        }
+        if (current >= ArenaState.MAX_MASTERY_LEVEL) return state
+        val cost = ArenaState.masteryCost(current)
+        if (state.shards < cost) return state
+        val next = when (kind) {
+            "might" -> state.copy(mightLevel = current + 1, shards = state.shards - cost)
+            "arcana" -> state.copy(arcanaLevel = current + 1, shards = state.shards - cost)
+            else -> state.copy(fortuneLevel = current + 1, shards = state.shards - cost)
+        }
+        return recalculateStats(
+            next.copy(
+                soundEvent = ArenaSoundEvent(next.nextId + 1, RarityTier.RARE, CombatSfx.LEVEL_UP),
+                nextId = next.nextId + 2
+            ),
+            preserveHpRatio = true
+        )
+    }
+
+    // --- Helpers ---
+
+    private fun rollAttackDamage(player: ArenaPlayer, lowHpMult: Float): Float {
+        val wMin = player.weaponMinDamage.toFloat().coerceAtLeast(1f)
+        val wMax = player.weaponMaxDamage.toFloat().coerceAtLeast(wMin)
+        val rolledWeapon = wMin + Random.nextFloat() * (wMax - wMin)
+        val strBonus = player.attributes.strength * LootBalanceConfig.ATK_PER_STR
+        return (rolledWeapon + strBonus) * lowHpMult
+    }
+
+    private fun triggerChainTempest(
+        enemies: MutableList<ArenaEnemy>,
+        sourceIdx: Int,
+        player: ArenaPlayer,
+        lightnings: MutableList<ArenaLightningArc>,
+        texts: MutableList<ArenaFloatingText>,
+        particles: MutableList<ArenaParticle>,
+        startId: Long
+    ): Long {
+        var nextId = startId
+        val src = enemies.getOrNull(sourceIdx) ?: return nextId
+        val chainDmg = ((player.attackPower + player.spellPower) * 0.5f * LootBalanceConfig.STORM_CHAIN_DMG_MULT)
+            .roundToInt()
+            .coerceAtLeast(1)
+
+        var chained = 0
+        for (j in enemies.indices) {
+            if (j == sourceIdx || chained >= LootBalanceConfig.STORM_CHAIN_MAX_TARGETS) continue
+            val e = enemies[j]
+            if (e.hp <= 0f) continue
+            val dist = hypot(e.x - src.x, e.y - src.y)
+            if (dist <= LootBalanceConfig.STORM_CHAIN_RANGE) {
+                chained++
+                enemies[j] = e.copy(hp = e.hp - chainDmg, hitFlash = 0.14f)
+                lightnings.add(ArenaLightningArc(nextId++, src.x, src.y, e.x, e.y, 0.22f, 0.22f))
+                texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.12f, "$chainDmg", isCrit = false, isLegendaryProc = true))
+                particles.add(ArenaParticle(e.x, e.y, 0f, -0.35f, 0.2f, 0.2f, 3.8f, ParticleColor.CYAN))
+            }
+        }
+        return nextId
     }
 
     private fun wrapAngle(a: Float): Float {
