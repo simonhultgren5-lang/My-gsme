@@ -213,7 +213,7 @@ if(b){b.f();if(b.rep)held[e.pointerId]=b.icon}else if(joy.id==null){joy.id=e.poi
 cv.addEventListener('pointermove',e=>{if(e.pointerId===joy.id){const x=e.clientX-joy.x,y=e.clientY-joy.y,m=Math.max(42,Math.hypot(x,y));joy.dx=x/m;joy.dy=y/m}});
 const lift=e=>{delete held[e.pointerId];if(e.pointerId===joy.id){joy.id=null;joy.dx=joy.dy=0}};cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{wake();keys[e.key.toLowerCase()]=1;if(e.key==='Escape'&&['bag','gems','pause'].includes(kind))leave();if(e.key===' '&&!kind)e.preventDefault();if(!kind){if(e.key==='g')open('gems');if(e.key==='b')open('bag')}});addEventListener('keyup',e=>delete keys[e.key.toLowerCase()]);
+addEventListener('keydown',e=>{wake();keys[e.key.toLowerCase()]=1;if(e.key==='Escape'&&['bag','gems','tree','pause'].includes(kind))leave();if(e.key===' '&&!kind)e.preventDefault();if(!kind){if(e.key==='g')open('gems');if(e.key==='b')open('bag')}});addEventListener('keyup',e=>delete keys[e.key.toLowerCase()]);
 function control(){let x=joy.dx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),y=joy.dy+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}moveLen=m;mx=(x+y)*.78;my=(y-x)*.78;
 if(buffer){const s=V.skills.find(s=>s.id===buffer.id);if(T>buffer.t)buffer=null;else if(s&&s.cd<=0){use(buffer.id);buffer=null}}
 for(const k of Object.values(held)){if(k==='dash')G.dash(mx,my);else use(k.toUpperCase())}
