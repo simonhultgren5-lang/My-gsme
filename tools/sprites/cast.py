@@ -3,7 +3,7 @@ S = '/home/claude/models/'
 METAL = dict(rough=.35, metal=.85)
 HERO = dict(src='hooded_adventurer.glb', hide=['Sword'], zoom=2.0, dirs=16, height=1.875, colors={'Metal': ('d4deec', METAL), 'Metal_Dark': ('96a2b6', METAL), 'Brown2': ('5a3420', {}), 'Brown': ('5a3420', {}), 'DarkBrown': ('8a1a10', {}), 'LightBrown': ('4a2f1e', {}),
     'Black': ('2c2a30', {}), 'Skin': ('a07450', {}), 'Gold': ('d49a3a', METAL), 'White': ('d8cdb8', {})},
-    acts={'idle': ('Idle_Sword', 6), 'run': ('Run', 14), 'attack': ('Sword_Slash', 12), 'roll': ('Roll', 7), 'hit': ('HitRecieve', 3), 'death': ('Death', 8)})
+    acts={'idle': ('Idle_Sword', 6), 'run': ('Run', 24), 'attack': ('Sword_Slash', 12), 'roll': ('Roll', 7), 'hit': ('HitRecieve', 3), 'death': ('Death', 8)})
 CAST = {
  # The hero comes in three armours and carries one of three weapons. Body and weapon are drawn apart, so any pair works.
  **{f'hero_{n}': dict(HERO, gear=n) for n in (1, 2, 3)},

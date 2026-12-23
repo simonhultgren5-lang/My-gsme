@@ -60,6 +60,12 @@ This replaces older status notes further down.
 - ChatGPT's 22 named items with icons are in `docs/from_chatgpt/items.json`: candidates for the next Living items, one at a time and balanced first.
 - Owner 14:32: the workers should work. Running on their own branches: shops, heat-changing skills, enemy looks, and a review of how the systems fit together.
 
+**Owner feedback, 23 Dec 15:13:** the game is getting better, but the hero looked like "a picture flying around on a picture": dancing, not standing on the floor.
+- Cause: the legs were driven by movement on the screen, and the camera follows him, so they froze while he moved. A blow on the move also showed standing legs.
+- **Rule: legs follow distance on the floor (`STRIDE` in web/figures.js, measured on each model), never the screen or the clock.** Striking on the move joins the striking trunk with running legs. Every figure throws its own shadow, feet raise dust and make a soft sound, starts and stops are eased, and trees fade when they cover the hero. New figures must be measured before they go in.
+- Hilda's forge and Bram's shop are open. Prices and income: docs/KNOWLEDGE.md 4c.
+- Act 2 from ChatGPT ("The Salt Stair": four zones, four enemies, the boss Old Hinge, Nell) is in `docs/from_chatgpt/ACT-2.md`. Not started. The owner also sent two pictures of a white coast and a giant in a diving suit; which of the two directions to use is his choice.
+
 **What he can open now** (version "Hordes and elites", 23 Dec 11:40)
 - Mob system: packs of up to about 16, ranks (normal, empowered pack, elite with a name and 1-3 powers, boss), 12 powers, own behaviour for each type, shieldbearer and mender, new Forge Warden with combo, slam, charge, ember rain and burning floor. Leaders always hide an item.
 - White Heat with folds and a job for each quench colour (red Breath, orange Crack, white Release).

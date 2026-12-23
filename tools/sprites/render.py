@@ -127,6 +127,7 @@ if os.environ.get('BLADE'):
 t0 = time.time(); n = 0
 for act, (clip, nf) in C['acts'].items():
     if preview and act not in ('idle', 'run', 'attack'): continue
+    if os.environ.get('ONLY') and act not in os.environ['ONLY'].split(','): continue
     nd = 8 if act in ('hit', 'death') else C.get('dirs', 8)
     for d in range(nd):
         if preview and d not in (0, 1, 6): continue

@@ -9,32 +9,62 @@ s.paint=paint;if(n==='brute')s.open=paint('#6a2412',.3)};i.src=s.src;return s}
 const suit=()=>['hero_'+(V.p.body||1),'weapon_'+(V.p.arms||1)];
 /** Asks for the hero's own sheets first, then the enemies. True when a fight can be drawn. */
 function sheetsReady(){const own=suit().map(fetchSheet),all=Object.values(FIG).map(fetchSheet);return[...own,...all].every(s=>!s||s.img)}
+/** How far one full turn of the legs carries each figure, in world units. Measured on the models, so that a foot on the floor stays on its spot. */
+const STRIDE={hero:.617,imp:.21,brute:.275,warden:.44,shield:.12,mender:.12};
+/** The shape of one frame in black, kept, so that a figure throws its own shadow. */
+const SHAPES=new Map();
+function shapeOf(n,f){const key=n+f[0]+'.'+f[1];let k=SHAPES.get(key);if(k)return k;if(SHAPES.size>500)SHAPES.delete(SHAPES.keys().next().value);k=document.createElement('canvas');k.width=Math.max(1,f[2]>>2);k.height=Math.max(1,f[3]>>2);const q=k.getContext('2d');q.drawImage(SHEETS[n].img,f[0],f[1],f[2],f[3],0,0,k.width,k.height);q.globalCompositeOperation='source-in';q.fillStyle='#050308';q.fillRect(0,0,k.width,k.height);SHAPES.set(key,k);return k}
+/** Below the belt, one frame taken apart by colour: the legs without the cloak that flares out, or the cloak alone. Made once for each frame. */
+const PARTS=new Map();
+function partOf(n,f,want,from,mid,near){const key=want+n+f[0]+'.'+f[1];let k=PARTS.get(key);if(k)return k;if(PARTS.size>420)PARTS.delete(PARTS.keys().next().value);k=document.createElement('canvas');k.width=f[2];k.height=f[3];const q=k.getContext('2d',{willReadFrequently:true}),y0=Math.max(0,Math.min(f[3]-1,from|0));q.drawImage(SHEETS[n].img,f[0],f[1]+y0,f[2],f[3]-y0,0,y0,f[2],f[3]-y0);const w=f[2],hgt=f[3]-y0,im=q.getImageData(0,y0,w,hgt),d=im.data,N=w*hgt,keep=new Uint8Array(N),isRed=i=>d[i*4+3]>90&&d[i*4]>1.7*d[i*4+1]&&d[i*4]>1.6*d[i*4+2]&&d[i*4]>60;
+if(want==='cloak'){// the widest red run at the belt is the cloak; follow it down
+let best=0,at=-1,run=0;for(let y=0;y<Math.min(4,hgt);y++){run=0;for(let x=0;x<=w;x++){if(x<w&&isRed(y*w+x))run++;else{if(run>best){best=run;at=y*w+x-1}run=0}}}if(best>7){const st=[at];keep[at]=1;while(st.length){const c=st.pop(),x=c%w;for(const n of[x>0?c-1:-1,x<w-1?c+1:-1,c-w,c+w])if(n>=0&&n<N&&!keep[n]&&isRed(n)){keep[n]=1;st.push(n)}}}}
+else for(let i=0;i<N;i++){const a=i*4,lit=d[a]+d[a+1]+d[a+2]>150;if(d[a+3]>90&&(Math.abs(i%w-mid)<=near||lit&&!isRed(i)))keep[i]=1}
+for(let i=0;i<N;i++){if(keep[i])continue;let near2=0;if(d[i*4+3]&&!(want==='cloak'&&d[i*4]+d[i*4+1]+d[i*4+2]>150)&&!(want==='legs'&&isRed(i)))for(let y=-2;y<=2&&!near2;y++)for(let x=-2;x<=2;x++){const n=i+y*w+x;if(n>=0&&n<N&&keep[n]===1){near2=1;break}}if(!near2)d[i*4+3]=0}
+q.putImageData(im,0,y0);PARTS.set(key,k);return k}
+const BLOB=(()=>{const k=document.createElement('canvas');k.width=64;k.height=64;const q=k.getContext('2d'),r=q.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'rgba(3,2,6,.85)');r.addColorStop(.45,'rgba(3,2,6,.55)');r.addColorStop(1,'rgba(3,2,6,0)');q.fillStyle=r;q.fillRect(0,0,64,64);return k})();
+/** Dark under the feet. */
+const blob=(X,Y,w,a=1)=>{g.globalAlpha=a;g.drawImage(BLOB,X-w,Y-w*K,w*2,w*2*K);g.globalAlpha=1};
+/** Dust from the feet, lying flat and thinning out. */
+const DUSTS=[];
+function kick(x,y,n=2,s=1){for(let i=0;i<n;i++)DUSTS.push({x:x+R(-.02,.02),y:y+R(-.02,.02),vx:R(-.05,.05),vy:R(-.05,.05),t:0,L:R(.3,.5),s:R(5,8)*s});while(DUSTS.length>40)DUSTS.shift()}
+function drawDust(){for(let i=DUSTS.length;i--;){const q=DUSTS[i];q.t+=DT;const k=q.t/q.L;if(k>=1){DUSTS.splice(i,1);continue}q.x+=q.vx*DT;q.y+=q.vy*DT;const w=q.s*Z*(.6+k*1.1);g.globalAlpha=.3*(1-k);ell(sx(q.x,q.y),sy(q.x,q.y)-(2+k*7)*Z,w,w*.55,'#b9a68c')}g.globalAlpha=1}
 const dirOf=(fx,fy)=>((Math.round(Math.atan2(fx,fy)/(TAU/8))%8)+8)%8;
 /** One frame, standing on X,Y. k goes from 0 to 1 through the move, or counts on for a loop. */
 function figure(n,act,d,k,X,Y,o={}){const s=fetchSheet(n);if(!s||!s.img)return false;const[H,zoom]=TALLNESS[n[n.length-2]==='_'?'hero':n],A=s.m.acts[act],F=A[((Math.round(d*A.length/8)%A.length)+A.length)%A.length],i=o.loop?((Math.floor(k*F.length)%F.length)+F.length)%F.length:Math.min(F.length-1,Math.max(0,Math.floor(k*F.length))),f=F[i];if(!f)return true;
-const q=H*Z*zoom/(UP*s.m.cell)*(o.size||1),x=X+(f[4]-s.m.cell/2)*q,y=Y+(f[5]-s.m.cell*(.5+FOOT/zoom))*q,im=o.img||s.img;if(n.startsWith('hero'))WORLD.hero=[im,f[0],f[1],f[2],f[3],x,y,f[2]*q,f[3]*q];g.drawImage(im,f[0],f[1],f[2],f[3],x,y,f[2]*q,f[3]*q);
-const up=o.flash?.8:o.bright||0;if(up){const a=g.globalAlpha;g.globalCompositeOperation='lighter';g.globalAlpha=a*up;g.drawImage(im,f[0],f[1],f[2],f[3],x,y,f[2]*q,f[3]*q);g.globalAlpha=a;g.globalCompositeOperation='source-over'}return true}
+const q=H*Z*zoom/(UP*s.m.cell)*(o.size||1),x=X+(f[4]-s.m.cell/2)*q,y=Y+(f[5]-s.m.cell*(.5+FOOT/zoom))*q,im=o.img||s.img,w=f[2]*q,hh=f[3]*q;
+if(o.shade){g.save();g.translate(X,Y);g.transform(1,0,-.62,.34,0,0);g.globalAlpha=.42;g.drawImage(shapeOf(n,f),x-X,y-Y,w,hh);g.restore()}
+if(o.part){const c=partOf(n,f,o.part,(Y-o.top-y)/q,s.m.cell/2-f[4],11*Z/q),cut=[c,0,0,f[2],f[3],x,y,w,hh];WORLD.hero.push(cut);g.drawImage(...cut);return true}
+// legs and trunk can come from different moves: only the strip between o.top and o.low is drawn
+let a0=0,a1=1;if(o.top!==undefined)a0=clamp((Y-o.top-y)/hh,0,1);if(o.low!==undefined)a1=clamp((Y-o.low-y)/hh,0,1);if(a1<=a0)return true;
+const cut=[im,f[0],f[1]+f[3]*a0,f[2],f[3]*(a1-a0),x,y+hh*a0,w,hh*(a1-a0)];if(n.startsWith('hero'))(WORLD.hero=WORLD.hero||[]).push(cut);g.drawImage(...cut);
+if(o.mix){const nx=F[(i+1)%F.length],r=k*F.length-Math.floor(k*F.length);g.save();g.globalAlpha*=r;g.drawImage(im,nx[0],nx[1],nx[2],nx[3],X+(nx[4]-s.m.cell/2)*q,Y+(nx[5]-s.m.cell*(.5+FOOT/zoom))*q,nx[2]*q,nx[3]*q);g.restore()}
+const up=o.flash?.8:o.bright||0;if(up){const a=g.globalAlpha;g.globalCompositeOperation='lighter';g.globalAlpha=a*up;g.drawImage(...cut);g.globalAlpha=a;g.globalCompositeOperation='source-over'}return true}
 function foe(e,m){const n=FIG[e.type],X=sx(e.x,e.y);let Y=sy(e.x,e.y);const dx=X-(m.px??X),dy=Y-(m.py??Y);m.px=X;m.py=Y;
 const p=V.p,tx=sx(p.x,p.y)-X,ty=(sy(p.x,p.y)-Y)/K;if(m.d==null)m.d=Math.floor(R(0,8));if(!e.sleep&&!(e.stun>0)){const a=(e.face!==undefined?Math.atan2(Math.cos(e.face)-Math.sin(e.face),Math.cos(e.face)+Math.sin(e.face)):Math.atan2(tx,ty))/(TAU/8);let q=a-m.d;q-=Math.round(q/8)*8;if(Math.abs(q)>.62)m.d=dirOf(tx,ty)}
-m.go=(m.go||0)*.85+(Math.hypot(e.x-(m.wx??e.x),e.y-(m.wy??e.y))>.0012?.15:0);m.wx=e.x;m.wy=e.y;
-const o={flash:e.flash>.1,size:(e.size||1)*(e.type==='BOSS'&&e.rage?1.08:1),img:e.type==='BRUTE'&&!e.shell?SHEETS.brute&&SHEETS.brute.open:null},loop={...o,loop:1};
+{const k=Math.exp(-10*DT);m.go=(m.go||0)*k+(Math.hypot(e.x-(m.wx??e.x),e.y-(m.wy??e.y))>.06*DT?1-k:0)}m.wx=e.x;m.wy=e.y;
+const o={shade:1,flash:e.flash>.1,size:(e.size||1)*(e.type==='BOSS'&&e.rage?1.08:1),img:e.type==='BRUTE'&&!e.shell?SHEETS.brute&&SHEETS.brute.open:null},loop={...o,loop:1};
 if(e.type==='WARLOCK')Y-=6*Z+Math.sin(T*2.4+e.x*5)*2.5*Z;
 if(e.stun>0){m.st=Math.min(.99,(m.st||0)+.09);return figure(n,'hit',m.d,e.stun>.35?.5+.3*Math.sin(T*18):m.st,X+(e.stun>.35?Math.sin(T*34)*1.2:0),Y,o)}m.st=0;
 if(e.tel>0)return figure(n,'attack',m.d,(1-e.tel/e.telMax)*.5,X,Y,o);
 if(e.run)return figure(n,'attack',m.d,.55,X,Y,o);if(m.slam>0)return figure(n,'attack',m.d,.5+(1-m.slam/.3)*.49,X,Y,o);
 if(e.type==='WARLOCK'&&!e.sleep&&!e.move){if(e.cd<.45)return figure(n,'attack',m.d,(1-e.cd/.45)*.5,X,Y,o);if(e.cd>1.9)return figure(n,'attack',m.d,.5+(2.2-e.cd)/.3*.49,X,Y,o)}
-return m.go>.4?figure(n,'run',m.d,m.walk/TAU*(e.type==='BRUTE'||e.type==='BOSS'?.55:.75),X,Y,loop):figure(n,'idle',m.d,T*.8+m.d*.3,X,Y,loop)}
+return m.go>.4?figure(n,'run',m.d,m.walk/(42*(STRIDE[n]||.25)*(e.size||1)),X,Y,loop):figure(n,'idle',m.d,T*.8+m.d*.3,X,Y,loop)}
 /** The body falls and stays on the floor for a while. */
 function fallen(q){const n=FIG[q.type],s=SHEETS[n];if(!s||!s.img)return false;const big=q.type==='BOSS',L=big?1.3:.6,k=q.t/L,out=big?6:4.5;q.t+=DT;if(q.t>out)return true;const e=1-Math.pow(1-Math.min(1,k),3),x=q.x+q.vx*e*(big?.02:.22),y=q.y+q.vy*e*(big?.02:.22);
 g.globalAlpha=q.t>out-1?out-q.t:1;figure(n,'death',q.d||0,Math.min(.999,k),sx(x,y),sy(x,y),{flash:q.t<.06,size:(q.size||1)*(big&&q.rage?1.08:1),img:q.type==='BRUTE'?s.open:null});g.globalAlpha=1;if(q.burn>0&&q.t<1.4)flameOn(sx(x,y),sy(x,y),(big?70:26)*Z*(1-q.t/1.5));return true}
 let heroDown=0,heroDir=1;
-function heroFigure(X,Y,flash){const p=V.p,st=p.stage;{let a=Math.atan2(H.fx,H.fy)/(TAU/8)-heroDir;a-=Math.round(a/8)*8;heroDir+=a*(1-Math.exp(-22*DT))}const d=heroDir;let act='idle',k=T*.7,o={loop:1},dd=d;
+function heroFigure(X,Y,flash){const p=V.p,st=p.stage;{let a=Math.atan2(H.fx,H.fy)/(TAU/8)-heroDir;a-=Math.round(a/8)*8;heroDir+=a*(1-Math.exp(-22*DT))}const d=heroDir;let act='idle',k=T*.45,o={loop:1,mix:1},dd=d,legs=null;const gait=H.walk;
 if(V.phase==='DEFEAT'){heroDown+=DT;act='death';k=Math.min(.999,heroDown/.7);o={}}else{heroDown=0;
 if(p.storm>0){act='attack';k=.45;o={};dd=p.spin/(TAU/8)}
 else if(p.dash>0){act='roll';k=1-p.dash/.18;o={}}
-else if(H.atk>0){act='attack';k=.3+(1-H.atk/H.dur)*.6;o={}}
-else if(H.moving){act='run';k=H.walk/TAU}}
-let[body,arms]=suit();fetchSheet(body);fetchSheet(arms);const worn=(n,k)=>SHEETS[n]&&SHEETS[n].img?n:[1,2,3].map(i=>k+i).find(n=>SHEETS[n]&&SHEETS[n].img)||n;body=worn(body,'hero_');arms=worn(arms,'weapon_');const b=SHEETS[arms];if(!figure(body,act,dd,k,X,Y,{...o,flash,bright:.25}))return false;figure(arms,act,dd,k,X,Y,{...o,bright:.2});
+else if(H.atk>0){act='attack';k=.3+(1-H.atk/H.dur)*.6;o={};
+// striking on the move: the trunk strikes, the legs keep running where he is going, backwards if they must
+if(H.moving){let ld=Math.atan2(H.mx,H.my)/(TAU/8),turn=ld-d;turn-=Math.round(turn/8)*8;const back=Math.abs(turn)>2.4;legs=[back?ld+4:ld,back?-gait:gait]}}
+else if(H.moving){act='run';k=gait;o={loop:1}}}
+let[body,arms]=suit();fetchSheet(body);fetchSheet(arms);const worn=(n,k)=>SHEETS[n]&&SHEETS[n].img?n:[1,2,3].map(i=>k+i).find(n=>SHEETS[n]&&SHEETS[n].img)||n;body=worn(body,'hero_');arms=worn(arms,'weapon_');const b=SHEETS[arms];const hip=35*Z;WORLD.hero=null;
+if(legs){if(!SHEETS[body].img)return false;WORLD.hero=[];figure(body,'run',legs[0],legs[1],X,Y,{loop:1,shade:1,part:'legs',top:hip+3*Z});figure(body,act,dd,k,X,Y,{part:'cloak',top:hip});figure(body,act,dd,k,X,Y,{...o,flash,bright:.08,low:hip})}
+else if(!figure(body,act,dd,k,X,Y,{...o,shade:1,flash,bright:.08}))return false;figure(arms,act,dd,k,X,Y,{...o,bright:.12});
 if(b&&b.paint&&b.img&&st>0&&!b.heat)b.heat=HEATCOL.map((c,j)=>j?b.paint(c,1):null);
 if(b&&b.heat&&st>0){g.globalCompositeOperation=st>2?'source-over':'lighter';g.globalAlpha=st===1?.75:1;figure(arms,act,dd,k,X,Y,{...o,img:b.heat[st]});if(st>1){g.globalCompositeOperation='lighter';g.globalAlpha=.45+.2*Math.sin(T*20);figure(arms,act,dd,k,X,Y,{...o,img:b.heat[2],size:1.05})}g.globalAlpha=1;g.globalCompositeOperation='source-over'}return true}
 
