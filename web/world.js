@@ -6,10 +6,10 @@ const WORLD=(()=>{const ART={/*WORLDART*/},RS=300,TW=4,TH=2.24;
 // air: the faint cold light everywhere; lamp: color and reach of the lights; ash: what drifts in the air
 const ZONES={
 ASHFORD_FIELDS:{s:'field',base:'path',side:'field',out:'field',dark:.62,air:'#4d5a80',lamp:['#ffb066',1.18],fire:[.74,-1.2],ash:['#b9b4ae',.5],fog:'#8fa0c0',fogK:.10,walls:[0,1,0,2,1,0],hall:[2,1],far:['o0','o1','o2','o3','p1','o0'],n:4},
-OLD_MINE:{s:'mine',base:'mine',side:'mine',out:'rock',dark:.5,air:'#3a4866',lamp:['#ffc27a',1.12],ash:['#8d97a6',.3],fog:'#6f86a8',fogK:.10,walls:[0,1,0,2,3,1],hall:[1,0],far:['o0','o1'],n:4,rails:1},
-BURNED_VILLAGE:{s:'village',base:'cobble',side:'ruin',out:'ruin',dark:.42,air:'#4c475a',lamp:['#ff9c58',1.15],fire:[.8,-.42],ash:['#ffa050',.8],fog:'#8a7f88',fogK:.12,walls:[0,1,2,0,1,2],hall:[2,0],far:['o0','o1','o2','o3','o1'],n:4},
+OLD_MINE:{s:'mine',base:'mine',side:'mine',out:'rock',dark:.95,air:'#40506f',lamp:['#ffc27a',1.12],ash:['#8d97a6',.3],fog:'#6f86a8',fogK:.10,walls:[0,1,0,2,3,1],hall:[1,0],far:['o0','o1'],n:4,rails:1},
+BURNED_VILLAGE:{s:'village',base:'cobble',side:'ruin',out:'ruin',dark:.85,air:'#544e66',lamp:['#ff9c58',1.15],fire:[.85,-.22],ash:['#ffa050',.8],fog:'#8a7f88',fogK:.12,walls:[0,1,2,0,1,2],hall:[2,0],far:['o0','o1','o2','o3','o1'],n:4},
 FORGE_DEPTHS:{s:'forge',base:'slab',side:'slab',out:'lava',dark:.8,air:'#4a4054',lamp:['#ffa04e',1.22],fire:[.72,-1.02],ash:['#ff9a3c',1],fog:'#8a4a2c',fogK:.07,walls:[0,1,0,2,3,0],hall:[0,2],far:['o0','o1','o2','o3'],n:4,seams:1}};
-const GLOW={wy1:{BURNED_VILLAGE:['#ff9a48',.7,.25,.3],FORGE_DEPTHS:['#ffa04a',.95,.25,.2]},wy3:{OLD_MINE:['#5cb4ff',.6,.25,.18]}};GLOW.wx1=GLOW.wy1;GLOW.wx3=GLOW.wy3;
+const GLOW={wy1:{FORGE_DEPTHS:['#ffa04a',.95,.25,.2]},wy3:{OLD_MINE:['#5cb4ff',.6,.25,.18]}};const AFAR={BURNED_VILLAGE:{o1:[.7,.1],o3:[.5,.05]},FORGE_DEPTHS:{o0:[.7,.1],o2:[.8,.45]}};GLOW.wx1=GLOW.wy1;GLOW.wx3=GLOW.wy3;
 const pic={},cv2=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
 let Zn=null,sheet=null,M=null,far=[],bits=[],motes=[],outTile=null,seed=1;
 const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647},rr=(a,b)=>a+rnd()*(b-a),any=a=>a[Math.floor(rnd()*a.length)];
@@ -32,7 +32,7 @@ const c=cuts(r,side,1),at=side==='y'?r.y0:r.x0;r['w'+side]=c;if(c){back(side,at,
 const f=cuts(r,side,0),at2=side==='y'?r.y1:r.x1;if(f){front(side,at2,a,f[0]);front(side,at2,f[1],side==='y'?b+.06:b)}else front(side,at2,a,side==='y'?b+.06:b)}
 post(r.x0,r.y0);post(r.x1+.03,r.y0);post(r.x0,r.y1+.03);
 // things stand along the back walls, clear of the doors, the lights and each other
-const taken=[];for(let i=0;i<(r.kind==='TREASURE'?2:4)*3;i++){const side=rnd()<.5?'y':'x',a=side==='y'?r.x0:r.y0,b=side==='y'?r.x1:r.y1,p=rr(a+.24,b-.2),c=r['w'+side];if(c&&p>c[0]-.17&&p<c[1]+.17||taken.some(t=>t[0]===side&&Math.abs(t[1]-p)<.3)||taken.length>=(r.kind==='TREASURE'?2:4))continue;taken.push([side,p]);
+const taken=[];for(let i=0;i<(r.kind==='TREASURE'?2:4)*3;i++){const side=rnd()<.5?'y':'x',a=side==='y'?r.x0:r.y0,b=side==='y'?r.x1:r.y1,p=rr(a+.29,b-.2),c=r['w'+side];if(c&&p>c[0]-.17&&p<c[1]+.17||taken.some(t=>t[0]===side&&Math.abs(t[1]-p)<.3)||taken.length>=(r.kind==='TREASURE'?2:4))continue;taken.push([side,p]);
 const n='p'+Math.floor(rnd()*z.n),x=side==='y'?p:r.x0+.055,y=side==='y'?r.y0+.055:p;put(n,x,y,x+y-.03,{prop:1})}}
 for(const h of LV.halls){const v=h.y1-h.y0>h.x1-h.x0;if(v){back('x',h.x0,h.y0+.16,h.y1-.16,z.hall);front('x',h.x1,h.y0+.16,h.y1-.16)}else{back('y',h.y0,h.x0+.16,h.x1-.16,z.hall);front('y',h.y1,h.x0+.16,h.x1-.16)}}
 // beyond the walls: only where nothing can stand in front of a floor
@@ -91,6 +91,7 @@ const L=(c,x,y,r,k=1,flat=.8)=>{x/=4;y/=4;r/=4;if(x+r<0||y+r<0||x-r>W||y-r>H)ret
 const wrap=(v,m)=>((v%m)+m)%m;for(let i=0;i<4;i++){const r=S*(1+.25*i);L(Zn.fog,wrap(i*197+T*(5+i*1.6)-camX,sw+r*2)-r,wrap(i*263+Math.sin(T*.13+i)*30-camY,sh+r*2)-r,r,Zn.fogK*2.2,.55)}// pale drifts of fog
 const halo=[];for(const r of LV.rooms)if(onScreen(r)){for(const l of r.posts){const X=sx(...l),Y=sy(...l),f=.94+.06*Math.sin(T*9+l[0]*7)+.04*Math.sin(T*23+l[1]*5);L(Zn.lamp[0],X,Y-.1*S,S*Zn.lamp[1]*f,.95);halo.push([X+(Zn.s==='mine'?.075*S:0),Y+(Zn.fire?Zn.fire[1]*.21*S:-.24*S)-.05*S,f])}for(const h of r.hot||[])L('#ff9040',sx(...h),sy(...h),S*.42,.8)}
 for(const b of bits){const e=GLOW[b.n]&&GLOW[b.n][V.zone];if(e&&b.wall){const X=sx(b.wall==='y'?b.x+e[2]:b.x,b.wall==='y'?b.y:b.y+e[2]),Y=sy(b.wall==='y'?b.x+e[2]:b.x,b.wall==='y'?b.y:b.y+e[2]);L(e[0],X,Y-e[3]*S*.6,S*e[1],.9+.08*Math.sin(T*5+b.x*9))}}
+const fg=AFAR[V.zone];if(fg)for(const o of far){const e=fg[o.n];if(e)L('#ff8a3c',sx(o.x,o.y),sy(o.x,o.y)-e[1]*S,S*e[0],.75+.1*Math.sin(T*6+o.x*9))}
 for(const c of v.chests)if(!c.open)L('#ffd890',sx(c.x,c.y),sy(c.x,c.y),S*.6,.9);
 // the hero carries the best light, and whoever is awake is never lost in the dark
 const X=sx(p.x,p.y),Y=sy(p.x,p.y);L('#ffdfb8',X,Y-14,S*(1.75+.03*Math.sin(T*7)+.02*Math.sin(T*17)),1);L('#fff4e6',X,Y-24*Z,S*.4,1,1.2);
