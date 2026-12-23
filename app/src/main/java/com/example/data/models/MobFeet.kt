@@ -101,7 +101,7 @@ object MobFeet {
         for (a in 0 until n) {
             var b = a + 1
             while (b < n && xs[b] - xs[a] < 0.42f) {
-                val need = (rs[a] + rs[b]) * 1.12f
+                val need = (rs[a] + rs[b]) * 1.28f
                 var dx = xs[b] - xs[a]
                 var dy = ys[b] - ys[a]
                 val q = dx * dx + dy * dy

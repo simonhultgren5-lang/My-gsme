@@ -14,7 +14,7 @@ So we fix in this order: response, fights, builds, rewards, looks.
 - Kills are the reward. How a monster dies matters more than how it lives [S5].
 
 ## 2. Fights are fair and readable
-- Enemies take turns. Only a few close ones attack, the rest wait or circle [S6]. Ours: 2 at once below level 5, 3 below level 10, then up to 5 [O].
+- Enemies take turns. Only a few close ones attack, the rest wait or circle [S6]. Ours: 2 at once below level 5, 3 below level 10, 4 below 20, then 5; an elite may always be one more [O].
 - Every attack has a warning. The drawn shape is exactly what hits [S7].
 - After an attack the enemy gives the player a moment [S8].
 - One job per monster. Depth comes from mixing them [S5].
@@ -47,6 +47,20 @@ So we fix in this order: response, fights, builds, rewards, looks.
 - Drawing: paint still things once, avoid blur and text, cap particles, enemies and warnings degrade last [S17].
 - Reuse a place: darker, burning, or as a rift.
 - Nothing is sacred. Remove what does not make the game better.
+
+## 7. Mobs
+All numbers are our own guesses [O], tested only by bots. Rules: MobRules.kt, EnemyMoves.kt, MobMinds.kt (where to stand), MobFeet.kt (walking), MobAttacks.kt, Warden.kt, MobBrain.kt (runs it all). For drawing: BRIDGE_COMBAT.md.
+- **Ranks:** normal; empowered (a pack shares one power, life x1.35); elite (named, 1-3 powers, life x5-7, guards); boss. Nothing special in the first room of a zone. About one empowered pack in three rooms, one elite in Ashford Fields, two in later zones. An elite also calls the packs beside it.
+- **Fair powers:** every power has an answer. Never two powers that need stepping away on one enemy, and never one that takes heat together with one that needs heat.
+- **Packs:** swarm, guard and shooters, ambush, horde with a brute. The imps in swarms and hordes are weak on purpose: clearing should be fast.
+- **Each kind moves its own way.** Imps rush in two groups, spread into the widest gap, dare more against a hot blade and scatter from a white quench. Brutes walk straight and charge a hero who stands still or runs straight. Warlocks hide behind others, move after each shot and flee once, then stand. Shieldbearers stand between you and their leader or shooter and turn slowly. Menders run to the most hurt and panic alone.
+- **Guards react to their leader:** at 40% life they rage. When it falls, imps, warlocks and Menders run and the big ones rage.
+- **Packs live before the fight:** they wander or stand guard, look up for a moment (0.3-0.9 s), chase for a while, then walk home.
+- **A place to stand is not a way to walk.** Enemies stuck at walls came from aiming at a spot beside the hero that lay behind the wall. With a wall between, walk towards the hero first.
+- **Cheap:** thinking 3-5 times a second for each enemy, steering every step, separation sorted along one axis.
+- **Leaders keep 60% of their wounds when the hero dies.** Before this, a bot that never dodges could get stuck for ever on one elite brute.
+- **Warden:** warnings 0.8-1.2 s. The slam leaves the hammer stuck for 1.8 s. A charge into a pillar stuns him for 2.4 s. He heals while the hero is outside his room.
+- **Tune here:** zone length with `LIFE`, `IMP_LIFE`, `WEAK_LIFE` in MobRules and the wave lists in ActOneModels; the boss with `BOSS_HP_MULT`. Check again when the hero's damage changes.
 
 ## What we do not know
 - Nobody has yet played this for longer than a few minutes. The owner's own impression beats every rule here.
