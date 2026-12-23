@@ -46,6 +46,9 @@ So we fix in this order: response, fights, builds, rewards, looks.
 - Playable at every moment. Try big ideas in an evening before planning them [S16].
 - Drawing: paint still things once, avoid blur and text, cap particles, enemies and warnings degrade last [S17].
 - Reuse a place: darker, burning, or as a rift.
+- World pictures: a ground picture of 4 x 2.24 map units repeats both ways under our camera, so one 1000x560 render covers any room. Light is multiplied over the picture from a quarter-size canvas: cold and faint everywhere, warm at the lamps. All four zones cost 1.2 MB [own test, 23 Dec 2026].
+- A wall fades when somebody stands behind it, and the hero is drawn a second time as light, so he is never lost [own test, 23 Dec 2026].
+- Molten cracks in the forge floor are thin, orange and near the walls. Red circles on the ground still only mean danger.
 - Nothing is sacred. Remove what does not make the game better.
 
 ## What we do not know

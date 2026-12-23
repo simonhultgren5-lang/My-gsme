@@ -27,5 +27,6 @@ One task at a time, top to bottom. The rules are in .claude/agents/graphics-arti
 - [ ] 10. Icons for normal gear: weapon, helm, chest, gloves, ring, amulet
 - [ ] 11. Act 1 places: Ashford village, old mine, burned village, forge depths
   - Partly done: web/props.js has 16 props for the four zones plus a chest and a pillar. Left: wiring them into the maps, and the village itself.
+  - 23 Dec: the four zones are now rendered from 3D (tools/world, web/world, web/world.js): ground, walls, pillars, lights, chest, things and colored light. Left: the village of Ashford as a place, and the Android app still draws the old way.
 - [ ] 12. Merchant, blacksmith and quest giver portraits
 - [ ] 13. App icon and title screen
