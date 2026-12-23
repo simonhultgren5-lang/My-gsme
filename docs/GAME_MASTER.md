@@ -45,11 +45,12 @@ This replaces older status notes further down.
 
 **Rule until the new plan is ready:** no new systems on top. Find out what to keep, rebuild or delete first.
 
-**What he can open now** (Emberforge in the browser, version "Maps and darker look")
-- Village of Ashford as a menu: quests, merchant, smith. Four zones with maps: a start room, about eight fight rooms, side rooms with chests, a last room. Minimap, and an arrow that follows the halls. Dying puts you back in the last cleared room.
-- Imps and brutes take turns. Aim prefers the direction you move. A press during a cooldown is remembered.
-- Supports Force (level 7), Swift (8) and Chill (9). Torch light, worn stone, blood, props, life globe.
-- Forge Warden: life x4, damage x1.25.
+**What he can open now** (Emberforge in the browser, version "White Heat", 23 Dec 10:10)
+- White Heat: blows heat the weapon (red 25, orange 60, white 90 of 100). Quench spends it in a burst; white is by far the best per heat but is lost after 5 seconds. Swings interrupt imps and warlocks. Brutes have a slag shell that an orange quench cracks. Hot blades draw imps in. Spells steal heat.
+- Hero, imp, brute, warlock and Forge Warden are sprites rendered from CC0 3D models (tools/sprites). Bodies stay on the floor.
+- Four zones with maps as before. Loot, smith, merchant and menus are still the old ones.
+
+**Paused:** loot, combat and icon workers were stopped 10:00 when the owner asked for research on loot, skills and UI. Build those after the report. World visuals are being made on claude/w-world.
 
 **Checks**
 - 41 rule tests pass. Three bots played all of Act 1: two that dodge never died, one that never dodges died twice. A zone takes a bot 40-60 seconds, so zones are too short.

@@ -4,7 +4,7 @@ const SHEETS={/*SHEETS*/},FOOT=.42*Math.cos(34.06*Math.PI/180),UP=Math.cos(34.06
 const TALLNESS={hero:[64,2],imp:[42,2],brute:[72,2],warlock:[56,1.75],warden:[124,2.5]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden'};
 const HEATCOL=['#c9d2e0','#ff5a24','#ff9a2e','#fff1cf'];
 for(const n in SHEETS){const s=SHEETS[n],i=new Image();i.onload=()=>{s.img=i;const paint=(c,a)=>{const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const q=k.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=c;q.fillRect(0,0,k.width,k.height);return k};
-if(n==='blade')s.heat=HEATCOL.map((c,j)=>j?paint(c,1):null);if(n==='brute')s.open=paint('#ff5010',.34)};i.src=s.src}
+if(n==='blade')s.heat=HEATCOL.map((c,j)=>j?paint(c,1):null);if(n==='brute')s.open=paint('#6a2412',.3)};i.src=s.src}
 const dirOf=(fx,fy)=>((Math.round(Math.atan2(fx,fy)/(TAU/8))%8)+8)%8;
 /** One frame, standing on X,Y. k goes from 0 to 1 through the move, or counts on for a loop. */
 function figure(n,act,d,k,X,Y,o={}){const s=SHEETS[n];if(!s||!s.img)return false;const[H,zoom]=TALLNESS[n==='blade'?'hero':n],F=s.m.acts[act][d],i=o.loop?((Math.floor(k*F.length)%F.length)+F.length)%F.length:Math.min(F.length-1,Math.max(0,Math.floor(k*F.length))),f=F[i];if(!f)return true;
