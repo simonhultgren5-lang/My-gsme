@@ -102,7 +102,7 @@ object Game {
                 obj(
                     "id" to e.id.toString(), "type" to e.type.name, "x" to e.x, "y" to e.y, "hp" to e.hp / e.maxHp, "flash" to e.hitFlash,
                     "chill" to e.chillTimer, "burn" to e.burnTimer, "tel" to e.telegraphTimer, "telMax" to e.telegraphDuration,
-                    "telR" to e.telegraphRadius, "rage" to e.enraged, "sleep" to !e.awake, "stun" to e.staggerTimer, "shell" to e.shell
+                    "telR" to e.telegraphRadius, "rage" to e.enraged, "sleep" to !e.awake, "stun" to e.staggerTimer, "cd" to e.attackCd, "shell" to e.shell
                 )
             },
             "shots" to s.projectiles.js { obj("x" to it.x, "y" to it.y, "vx" to it.vx, "vy" to it.vy, "mine" to it.fromPlayer) },

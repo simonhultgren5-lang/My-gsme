@@ -66,7 +66,8 @@ This replaces older status notes further down.
 **Research**
 - Combat, code and the audit are done. Visuals is being finished. Then one plan.
 - Code advice: stop drawing people as shapes, use sprites rendered from 3D models, move the drawing to Phaser if the phone is fast enough, rewrite the rules only together with the new combat.
-- Suggested identity, not decided by the owner: "White Heat". The weapon heats up with every blow, and a Quench button spends the heat.
+- **Identity, decided by the owner 23 Dec: White Heat.** The weapon heats up with every blow (red, orange, white), and Quench spends the heat in one burst. Loot, smith and enemies must all connect to it.
+- Owner 23 Dec 09:56-09:59: workshop the UI and layouts, make icons, take inspiration from the internet, do the same for the systems, use several workers.
 
 ## Browser version
 - web/ holds it. web/build.sh compiles the same Kotlin rules as the Android app to JavaScript and packs one HTML file. Saves are kept in the browser.

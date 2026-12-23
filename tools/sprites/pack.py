@@ -14,6 +14,7 @@ for n, i, b, _ in it:
 sh = Image.new('RGBA', (W, y + h))
 for n, i, _, _ in it: sh.paste(i, pos[n][:2])
 sh.save(out + '.webp', quality=84, method=6); acts = {}
-for n in sorted(pos): a, d, f = n.rsplit('_', 2); acts.setdefault(a, [[] for _ in range(8)])[int(d)].append(pos[n])
+names = [os.path.basename(f)[:-4] for f in glob.glob(src + '/*.png')]
+for n in sorted(names): a, d, f = n.rsplit('_', 2); acts.setdefault(a, [[] for _ in range(8)])[int(d)].append(pos.get(n))  # null: nothing to see in that frame
 json.dump({'cell': cell, 'acts': acts}, open(out + '.json', 'w'), separators=(',', ':'))
 print(os.path.basename(out), len(it), 'frames', sh.size, os.path.getsize(out + '.webp') // 1024, 'KB')

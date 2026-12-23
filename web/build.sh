@@ -26,6 +26,8 @@ import sys,base64,glob,os
 js=open(sys.argv[1]).read().replace('</script','<\\/script')
 h=open('web/index.html').read()
 icons=','.join('%s:"data:image/webp;base64,%s"'%(os.path.basename(f)[4:-5],base64.b64encode(open(f,'rb').read()).decode()) for f in sorted(glob.glob('app/src/main/res/drawable-nodpi/gem_*.webp')))
+sheets=','.join('%s:{src:"data:image/webp;base64,%s",m:%s}'%(os.path.basename(f)[:-5],base64.b64encode(open(f,'rb').read()).decode(),open(f[:-5]+'.json').read()) for f in sorted(glob.glob('web/sprites/*.webp')))
+h=h.replace('/*FIGURES*/',open('web/figures.js').read().replace('/*SHEETS*/',sheets))
 h=h.replace('/*PROPS*/',open('web/props.js').read() if os.path.exists('web/props.js') else '').replace('/*ART*/',open('web/art.js').read()).replace('/*RULES*/',js).replace('/*ICONS*/',icons)
 open(sys.argv[2],'w').write(h); print(len(js),len(h))
 P
