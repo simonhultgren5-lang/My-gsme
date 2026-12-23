@@ -55,6 +55,8 @@ This replaces older status notes further down.
 
 **Next:** skills that change with heat, then smith and merchant, then a village you can see. Bot numbers for this version: a dodging bot clears the four zones in 60, 68, 78 and 86 seconds without dying; one that never dodges dies twice, only in the Forge Depths. 117 rule tests pass.
 
+**Who does what, owner 23 Dec 14:00:** Simon has the last word. Claude leads the building and gives ChatGPT its tasks in `docs/FOR_CHATGPT.md`. Simon carries the answers over, and Claude merges what fits.
+
 **Owner feedback, 23 Dec 11:54:** the game looks better, but it stutters a little when walking. It must be smooth. Torchlight is the example for how good it should look and feel to play, but with our own themes. What we take from it: fluid movement, big readable figures, clear shapes and stronger color. Never its art, names or characters.
 
 **Owner rule, 23 Dec 10:25: the core gameplay must be like Path of Exile.** What that means here (our reading, White Heat stays as our own twist, never copy names or art):
