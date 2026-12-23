@@ -9,7 +9,7 @@
 <style>
 :root{--bg:#070506;--panel:#13100e;--line:#3d3429;--ink:#e9dcc4;--dim:#a39784;--gold:#b8923f;--good:#7fd88a;--bad:#ff7a6a}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;overscroll-behavior:none;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;width:100%;height:100%}
 h1,h2{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.1}h1{font-size:28px}h2{font-size:19px}p{margin:2px 0;color:var(--dim);font-size:14px}
 button{font:600 15px system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--gold);background:#1f1813;color:var(--ink)}
@@ -219,7 +219,7 @@ function buttons(){if(!V)return[];const spots=[[62,74,43],[148,110,31],[62,170,3
 o.push({x:sw-146,y:sh-200,r:34,f:()=>G.quench(),icon:'quench',name:'Quench',heat:1});
 o.push({x:sw-140,y:sh-42,r:29,f:()=>G.dash(mx,my),rep:1,icon:'dash',name:'Dash',cd:V.p.dashCd,max:V.p.dashMax});
 o.push({x:sw-46,y:TOP+16,r:18,wide:76,f:()=>open('bag'),label:'Bag '+V.bag},{x:sw-46,y:TOP+58,r:18,wide:76,f:()=>open('gems'),label:'Gems',dot:V.gemDot},{x:sw-46,y:TOP+100,r:18,wide:76,f:()=>open('pause'),label:'Leave'});return o}
-cv.addEventListener('pointerdown',e=>{wake();e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}const b=buttons().find(b=>b.wide?Math.abs(e.clientX-b.x)<b.wide/2+6&&Math.abs(e.clientY-b.y)<b.r+6:Math.hypot(e.clientX-b.x,e.clientY-b.y)<b.r+8);
+cv.addEventListener('pointerdown',e=>{wake();e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}const off=b=>Math.hypot(e.clientX-b.x,e.clientY-b.y)-b.r,b=buttons().filter(b=>b.wide?Math.abs(e.clientX-b.x)<b.wide/2+6&&Math.abs(e.clientY-b.y)<b.r+6:off(b)<8).sort((a,b)=>off(a)-off(b))[0];
 if(b){b.f();if(b.rep)held[e.pointerId]=b.icon}else if(joy.id==null){joy.id=e.pointerId;joy.x=e.clientX;joy.y=e.clientY;joy.dx=joy.dy=0}});
 cv.addEventListener('pointermove',e=>{if(e.pointerId===joy.id){const x=e.clientX-joy.x,y=e.clientY-joy.y,m=Math.max(42,Math.hypot(x,y));joy.dx=x/m;joy.dy=y/m}});
 const lift=e=>{delete held[e.pointerId];if(e.pointerId===joy.id){joy.id=null;joy.dx=joy.dy=0}};cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
