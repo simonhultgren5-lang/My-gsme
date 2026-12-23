@@ -53,6 +53,13 @@ This replaces older status notes further down.
 - **Step 1 of the plan is in (10:25):** each blow landed at white is a "fold" (+20% on the next quench, max 5); being hit loses them. Red quench (Breath) pushes back and readies the dash, orange (Crack) breaks shells, white (Release) is the big burst. New button places: Cleave in the corner, Quench above, Dash to the left, Bolt and Flame further up.
 - Bot times for all of Act 1, two runs each: build folds and time it 159 and 169 s, quench at once at white 169 and 171, never quench 197 and 200, quench at every chance 207 and 211. Folding beats quenching at once by only about 4%, which is within the noise.
 
+**Owner rule, 23 Dec 10:25: the core gameplay must be like Path of Exile.** What that means here (our reading, White Heat stays as our own twist, never copy names or art):
+- Big packs that are cleared fast, with a few dangerous enemies in between.
+- Skill gems with linked supports that change how the skill works. Supports drop as loot.
+- Regular kills drop shards and gems on the ground, on top of the carrier's two beams.
+- A passive tree: one point per level, the path shapes the build. It replaces level-up choices.
+- Crafting with found materials at the smith.
+
 **Plan:** "Emberforge loot skills and UI" report, seven steps. Owner answered "1" at 10:17, read as: two beams plus surprise drops. At 10:21 he said yes to all three open questions: four slots (weapon, gloves, cuirass, amulet), the Warden may drop one special (Living) item in Act 1, and old items in the save become shards, but the old save must be backed up first.
 
 **Paused:** loot, combat and icon workers were stopped 10:00 when the owner asked for research on loot, skills and UI. Build those after the report. World visuals are being made on claude/w-world.
