@@ -14,7 +14,7 @@ function chains(){for(const l of V.links||[]){const x1=sx(l.x1,l.y1),y1=sy(l.x1,
 else{const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)/9));for(let i=0;i<=n;i++){const k=i/n,X=x1+(x2-x1)*k,Y=y1+(y2-y1)*k+Math.sin(k*Math.PI)*9;ell(X,Y,i%2?4:3,i%2?2.5:4,l.armed?(i%2?'#ff9a3c':'#ffd08a'):'#5a4a42')}}}}
 /** Marks over special enemies: a ring on the floor, and for leaders a name and their powers. */
 function under(e){if(e.sleep&&e.rank!=='ELITE')return;if(e.rank==='EMPOWERED')oval(e.x,e.y,.075*(e.size||1),'#4a90ff1c','#6fa8ff99',1.5);else if(e.rank==='ELITE'){oval(e.x,e.y,.11*(e.size||1),'#ffb03a22','#ffc45a',2.5);oval(e.x,e.y,.135*(e.size||1),null,'#ffc45a55',1.5)}if(e.takes<.99&&e.type!=='SHIELDBEARER'&&!e.shell)oval(e.x,e.y,.09,null,'#c8d4e8aa',3)}
-function overhead(e,X,Y,h){const up=Y-h-14;if(e.mood==='ALARM'||e.alarm>0){g.textAlign='center';g.font='800 22px system-ui';g.lineWidth=4;g.strokeStyle='#05040a';g.strokeText('!',X,up-4);g.fillStyle='#ffd24a';g.fillText('!',X,up-4)}
+function overhead(e,X,Y,h){const up=Y-h-14;if((e.mood==='ALARM'||e.alarm>0)&&(e.rank==='ELITE'||e.id%4==0)){g.textAlign='center';g.font='800 22px system-ui';g.lineWidth=4;g.strokeStyle='#05040a';g.strokeText('!',X,up-4);g.fillStyle='#ffd24a';g.fillText('!',X,up-4)}
 if(e.stun>.5||e.rest>.5){for(let i=0;i<3;i++){const a=T*5+i*TAU/3;ell(X+Math.cos(a)*12,Y-h-3+Math.sin(a)*4,2.2,2.2,'#ffe9a8')}}
 if(e.open){g.textAlign='center';g.font='700 11px system-ui';g.lineWidth=3;g.strokeStyle='#05040a';g.strokeText('OPEN',X,up+2);g.fillStyle='#8fe0ff';g.fillText('OPEN',X,up+2)}}
 /** The leader being fought: name, life and powers under the goal line. */

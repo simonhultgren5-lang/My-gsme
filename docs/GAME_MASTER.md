@@ -45,14 +45,15 @@ This replaces older status notes further down.
 
 **Rule until the new plan is ready:** no new systems on top. Find out what to keep, rebuild or delete first.
 
-**What he can open now** (version "Loot, tree and new world", 23 Dec 11:20)
+**What he can open now** (version "Hordes and elites", 23 Dec 11:40)
+- Mob system: packs of up to about 16, ranks (normal, empowered pack, elite with a name and 1-3 powers, boss), 12 powers, own behaviour for each type, shieldbearer and mender, new Forge Warden with combo, slam, charge, ember rain and burning floor. Leaders always hide an item.
 - White Heat with folds and a job for each quench colour (red Breath, orange Crack, white Release).
 - Loot: four slots, eight traits that change heat, one glowing carrier per zone with two beams (keep one), about one hidden item per zone, one Living item the first time the Warden falls. Regular kills drop shard piles, and support gems are found as loot. Old items became shards; the old save is kept in the browser as emberforge_save_v1_backup.
 - Passive tree: one point per level, 28 nodes, three of them change a rule. Points can be given back in Ashford.
 - Four zones with their own rendered world. New screens, icons and fight layout.
 - Smith and merchant are closed until they are rebuilt. Bot: all of Act 1 in about 165-185 seconds without dying. 79 rule tests pass. Never tried on a real phone by us.
 
-**Next:** the mob system on claude/w-combat (packs, ranks, 12 powers, behaviours, shieldbearer, mender, new Warden). Then skills that change with heat, then smith and merchant.
+**Next:** skills that change with heat, then smith and merchant, then a village you can see. Bot numbers for this version: a dodging bot clears the four zones in 60, 68, 78 and 86 seconds without dying; one that never dodges dies twice, only in the Forge Depths. 117 rule tests pass.
 
 **Owner rule, 23 Dec 10:25: the core gameplay must be like Path of Exile.** What that means here (our reading, White Heat stays as our own twist, never copy names or art):
 - Big packs that are cleared fast, with a few dangerous enemies in between.
