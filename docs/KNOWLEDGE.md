@@ -46,6 +46,9 @@ So we fix in this order: response, fights, builds, rewards, looks.
 - Playable at every moment. Try big ideas in an evening before planning them [S16].
 - Drawing: paint still things once, avoid blur and text, cap particles, enemies and warnings degrade last [S17].
 - Reuse a place: darker, burning, or as a rift.
+- Icons are judged at 40 px in grey. A slash that crosses the blade reads as a pickaxe, so the trail must follow the blade [O].
+- Glowing 3D materials need a black base colour, or orange turns yellow-green [O].
+- Model licences: the netforge package is MIT, but its NOTICE lists the models as CC0 (Quaternius, Kenney). The three KayKit packs each have a CC0 LICENSE.txt [O: read in the files, 23 Dec 2026].
 - Nothing is sacred. Remove what does not make the game better.
 
 ## What we do not know

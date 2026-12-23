@@ -24,7 +24,8 @@ One task at a time, top to bottom. The rules are in .claude/agents/graphics-arti
 
 ## Later
 - [ ] 9. Inventory and item comparison look
-- [ ] 10. Icons for normal gear: weapon, helm, chest, gloves, ring, amulet
+- [ ] 10. Icons for normal gear and the new screens (four slots: weapon, gloves, cuirass, amulet)
+  - Partly done: 44 icons in web/icons (gear, traits, UI, zones, skills), made by tools/sprites/icons.py. Left: wiring them into the screens.
 - [ ] 11. Act 1 places: Ashford village, old mine, burned village, forge depths
   - Partly done: web/props.js has 16 props for the four zones plus a chest and a pillar. Left: wiring them into the maps, and the village itself.
 - [ ] 12. Merchant, blacksmith and quest giver portraits
