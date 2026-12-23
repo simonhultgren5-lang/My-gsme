@@ -118,6 +118,7 @@ BOSS_ENRAGE:()=>{tone(62,44,1.3,.5,'sawtooth',0,.25);tone(93,65,1.3,.3,'sawtooth
 VOID_RIFT:()=>{tone(210,58,.5,.35);air(1200,200,.5,.2,0,.2)},BLADESTORM:()=>{for(let i=0;i<4;i++)air(900,3000,.14,.22,i*.09,.05,'bandpass',1.2)},
 FOLD_LOST:()=>{air(3800,300,.28,.4);tone(330,82,.34,.3,'triangle');iron(92,.3,.5)},
 LEVEL_UP:()=>[1,1.25,1.5,2].forEach((m,i)=>iron(392*m,.26,1.3,i*.09)),VICTORY:()=>[1,1.25,1.5,2,2.5].forEach((m,i)=>iron(262*m,.32,2.4,i*.15)),
+FORGE:()=>{[0,.24,.46].forEach((w,i)=>{iron(300+i*40,.4,.7,w);tone(150,50,.12,.45,'triangle',w)});air(8000,900,.9,.4,.72,.03,'highpass',.4)},
 LOOT_COMMON:()=>iron(980,.2,.35),LOOT_MAGIC:()=>{iron(784,.24,.7);iron(1176,.2,.8,.08)},LOOT_RARE:()=>[659,988,1318].forEach((p,i)=>iron(p,.26,1.1,i*.08)),
 LOOT_UNIQUE:()=>{tone(130,65,.5,.35);[523,784,1046,1568].forEach((p,i)=>iron(p,.28,1.6,i*.1))},LOOT_MYTHIC:()=>{tone(98,49,1.4,.5);air(400,5000,1,.16,0,.6,'bandpass',1);[392,587,784,1175,1568].forEach((p,i)=>iron(p,.3,2.6,i*.13))}};
 for(let i=1;i<6;i++)SOUND['FOLD'+i]=()=>iron(440*Math.pow(2,[0,2,4,7,12][i-1]/12),.24+i*.03,.5+i*.1);

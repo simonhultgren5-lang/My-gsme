@@ -72,3 +72,11 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .scene{height:100%;max-width:640px;margin:0 auto;background:#0b0705 center top/cover no-repeat;display:flex;align-items:flex-end;text-align:center;padding:0 26px calc(9vh + env(safe-area-inset-bottom))}.scene>div{width:100%;display:grid;gap:14px}.scene h1{font-size:clamp(32px,9.5vw,46px);color:#ffe2b0;text-shadow:0 2px 12px #000,0 0 24px #ff7a1a88}.scene p{color:#eadcc6;font-size:17px}.scene .tip{color:var(--ash);font-size:15px;min-height:3em}
 .boss{display:flex;align-items:flex-end;width:100%;max-width:640px;height:100%;margin:0 auto;padding:0;border:0;border-radius:0;box-shadow:none;background:#0b0705 center 12%/cover no-repeat;text-align:center;animation:rise 2.6s ease-out both}.boss>div{width:100%;padding:90px 22px calc(8vh + env(safe-area-inset-bottom));background:linear-gradient(#0000,#080504f2 58%);display:grid;gap:10px}.boss h1{font-size:clamp(32px,9.5vw,46px);color:#ffd9a0;text-shadow:0 0 26px #ff5a1a}.boss p{color:#eadcc6;font-size:17px}@keyframes rise{0%{background-size:auto 128%;opacity:0}14%{opacity:1}100%{background-size:auto 108%}}@media(prefers-reduced-motion:reduce){.boss{animation:none}}
 .dawn{background-size:auto,cover;background-position:center top;padding-top:38vh}
+
+/* Bram and Hilda */
+.keeper>img{width:56px;height:56px;flex:none;border-radius:3px;object-fit:cover;object-position:50% 12%;border:1px solid #5b4a34}
+.told{color:var(--ink);min-height:21px}
+.ware{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;width:100%;padding:10px;text-align:start;font-weight:400;background:#0b0c0e}.ware b{display:block;font:700 16px/1.2 Cinzel,Georgia,serif;margin-bottom:4px}.ware.special{border-color:var(--gold);background:#1c1610}.tag{display:block;font-size:14px;font-weight:600;color:#ffc07a}
+.pay{flex:1;display:flex;justify-content:center;align-items:center;gap:12px}.pay .money{color:inherit}
+.deal{max-height:88%;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}.num .to{color:var(--ash)}
+.pips{display:flex;gap:5px;margin-top:8px}.pips i{width:22px;height:7px;border:1px solid var(--edge);background:#000}.pips i.on{background:var(--gold);border-color:#e8c27a}
