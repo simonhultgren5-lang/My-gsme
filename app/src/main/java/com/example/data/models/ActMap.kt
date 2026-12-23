@@ -33,6 +33,9 @@ data class ActMap(
     val spawns: List<MapSpawn>,
     val chests: List<Pair<Float, Float>>
 ) {
+    /** The way through the rooms, worked out when it is first needed. */
+    val nav: MapNav by lazy(LazyThreadSafetyMode.NONE) { MapNav(this) }
+
     val finalRoom: Int get() = rooms.indexOfFirst { it.kind == RoomKind.FINAL }
     val fightRooms: List<Int> get() = rooms.indices.filter { rooms[it].kind == RoomKind.FIGHT || rooms[it].kind == RoomKind.FINAL }
 
@@ -112,12 +115,16 @@ data class ActMap(
             }
 
             val pillars = mutableListOf<MapPillar>()
-            rooms.filter { it.kind == RoomKind.FIGHT }.forEach { room ->
+            val boss = zone.waves.any { ArenaEnemyType.BOSS in it.enemies }
+            rooms.filter { it.kind == RoomKind.FIGHT || (boss && it.kind == RoomKind.FINAL) }.forEach { room ->
                 val r = room.rect
                 val w = (r.x1 - r.x0) / 2f
                 val h = (r.y1 - r.y0) / 2f
                 val spots = listOf(-1f to -1f, 1f to 1f, -1f to 1f, 1f to -1f).shuffled(random)
-                repeat(random.nextInt(0, 4)) { k -> pillars += MapPillar(r.cx + spots[k].first * w * 0.52f, r.cy + spots[k].second * h * 0.52f) }
+                // The Warden's room always has its four pillars: he can be lured into them
+                repeat(if (room.kind == RoomKind.FINAL) 4 else random.nextInt(0, 4)) { k ->
+                    pillars += MapPillar(r.cx + spots[k].first * w * 0.52f, r.cy + spots[k].second * h * 0.52f)
+                }
             }
 
             val spawns = mutableListOf<MapSpawn>()
@@ -127,15 +134,28 @@ data class ActMap(
                 val r = rooms[room].rect
                 // The first pack stands in the middle, the second further in
                 val deep = pack > 0 && (pack - 1) * fights / zone.waves.size == pack * fights / zone.waves.size
-                val ax = r.cx - if (deep) (r.x1 - r.x0) * 0.24f else 0f
-                val ay = r.cy - if (deep) (r.y1 - r.y0) * 0.24f else 0f
-                wave.spawnOrder().forEach { type ->
+                val back = if (deep) 0.24f else 0f
+                wave.spawnOrder().forEachIndexed { i, type ->
+                    // The hero comes from the lower side of the screen: larger x and larger y
+                    val (ox, oy) = when (wave.kind) {
+                        PackKind.AMBUSH -> if (i % 2 == 0) 0.30f to -0.30f else -0.30f to 0.30f
+                        PackKind.GUARD -> if (type == ArenaEnemyType.WARLOCK || type == ArenaEnemyType.MENDER) -0.12f to -0.12f else 0.06f to 0.06f
+                        else -> 0f to 0f
+                    }
+                    val ax = r.cx + (ox - back) * (r.x1 - r.x0)
+                    val ay = r.cy + (oy - back) * (r.y1 - r.y0)
+                    val spread = 0.5f + wave.total * 0.03f
+                    var best = -1f
                     var x = ax
                     var y = ay
-                    for (attempt in 0 until 12) {
-                        x = (ax + (random.nextFloat() - 0.5f) * 0.6f).coerceIn(r.x0 + 0.14f, r.x1 - 0.14f)
-                        y = (ay + (random.nextFloat() - 0.5f) * 0.6f).coerceIn(r.y0 + 0.14f, r.y1 - 0.14f)
-                        if (pillars.none { max(abs(x - it.x), abs(y - it.y)) < it.r + 0.09f }) break
+                    // Of a few places, the one with the most room around it
+                    for (attempt in 0 until 14) {
+                        val tx = (ax + (random.nextFloat() - 0.5f) * spread).coerceIn(r.x0 + 0.14f, r.x1 - 0.14f)
+                        val ty = (ay + (random.nextFloat() - 0.5f) * spread).coerceIn(r.y0 + 0.14f, r.y1 - 0.14f)
+                        if (pillars.any { max(abs(tx - it.x), abs(ty - it.y)) < it.r + 0.09f }) continue
+                        val space = spawns.filter { it.room == room }.minOfOrNull { hypot(it.x - tx, it.y - ty) } ?: 1f
+                        if (space > best) { best = space; x = tx; y = ty }
+                        if (space > 0.17f) break
                     }
                     spawns += MapSpawn(type, x, y, room, pack)
                 }

@@ -205,7 +205,7 @@ class LootSystemTest {
     @Test
     fun pilesPayAboutOneShardForEachKill() {
         val r = Random(5)
-        val piles = List(20_000) { LootRules.pile(ArenaEnemyType.IMP, r) }
+        val piles = List(20_000) { LootRules.pile(ArenaEnemy(1L, ArenaEnemyType.IMP, 0f, 0f, 1f, 1f, 1f, 1f), r) }
         assertEquals(1.0, piles.average(), 0.05)
         assertEquals(0.25, piles.count { it > 0 } / 20_000.0, 0.02)
         // Whatever is left on the floor when a zone ends still counts

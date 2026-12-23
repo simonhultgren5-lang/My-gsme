@@ -1,7 +1,7 @@
 package com.example.data.models
 
 /** One pack of enemies. The next pack comes when every enemy in this one is dead. */
-data class ActWave(val enemies: Map<ArenaEnemyType, Int>) {
+data class ActWave(val enemies: Map<ArenaEnemyType, Int>, val kind: PackKind = PackKind.PACK) {
     val total: Int get() = enemies.values.sum()
 
     /** The order to spawn in: types are mixed evenly and a boss always comes last. */
@@ -14,14 +14,25 @@ data class ActWave(val enemies: Map<ArenaEnemyType, Int>) {
     }
 }
 
-private fun wave(imps: Int = 0, brutes: Int = 0, warlocks: Int = 0, boss: Int = 0) = ActWave(
+private fun wave(
+    imps: Int = 0, brutes: Int = 0, warlocks: Int = 0, boss: Int = 0, shields: Int = 0, menders: Int = 0, kind: PackKind = PackKind.PACK
+) = ActWave(
     mapOf(
         ArenaEnemyType.IMP to imps,
         ArenaEnemyType.BRUTE to brutes,
         ArenaEnemyType.WARLOCK to warlocks,
+        ArenaEnemyType.SHIELDBEARER to shields,
+        ArenaEnemyType.MENDER to menders,
         ArenaEnemyType.BOSS to boss
-    ).filterValues { it > 0 }
+    ).filterValues { it > 0 },
+    kind
 )
+
+private fun swarm(imps: Int, warlocks: Int = 0) = wave(imps = imps, warlocks = warlocks, kind = PackKind.SWARM)
+private fun horde(imps: Int, brutes: Int = 1) = wave(imps = imps, brutes = brutes, kind = PackKind.HORDE)
+private fun ambush(imps: Int, warlocks: Int = 0, brutes: Int = 0) = wave(imps = imps, brutes = brutes, warlocks = warlocks, kind = PackKind.AMBUSH)
+private fun guard(shields: Int, warlocks: Int = 0, menders: Int = 0, imps: Int = 0, brutes: Int = 0) =
+    wave(imps, brutes, warlocks, shields = shields, menders = menders, kind = PackKind.GUARD)
 
 data class ActReward(val shards: Int = 0, val xp: Int = 0)
 
@@ -53,10 +64,11 @@ enum class ActOneZone(
         goalType = ActGoalType.CLEAR,
         goalText = "Drive the imps out of the fields.",
         waves = listOf(
-            wave(imps = 2), wave(imps = 3), wave(imps = 3),
-            wave(imps = 4), wave(imps = 4), wave(imps = 5),
-            wave(imps = 3), wave(imps = 5), wave(imps = 5),
-            wave(imps = 6), wave(imps = 5), wave(imps = 7)
+            wave(imps = 3), wave(imps = 4), swarm(8),
+            wave(imps = 5), swarm(8), wave(imps = 5),
+            ambush(6), swarm(9), wave(imps = 6),
+            swarm(10), wave(imps = 6), ambush(8),
+            swarm(10), wave(imps = 6), wave(imps = 8)
         ),
         firstClearReward = ActReward(shards = 40)
     ),
@@ -67,10 +79,11 @@ enum class ActOneZone(
         goalType = ActGoalType.RESCUE,
         goalText = "Break through and free the blacksmith.",
         waves = listOf(
-            wave(imps = 4), wave(imps = 3, brutes = 1), wave(imps = 5),
-            wave(imps = 4, brutes = 1), wave(imps = 6), wave(imps = 2, brutes = 2),
-            wave(imps = 7), wave(imps = 5, brutes = 1), wave(imps = 3, brutes = 2),
-            wave(imps = 8), wave(imps = 6, brutes = 1), wave(imps = 4, brutes = 3)
+            swarm(8), wave(imps = 5, brutes = 1), swarm(9),
+            guard(shields = 2, imps = 5), swarm(11), horde(10),
+            ambush(8), guard(shields = 1, imps = 5, brutes = 1), swarm(11),
+            wave(imps = 5, brutes = 2), swarm(9), guard(shields = 2, imps = 6),
+            horde(10), ambush(8, brutes = 1), guard(shields = 2, imps = 7, brutes = 2)
         ),
         firstClearReward = ActReward(shards = 50)
     ),
@@ -81,10 +94,11 @@ enum class ActOneZone(
         goalType = ActGoalType.CLEAR,
         goalText = "Silence the warlocks in the ruins.",
         waves = listOf(
-            wave(imps = 4, warlocks = 1), wave(imps = 6), wave(imps = 5, warlocks = 1),
-            wave(imps = 4, brutes = 1, warlocks = 1), wave(imps = 8), wave(imps = 4, warlocks = 2),
-            wave(imps = 5, brutes = 2), wave(imps = 6, warlocks = 2), wave(imps = 9),
-            wave(imps = 5, brutes = 1, warlocks = 1), wave(imps = 7, warlocks = 2), wave(imps = 4, brutes = 1, warlocks = 3)
+            swarm(9, warlocks = 1), swarm(11), guard(shields = 2, warlocks = 2, imps = 6),
+            wave(imps = 8, brutes = 1, menders = 1), swarm(13), guard(shields = 2, warlocks = 2, imps = 4),
+            horde(11), ambush(8, warlocks = 2), swarm(13),
+            wave(imps = 7, brutes = 1, warlocks = 1, menders = 1), swarm(10, warlocks = 2), guard(shields = 2, warlocks = 1, menders = 1, imps = 5),
+            swarm(12), horde(9, brutes = 2), guard(shields = 1, warlocks = 2, menders = 1, imps = 7, brutes = 1)
         ),
         firstClearReward = ActReward(shards = 60)
     ),
@@ -95,10 +109,11 @@ enum class ActOneZone(
         goalType = ActGoalType.BOSS,
         goalText = "Reach the great forge and slay the Forge Warden.",
         waves = listOf(
-            wave(imps = 6, brutes = 1), wave(imps = 5, warlocks = 2), wave(imps = 5, brutes = 2),
-            wave(imps = 9), wave(imps = 5, brutes = 1, warlocks = 1), wave(imps = 6, warlocks = 2),
-            wave(imps = 5, brutes = 2, warlocks = 1), wave(imps = 10), wave(imps = 4, brutes = 1, warlocks = 2),
-            wave(imps = 5, brutes = 2, warlocks = 2), wave(imps = 3, boss = 1)
+            wave(imps = 8, brutes = 2), swarm(11, warlocks = 2), guard(shields = 1, imps = 7, brutes = 2),
+            swarm(13), guard(shields = 2, warlocks = 2, menders = 1, imps = 6), ambush(8, warlocks = 2),
+            horde(12, brutes = 2), swarm(12, warlocks = 1), guard(shields = 2, warlocks = 2, imps = 7),
+            wave(imps = 8, brutes = 2, warlocks = 1, menders = 1), swarm(14),
+            guard(shields = 2, warlocks = 2, menders = 1, imps = 7, brutes = 1), wave(imps = 4, boss = 1)
         ),
         firstClearReward = ActReward(shards = 85)
     );
@@ -228,11 +243,10 @@ object ActOneRules {
     const val KILL_XP_MULT = 0.35f
 
     /** The Warden ends the act, so the fight has to last longer than in the old arena. */
-    const val BOSS_HP_MULT = 4f
+    const val BOSS_HP_MULT = 11f
     const val BOSS_DAMAGE_MULT = 1.25f
 
-    /** Enemies take turns on the maps, so each of them is sturdier and hits harder than in the arena. */
-    const val ENEMY_HP_MULT = 1.9f
+    /** Enemies take turns on the maps, so each of them hits harder than in the arena. Their life is in MobRules. */
     const val ENEMY_DAMAGE_MULT = 2.4f
 
     internal fun isOpen(cleared: Set<ActOneZone>, zone: ActOneZone): Boolean =

@@ -14,7 +14,8 @@ object LootRules {
     const val CHEST_SHARDS = 20
     /** One kill in four drops a pile. With 3 to 5 shards that is one shard for each kill, as before. */
     const val PILE_CHANCE = 0.25f
-    const val WARDEN_PILE = 9
+    const val WARDEN_PILE = 12
+    const val ELITE_PILE = 8
     /** Everything lies on the floor for a moment, so a drop is seen before it is picked up. */
     const val PICK_UP_AFTER = 0.3f
     const val PICK_UP_RANGE = 0.14f
@@ -50,9 +51,11 @@ object LootRules {
 
     fun surprise(random: Random = Random): Item = roll(TraitId.entries.random(random), random = random)
 
-    fun pile(type: ArenaEnemyType, random: Random = Random): Int = when {
-        type == ArenaEnemyType.BOSS -> WARDEN_PILE
-        random.nextFloat() < PILE_CHANCE -> 3 + random.nextInt(3)
+    /** Stronger enemies drop more. Enemies that a power called in drop nothing. */
+    fun pile(e: ArenaEnemy, random: Random = Random): Int = when {
+        e.type == ArenaEnemyType.BOSS -> WARDEN_PILE
+        e.rank == MobRank.ELITE -> ELITE_PILE
+        random.nextFloat() < PILE_CHANCE * e.lootWeight.coerceAtMost(2f) -> 3 + random.nextInt(3)
         else -> 0
     }
 
@@ -72,7 +75,8 @@ object LootRules {
         random: Random = Random
     ): List<ArenaEnemy> {
         val middle = map.fightRooms.drop(1).dropLast(1)
-        val normal = enemies.filter { it.type != ArenaEnemyType.BOSS }
+        // Leaders carry a hidden item instead, so the beams come from someone else
+        val normal = enemies.filter { it.type != ArenaEnemyType.BOSS && it.rank != MobRank.ELITE }
         val room = middle[middle.size / 3 + random.nextInt(maxOf(1, middle.size / 3))]
         val carrier = normal.filter { it.room == room }.random(random)
         val others = (normal - carrier).shuffled(random)
@@ -81,7 +85,8 @@ object LootRules {
         // Nothing may come before the very first choice, so then the hidden item is further in
         val surprises = if (found.isEmpty()) rest.filter { it.room > carrier.room }.take(1)
         else rest.take(2).filter { random.nextFloat() < SURPRISE_CHANCE }
-        return enemies.map { it.copy(carrier = it.id == carrier.id, surprise = it in surprises, gem = gems[it.id]) }
+        val leaders = enemies.filter { it.rank == MobRank.ELITE && (found.isNotEmpty() || it.room > carrier.room) }.map { it.id }.toSet()
+        return enemies.map { it.copy(carrier = it.id == carrier.id, surprise = if (leaders.isNotEmpty()) it.id in leaders else it in surprises, gem = gems[it.id]) }
     }
 
     fun beams(ground: List<ArenaGroundLoot>): List<PendingChoice> =

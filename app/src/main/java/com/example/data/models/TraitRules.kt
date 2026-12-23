@@ -170,9 +170,13 @@ object TraitRules {
     // --- A dash ---
 
     /** Flint Step: the heat gained when the hero dashes inside a warning ring or past a shot. */
-    fun dashHeat(p: ArenaPlayer, enemies: List<ArenaEnemy>, shots: List<ArenaProjectile>): Float {
+    fun dashHeat(p: ArenaPlayer, enemies: List<ArenaEnemy>, shots: List<ArenaProjectile>, hazards: List<MobHazard> = emptyList()): Float {
         if (!p.has(TraitId.FLINT_STEP) || p.dashTimer <= 0f || p.flintCd > 0f) return 0f
-        val ring = enemies.any { it.telegraphTimer > 0f && hypot(it.x - p.x, it.y - p.y) <= it.telegraphRadius }
+        val ring = enemies.any { e ->
+            val shape = e.move.shape
+            if (e.move == MobMove.NONE) e.telegraphTimer > 0f && hypot(e.x - p.x, e.y - p.y) <= e.telegraphRadius
+            else shape != null && (e.telegraphTimer > 0f || e.moveTimer > 0f) && Shapes.holds(shape, e.telX, e.telY, e.telA, e.telLen, e.telWide, p.x, p.y)
+        } || hazards.any { it.holds(p.x, p.y) }
         val shot = shots.any { !it.fromPlayer && hypot(it.x - p.x, it.y - p.y) <= 0.15f + it.radius }
         return if (!ring && !shot) 0f else if (p.living(TraitId.FLINT_STEP)) FLINT_HEAT_LIVING else FLINT_HEAT
     }

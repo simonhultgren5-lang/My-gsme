@@ -102,9 +102,20 @@ object Game {
                 obj(
                     "id" to e.id.toString(), "type" to e.type.name, "x" to e.x, "y" to e.y, "hp" to e.hp / e.maxHp, "flash" to e.hitFlash,
                     "chill" to e.chillTimer, "burn" to e.burnTimer, "tel" to e.telegraphTimer, "telMax" to e.telegraphDuration,
-                    "telR" to e.telegraphRadius, "rage" to e.enraged, "sleep" to !e.awake, "stun" to e.staggerTimer, "cd" to e.attackCd, "shell" to e.shell, "carrier" to e.carrier
+                    "telR" to e.telegraphRadius, "rage" to e.enraged, "sleep" to !e.awake, "stun" to e.staggerTimer, "cd" to e.attackCd, "shell" to e.shell, "carrier" to e.carrier,
+                    // docs/BRIDGE_COMBAT.md
+                    "rank" to e.rank.name, "title" to e.title, "powers" to e.powers.map { it.title }.toTypedArray(), "size" to e.size, "mood" to e.mood.name,
+                    "move" to e.move.name, "run" to (e.moveTimer > 0f), "rest" to e.restTimer, "face" to e.face, "takes" to e.takes, "open" to (e.mind.open > 0f), "alarm" to e.mind.alarm,
+                    "telShape" to (if (e.telegraphTimer > 0f || e.moveTimer > 0f) (if (e.move == MobMove.NONE) TelShape.CIRCLE else e.move.shape)?.name else null),
+                    "telX" to (if (e.move == MobMove.NONE) e.x else e.telX), "telY" to (if (e.move == MobMove.NONE) e.y else e.telY),
+                    "telA" to e.telA, "telLen" to (if (e.move == MobMove.NONE) e.telegraphRadius else e.telLen), "telW" to e.telWide
                 )
             },
+            "hazards" to s.hazards.js { h ->
+                obj("id" to h.id.toString(), "kind" to h.kind.name, "shape" to h.shape.name, "x" to h.x, "y" to h.y, "r" to h.r, "a" to h.a, "len" to h.len, "w" to h.w,
+                    "k" to (if (h.armed) h.life / h.lifeMax.coerceAtLeast(0.01f) else 1f - h.wait / h.waitMax), "armed" to h.armed)
+            },
+            "links" to s.links.js { obj("x1" to it.x1, "y1" to it.y1, "x2" to it.x2, "y2" to it.y2, "kind" to it.kind, "armed" to it.armed) },
             "shots" to s.projectiles.js { obj("x" to it.x, "y" to it.y, "vx" to it.vx, "vy" to it.vy, "mine" to it.fromPlayer) },
             "arcs" to s.slashArcs.js { obj("x" to it.x, "y" to it.y, "a" to it.angleRad, "r" to it.range, "k" to it.life / it.maxLife, "nova" to it.isNova, "c" to it.colorKey.name) },
             "flames" to s.flameWaves.js { obj("x" to it.x, "y" to it.y, "a" to it.angleRad, "r" to it.range, "k" to 1f - it.life / it.maxLife) },

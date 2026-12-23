@@ -21,6 +21,8 @@ A zone opens when the one before it is cleared. A quest is not needed to enter, 
 The quests are Imps in the Fields, The Missing Smith, Ashes of Home and The Forge Warden. Elder Maren gives the first two, Brannoc the Smith the last two. No ring is given; the player finds or crafts it.
 
 ## Enemy mix per wave
+**Out of date since 23 Dec:** the packs now have roles, two new kinds and about twice as many bodies. The real lists are in ActOneModels.kt.
+
 I = imp, B = brute, W = warlock. The next wave comes when all enemies are dead.
 
 | Wave | Ashford Fields | Old Mine | Burned Village | Forge Depths |
