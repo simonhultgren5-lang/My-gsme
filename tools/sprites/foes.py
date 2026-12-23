@@ -4,7 +4,7 @@ imp ember orange, warlock violet, shieldbearer green bronze, mender pale green l
 import math
 from mathutils import Matrix, Vector
 
-IRON, EDGE, COPPER, HIDE = ('4a4340', .45, .5), ('a3968c', .6, .38), ('cf7e30', .7, .36), ('9a6a3a', 0, .75)
+IRON, EDGE, COPPER, HIDE = ('4a4340', .45, .5), ('8a7868', .5, .45), ('cf7e30', .7, .36), ('9a6a3a', 0, .75)
 MOLTEN, STONE, PALE = ('ff7212', 0, .5), ('77736e', 0, .85), ('a09a90', 0, .8)
 
 class Kit:
@@ -74,13 +74,13 @@ def warden(K, C):
     for o in K.sc.objects:
         if o.type == 'MESH' and 'Head' in o.name: o.hide_render = True
     on('Torso', 'ball', (.80, .64, .76), (0, .05, .12), IRON); on('Abdomen', 'ball', (.70, .58, .46), (0, 0, .02), IRON)
-    on('Torso', 'tube', (.44, .44, .10), (0, -.31, .15), COPPER, (90, 0, 0)); on('Torso', 'tube', (.34, .34, .12), (0, -.32, .15), MOLTEN, (90, 0, 0), glow=1.7)
-    for x in (-.09, 0, .09): on('Torso', 'box', (.028, .05, .36), (x, -.385, .15), ('2a2422', .6, .5))
+    on('Torso', 'tube', (.44, .44, .10), (0, -.31, .06), COPPER, (90, 0, 0)); on('Torso', 'tube', (.34, .34, .12), (0, -.32, .06), MOLTEN, (90, 0, 0), glow=1.7)
+    for x in (-.09, 0, .09): on('Torso', 'box', (.028, .05, .36), (x, -.385, .06), ('2a2422', .6, .5))
     # chimneys on the back
     for x in (-.2, .2): on('Torso', 'tube', (.17, .17, .56), (x, .30, .50), IRON, (-14, 0, 0)); on('Torso', 'tube', (.21, .21, .07), (x, .37, .76), COPPER, (-14, 0, 0)); on('Torso', 'tube', (.13, .13, .02), (x, .38, .80), MOLTEN, (-14, 0, 0), glow=2)
     # head: a small helmet low between the shoulders, a slit of light, a beard of embers
     on('Head', 'ball', (.38, .42, .44), (0, -.16, .12), EDGE); on('Head', 'box', (.30, .05, .06), (0, -.355, .13), MOLTEN, glow=5, bevel=.005); on('Head', 'box', (.06, .44, .12), (0, -.16, .32), COPPER)
-    for x, l in ((-.13, .22), (-.07, .30), (0, .36), (.07, .30), (.13, .22)): on('Head', 'spike', (.10, .08, l), (x, -.33, .02 - l * .4), MOLTEN, (190, 0, 0), glow=1.2)
+    for x, l in ((-.13, .15), (-.07, .20), (0, .25), (.07, .20), (.13, .15)): on('Head', 'spike', (.10, .08, l), (x, -.33, .02 - l * .4), MOLTEN, (190, 0, 0), glow=1.2)
     # shoulders like anvils
     both('UpperArm', 'ball', (.56, .58, .50), (.10, 0, .08), EDGE, (0, 16, 0), cut=-.12); both('UpperArm', 'tube', (.59, .61, .06), (.08, 0, .02), COPPER, (0, 16, 0)); both('UpperArm', 'spike', (.15, .15, .26), (.18, 0, .40), COPPER, (0, 22, 0))
     both('LowerArm', 'tube', (.25, .25, .27), (.13, 0, 0), IRON, (0, 90, 0)); both('LowerArm', 'tube', (.29, .29, .05), (.02, 0, 0), COPPER, (0, 90, 0)); both('LowerArm', 'tube', (.29, .29, .05), (.24, 0, 0), COPPER, (0, 90, 0)); both('Wrist', 'ball', (.24, .22, .20), (.09, 0, 0), ('4a3a34', .2, .6))
