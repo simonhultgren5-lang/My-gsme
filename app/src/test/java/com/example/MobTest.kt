@@ -375,6 +375,15 @@ class MobTest {
         MobTurn(it, it.player, it.enemies.toMutableList(), mutableListOf(), mutableListOf(), mutableListOf(), mutableListOf(), 1L, 0f, Random(1))
     }
 
+    @Test fun theWardenFightsInTheDoorwayButHealsWhenTheHeroHidesFarAway() {
+        val s = scene(warden(0.9f, x = -1.3f).copy(attackCd = 0.5f)).at(-1.75f, 0f)
+        var struck = false
+        s.run(4f) { if (it.foe(1).telegraphTimer > 0f) struck = true }
+        assertTrue("fights beside the door", struck)
+        val away = s.at(-3.5f, 0.5f).run(3f)
+        assertTrue(away.foe(1).hp > s.foe(1).hp && away.foe(1).telegraphTimer == 0f)
+    }
+
     @Test fun emberRainAt60AndBurningFloorAt25() {
         val rain = scene(warden(0.55f)).run(1f)
         assertEquals(MobMove.RAIN, rain.foe(1).move)

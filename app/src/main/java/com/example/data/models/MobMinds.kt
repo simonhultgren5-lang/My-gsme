@@ -54,7 +54,8 @@ object MobMinds {
         if (t.map != null) {
             val far = hypot(e.x - m.homeX, e.y - m.homeY)
             m = m.copy(lost = if (dist > 1.4f || (dist > 0.9f && !t.sees(e.x, e.y, p.x, p.y))) m.lost + every else 0f)
-            if (e.type == ArenaEnemyType.BOSS && t.map.roomAt(p.x, p.y) != e.room) return e.copy(mood = MobMood.IDLE, mind = m.at(m.homeX, m.homeY))
+            // He does not follow far out of his room, but never turns his back on a hero beside him
+            if (e.type == ArenaEnemyType.BOSS && dist > 0.9f && t.map.roomAt(p.x, p.y) != e.room) return e.copy(mood = MobMood.IDLE, mind = m.at(m.homeX, m.homeY))
             if (m.lost > 5f || (far > CHASE_LIMIT && dist > 0.8f)) {
                 return e.copy(awake = false, mood = MobMood.IDLE, mind = m.at(m.homeX, m.homeY, 0.8f).copy(lost = 0f, called = false))
             }

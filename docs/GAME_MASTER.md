@@ -205,6 +205,8 @@ Open in Android Studio, add `.env` with GEMINI_API_KEY (never share it), remove 
 
 - 22-23 Dec 2026: first green build, gems, Act 1, browser version, maps, knowledge file, new look, four agent roles, report on builds and endgame. Research on the whole game started.
 
+- 23 Dec 2026: mob system on claude/w-combat. Ranks, 12 powers, packs with roles, own moves and habits for each kind, Shieldbearer and Mender, new Forge Warden. Bot numbers (16 runs each, all of Act 1): folds and good timing 246 s, quench at white 254, never 321, at once 338; no deaths for a bot that dodges. Details: KNOWLEDGE.md part 7, BRIDGE_COMBAT.md. No person has played it.
+
 ## Handoff for a new agent
 The owner works from a phone and wants this file updated after every piece of work. First check whether the changes below are in the repo, then get a green build (`assembleDebug`, then `testDebugUnitTest`) before adding features. Older files LootCore.kt and Legendary_Items.md are obsolete.
 
