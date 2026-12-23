@@ -1,7 +1,7 @@
 // Figures drawn from 3D models (tools/sprites). Eight directions: 0 faces the viewer, then turning towards screen right.
 const SHEETS={/*SHEETS*/},FOOT=.42*Math.cos(34.06*Math.PI/180),UP=Math.cos(34.06*Math.PI/180);
 // how tall each figure stands on the screen, and how much room it has in its cell
-const TALLNESS={hero:[78,2],imp:[46,2.3],brute:[80,2],warlock:[62,2.3],warden:[124,2.5],shield:[58,2.6],mender:[58,2.6]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden',SHIELDBEARER:'shield',MENDER:'mender'};
+const TALLNESS={hero:[78,2],imp:[46,2.3],brute:[80,2],warlock:[62,2.3],warden:[124,2.5],shield:[58,2.9],mender:[58,2.6]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden',SHIELDBEARER:'shield',MENDER:'mender'};
 const HEATCOL=['#c9d2e0','#ff5a24','#ff9a2e','#fff1cf'];
 /** Pictures are fetched when they are first needed. */
 function fetchSheet(n){const s=SHEETS[n];if(!s||s.asked)return s;s.asked=1;const i=new Image();i.onerror=()=>{s.asked=0};i.onload=async()=>{s.img=i;try{s.img=await createImageBitmap(i)}catch{}const paint=(c,a)=>{const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const q=k.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=c;q.fillRect(0,0,k.width,k.height);return k};
