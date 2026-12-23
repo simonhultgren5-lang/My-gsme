@@ -58,6 +58,10 @@ data class ArenaPlayer(
     val dashTimer: Float = 0f,
     val dashDirX: Float = 0f,
     val dashDirY: Float = 0f,
+    /** The colour of the blade when the dash began, and who it has touched. */
+    val dashStage: HeatStage = HeatStage.COLD,
+    val dashHits: Set<Long> = emptySet(),
+    val afterglowCd: Float = 0f,
     val cleaveCd: Float = 0f,
     val cleaveMaxCd: Float = 0.46f,
     val boltCd: Float = 0f,
@@ -166,7 +170,20 @@ data class ArenaProjectile(
     val radius: Float,
     val hitIds: Set<Long> = emptySet(),
     val burnFraction: Float = 0f,
-    val chill: Boolean = false
+    val chill: Boolean = false,
+    // How it flies on after a hit (ShotRules)
+    val stage: HeatStage = HeatStage.COLD,
+    val pierce: Boolean = false,
+    val fork: Boolean = false,
+    val jumps: Int = 0,
+    val comesBack: Boolean = false,
+    val returning: Boolean = false,
+    val piece: Boolean = false,
+    val splash: Float = 0f,
+    /** Heat for the first enemy it hits. */
+    val heat: Float = 0f,
+    val folds: Boolean = false,
+    val coldCore: Boolean = false
 )
 
 /** Visual for Flame Wave; the damage is dealt when it is cast. */
@@ -177,11 +194,15 @@ data class ArenaFlameWave(
     val angleRad: Float,
     val range: Float,
     val life: Float = 0.35f,
-    val maxLife: Float = 0.35f
+    val maxLife: Float = 0.35f,
+    val stage: HeatStage = HeatStage.COLD,
+    val halfAngle: Float = GemRules.FLAME_WAVE_HALF_ANGLE,
+    /** Burning enemies that burst. */
+    val pops: List<Pair<Float, Float>> = emptyList()
 )
 
-/** A repeat waiting to happen. Echoes never create new echoes. */
-data class PendingEcho(val skill: SkillGemId, val timer: Float)
+/** A repeat waiting to happen, as hot as the blade was. Repeats never create new ones and give no heat. */
+data class PendingEcho(val skill: SkillGemId, val timer: Float, val stage: HeatStage? = null, val power: Float = GemRules.ECHO_POWER)
 
 data class ArenaSlashArc(
     val id: Long,
@@ -192,7 +213,11 @@ data class ArenaSlashArc(
     val life: Float,
     val maxLife: Float,
     val isNova: Boolean = false,
-    val colorKey: ParticleColor = ParticleColor.EMBER
+    val colorKey: ParticleColor = ParticleColor.EMBER,
+    val stage: HeatStage = HeatStage.COLD,
+    val full: Boolean = false,
+    /** A repeat, drawn the other way. */
+    val again: Boolean = false
 )
 
 data class ArenaLightningArc(
@@ -282,6 +307,7 @@ data class ArenaState(
     val passives: Set<String> = emptySet(),
     val gems: GemLoadout = GemLoadout(),
     val pendingEchoes: List<PendingEcho> = emptyList(),
+    val lastSkill: SkillGemId? = null,
     /** Act progress that is saved, and the zone being played now (null in the village). */
     val act: ActOneProgress = ActOneProgress(),
     val actRun: ActOneRun? = null,

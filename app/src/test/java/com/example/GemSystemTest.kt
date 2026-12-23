@@ -168,7 +168,7 @@ class GemSystemTest {
         fun with(g: SupportGemId) = GemLoadout(supports = mapOf(SkillGemId.CLEAVE to listOf(g)))
         assertEquals(1.30f, with(SupportGemId.FORCE).modsFor(SkillGemId.CLEAVE).more, 0.001f)
         val plain = ArenaEngine.triggerCleave(arena(10, GemLoadout(), dummy(1))).player.cleaveCd
-        assertEquals(plain * 0.75f, ArenaEngine.triggerCleave(arena(10, with(SupportGemId.SWIFT), dummy(1))).player.cleaveCd, 0.01f)
+        assertEquals(plain * GemRules.SWIFT_COOLDOWN, ArenaEngine.triggerCleave(arena(10, with(SupportGemId.SWIFT), dummy(1))).player.cleaveCd, 0.01f)
         assertTrue(ArenaEngine.triggerCleave(arena(10, with(SupportGemId.CHILL), dummy(1))).enemies[0].chillTimer > 1.5f)
     }
 }

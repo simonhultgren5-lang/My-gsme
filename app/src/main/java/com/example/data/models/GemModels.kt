@@ -18,15 +18,15 @@ enum class SkillGemId(
     val tags: Set<GemTag>
 ) {
     CLEAVE(
-        "Cleave", "Swing your weapon at everything in front of you.",
+        "Cleave", "Swing your weapon. Every blow that lands feeds the heat.",
         1, setOf(GemTag.ATTACK, GemTag.AREA)
     ),
     BOLT(
-        "Arcane Bolt", "Fire a bolt that passes through enemies.",
+        "Arcane Bolt", "Fire a bolt at the nearest enemy.",
         1, setOf(GemTag.SPELL, GemTag.PROJECTILE)
     ),
     FLAME_WAVE(
-        "Flame Wave", "A wide wave of fire that leaves enemies burning.",
+        "Flame Wave", "A wave of fire that leaves enemies burning.",
         3, setOf(GemTag.SPELL, GemTag.AREA, GemTag.FIRE)
     )
 }
@@ -42,8 +42,13 @@ enum class SupportGemId(
     SPLIT("Split", "Fires 2 more projectiles. Each deals 25% less damage.", 3, GemTag.PROJECTILE),
     ECHO("Echo", "The skill repeats once by itself for 45% of the damage.", 4, null),
     WIDEN("Widen", "35% larger area.", 5, GemTag.AREA),
+    CHAIN("Chain", "Jumps to 2 more enemies. Each jump deals 30% less damage.", 4, GemTag.PROJECTILE),
+    BACKDRAFT("Backdraft", "Also strikes behind you for 60% of the damage.", 5, GemTag.AREA),
+    HOMEWARD("Homeward", "Flies back to you and hits again for 60% of the damage.", 6, GemTag.PROJECTILE),
+    AFTERGLOW("Afterglow", "Your quench repeats this skill for 45% of the damage, if you used it last.", 7, null),
+    COLD_CORE("Cold Core", "Always acts as if your blade is cold. Gives 50% more heat, but never white.", 8, GemTag.SPELL),
     FORCE("Force", "30% more damage.", 7, null),
-    SWIFT("Swift", "25% shorter cooldown.", 8, null),
+    SWIFT("Swift", "15% shorter cooldown.", 8, null),
     CHILL("Chill", "Hits slow enemies for 2 seconds.", 9, null)
 }
 
@@ -55,7 +60,12 @@ data class SkillMods(
     val echo: Boolean = false,
     val burnFraction: Float = 0f,
     val cooldownMult: Float = 1f,
-    val chill: Boolean = false
+    val chill: Boolean = false,
+    val jumps: Int = 0,
+    val backdraft: Boolean = false,
+    val comesBack: Boolean = false,
+    val afterglow: Boolean = false,
+    val coldCore: Boolean = false
 )
 
 data class GemLoadout(
@@ -78,7 +88,12 @@ data class GemLoadout(
             echo = SupportGemId.ECHO in s,
             burnFraction = innateBurn + if (SupportGemId.KINDLE in s) GemRules.KINDLE_BURN else 0f,
             cooldownMult = if (SupportGemId.SWIFT in s) GemRules.SWIFT_COOLDOWN else 1f,
-            chill = SupportGemId.CHILL in s
+            chill = SupportGemId.CHILL in s,
+            jumps = if (SupportGemId.CHAIN in s) GemRules.CHAIN_JUMPS else 0,
+            backdraft = SupportGemId.BACKDRAFT in s,
+            comesBack = SupportGemId.HOMEWARD in s,
+            afterglow = SupportGemId.AFTERGLOW in s,
+            coldCore = SupportGemId.COLD_CORE in s
         )
     }
 }
@@ -93,11 +108,17 @@ object GemRules {
     const val BURN_TICK = 0.5f
     const val SPLIT_LESS = 0.75f
     const val FORCE_MORE = 1.30f
-    const val SWIFT_COOLDOWN = 0.75f
+    const val SWIFT_COOLDOWN = 0.85f
     const val CHILL_SECONDS = 2f
     const val WIDEN_AREA = 1.35f
     const val ECHO_POWER = 0.45f
     const val ECHO_DELAY = 0.28f
+    const val CHAIN_JUMPS = 2
+    const val CHAIN_LESS = 0.7f
+    const val BACKDRAFT_POWER = 0.6f
+    const val HOMEWARD_LESS = 0.6f
+    const val AFTERGLOW_DELAY = 0.2f
+    const val AFTERGLOW_COOLDOWN = 1.5f
 
     const val FLAME_WAVE_RANGE = 0.58f
     const val FLAME_WAVE_HALF_ANGLE = 0.87f
