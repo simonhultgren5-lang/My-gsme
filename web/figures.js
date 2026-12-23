@@ -1,7 +1,7 @@
 // Figures drawn from 3D models (tools/sprites). Eight directions: 0 faces the viewer, then turning towards screen right.
 const SHEETS={/*SHEETS*/},FOOT=.42*Math.cos(34.06*Math.PI/180),UP=Math.cos(34.06*Math.PI/180);
 // how tall each figure stands on the screen, and how much room it has in its cell
-const TALLNESS={hero:[56,2],imp:[42,2],brute:[72,2],warlock:[56,1.75],warden:[124,2.5]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden'};
+const TALLNESS={hero:[64,2],imp:[42,2],brute:[72,2],warlock:[56,1.75],warden:[124,2.5]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden'};
 const HEATCOL=['#c9d2e0','#ff5a24','#ff9a2e','#fff1cf'];
 for(const n in SHEETS){const s=SHEETS[n],i=new Image();i.onload=()=>{s.img=i;const paint=(c,a)=>{const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const q=k.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=c;q.fillRect(0,0,k.width,k.height);return k};
 if(n==='blade')s.heat=HEATCOL.map((c,j)=>j?paint(c,1):null);if(n==='brute')s.open=paint('#ff5010',.34)};i.src=s.src}
@@ -9,11 +9,11 @@ const dirOf=(fx,fy)=>((Math.round(Math.atan2(fx,fy)/(TAU/8))%8)+8)%8;
 /** One frame, standing on X,Y. k goes from 0 to 1 through the move, or counts on for a loop. */
 function figure(n,act,d,k,X,Y,o={}){const s=SHEETS[n];if(!s||!s.img)return false;const[H,zoom]=TALLNESS[n==='blade'?'hero':n],F=s.m.acts[act][d],i=o.loop?((Math.floor(k*F.length)%F.length)+F.length)%F.length:Math.min(F.length-1,Math.max(0,Math.floor(k*F.length))),f=F[i];if(!f)return true;
 const q=H*Z*zoom/(UP*s.m.cell)*(o.size||1),x=X+(f[4]-s.m.cell/2)*q,y=Y+(f[5]-s.m.cell*(.5+FOOT/zoom))*q,im=o.img||s.img;g.drawImage(im,f[0],f[1],f[2],f[3],x,y,f[2]*q,f[3]*q);
-if(o.flash){g.globalCompositeOperation='lighter';g.drawImage(im,f[0],f[1],f[2],f[3],x,y,f[2]*q,f[3]*q);g.drawImage(im,f[0],f[1],f[2],f[3],x,y,f[2]*q,f[3]*q);g.globalCompositeOperation='source-over'}return true}
+const up=o.flash?.8:o.bright||0;if(up){const a=g.globalAlpha;g.globalCompositeOperation='lighter';g.globalAlpha=a*up;g.drawImage(im,f[0],f[1],f[2],f[3],x,y,f[2]*q,f[3]*q);g.globalAlpha=a;g.globalCompositeOperation='source-over'}return true}
 function foe(e,m){const n=FIG[e.type],X=sx(e.x,e.y);let Y=sy(e.x,e.y);const dx=X-(m.px??X),dy=Y-(m.py??Y);m.px=X;m.py=Y;
 const p=V.p,tx=sx(p.x,p.y)-X,ty=(sy(p.x,p.y)-Y)/K;if(m.d==null)m.d=Math.floor(R(0,8));if(!e.sleep&&!(e.stun>0)){const a=Math.atan2(tx,ty)/(TAU/8);let q=a-m.d;q-=Math.round(q/8)*8;if(Math.abs(q)>.62)m.d=dirOf(tx,ty)}
 m.go=(m.go||0)*.85+(Math.hypot(e.x-(m.wx??e.x),e.y-(m.wy??e.y))>.0012?.15:0);m.wx=e.x;m.wy=e.y;
-const o={flash:e.flash>.06,size:e.rage?1.08:1,img:e.type==='BRUTE'&&!e.shell?SHEETS.brute&&SHEETS.brute.open:null},loop={...o,loop:1};
+const o={flash:e.flash>.1,size:e.rage?1.08:1,img:e.type==='BRUTE'&&!e.shell?SHEETS.brute&&SHEETS.brute.open:null},loop={...o,loop:1};
 if(e.type==='WARLOCK')Y-=6*Z+Math.sin(T*2.4+e.x*5)*2.5*Z;
 if(e.stun>0){m.st=Math.min(.99,(m.st||0)+.09);return figure(n,'hit',m.d,e.stun>.35?.5+.3*Math.sin(T*18):m.st,X+(e.stun>.35?Math.sin(T*34)*1.2:0),Y,o)}m.st=0;
 if(e.tel>0)return figure(n,'attack',m.d,(1-e.tel/e.telMax)*.5,X,Y,o);
@@ -30,7 +30,7 @@ if(p.storm>0){act='attack';k=.45;o={};dd=((Math.round(p.spin/(TAU/8))%8)+8)%8}
 else if(p.dash>0){act='roll';k=1-p.dash/.18;o={}}
 else if(H.atk>0){act='attack';k=.16+(1-H.atk/H.dur)*.7;o={}}
 else if(H.moving){act='run';k=H.walk/TAU*.62}}
-if(!figure('hero',act,dd,k,X,Y,{...o,flash}))return false;
+if(!figure('hero',act,dd,k,X,Y,{...o,flash,bright:.5}))return false;
 const b=SHEETS.blade;if(b&&b.heat&&st>0){const F=b.m.acts[act][dd].length;g.globalCompositeOperation=st>2?'source-over':'lighter';g.globalAlpha=st===1?.75:1;figure('blade',act,dd,k,X,Y,{...o,img:b.heat[st]});if(st>1){g.globalCompositeOperation='lighter';g.globalAlpha=.45+.2*Math.sin(T*20);figure('blade',act,dd,k,X,Y,{...o,img:b.heat[2],size:1.05})}g.globalAlpha=1;g.globalCompositeOperation='source-over'}return true}
 
 // ---------- White Heat ----------
