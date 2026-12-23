@@ -68,3 +68,11 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .spot img{width:70px;height:70px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:2px solid #d9a85a;box-shadow:0 0 0 3px #000a,0 6px 18px #000}.spot b{font:700 16px Cinzel,Georgia,serif;text-shadow:0 1px 4px #000,0 0 8px #000}.spot .bang{right:4px;top:-4px}
 .low{position:relative;grid-row:3;padding:40px 16px 0;display:grid;gap:12px;background:linear-gradient(#0000,#070707e6 34%,#070707)}.low p{text-align:center;color:#e2d6c2;text-shadow:0 1px 4px #000}.low .foot{padding:0 0 calc(14px + env(safe-area-inset-bottom));background:none;border:0;box-shadow:none}
 .go{display:flex;align-items:center;justify-content:center;gap:12px;min-height:60px;font:700 19px Cinzel,Georgia,serif}.go img{width:44px;height:44px}
+
+/* Bram and Hilda */
+.keeper>img{width:56px;height:56px;flex:none;border-radius:3px;object-fit:cover;object-position:50% 12%;border:1px solid #5b4a34}
+.told{color:var(--ink);min-height:21px}
+.ware{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;width:100%;padding:10px;text-align:start;font-weight:400;background:#0b0c0e}.ware b{display:block;font:700 16px/1.2 Cinzel,Georgia,serif;margin-bottom:4px}.ware.special{border-color:var(--gold);background:#1c1610}.tag{display:block;font-size:14px;font-weight:600;color:#ffc07a}
+.pay{flex:1;display:flex;justify-content:center;align-items:center;gap:12px}.pay .money{color:inherit}
+.deal{max-height:88%;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}.num .to{color:var(--ash)}
+.pips{display:flex;gap:5px;margin-top:8px}.pips i{width:22px;height:7px;border:1px solid var(--edge);background:#000}.pips i.on{background:var(--gold);border-color:#e8c27a}

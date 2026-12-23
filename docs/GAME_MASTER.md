@@ -51,7 +51,7 @@ This replaces older status notes further down.
 - Loot: four slots, eight traits that change heat, one glowing carrier per zone with two beams (keep one), about one hidden item per zone, one Living item the first time the Warden falls. Regular kills drop shard piles, and support gems are found as loot. Old items became shards; the old save is kept in the browser as emberforge_save_v1_backup.
 - Passive tree: one point per level, 28 nodes, three of them change a rule. Points can be given back in Ashford.
 - Four zones with their own rendered world. New screens, icons and fight layout.
-- Smith and merchant are closed until they are rebuilt. Bot: all of Act 1 in about 165-185 seconds without dying. 79 rule tests pass. Never tried on a real phone by us.
+- Hilda (after the Old Mine) makes items stronger and changes traits. Bram (after Ashford Fields) sells four things, new after each cleared zone, and buys loot. Prices and income: KNOWLEDGE.md 4c. On claude/shops, not merged yet. Bot: all of Act 1 in about 165-185 seconds without dying. 79 rule tests pass. Never tried on a real phone by us.
 
 **Next:** skills that change with heat, then smith and merchant, then a village you can see. Bot numbers for this version: a dodging bot clears the four zones in 60, 68, 78 and 86 seconds without dying; one that never dodges dies twice, only in the Forge Depths. 117 rule tests pass.
 
@@ -184,7 +184,7 @@ Check the license of every download; public code without a license is not free t
 - A keystone passive is big and has a drawback. Strong enemies should require defenses, not only damage.
 
 **Town and endgame**
-- Merchant sells basic gear and buys loot. Blacksmith upgrades +1 to +10; failure costs materials, never the item.
+- Merchant sells basic gear and buys loot. Blacksmith upgrades +1 to +10; failure costs materials, never the item. (Built 23 Dec: five steps and no failure, because Temper was far too strong. The owner may change this.)
 - Later: enchanter rerolls one stat at a rising price; gambler sells unidentified items; shared stash.
 - Legendaries begin in Act 2, rarely.
 - Rift maps tiers 1-20 with modifiers that raise difficulty and rewards, a boss every fifth tier, and bad-luck protection for legendaries.

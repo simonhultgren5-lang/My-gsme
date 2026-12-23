@@ -52,8 +52,34 @@ function says(q,m){const z=id=>m.zones.find(z=>z.id===id)||{};if(!met.has(q.id))
 const here=m=>PEOPLE.filter(q=>!q.after||(m.zones.find(z=>z.id===q.after)||{}).done);
 const giverPic=n=>pic(/Hilda/.test(n)?'smith':/Bram/.test(n)?'merchant':'elder',n);
 /** Talking: the portrait fills the top of the screen, the words and what they want stand under it. */
-function talkScreen(m){const q=PEOPLE.find(q=>q.id===who),line=says(q,m),mine=m.quests.filter(k=>k.giver.includes(q.name));
-const e=h('div',{cls:'screen talk'},h('div',{cls:'face'},pic(q.id,q.name),h('div',{},h('h1',{},q.name),txt(q.job,'kind'))),h('div',{cls:'body'},h('p',{cls:'said'},'“'+line+'”'),mine.map(k=>questCard(k,false)),q.id==='elder'?null:h('p',{},q.id==='smith'?'Her forge is cold for now. It opens again soon.':'His pack is still tied shut. He opens it soon.')),h('div',{cls:'foot'},h('button',{cls:mine.some(k=>k.ready||!k.taken)?'':'main',on:()=>{met.add(q.id);try{localStorage.setItem('emberforge_met',JSON.stringify([...met]))}catch{}open('village')}},'Leave')));return e}
+function talkScreen(m){const q=PEOPLE.find(q=>q.id===who),shop=q.id==='merchant'?m.merchant:q.id==='smith'?m.smith:false;if(shop&&atCounter)return q.id==='smith'?forgeScreen(m,q):shopScreen(m,q);
+const line=says(q,m),mine=m.quests.filter(k=>k.giver.includes(q.name)),asks=mine.some(k=>k.ready||!k.taken);
+const e=h('div',{cls:'screen talk'},h('div',{cls:'face'},pic(q.id,q.name),h('div',{},h('h1',{},q.name),txt(q.job,'kind'))),h('div',{cls:'body'},h('p',{cls:'said'},'“'+line+'”'),mine.map(k=>questCard(k,false))),h('div',{cls:'foot'},h('button',{cls:asks||shop?'':'main',on:()=>{greet(q);open('village')}},'Leave'),shop?h('button',{cls:asks?'':'main',on:()=>{greet(q);counter(true)}},q.id==='smith'?'Use the forge':'See his goods'):null));return e}
+const greet=q=>{met.add(q.id);try{localStorage.setItem('emberforge_met',JSON.stringify([...met]))}catch{}};
+let atCounter=false,told='',dealt=0;
+/** The second half of a double tap must not hit what lay under the button. */
+const tooSoon=()=>performance.now()-dealt<450;
+function counter(on){if(tooSoon())return;atCounter=on;told='';picked=null;menu.replaceChildren();render()}
+const tapItem=id=>()=>{if(tooSoon())return;picked=id;told='';render()},closeSheet=()=>{picked=null;render()};
+/** A deal closes the sheet, so a second tap finds no button, and it is saved at once. */
+function deal(ok,words,sound){dealt=performance.now();picked=null;told=ok?words:'';if(ok)sfx(sound);save();render()}
+const payButton=(m,price,word,on)=>h('button',{cls:'main pay',off:m.shards<price,on},m.shards<price?`Costs ${price}. You need ${price-m.shards} more.`:[word,money(price)]);
+const shopHead=(m,q,s)=>h('div',{cls:'top keeper'},pic(q.id,q.name),h('div',{cls:'grow'},h('h1',{},q.name),h('p',{},s)),money(m.shards));
+const shopPage=(m,q,s,body,sheet)=>[pageOf(shopHead(m,q,s),[h('p',{cls:'told',role:'status'},told||(q.id==='smith'?'Pick something to work on.':'Tap a thing to look closer.')),...body],h('button',{on:()=>counter(false)},'Back')),sheet?h('button',{cls:'shade','aria-label':'Close',on:closeSheet}):null,sheet?h('div',{cls:'sheet deal'},sheet):null];
+/** Bram: four things to buy, and the bag to sell from. */
+function shopScreen(m,q){const g=m.stock.find(i=>i.id===picked),i=m.bag.find(i=>i.id===picked);
+return shopPage(m,q,'New goods after each zone',[h('h2',{},'For sale'),
+m.stock.length?m.stock.map(i=>h('button',{cls:'ware'+(i.special?' special':''),on:tapItem(i.id)},frame(i),h('span',{},i.special?txt('Best in the pack','tag'):null,h('b',{},i.name),numLine(i)),money(i.price))):h('p',{},'All sold. Clear a zone and he finds more.'),
+h('h2',{},'Sell from your bag'),m.bag.length?h('div',{cls:'grid'},m.bag.map(i=>frame(i,{sel:i.id===picked,on:tapItem(i.id)}))):h('p',{},'Your bag is empty.')],
+g?[facts(g,m),h('div',{cls:'row'},h('button',{on:closeSheet},'Close'),payButton(m,g.price,'Buy',()=>deal(G.buy(g.id),`${g.name} is in your bag.`,'LOOT_RARE')))]:
+i?[facts(i,m),i.locked?h('p',{},'Locked. Unlock it in the bag to sell it.'):null,h('div',{cls:'row'},h('button',{on:closeSheet},'Close'),h('button',{cls:'main pay',off:i.locked,on:()=>{const n=G.sell(i.id);deal(n,`Sold for ${n} shards.`,'LOOT_MAGIC')}},'Sell',money(m.sellFor)))]:null)}
+/** Hilda: every choice shows what it is now, what it becomes and what it costs. */
+function forgeScreen(m,q){const worn=m.worn.map(w=>w.item).filter(Boolean),i=[...worn,...m.bag].find(i=>i.id===picked),f=i&&G.forge(i.id),grid=l=>h('div',{cls:'grid'},l.map(i=>frame(i,{sel:i.id===picked,on:tapItem(i.id)})));
+return shopPage(m,q,'Her work never breaks an item',[h('h2',{},'You wear'),grid(worn),h('h2',{},'In your bag'),m.bag.length?grid(m.bag):h('p',{},'Your bag is empty.')],
+f?[h('div',{cls:'row'},frame(i),h('div',{cls:'grow'},h('h2',{},i.name),txt(`${KINDS[i.kind]} ${i.slot.toLowerCase()}`,'kind '+i.kind),h('div',{cls:'pips','aria-label':`Strength ${f.step} of ${f.maxStep}`},Array.from({length:f.maxStep},(_,k)=>h('i',{cls:k<f.step?'on':''}))))),
+h('div',{cls:'card'},h('h3',{},'Make it stronger'),f.next?[h('div',{cls:'num'},f.now,h('span',{cls:'to'},' → '),h('span',{cls:'up'},f.next.value),h('small',{},f.label.toLowerCase())),payButton(m,f.next.price,'Forge',()=>deal(G.strengthen(i.id,f.next.step),`${i.name}: ${f.now} is now ${f.next.value}.`,'BOSS_SLAM'))]:h('p',{},`${f.now} ${f.label.toLowerCase()}. This is as strong as it gets.`)),
+h('div',{cls:'card'},h('h3',{},i.trait?'Change the trait':'Give it a trait'),traitLine(i.trait,i.kind,true),f.traits.map(t=>[traitLine({...t,title:(i.trait?'After: ':'')+t.title},i.kind==='LIVING'?'LIVING':'MARKED'),payButton(m,t.price,i.trait?'Change':'Give',()=>deal(G.changeTrait(i.id,t.id),`It is now ${t.name}.`,'BOSS_SLAM'))])),
+h('button',{on:closeSheet},'Close')]:null)}
 let who='elder';
 const questCard=(q,face=true)=>h('div',{cls:'card'+(q.ready?' on':'')},h('div',{cls:'row'},face?giverPic(q.giver):null,h('div',{cls:'grow'},h('h2',{},q.title),h('p',{},q.giver))),h('p',{},q.text),h('p',{},'Reward: '+q.reward),q.ready?h('button',{cls:'main',on:()=>{G.handIn(q.id);sfx('LEVEL_UP');save();render()}},'Hand in'):q.taken?txt('Accepted','kind MARKED'):h('button',{cls:'main',on:()=>{G.accept(q.id);save();render()}},'Accept'));
 /** The first thing one sees. */

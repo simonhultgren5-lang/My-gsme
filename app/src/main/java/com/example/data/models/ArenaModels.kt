@@ -306,6 +306,8 @@ data class ArenaState(
     val foundTraits: Set<TraitId> = emptySet(),
     val livingGiven: Boolean = false,
     val choice: List<PendingChoice> = emptyList(),
+    /** What Bram has in his pack. New after every cleared zone. */
+    val stock: List<StockItem> = emptyList(),
     val levelUps: Int = 0,
     val pickups: Int = 0,
     val shards: Int = 25,
@@ -347,7 +349,8 @@ data class ArenaState(
         gems = gems,
         xp = player.xp,
         act = act,
-        passives = passives
+        passives = passives,
+        stock = stock
     )
 
     companion object {
@@ -372,6 +375,7 @@ data class ArenaState(
                 foundTraits = loadout.foundTraits,
                 livingGiven = loadout.livingGiven,
                 choice = loadout.choice,
+                stock = loadout.stock,
                 passives = loadout.passives,
                 shards = loadout.shards,
                 bestScore = loadout.bestScore,
