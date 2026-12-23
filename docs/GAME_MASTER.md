@@ -50,6 +50,11 @@ This replaces older status notes further down.
 - Hero, imp, brute, warlock and Forge Warden are sprites rendered from CC0 3D models (tools/sprites). Bodies stay on the floor.
 - Four zones with maps as before. Loot, smith, merchant and menus are still the old ones.
 
+- **Step 1 of the plan is in (10:25):** each blow landed at white is a "fold" (+20% on the next quench, max 5); being hit loses them. Red quench (Breath) pushes back and readies the dash, orange (Crack) breaks shells, white (Release) is the big burst. New button places: Cleave in the corner, Quench above, Dash to the left, Bolt and Flame further up.
+- Bot times for all of Act 1, two runs each: build folds and time it 159 and 169 s, quench at once at white 169 and 171, never quench 197 and 200, quench at every chance 207 and 211. Folding beats quenching at once by only about 4%, which is within the noise.
+
+**Plan:** "Emberforge loot skills and UI" report, seven steps. Owner answered "1" at 10:17, read as: two beams plus surprise drops. Not answered yet: four or six slots, one special item from the Warden in Act 1, old items into shards.
+
 **Paused:** loot, combat and icon workers were stopped 10:00 when the owner asked for research on loot, skills and UI. Build those after the report. World visuals are being made on claude/w-world.
 
 **Checks**

@@ -11,7 +11,7 @@ enum class HeatStage(
     val stagger: Float
 ) {
     COLD(0f, 1f, 1f, 0f, 0f, 0f, 0f),
-    RED(25f, 1.05f, 1f, 0.10f, 1.2f, 0.40f, 0.5f),
+    RED(25f, 1.05f, 1f, 0.10f, 0.8f, 0.46f, 0.7f),
     ORANGE(60f, 1.15f, 1.12f, 0.20f, 4.2f, 0.54f, 1.0f),
     WHITE(90f, 1.35f, 1.25f, 0.35f, 9f, 0.72f, 1.6f)
 }
@@ -32,6 +32,9 @@ object HeatRules {
     /** White heat holds this long. Then the edge goes soft and most of the heat is lost. */
     const val WHITE_SECONDS = 5f
     const val AFTER_OVERHEAT = 30f
+    /** Every blow landed at white folds the steel: the next quench is this much stronger. A hit on the hero loses the folds. */
+    const val FOLD_POWER = 0.20f
+    const val MAX_FOLDS = 5
     const val QUENCH_COOLDOWN = 0.6f
     const val STOLEN_BY_SPELL = 20f
 
@@ -55,10 +58,16 @@ object HeatRules {
     fun cooled(p: ArenaPlayer, dt: Float): ArenaPlayer {
         val idle = p.heatIdle + dt
         val white = if (stage(p.heat) == HeatStage.WHITE) p.whiteTimer + dt else 0f
-        if (white >= WHITE_SECONDS) return p.copy(heat = AFTER_OVERHEAT, heatIdle = 0f, whiteTimer = 0f)
+        if (white >= WHITE_SECONDS) return p.copy(heat = AFTER_OVERHEAT, heatIdle = 0f, whiteTimer = 0f, folds = 0)
         val heat = if (idle > COOL_AFTER) (p.heat - COOL_PER_SECOND * dt).coerceAtLeast(0f) else p.heat
         return p.copy(heat = heat, heatIdle = idle, whiteTimer = white, quenchCd = (p.quenchCd - dt).coerceAtLeast(0f))
     }
+
+    /** A blow that landed while the blade was already white. */
+    fun folded(p: ArenaPlayer, hits: Int): ArenaPlayer =
+        if (hits > 0 && stage(p.heat) == HeatStage.WHITE) p.copy(folds = (p.folds + 1).coerceAtMost(MAX_FOLDS)) else p
+
+    fun quenchPower(p: ArenaPlayer): Float = stage(p.heat).quenchPower * (1f + p.folds * FOLD_POWER)
 
     fun canQuench(p: ArenaPlayer): Boolean = p.quenchCd <= 0f && stage(p.heat) != HeatStage.COLD
 }

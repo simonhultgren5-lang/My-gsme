@@ -915,6 +915,8 @@ object ArenaEngine {
             }
         }
 
+        if (player.hurtFlash > state.player.hurtFlash && player.folds > 0) player = player.copy(folds = 0, foldsLost = player.foldsLost + 1)
+
         return state.copy(
             phase = phase,
             player = player,
@@ -1070,7 +1072,7 @@ object ArenaEngine {
         val effectiveCd = (p.cleaveMaxCd * mods.cooldownMult / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.14f)
 
         val cast = state.copy(
-            player = HeatRules.heated(p, if (isEcho) 0f else HeatRules.gain(hitCount)).copy(facingX = aimX, facingY = aimY, cleaveCd = if (isEcho) p.cleaveCd else effectiveCd),
+            player = HeatRules.heated(if (isEcho) p else HeatRules.folded(p, hitCount), if (isEcho) 0f else HeatRules.gain(hitCount)).copy(facingX = aimX, facingY = aimY, cleaveCd = if (isEcho) p.cleaveCd else effectiveCd),
             enemies = enemies,
             slashArcs = arcs,
             lightningArcs = lightnings,
@@ -1107,6 +1109,7 @@ object ArenaEngine {
         if (state.phase != ArenaPhase.PLAYING || !HeatRules.canQuench(state.player)) return state
         val p = state.player
         val stage = HeatRules.stage(p.heat)
+        val push = if (stage == HeatStage.RED) 2.4f else 1.1f
         var nextId = state.nextId
         val texts = state.floatingTexts.toMutableList()
         val particles = state.particles.toMutableList()
@@ -1117,10 +1120,10 @@ object ArenaEngine {
             if (!e.awake || dist > stage.quenchRadius + e.type.radius) return@map e
             val cracks = e.shell && stage >= HeatStage.ORANGE
             val shell = if (cracks) 1f else e.shellMult()
-            val dmg = DamageMath.hit(rollAttackDamage(p, 1f), more = stage.quenchPower * shell)
+            val dmg = DamageMath.hit(rollAttackDamage(p, 1f), more = HeatRules.quenchPower(p) * shell)
             texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, "$dmg!", true))
             if (cracks) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.2f, "CRACKED", true, life = 1.1f, maxLife = 1.1f))
-            val hit = e.copy(hp = e.hp - dmg, hitFlash = 0.2f, knockVx = dx / dist * 1.1f, knockVy = dy / dist * 1.1f, shell = e.shell && !cracks)
+            val hit = e.copy(hp = e.hp - dmg, hitFlash = 0.2f, knockVx = dx / dist * push, knockVy = dy / dist * push, shell = e.shell && !cracks)
             when {
                 // The Warden only gives way to white heat, and not again until he has struck once
                 e.type == ArenaEnemyType.BOSS ->
@@ -1136,7 +1139,10 @@ object ArenaEngine {
             particles.add(ArenaParticle(p.x, p.y, cos(a) * sp, sin(a) * sp, 0.5f, 0.5f, 5f, if (it % 3 == 0) ParticleColor.GOLD else ParticleColor.EMBER))
         }
         return state.copy(
-            player = p.copy(heat = 0f, heatIdle = 0f, whiteTimer = 0f, quenchCd = HeatRules.QUENCH_COOLDOWN, quenches = p.quenches + 1, lastQuench = stage),
+            player = p.copy(
+                // Red is the way out: it pushes everyone back and the dash is ready again
+                dashCd = if (stage == HeatStage.RED) 0f else p.dashCd,
+                heat = 0f, heatIdle = 0f, whiteTimer = 0f, folds = 0, lastFolds = p.folds, quenchCd = HeatRules.QUENCH_COOLDOWN, quenches = p.quenches + 1, lastQuench = stage),
             enemies = enemies,
             floatingTexts = texts,
             particles = particles,
@@ -1546,7 +1552,7 @@ object ArenaEngine {
         val p = state.player
         return state.copy(
             phase = ArenaPhase.PLAYING,
-            player = p.copy(x = at.cx, y = at.cy, hp = p.maxHp, invulnTimer = 1.5f, dashTimer = 0f, hurtFlash = 0f, heat = 0f, whiteTimer = 0f),
+            player = p.copy(x = at.cx, y = at.cy, hp = p.maxHp, invulnTimer = 1.5f, dashTimer = 0f, hurtFlash = 0f, heat = 0f, whiteTimer = 0f, folds = 0),
             // Whoever is left goes back to sleep at full health
             enemies = map.spawns.mapIndexedNotNull { i, spawn ->
                 state.enemies.firstOrNull { it.id == i + 1L }?.copy(
