@@ -82,6 +82,7 @@ object Game {
             "sfx" to s.soundEvent?.let { obj("id" to it.id.toString(), "name" to (it.combatSfx?.name ?: ("LOOT_" + it.rarity.name))) },
             "p" to obj(
                 "x" to p.x, "y" to p.y, "fx" to p.facingX, "fy" to p.facingY, "hp" to p.hp, "maxHp" to p.maxHp, "xp" to p.xp / p.xpToNext,
+                "body" to (s.equipped[EquipmentSlot.CUIRASS]?.look ?: 1), "arms" to (s.equipped[EquipmentSlot.WEAPON]?.look ?: 1),
                 "level" to p.level, "hurt" to p.hurtFlash, "dash" to p.dashTimer, "storm" to p.bladestormTimer, "spin" to p.spinAngleRad,
                 "heat" to p.heat, "stage" to HeatRules.stage(p.heat).ordinal, "white" to p.whiteTimer / HeatRules.whiteSeconds(p), "quenches" to p.quenches, "folds" to p.folds, "lastFolds" to p.lastFolds, "foldsLost" to p.foldsLost,
                 "lastQuench" to p.lastQuench.ordinal, "quenchR" to TraitRules.quenchRadius(p), "quenchX" to aim.first, "quenchY" to aim.second,

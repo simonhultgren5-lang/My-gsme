@@ -67,6 +67,7 @@ def build(bpy, sc, arm, C, lin, piv):
             both('LowerLeg', 'ball', (.13, .14, .14), (.10, -.035, .55), main); both('LowerLeg', 'tube', (.135, .15, .30), (.10, -.01, .30), main)
         else:
             both('LowerArm', 'tube', (.105, .105, .17), (.45, 0, 1.44), LEATHER, (0, 90, 0)); both('LowerLeg', 'tube', (.135, .15, .27), (.10, -.005, .26), LEATHER)
+        both('Foot', 'ball', (.125, .30, .12), (.10, -.075, .045), main if n > 1 else ('3a2416', 0, .7), cut=-.03)
         if n == 3:
             for o in sc.objects:
                 if o.type == 'MESH' and 'Head' in o.name: o.hide_render = True
