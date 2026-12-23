@@ -31,10 +31,11 @@ enum class SkillGemId(
     )
 }
 
+/** Supports are found as loot. The level is only the rough order they drop in, and what an old save already had. */
 enum class SupportGemId(
     val title: String,
     val description: String,
-    val unlockLevel: Int,
+    val level: Int,
     val requiredTag: GemTag?
 ) {
     KINDLE("Kindle", "Hits set enemies on fire for 60% of the damage over 3 seconds.", 2, null),
@@ -59,7 +60,8 @@ data class SkillMods(
 
 data class GemLoadout(
     val skills: List<SkillGemId> = listOf(SkillGemId.CLEAVE, SkillGemId.BOLT),
-    val supports: Map<SkillGemId, List<SupportGemId>> = emptyMap()
+    val supports: Map<SkillGemId, List<SupportGemId>> = emptyMap(),
+    val owned: Set<SupportGemId> = emptySet()
 ) {
     fun supportsOf(skill: SkillGemId): List<SupportGemId> = supports[skill].orEmpty()
 
@@ -126,11 +128,11 @@ object GemRules {
         val used = mutableSetOf<SupportGemId>()
         val supports = SkillGemId.entries.associateWith { skill ->
             gems.supportsOf(skill)
-                .filter { it.unlockLevel <= level && fits(skill, it) }
+                .filter { it in gems.owned && fits(skill, it) }
                 .take(supportSockets(level))
                 .filter { used.add(it) }
         }.filterValues { it.isNotEmpty() }
-        return GemLoadout(skills, supports)
+        return GemLoadout(skills, supports, gems.owned)
     }
 
     /** Puts a skill on the bar or takes it off. The last skill always stays. */
@@ -145,21 +147,23 @@ object GemRules {
     fun toggleSupport(gems: GemLoadout, skill: SkillGemId, support: SupportGemId, level: Int): GemLoadout {
         val here = gems.supportsOf(skill)
         if (support in here) return gems.copy(supports = gems.supports + (skill to (here - support)))
-        if (support.unlockLevel > level || !fits(skill, support) || here.size >= supportSockets(level)) return gems
+        if (support !in gems.owned || !fits(skill, support) || here.size >= supportSockets(level)) return gems
         val moved = gems.supports.mapValues { it.value - support }
         return gems.copy(supports = moved + (skill to (here + support)))
     }
 
     fun unlockedAt(level: Int): List<String> =
-        SkillGemId.entries.filter { it.unlockLevel == level && level > 1 }.map { it.title } +
-            SupportGemId.entries.filter { it.unlockLevel == level }.map { it.title }
+        SkillGemId.entries.filter { it.unlockLevel == level && level > 1 }.map { it.title }
+
+    /** What a save from before supports were loot had opened by its level. */
+    fun ownedByLevel(level: Int): Set<SupportGemId> = SupportGemId.entries.filter { it.level <= level }.toSet()
 
     /** True when an unlocked gem is lying unused and there is room for it. */
     fun hasSomethingToPlace(gems: GemLoadout, level: Int): Boolean {
         val freeSkill = gems.skills.size < skillSlots(level) &&
             SkillGemId.entries.any { it.unlockLevel <= level && it !in gems.skills }
         val freeSupport = SupportGemId.entries.any { s ->
-            s.unlockLevel <= level && gems.ownerOf(s) == null &&
+            s in gems.owned && gems.ownerOf(s) == null &&
                 gems.skills.any { fits(it, s) && gems.supportsOf(it).size < supportSockets(level) }
         }
         return freeSkill || freeSupport

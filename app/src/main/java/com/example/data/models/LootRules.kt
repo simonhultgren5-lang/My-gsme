@@ -8,8 +8,16 @@ import kotlin.random.Random
 
 /** What drops, from whom, and when it may be taken. */
 object LootRules {
-    const val SURPRISE_CHANCE = 1f / 3f
+    /** Two enemies in each zone may hide an item, so one zone gives about one. */
+    const val SURPRISE_CHANCE = 0.5f
+    const val SECOND_GEM_CHANCE = 0.5f
     const val CHEST_SHARDS = 20
+    /** One kill in four drops a pile. With 3 to 5 shards that is one shard for each kill, as before. */
+    const val PILE_CHANCE = 0.25f
+    const val WARDEN_PILE = 9
+    /** Everything lies on the floor for a moment, so a drop is seen before it is picked up. */
+    const val PICK_UP_AFTER = 0.3f
+    const val PICK_UP_RANGE = 0.14f
     /** How close to a beam the hero must stand, and how far away awake enemies must be. */
     const val TAKE_RANGE = 0.34f
     const val SAFE_RANGE = 1.0f
@@ -42,14 +50,55 @@ object LootRules {
 
     fun surprise(random: Random = Random): Item = roll(TraitId.entries.random(random), random = random)
 
-    /** One enemy in a middle room carries the choice. Sometimes another one hides an item. */
-    fun giveLoot(enemies: List<ArenaEnemy>, map: ActMap, found: Set<TraitId>, random: Random = Random): List<ArenaEnemy> {
+    fun pile(type: ArenaEnemyType, random: Random = Random): Int = when {
+        type == ArenaEnemyType.BOSS -> WARDEN_PILE
+        random.nextFloat() < PILE_CHANCE -> 3 + random.nextInt(3)
+        else -> 0
+    }
+
+    /** One or two supports the hero lacks. Kindle is always the first, and the others come roughly in order. */
+    fun zoneGems(owned: Set<SupportGemId>, random: Random = Random): List<SupportGemId> {
+        val missing = (SupportGemId.entries - owned).sortedBy { it.level }
+        val next = missing.take(1).filter { it == SupportGemId.KINDLE } + missing.filter { it != SupportGemId.KINDLE }.take(3).shuffled(random)
+        return next.take(if (random.nextFloat() < SECOND_GEM_CHANCE) 2 else 1)
+    }
+
+    /** Who drops what in this zone: the carrier in a middle room, the support gems, and the hidden items. */
+    fun giveLoot(
+        enemies: List<ArenaEnemy>,
+        map: ActMap,
+        found: Set<TraitId>,
+        owned: Set<SupportGemId>,
+        random: Random = Random
+    ): List<ArenaEnemy> {
         val middle = map.fightRooms.drop(1).dropLast(1)
         val normal = enemies.filter { it.type != ArenaEnemyType.BOSS }
         val carrier = normal.filter { it.room == middle[middle.size / 3 + random.nextInt(maxOf(1, middle.size / 3))] }.random(random)
-        // Nothing may disturb the first choice
-        val surprise = if (found.isEmpty() || random.nextFloat() >= SURPRISE_CHANCE) null else (normal - carrier).random(random)
-        return enemies.map { it.copy(carrier = it.id == carrier.id, surprise = it.id == surprise?.id) }
+        val others = (normal - carrier).shuffled(random)
+        val gems = others.filter { it.room != map.fightRooms.first() }.zip(zoneGems(owned, random)).associate { (e, gem) -> e.id to gem }
+        val rest = others.filter { it.id !in gems }
+        // Nothing may come before the very first choice, so then the hidden item is further in
+        val surprises = if (found.isEmpty()) rest.filter { it.room > carrier.room }.take(1)
+        else rest.take(2).filter { random.nextFloat() < SURPRISE_CHANCE }
+        return enemies.map { it.copy(carrier = it.id == carrier.id, surprise = it in surprises, gem = gems[it.id]) }
+    }
+
+    fun beams(ground: List<ArenaGroundLoot>): List<PendingChoice> =
+        ground.mapNotNull { g -> g.item?.takeIf { g.beam }?.let { PendingChoice(it, g.pair) } }
+
+    /** Moves loose loot from the floor to the hero. */
+    fun pickUp(s: ArenaState, drops: List<ArenaGroundLoot>): ArenaState {
+        if (drops.isEmpty()) return s
+        val items = drops.mapNotNull { it.item }
+        return s.copy(
+            groundLoot = s.groundLoot - drops.toSet(),
+            backpack = items + s.backpack,
+            collectedLoot = s.collectedLoot + items,
+            foundTraits = s.foundTraits + items.mapNotNull { it.trait },
+            gems = s.gems.copy(owned = s.gems.owned + drops.mapNotNull { it.gem }),
+            shards = s.shards + drops.sumOf { it.shards },
+            pickups = s.pickups + drops.size
+        )
     }
 
     /** Two places on the floor around a point, as far from each other as the room allows. */

@@ -37,6 +37,12 @@ So we fix in this order: response, fights, builds, rewards, looks.
 - Triggered effects have a cooldown and never start another trigger.
 - Fewer items, better items. No trading means the game itself must be generous [S14].
 
+## 4b. Loot
+- Bots cannot tell traits apart by time: with good play every trait lands within a few seconds of no trait [O, bots 23 Dec]. A trait only shows when the player plays for it. Ask the owner whether a find changed how he fights.
+- A burst that a trait sets off must never set off another. There is a test with all 16 mixes [O].
+- A new enum value or slot in a save must never throw. What cannot be read becomes shards [O].
+- A drop must lie on the floor for a moment (0.3 s) before it is picked up, or nobody sees it [O].
+
 ## 5. Teaching
 - Do, do not read. At most about eight words at a time [S15].
 - One new thing at a time, in a place where it is safe to fail.

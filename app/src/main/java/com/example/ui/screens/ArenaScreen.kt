@@ -397,20 +397,20 @@ fun ArenaScreen(
             // Ground Loot with tapered light pillars, shimmering sparks, gem relics & nameplates
             state.groundLoot.forEach { drop ->
                 val depth = drop.x + drop.y
-                val col = rarityPalette[drop.item.kind.rarity] ?: rarityCommon
-                val isLeg = drop.item.living
+                val col = rarityPalette[drop.rarity] ?: rarityCommon
+                val isLeg = drop.item?.living == true
                 renderItems.add(depth to {
                     val pos = iso(drop.x, drop.y)
                     drawArenaLootDrop(
                         pos = pos,
                         col = col,
                         gold = gold,
-                        rarity = drop.item.kind.rarity,
+                        rarity = drop.rarity,
                         age = drop.age
                     )
 
                     // Floating item nameplate near the drop
-                    val label = drop.item.name.take(20)
+                    val label = drop.name.take(20)
                     textPaint.textSize = if (isLeg) 25f else 21f
                     val tw = textPaint.measureText(label) + 18f
                     val th = if (isLeg) 30f else 25f

@@ -36,7 +36,7 @@ object Game {
     fun accept(name: String) { s = ArenaEngine.acceptQuest(s, ActOneQuest.valueOf(name)) }
     fun handIn(name: String) { s = ArenaEngine.handInQuest(s, ActOneQuest.valueOf(name)) }
     /** Back in the village, rested. */
-    fun rest() { s = ArenaState.initial(s.toLoadout()).copy(levelUps = s.levelUps) }
+    fun rest() { s = ArenaState.initial(s.toLoadout()).copy(levelUps = s.levelUps, pickups = s.pickups) }
     fun save(): String = InventoryRepository.encodeLoadout(s.toLoadout())
     fun step(dt: Double, mx: Double, my: Double) { s = ArenaEngine.step(s, dt.toFloat(), mx.toFloat(), my.toFloat()) }
     fun cast(name: String) { SkillGemId.entries.firstOrNull { it.name == name }?.let { s = ArenaEngine.castSkill(s, it) } }
@@ -47,7 +47,7 @@ object Game {
 
     // --- Items. Every id is the item's own id, on the ground, in the bag and on the end screen. ---
     fun lootItem(id: String): dynamic =
-        (s.groundLoot.map { it.item } + s.choice.map { it.item } + s.backpack + s.equipped.values).firstOrNull { it.id == id }?.let { item(it) }
+        (s.groundLoot.mapNotNull { it.item } + s.choice.map { it.item } + s.backpack + s.equipped.values).firstOrNull { it.id == id }?.let { item(it) }
     fun take(id: String) { s = ArenaEngine.takeItem(s, id) }
     fun wear(id: String) { s = ArenaEngine.wearItem(s, id) }
     fun melt(id: String): Int = paid { ArenaEngine.meltItem(s, id) }
@@ -109,10 +109,11 @@ object Game {
             "rifts" to s.voidRifts.js { obj("x" to it.x, "y" to it.y, "r" to it.radius, "k" to it.life / it.maxLife) },
             "loot" to s.groundLoot.js {
                 val i = it.item
-                obj("id" to i.id, "x" to it.x, "y" to it.y, "name" to i.name, "kind" to i.kind.name, "slot" to i.slot.label, "icon" to i.icon,
-                    "beam" to it.beam, "pair" to it.pair, "r" to i.kind.rarity.ordinal, "age" to it.age)
+                obj("id" to (i?.id ?: it.id.toString()), "x" to it.x, "y" to it.y, "name" to it.name,
+                    "kind" to (i?.kind?.name ?: if (it.gem != null) "GEM" else "SHARDS"), "slot" to i?.slot?.label, "icon" to i?.icon,
+                    "gem" to it.gem?.name?.lowercase(), "n" to it.shards, "beam" to it.beam, "pair" to it.pair, "r" to it.rarity.ordinal, "age" to it.age)
             },
-            "near" to LootRules.beamInReach(s)?.item?.id, "levelUps" to s.levelUps,
+            "near" to LootRules.beamInReach(s)?.item?.id, "levelUps" to s.levelUps, "pickups" to s.pickups,
             "texts" to s.floatingTexts.js { obj("x" to it.x, "y" to it.y, "s" to it.text, "crit" to it.isCrit, "heal" to it.isHeal, "loot" to (if (it.isLoot) it.lootRarity?.ordinal else null), "k" to it.life / it.maxLife) },
             "parts" to s.particles.js { obj("x" to it.x, "y" to it.y, "k" to it.life / it.maxLife, "z" to it.sizeDp, "c" to it.colorKey.name) }
         )
@@ -143,7 +144,7 @@ object Game {
                     "id" to k.name, "title" to k.title, "text" to k.description, "lvl" to k.unlockLevel, "on" to (k in s.gems.skills),
                     "tags" to k.tags.map { it.label }.toTypedArray(),
                     "supports" to SupportGemId.entries.filter { GemRules.fits(k, it) }.js { u ->
-                        obj("id" to u.name, "title" to u.title, "text" to u.description, "lvl" to u.unlockLevel, "on" to (u in s.gems.supportsOf(k)), "owner" to s.gems.ownerOf(u)?.title)
+                        obj("id" to u.name, "title" to u.title, "text" to u.description, "lvl" to 1, "owned" to (u in s.gems.owned), "on" to (u in s.gems.supportsOf(k)), "owner" to s.gems.ownerOf(u)?.title)
                     }
                 )
             },

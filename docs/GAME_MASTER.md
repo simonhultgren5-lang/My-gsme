@@ -55,6 +55,13 @@ This replaces older status notes further down.
 
 **Plan:** "Emberforge loot skills and UI" report, seven steps. Owner answered "1" at 10:17, read as: two beams plus surprise drops. At 10:21 he said yes to all three open questions: four slots (weapon, gloves, cuirass, amulet), the Warden may drop one special (Living) item in Act 1, and old items in the save become shards, but the old save must be backed up first.
 
+- **Step 2 rules are built on claude/w-loot (23 Dec, 11:00), waiting for the new page.** Owner 10:25: the core gameplay must be like Path of Exile, so ordinary kills drop things too.
+  - Four slots, one number and one trait for each item. Eight traits (TraitRules.kt), each with a test. The number follows the hero's level.
+  - One glowing enemy in each zone drops two beams, take one. About one hidden item in each zone. One kill in four drops a pile of shards. Support gems are loot: 1-2 in each zone, Kindle always first.
+  - The Warden gives one Living item the first time. Old items become 6 shards (15 for Rare or better) and old masteries are paid back.
+  - Gone: item stats, blank items, item power, magic find, masteries, boons that vanish, the free arena, the item level. Merchant and smith are closed. The five legendaries stay in the code for Act 2, and no item gives them now.
+  - The door between page and rules is described in docs/BRIDGE.md. tools/loot-bot.js plays the act through it.
+
 **Paused:** loot, combat and icon workers were stopped 10:00 when the owner asked for research on loot, skills and UI. Build those after the report. World visuals are being made on claude/w-world.
 
 **Checks**

@@ -118,7 +118,8 @@ data class ArenaEnemy(
     /** Glows, and drops the two beams. */
     val carrier: Boolean = false,
     /** Hides one extra item. The player is not told. */
-    val surprise: Boolean = false
+    val surprise: Boolean = false,
+    val gem: SupportGemId? = null
 )
 
 data class ArenaChest(val x: Float, val y: Float, val opened: Boolean = false)
@@ -184,16 +185,23 @@ data class ArenaVoidRift(
     val tickCd: Float = 0f
 )
 
-/** An item on the floor. With a pair number it is a beam: the hero takes one of the pair and the other melts. */
+/**
+ * Something on the floor: an item, a support gem or a pile of shards.
+ * With a pair number it is a beam: the hero takes one of the pair and the other melts.
+ */
 data class ArenaGroundLoot(
     val id: Long,
     val x: Float,
     val y: Float,
-    val item: Item,
+    val item: Item? = null,
+    val gem: SupportGemId? = null,
+    val shards: Int = 0,
     val age: Float = 0f,
     val pair: Int = 0
 ) {
     val beam: Boolean get() = pair > 0
+    val name: String get() = item?.name ?: gem?.title ?: "$shards shards"
+    val rarity: RarityTier get() = item?.kind?.rarity ?: if (gem != null) RarityTier.UNIQUE else RarityTier.COMMON
 }
 
 data class ArenaFloatingText(
@@ -262,6 +270,7 @@ data class ArenaState(
     val livingGiven: Boolean = false,
     val choice: List<PendingChoice> = emptyList(),
     val levelUps: Int = 0,
+    val pickups: Int = 0,
     val shards: Int = 25,
     val bestScore: Int = 0,
     val comboCount: Int = 0,
@@ -286,16 +295,18 @@ data class ArenaState(
     val comboMultiplier: Float
         get() = if (comboCount <= 1) 1f else (1f + (comboCount - 1) * 0.1f).coerceAtMost(2.5f)
 
-    fun toLoadout(): HeroLoadout = HeroLoadout(
-        // Loose items on the floor count as picked up, and beams wait, so leaving a zone never loses one
-        backpack = groundLoot.filter { !it.beam }.map { it.item } + backpack,
+    /** Loose loot on the floor counts as picked up, and beams wait, so leaving a zone never loses any. */
+    fun toLoadout(): HeroLoadout = LootRules.pickUp(this, groundLoot.filter { !it.beam }).asLoadout()
+
+    private fun asLoadout(): HeroLoadout = HeroLoadout(
+        backpack = backpack,
         equipped = equipped,
         heroLevel = player.level,
         shards = shards,
         bestScore = maxOf(bestScore, score),
-        foundTraits = foundTraits + groundLoot.filter { !it.beam }.mapNotNull { it.item.trait },
+        foundTraits = foundTraits,
         livingGiven = livingGiven,
-        choice = choice + groundLoot.filter { it.beam }.map { PendingChoice(it.item, it.pair) },
+        choice = choice + LootRules.beams(groundLoot),
         gems = gems,
         xp = player.xp,
         act = act

@@ -32,7 +32,6 @@ import com.example.data.models.ItemRules
 import com.example.data.models.LootRules
 import com.example.data.models.TraitRules
 import com.example.data.models.withGear
-import com.example.data.models.PendingChoice
 import com.example.data.models.PendingEcho
 import com.example.data.models.SkillGemId
 import com.example.data.models.SkillMods
@@ -226,8 +225,8 @@ object ArenaEngine {
         var nextId = state.nextId
         var shake = (state.shakeMagnitude - dt * 36f).coerceAtLeast(0f)
         var waveBanner = (state.waveBannerTimer - dt).coerceAtLeast(0f)
-        var pickupBanner = (state.pickupBannerTimer - dt).coerceAtLeast(0f)
-        var latestPickup = if (pickupBanner > 0f) state.latestPickup else null
+        val pickupBanner = (state.pickupBannerTimer - dt).coerceAtLeast(0f)
+        val latestPickup = if (pickupBanner > 0f) state.latestPickup else null
         var activeBannerTimer = (state.activeBannerTimer - dt).coerceAtLeast(0f)
         var activeBannerText = if (activeBannerTimer > 0f) state.activeBannerText else null
         var soundEvent: ArenaSoundEvent? = null
@@ -302,10 +301,7 @@ object ArenaEngine {
             if (rem > 0f) it.copy(x = it.x + it.vx * dt, y = it.y + it.vy * dt, life = rem) else null
         }.toMutableList()
         val loot = state.groundLoot.map { it.copy(age = it.age + dt) }.toMutableList()
-        val collectedLoot = state.collectedLoot.toMutableList()
-        val backpack = state.backpack.toMutableList()
         var shards = state.shards
-        var foundTraits = state.foundTraits
         var livingGiven = state.livingGiven
 
         var wave = state.wave
@@ -686,7 +682,6 @@ object ArenaEngine {
                 val comboMult = if (comboCount <= 1) 1f else (1f + (comboCount - 1) * 0.1f).coerceAtMost(2.5f)
                 val basePts = if (e.type == ArenaEnemyType.BOSS) 1000 else 100 + wave * 25
                 score += (basePts * comboMult).roundToInt()
-                shards += ((if (e.type == ArenaEnemyType.BOSS) 35 else 4) * ActOneRules.KILL_SHARD_MULT).roundToInt()
                 player = player.copy(xp = player.xp + e.type.xpReward * ActOneRules.KILL_XP_MULT)
                 if (hasBloodCrown) {
                     val heal = (player.maxHp * LootBalanceConfig.BLOOD_KILL_HEAL_PCT).roundToInt().coerceAtLeast(2)
@@ -710,56 +705,26 @@ object ArenaEngine {
                     if (living) livingGiven = true
                     val spots = LootRules.beamSpots(e.x, e.y) { x, y -> state.walk(e.x, e.y, x, y) }
                     LootRules.pair(state.foundTraits, living).zip(spots).forEach { (item, at) ->
-                        loot.add(ArenaGroundLoot(nextId++, at.first, at.second, item, pair = pair))
+                        loot.add(ArenaGroundLoot(nextId++, at.first, at.second, item = item, pair = pair))
                     }
                     soundEvent = ArenaSoundEvent(nextId++, if (living) RarityTier.MYTHIC else RarityTier.UNIQUE)
                 }
-                if (e.surprise) {
-                    val item = LootRules.surprise()
-                    loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item))
-                    soundEvent = ArenaSoundEvent(nextId++, item.kind.rarity)
-                }
+                val pile = LootRules.pile(e.type)
+                if (pile > 0) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, shards = pile))
+                if (e.gem != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, gem = e.gem))
+                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise()))
+                if (e.gem != null || e.surprise) soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE)
             } else {
                 survivingEnemies.add(e)
             }
         }
 
-        // Loose items are picked up by walking over them. Beams wait for a choice.
-        val remainingLoot = mutableListOf<ArenaGroundLoot>()
-        for (drop in loot) {
+        // Loose loot close to the hero slides to him. Beams wait for a choice.
+        val remainingLoot = loot.map { drop ->
             val d = hypot(player.x - drop.x, player.y - drop.y)
-            if (drop.beam) {
-                remainingLoot.add(drop)
-            } else if (d < 0.14f) {
-                collectedLoot.add(drop.item)
-                backpack.add(0, drop.item)
-                foundTraits = foundTraits + setOfNotNull(drop.item.trait)
-                latestPickup = drop.item
-                pickupBanner = 2.8f
-                soundEvent = ArenaSoundEvent(nextId++, drop.item.kind.rarity)
-                repeat(8) {
-                    val a = it * (2f * PI.toFloat() / 8f)
-                    particles.add(ArenaParticle(drop.x, drop.y, cos(a) * 0.45f, sin(a) * 0.45f, 0.30f, 0.30f, 3.8f, ParticleColor.GOLD))
-                }
-                texts.add(
-                    ArenaFloatingText(
-                        id = nextId++,
-                        x = drop.x,
-                        y = drop.y - 0.1f,
-                        text = "+ ${drop.item.name}",
-                        isCrit = false,
-                        isLoot = true,
-                        lootRarity = drop.item.kind.rarity,
-                        life = 1.35f,
-                        maxLife = 1.35f
-                    )
-                )
-            } else if (d < 0.35f && drop.age > 0.35f) {
-                val pull = 1.25f * dt / d.coerceAtLeast(0.01f)
-                remainingLoot.add(drop.copy(x = drop.x + (player.x - drop.x) * pull, y = drop.y + (player.y - drop.y) * pull))
-            } else {
-                remainingLoot.add(drop)
-            }
+            if (drop.beam || d >= 0.35f || drop.age <= 0.35f) return@map drop
+            val pull = (1.25f * dt / d.coerceAtLeast(0.01f)).coerceAtMost(1f)
+            drop.copy(x = drop.x + (player.x - drop.x) * pull, y = drop.y + (player.y - drop.y) * pull)
         }
 
         var chests = state.chests
@@ -797,13 +762,10 @@ object ArenaEngine {
             groundLoot = remainingLoot,
             floatingTexts = texts,
             particles = particles,
-            foundTraits = foundTraits,
             livingGiven = livingGiven,
             chests = chests,
             clearedRooms = clearedRooms,
             attackGap = attackGap,
-            collectedLoot = collectedLoot,
-            backpack = backpack,
             shards = shards,
             wave = wave,
             waveBannerTimer = waveBanner,
@@ -823,11 +785,40 @@ object ArenaEngine {
             activeBannerTimer = activeBannerTimer
         )
         if (next.player.hp <= 0f) return next.copy(phase = ArenaPhase.DEFEAT)
-        val levelled = gainLevels(next)
+        val levelled = gainLevels(walkOverLoot(next))
         if (next.map != null && next.map.finalRoom in clearedRooms) return finishZone(levelled)
         if (burstPower <= 0f) return levelled
         // The burst uses the heat from before this step: white heat has just ended, or a spell has stolen some
         return burst(levelled.copy(player = levelled.player.copy(heat = burstFrom.heat, folds = burstFrom.folds)), burstPower, auto = true)
+    }
+
+    private fun walkOverLoot(state: ArenaState): ArenaState {
+        val p = state.player
+        val drops = state.groundLoot.filter {
+            !it.beam && it.age >= LootRules.PICK_UP_AFTER && hypot(p.x - it.x, p.y - it.y) < LootRules.PICK_UP_RANGE
+        }
+        if (drops.isEmpty()) return state
+        var nextId = state.nextId
+        val best = drops.maxByOrNull { it.rarity }!!
+        val burst = if (best.rarity == RarityTier.COMMON) emptyList() else List(8) {
+            val a = it * (2f * PI.toFloat() / 8f)
+            ArenaParticle(best.x, best.y, cos(a) * 0.45f, sin(a) * 0.45f, 0.30f, 0.30f, 3.8f, ParticleColor.GOLD)
+        }
+        val texts = drops.map {
+            ArenaFloatingText(
+                id = nextId++, x = it.x, y = it.y - 0.1f, text = if (it.shards > 0) "+${it.shards}" else "+ ${it.name}",
+                isCrit = false, isLoot = true, lootRarity = it.rarity, life = 1.35f, maxLife = 1.35f
+            )
+        }
+        val item = drops.mapNotNull { it.item }.lastOrNull()
+        return LootRules.pickUp(state, drops).copy(
+            floatingTexts = state.floatingTexts + texts,
+            particles = state.particles + burst,
+            latestPickup = item ?: state.latestPickup,
+            pickupBannerTimer = if (item != null) 2.8f else state.pickupBannerTimer,
+            soundEvent = ArenaSoundEvent(nextId++, best.rarity),
+            nextId = nextId
+        )
     }
 
     /** Turns experience into levels. Used for kills and for quest rewards. */
@@ -856,18 +847,17 @@ object ArenaEngine {
         )
     }
 
-    /** The last room is empty. Loose items come along, and beams wait on the end screen. */
-    private fun finishZone(state: ArenaState): ArenaState {
-        val loose = state.groundLoot.filter { !it.beam }.map { it.item }
+    /** The last room is empty. Loose loot comes along, and beams wait on the end screen. */
+    private fun finishZone(at: ArenaState): ArenaState {
+        // Someone who ran past the enemy with the support gem still gets it
+        val missed = at.enemies.mapNotNull { it.gem }.map { ArenaGroundLoot(0L, 0f, 0f, gem = it) }
+        val state = LootRules.pickUp(at, at.groundLoot.filter { !it.beam } + missed)
         val run = state.actRun?.let { it.copy(waveIndex = it.zone.waves.size, killed = emptyMap()) }
         val result = run?.let { ActOneRules.recordZoneClear(state.act, it) }
         return state.copy(
             phase = ArenaPhase.VICTORY,
             groundLoot = emptyList(),
-            choice = state.groundLoot.filter { it.beam }.map { PendingChoice(it.item, it.pair) },
-            collectedLoot = state.collectedLoot + loose,
-            backpack = loose + state.backpack,
-            foundTraits = state.foundTraits + loose.mapNotNull { it.trait },
+            choice = LootRules.beams(state.groundLoot),
             act = result?.progress ?: state.act,
             actRun = run,
             actReward = result?.reward,
@@ -1230,10 +1220,10 @@ object ArenaEngine {
 
     /** Takes one beam: from the floor when it is quiet, or from the end screen. The other one of the pair melts. */
     fun takeItem(state: ArenaState, itemId: String): ArenaState {
-        val floor = state.groundLoot.firstOrNull { it.beam && it.item.id == itemId }
+        val floor = state.groundLoot.firstOrNull { it.beam && it.item?.id == itemId }
         val item: Item
         val left: ArenaState
-        if (floor != null) {
+        if (floor?.item != null) {
             // Standing at either beam is enough to compare and take
             if (LootRules.beamInReach(state)?.pair != floor.pair) return state
             item = floor.item
@@ -1290,7 +1280,7 @@ object ArenaEngine {
         val level = zone.enemyLevel(state.player.level)
         val base = ArenaState.initial(state.toLoadout(), zone.theme).let {
             // Whoever leaves the beams behind gets the shards for them
-            it.copy(choice = emptyList(), shards = it.shards + it.choice.size * ItemRules.MELT_SHARDS, enemyLevel = level, levelUps = state.levelUps)
+            it.copy(choice = emptyList(), shards = it.shards + it.choice.size * ItemRules.MELT_SHARDS, enemyLevel = level, levelUps = state.levelUps, pickups = state.pickups)
         }
         val enemies = map.spawns.mapIndexed { i, spawn ->
             val hp = spawn.type.baseHp * LootBalanceConfig.enemyHpScale(level) *
@@ -1312,7 +1302,7 @@ object ArenaEngine {
         }
         return base.copy(
             player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f),
-            enemies = LootRules.giveLoot(enemies, map, base.foundTraits),
+            enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned),
             actRun = run,
             map = map,
             chests = map.chests.map { ArenaChest(it.first, it.second) },
