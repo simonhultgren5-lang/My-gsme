@@ -8,10 +8,8 @@ import kotlin.math.roundToInt
  */
 enum class EquipmentSlot(val label: String, val shortLabel: String) {
     WEAPON("Weapon", "WPN"),
-    HELM("Helm", "HLM"),
-    CUIRASS("Cuirass", "CHT"),
     GLOVES("Gloves", "GLV"),
-    RING("Ring", "RNG"),
+    CUIRASS("Cuirass", "CHT"),
     AMULET("Amulet", "AMU");
 
     companion object {
@@ -22,7 +20,7 @@ enum class EquipmentSlot(val label: String, val shortLabel: String) {
 }
 
 /**
- * Five core character attributes defined in Shared Gameplay Requirements.
+ * The five attributes of the old item generator. The game no longer uses them: see ItemRules.
  * - Strength -> Attack Power
  * - Intelligence -> Spellpower
  * - Dexterity -> Critical specialization
@@ -56,25 +54,21 @@ data class CharacterAttributes(
         strength == 0 && intelligence == 0 && dexterity == 0 && vitality == 0 && haste == 0
 }
 
-/**
- * Derived combat stats computed directly from base hero stats, level,
- * equipped items, and active Arena boons.
- */
+/** What the hero's level and the four worn items add up to. */
 data class ComputedHeroStats(
-    val attributes: CharacterAttributes,
     val weaponMinDamage: Int,
     val weaponMaxDamage: Int,
-    val attackPower: Float,
+    /** Damage from the hero's own level, added to every weapon roll. */
+    val heroDamage: Float,
     val spellPower: Float,
     val critChance: Float,
     val critMultiplier: Float,
     val maxHp: Float,
     val attackSpeedMultiplier: Float,
-    val activeLegendaries: Set<LegendaryId>
+    /** Increased quench damage, 0.12 for 12%. */
+    val quenchBonus: Float
 ) {
-    val weaponDamageText: String get() = "$weaponMinDamage–$weaponMaxDamage"
-    val averageWeaponDamage: Float get() = (weaponMinDamage + weaponMaxDamage) * 0.5f
-    val hastePercent: Int get() = ((attackSpeedMultiplier - 1f) * 100f).roundToInt()
+    val attackPower: Float get() = (weaponMinDamage + weaponMaxDamage) * 0.5f + heroDamage
 }
 
 /**
@@ -132,7 +126,7 @@ enum class LegendaryId(
     ),
     BLOODFORGED_CROWN(
         displayName = "Bloodforged Crown",
-        slot = EquipmentSlot.HELM,
+        slot = EquipmentSlot.CUIRASS,
         itemSubType = "Crimson War Greathelm",
         effectName = "Crimson Tithe",
         effectDescription = "Restore 4% max HP on crit and 10% on kill. Gain +25% Attack Power while below 55% Health.",
@@ -154,29 +148,16 @@ enum class LegendaryId(
  * Avoid scattering tuning numbers across screens or engines.
  */
 object LootBalanceConfig {
-    const val INVENTORY_CAPACITY = 36
+    const val UNARMED_DAMAGE = 14f
+    const val WEAPON_SPREAD = 0.18f
 
-    // Attribute -> combat conversion formulas
-    const val BASE_STR = 10
-    const val BASE_INT = 10
-    const val BASE_DEX = 10
-    const val BASE_VIT = 12
-    const val BASE_HASTE = 8
-
-    const val UNARMED_MIN_DMG = 12
-    const val UNARMED_MAX_DMG = 20
-
-    const val ATK_PER_STR = 1.6f
-    const val SPELL_PER_INT = 2.4f
-    const val BASE_CRIT_CHANCE = 0.08f
-    const val CRIT_PER_DEX = 0.0045f
-    const val MAX_CRIT_CHANCE = 0.75f
-    const val BASE_CRIT_MULT = 1.65f
-    const val CRIT_MULT_PER_DEX = 0.012f
-    const val BASE_HP = 70f
-    const val HP_PER_VIT = 8f
-    const val HASTE_PCT_PER_POINT = 0.018f
-    const val MAX_ATTACK_SPEED_MULT = 2.6f
+    /** The hero's own part of the damage, health and speed. Everything else comes from the four items. */
+    fun heroDamage(level: Int): Float = 17.5f + 4f * (level - 1)
+    fun heroSpell(level: Int): Float = 40f + 5.4f * (level - 1)
+    fun heroHealth(level: Int): Float = 174f + 18f * (level - 1)
+    const val HERO_SPEED = 1.144f
+    const val CRIT_CHANCE = 0.15f
+    const val CRIT_MULT = 1.8f
 
     // Rarity stat budgets
     fun rarityBudgetMultiplier(rarity: RarityTier): Float = when (rarity) {
@@ -219,68 +200,24 @@ object LootBalanceConfig {
     const val BLOOD_LOW_HP_THRESHOLD = 0.55f
     const val BLOOD_LOW_HP_ATK_MULT = 1.25f
 
-    fun computeHeroStats(
-        heroLevel: Int,
-        equipped: Map<EquipmentSlot, LootItem>,
-        bonusStr: Int = 0,
-        bonusInt: Int = 0,
-        bonusDex: Int = 0,
-        bonusVit: Int = 0,
-        bonusHaste: Int = 0,
-        bonusCritChance: Float = 0f,
-        bonusCritMult: Float = 0f,
-        bonusHp: Float = 0f,
-        bonusAtkMult: Float = 1f,
-        boonCooldownScale: Float = 1f
-    ): ComputedHeroStats {
-        var totalAttrs = CharacterAttributes(
-            strength = BASE_STR + (heroLevel - 1) * 2 + bonusStr,
-            intelligence = BASE_INT + (heroLevel - 1) * 2 + bonusInt,
-            dexterity = BASE_DEX + (heroLevel - 1) * 2 + bonusDex,
-            vitality = BASE_VIT + (heroLevel - 1) * 2 + bonusVit,
-            haste = BASE_HASTE + bonusHaste
-        )
-
-        val legendaries = mutableSetOf<LegendaryId>()
-        equipped.values.forEach { item ->
-            totalAttrs += item.stats
-            LegendaryId.fromId(item.legendaryId)?.let { legendaries.add(it) }
-        }
-
-        val weapon = equipped[EquipmentSlot.WEAPON]
-        val wMin = if (weapon != null && weapon.weaponMinDamage > 0) weapon.weaponMinDamage else UNARMED_MIN_DMG + heroLevel
-        val wMax = if (weapon != null && weapon.weaponMaxDamage >= wMin) weapon.weaponMaxDamage else UNARMED_MAX_DMG + heroLevel * 2
-        val wAvg = (wMin + wMax) * 0.5f
-
-        val rawAtk = (wAvg + totalAttrs.strength * ATK_PER_STR) * bonusAtkMult
-        val spellPower = 14f + totalAttrs.intelligence * SPELL_PER_INT
-        val critChance = (BASE_CRIT_CHANCE + totalAttrs.dexterity * CRIT_PER_DEX + bonusCritChance).coerceIn(0.05f, MAX_CRIT_CHANCE)
-        val critMult = BASE_CRIT_MULT + totalAttrs.dexterity * CRIT_MULT_PER_DEX + bonusCritMult
-        val maxHp = BASE_HP + totalAttrs.vitality * HP_PER_VIT + bonusHp
-        val hasteSpeed = (1f + totalAttrs.haste * HASTE_PCT_PER_POINT).coerceIn(1f, MAX_ATTACK_SPEED_MULT)
-        val effectiveSpeed = (hasteSpeed / boonCooldownScale.coerceAtLeast(0.45f)).coerceIn(1f, 3.0f)
-
+    fun computeHeroStats(heroLevel: Int, equipped: Map<EquipmentSlot, Item>): ComputedHeroStats {
+        fun number(slot: EquipmentSlot) = ItemRules.number(equipped[slot], heroLevel).toFloat()
+        val weapon = if (EquipmentSlot.WEAPON in equipped) number(EquipmentSlot.WEAPON) else UNARMED_DAMAGE
         return ComputedHeroStats(
-            attributes = totalAttrs,
-            weaponMinDamage = wMin,
-            weaponMaxDamage = wMax,
-            attackPower = rawAtk,
-            spellPower = spellPower,
-            critChance = critChance,
-            critMultiplier = critMult,
-            maxHp = maxHp,
-            attackSpeedMultiplier = effectiveSpeed,
-            activeLegendaries = legendaries
+            weaponMinDamage = (weapon * (1f - WEAPON_SPREAD)).roundToInt(),
+            weaponMaxDamage = (weapon * (1f + WEAPON_SPREAD)).roundToInt(),
+            heroDamage = heroDamage(heroLevel),
+            spellPower = heroSpell(heroLevel),
+            critChance = CRIT_CHANCE,
+            critMultiplier = CRIT_MULT,
+            maxHp = heroHealth(heroLevel) + number(EquipmentSlot.CUIRASS),
+            attackSpeedMultiplier = HERO_SPEED + number(EquipmentSlot.GLOVES) / 100f,
+            quenchBonus = number(EquipmentSlot.AMULET) / 100f
         )
     }
 
-    private fun expectedHit(level: Int): Float {
-        val str = BASE_STR + (level - 1) * 2
-        val dex = BASE_DEX + (level - 1) * 2
-        val crit = (BASE_CRIT_CHANCE + dex * CRIT_PER_DEX).coerceIn(0.05f, MAX_CRIT_CHANCE)
-        val critMult = BASE_CRIT_MULT + dex * CRIT_MULT_PER_DEX
-        return (20.48f * weaponLevelScale(level) + str * ATK_PER_STR) * (1f + crit * (critMult - 1f))
-    }
+    /** The hit that enemy health is measured against. The hero grows slightly faster than this. */
+    private fun expectedHit(level: Int): Float = 20.5f * weaponLevelScale(level) + 16f + 3.2f * (level - 1)
 
     /** Enemy health follows the hero's expected hit, with extra toughness early. */
     fun enemyHpScale(level: Int): Float {
@@ -290,8 +227,4 @@ object LootBalanceConfig {
     }
 
     fun enemyDamageScale(level: Int): Float = (166f + 16f * (level.coerceIn(1, 100) - 1)) / 166f
-
-    fun extraEnemiesPerWave(level: Int): Int = ((level - 1) / 2).coerceIn(0, 30)
-
-    fun spawnDelay(level: Int): Float = (0.72f - level * 0.012f).coerceAtLeast(0.15f)
 }

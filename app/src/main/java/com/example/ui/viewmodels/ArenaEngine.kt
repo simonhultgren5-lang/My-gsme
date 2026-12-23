@@ -7,9 +7,7 @@ import com.example.data.models.ActOneRules
 import com.example.data.models.ActOneRun
 import com.example.data.models.ActOneZone
 import com.example.data.models.ActReward
-import com.example.data.models.ArenaBoon
 import com.example.data.models.ArenaChest
-import com.example.data.models.ArenaDungeon
 import com.example.data.models.ArenaEnemy
 import com.example.data.models.ArenaEnemyType
 import com.example.data.models.ArenaFlameWave
@@ -26,22 +24,23 @@ import com.example.data.models.ArenaState
 import com.example.data.models.ArenaVoidRift
 import com.example.data.models.DamageMath
 import com.example.data.models.EquipmentSlot
-import com.example.data.models.ForgeCrafting
 import com.example.data.models.GemRules
 import com.example.data.models.HeatRules
 import com.example.data.models.HeatStage
+import com.example.data.models.Item
+import com.example.data.models.ItemRules
+import com.example.data.models.LootRules
+import com.example.data.models.TraitRules
+import com.example.data.models.withGear
+import com.example.data.models.PendingChoice
 import com.example.data.models.PendingEcho
 import com.example.data.models.SkillGemId
 import com.example.data.models.SkillMods
 import com.example.data.models.SupportGemId
-import com.example.data.models.VillageService
 import com.example.data.models.LegendaryId
 import com.example.data.models.LootBalanceConfig
-import com.example.data.models.LootItem
-import com.example.data.models.MerchantRules
 import com.example.data.models.ParticleColor
 import com.example.data.models.RarityTier
-import com.example.data.repository.GrindSimulatorEngine
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -54,6 +53,10 @@ import kotlin.random.Random
 object ArenaEngine {
     private const val ARENA_BOUND = 0.92f
     private const val WAKE_DISTANCE = 0.85f
+    private const val MAX_LEVEL = 100
+    private const val LEVEL_UP_HEAL = 0.30f
+    private const val CARRIER_PAIR = 1
+    private const val WARDEN_PAIR = 2
 
     /** Keeps things on the floor: inside the arena, or inside the rooms of a map. */
     private fun ArenaState.walk(ox: Float, oy: Float, nx: Float, ny: Float, size: Float = 0.05f): Pair<Float, Float> =
@@ -251,7 +254,11 @@ object ArenaEngine {
             hurtFlash = (state.player.hurtFlash - dt).coerceAtLeast(0f),
             crimsonPulseTimer = (state.player.crimsonPulseTimer - dt).coerceAtLeast(0f),
             bladestormTickCd = (state.player.bladestormTickCd - dt).coerceAtLeast(0f)
-        ).let { HeatRules.cooled(it, dt) }
+        ).let { p -> p.copy(flintCd = (p.flintCd - dt).coerceAtLeast(0f)) }
+        // A burst that a trait sets off when this step is done, with the heat and folds it uses
+        var burstPower = if (HeatRules.whiteEnds(player, dt)) TraitRules.burstWhenWhiteEnds(player) else 0f
+        val burstFrom = player
+        player = HeatRules.cooled(player, dt)
 
         // Move player
         val (vx, vy) = if (player.dashTimer > 0f) {
@@ -268,6 +275,8 @@ object ArenaEngine {
         }
         val (heroX, heroY) = state.walk(player.x, player.y, player.x + vx * dt, player.y + vy * dt)
         player = player.copy(x = heroX, y = heroY)
+        val struck = TraitRules.dashHeat(player, state.enemies, state.projectiles)
+        if (struck > 0f) player = HeatRules.heated(player, struck).copy(flintCd = TraitRules.FLINT_COOLDOWN)
 
         val enemies = state.enemies.toMutableList()
         val projectiles = state.projectiles.toMutableList()
@@ -287,6 +296,7 @@ object ArenaEngine {
             val rem = it.life - dt
             if (rem > 0f) it.copy(y = it.y - dt * 0.16f, life = rem) else null
         }.toMutableList()
+        if (struck > 0f) texts.add(ArenaFloatingText(nextId++, player.x, player.y - 0.16f, "+${struck.roundToInt()} heat", isCrit = true))
         val particles = state.particles.mapNotNull {
             val rem = it.life - dt
             if (rem > 0f) it.copy(x = it.x + it.vx * dt, y = it.y + it.vy * dt, life = rem) else null
@@ -295,9 +305,9 @@ object ArenaEngine {
         val collectedLoot = state.collectedLoot.toMutableList()
         val backpack = state.backpack.toMutableList()
         var shards = state.shards
+        var foundTraits = state.foundTraits
+        var livingGiven = state.livingGiven
 
-        var spawnQueue = state.spawnQueue
-        var spawnTimer = state.spawnTimer - dt
         var wave = state.wave
         var kills = state.kills
         var score = state.score
@@ -428,45 +438,11 @@ object ArenaEngine {
             }
         }
 
-        // Spawn queued enemies around arena perimeter
-        if (spawnQueue > 0 && spawnTimer <= 0f) {
-            val spawnBoss = wave == state.maxWaves && spawnQueue == 1
-            val type = when {
-                spawnBoss -> ArenaEnemyType.BOSS
-                wave == 1 -> if (Random.nextFloat() < 0.72f) ArenaEnemyType.IMP else ArenaEnemyType.BRUTE
-                else -> when (Random.nextFloat()) {
-                    in 0f..0.46f -> ArenaEnemyType.IMP
-                    in 0.46f..0.76f -> ArenaEnemyType.BRUTE
-                    else -> ArenaEnemyType.WARLOCK
-                }
-            }
-            val angle = Random.nextFloat() * (2f * PI.toFloat())
-            val sx = (cos(angle) * 0.86f).coerceIn(-ARENA_BOUND, ARENA_BOUND)
-            val sy = (sin(angle) * 0.86f).coerceIn(-ARENA_BOUND, ARENA_BOUND)
-            val waveMult = (1f + (wave - 1) * 0.28f) * state.dungeon.enemyHpMult
-            val levelMult = LootBalanceConfig.enemyHpScale(state.lootItemLevel)
-            val maxHp = type.baseHp * waveMult * levelMult
-            enemies.add(
-                ArenaEnemy(
-                    id = nextId++,
-                    type = type,
-                    x = sx,
-                    y = sy,
-                    hp = maxHp,
-                    maxHp = maxHp,
-                    damage = type.baseDamage * (1f + (wave - 1) * 0.14f) * LootBalanceConfig.enemyDamageScale(state.lootItemLevel),
-                    speed = type.speed
-                )
-            )
-            spawnQueue--
-            spawnTimer = if (type == ArenaEnemyType.BOSS) 1.0f else LootBalanceConfig.spawnDelay(state.lootItemLevel)
-        }
-
         // Update enemies
         val wokenPacks = mutableSetOf<Int>()
         var attackGap = (state.attackGap - dt).coerceAtLeast(0f)
         var attackers = enemies.count { it.telegraphTimer > 0f && it.type != ArenaEnemyType.BOSS }
-        val attackerLimit = maxAttackers(state.lootItemLevel)
+        val attackerLimit = maxAttackers(state.enemyLevel)
         for (i in enemies.indices) {
             var e = enemies[i].copy(
                 hitFlash = (enemies[i].hitFlash - dt).coerceAtLeast(0f),
@@ -710,9 +686,8 @@ object ArenaEngine {
                 val comboMult = if (comboCount <= 1) 1f else (1f + (comboCount - 1) * 0.1f).coerceAtMost(2.5f)
                 val basePts = if (e.type == ArenaEnemyType.BOSS) 1000 else 100 + wave * 25
                 score += (basePts * comboMult).roundToInt()
-                val inAct = state.actRun != null
-                shards += ((if (e.type == ArenaEnemyType.BOSS) 35 else 4) * (if (inAct) ActOneRules.KILL_SHARD_MULT else state.dungeon.shardMult)).roundToInt()
-                player = player.copy(xp = player.xp + e.type.xpReward * (if (inAct) ActOneRules.KILL_XP_MULT else 1f))
+                shards += ((if (e.type == ArenaEnemyType.BOSS) 35 else 4) * ActOneRules.KILL_SHARD_MULT).roundToInt()
+                player = player.copy(xp = player.xp + e.type.xpReward * ActOneRules.KILL_XP_MULT)
                 if (hasBloodCrown) {
                     val heal = (player.maxHp * LootBalanceConfig.BLOOD_KILL_HEAL_PCT).roundToInt().coerceAtLeast(2)
                     player = player.copy(hp = (player.hp + heal).coerceAtMost(player.maxHp), crimsonPulseTimer = 0.30f)
@@ -725,86 +700,56 @@ object ArenaEngine {
                     particles.add(ArenaParticle(e.x, e.y, cos(a) * sp, sin(a) * sp, 0.42f, 0.42f, 4.5f, pColor))
                 }
 
-                val dropCount = when {
-                    e.type == ArenaEnemyType.BOSS -> 2
-                    e.type == ArenaEnemyType.BRUTE && Random.nextFloat() < 0.10f -> 1
-                    Random.nextFloat() < 0.03f -> 1
-                    else -> 0
+                val pairs = listOfNotNull(
+                    if (e.carrier) CARRIER_PAIR else null,
+                    if (e.type == ArenaEnemyType.BOSS && state.actRun != null) WARDEN_PAIR else null
+                )
+                for (pair in pairs) {
+                    // The Warden gives his Living item once in a save
+                    val living = pair == WARDEN_PAIR && !livingGiven
+                    if (living) livingGiven = true
+                    val spots = LootRules.beamSpots(e.x, e.y) { x, y -> state.walk(e.x, e.y, x, y) }
+                    LootRules.pair(state.foundTraits, living).zip(spots).forEach { (item, at) ->
+                        loot.add(ArenaGroundLoot(nextId++, at.first, at.second, item, pair = pair))
+                    }
+                    soundEvent = ArenaSoundEvent(nextId++, if (living) RarityTier.MYTHIC else RarityTier.UNIQUE)
                 }
-                repeat(dropCount) { idx ->
-                    val effectiveMf = state.magicFindPercent + state.dungeon.magicFindBonus + (state.fortuneLevel * 10f)
-                    val rolled = if (e.type == ArenaEnemyType.BOSS && idx == 0) {
-                        // First boss drop favors this dungeon's signature Legendary table!
-                        if (state.lootItemLevel > 10 && Random.nextFloat() < 0.08f) {
-                            GrindSimulatorEngine.rollLegendary(
-                                state.dungeon.favoredLegendaries.random(),
-                                state.lootItemLevel
-                            )
-                        } else {
-                            GrindSimulatorEngine.rollLoot(effectiveMf + 115f, 22, true, state.lootItemLevel)
-                        }
-                    } else {
-                        GrindSimulatorEngine.rollLoot(
-                            magicFindPercent = if (e.type == ArenaEnemyType.BOSS) effectiveMf + 115f else effectiveMf,
-                            pityStacks = if (e.type == ArenaEnemyType.BOSS) 22 else (kills % 14),
-                            smartLootEnabled = true,
-                            playerLevel = state.lootItemLevel
-                        )
-                    }
-                    val spread = if (dropCount > 1) (idx - 1) * 0.18f else 0f
-                    val (dropX, dropY) = state.walk(e.x, e.y, e.x + spread, e.y + Random.nextFloat() * 0.08f)
-                    loot.add(
-                        ArenaGroundLoot(
-                            id = nextId++,
-                            x = dropX,
-                            y = dropY,
-                            item = rolled
-                        )
-                    )
-                    if (rolled.rarity.ordinal >= RarityTier.RARE.ordinal) {
-                        soundEvent = ArenaSoundEvent(nextId++, rolled.rarity)
-                    }
+                if (e.surprise) {
+                    val item = LootRules.surprise()
+                    loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item))
+                    soundEvent = ArenaSoundEvent(nextId++, item.kind.rarity)
                 }
             } else {
                 survivingEnemies.add(e)
             }
         }
 
-        // Magnetic loot pickup -> adds to both run summary AND persistent Backpack
+        // Loose items are picked up by walking over them. Beams wait for a choice.
         val remainingLoot = mutableListOf<ArenaGroundLoot>()
         for (drop in loot) {
             val d = hypot(player.x - drop.x, player.y - drop.y)
-            if (d < 0.14f) {
+            if (drop.beam) {
+                remainingLoot.add(drop)
+            } else if (d < 0.14f) {
                 collectedLoot.add(drop.item)
-                if (backpack.size < LootBalanceConfig.INVENTORY_CAPACITY) {
-                    backpack.add(0, drop.item)
-                } else {
-                    shards += (drop.item.rarity.ordinal + 1) * 6
-                }
-                score += drop.item.itemPower * 2
+                backpack.add(0, drop.item)
+                foundTraits = foundTraits + setOfNotNull(drop.item.trait)
                 latestPickup = drop.item
                 pickupBanner = 2.8f
-                soundEvent = ArenaSoundEvent(nextId++, drop.item.rarity)
-                // Pickup burst ring particles
-                val pCol = when (drop.item.rarity) {
-                    RarityTier.MYTHIC -> ParticleColor.GOLD
-                    RarityTier.UNIQUE -> ParticleColor.VIOLET
-                    RarityTier.RARE -> ParticleColor.CYAN
-                    else -> ParticleColor.EMBER
-                }
+                soundEvent = ArenaSoundEvent(nextId++, drop.item.kind.rarity)
                 repeat(8) {
                     val a = it * (2f * PI.toFloat() / 8f)
-                    particles.add(ArenaParticle(drop.x, drop.y, cos(a) * 0.45f, sin(a) * 0.45f, 0.30f, 0.30f, 3.8f, pCol))
+                    particles.add(ArenaParticle(drop.x, drop.y, cos(a) * 0.45f, sin(a) * 0.45f, 0.30f, 0.30f, 3.8f, ParticleColor.GOLD))
                 }
                 texts.add(
                     ArenaFloatingText(
                         id = nextId++,
                         x = drop.x,
                         y = drop.y - 0.1f,
-                        text = "+ ${drop.item.name.take(22)}",
+                        text = "+ ${drop.item.name}",
                         isCrit = false,
                         isLoot = true,
-                        lootRarity = drop.item.rarity,
+                        lootRarity = drop.item.kind.rarity,
                         life = 1.35f,
                         maxLife = 1.35f
                     )
@@ -829,96 +774,20 @@ object ArenaEngine {
             }
             chests = chests.map { chest ->
                 if (chest.opened || hypot(player.x - chest.x, player.y - chest.y) > 0.17f) return@map chest
-                val item = GrindSimulatorEngine.rollLoot(state.magicFindPercent + 60f, 12, true, state.lootItemLevel)
-                val found = 6 + state.lootItemLevel * 2
+                val found = LootRules.CHEST_SHARDS
                 shards += found
-                remainingLoot.add(ArenaGroundLoot(nextId++, chest.x, chest.y + 0.2f, item))
                 texts.add(ArenaFloatingText(nextId++, chest.x, chest.y - 0.1f, "+$found shards", isCrit = false, isHeal = true, life = 1.2f, maxLife = 1.2f))
                 soundEvent = ArenaSoundEvent(nextId++, RarityTier.UNIQUE)
                 chest.copy(opened = true)
             }
         }
-        val fightOver = state.map?.let { it.finalRoom in clearedRooms } ?: (spawnQueue == 0 && survivingEnemies.isEmpty())
 
-        // Check death / level up / wave progression
-        var phase = state.phase
-        var lootItemLevel = state.lootItemLevel
-        var act = state.act
-        var actRun = state.actRun
-        var actReward = state.actReward
-        var boonChoices = state.boonChoices
-        if (player.hp <= 0f) {
-            phase = ArenaPhase.DEFEAT
-        } else if (player.xp >= player.xpToNext) {
-            val newLevel = player.level + 1
-            val computed = LootBalanceConfig.computeHeroStats(
-                heroLevel = newLevel,
-                equipped = state.equipped,
-                bonusStr = player.bonusStr,
-                bonusInt = player.bonusInt,
-                bonusDex = player.bonusDex,
-                bonusVit = player.bonusVit,
-                bonusHaste = player.bonusHaste,
-                bonusCritChance = player.bonusCritChance,
-                bonusAtkMult = 1f + state.mightLevel * 0.04f,
-                boonCooldownScale = player.cooldownScale
-            )
-            player = player.copy(
-                xp = player.xp - player.xpToNext,
-                level = newLevel,
-                xpToNext = player.xpToNext * 1.32f,
-                weaponMinDamage = computed.weaponMinDamage,
-                weaponMaxDamage = computed.weaponMaxDamage,
-                attackPower = computed.attackPower,
-                spellPower = computed.spellPower * (1f + state.arcanaLevel * 0.05f),
-                critChance = computed.critChance,
-                critMultiplier = computed.critMultiplier,
-                attackSpeedMult = computed.attackSpeedMultiplier,
-                attributes = computed.attributes,
-                maxHp = computed.maxHp,
-                hp = (player.hp + computed.maxHp * 0.3f).coerceAtMost(computed.maxHp)
-            )
-            boonChoices = ArenaBoon.entries.shuffled().take(3)
-            lootItemLevel = state.actRun?.zone?.enemyLevel(newLevel) ?: newLevel
-            phase = ArenaPhase.LEVEL_UP
-            soundEvent = ArenaSoundEvent(nextId++, RarityTier.UNIQUE, CombatSfx.LEVEL_UP)
-        } else if (fightOver) {
-            if (state.map != null || wave >= state.maxWaves) {
-                remainingLoot.forEach {
-                    collectedLoot.add(it.item)
-                    if (backpack.size < LootBalanceConfig.INVENTORY_CAPACITY) backpack.add(0, it.item)
-                    else shards += (it.item.rarity.ordinal + 1) * 6
-                }
-                remainingLoot.clear()
-                phase = ArenaPhase.VICTORY
-                actRun = actRun?.let { it.copy(waveIndex = it.zone.waves.size, killed = emptyMap()) }
-                actRun?.let { run ->
-                    val result = ActOneRules.recordZoneClear(act, run)
-                    act = result.progress
-                    actReward = result.reward
-                    result.reward?.let { reward ->
-                        shards += reward.shards
-                        reward.item?.roll(player.level)?.let { item ->
-                            collectedLoot.add(item)
-                            if (backpack.size < LootBalanceConfig.INVENTORY_CAPACITY) backpack.add(0, item)
-                            else shards += (item.rarity.ordinal + 1) * 6
-                        }
-                    }
-                }
-                soundEvent = ArenaSoundEvent(nextId++, RarityTier.MYTHIC, CombatSfx.VICTORY)
-            } else {
-                wave++
-                spawnQueue = (if (wave == state.maxWaves) 6 else 8) + LootBalanceConfig.extraEnemiesPerWave(state.lootItemLevel)
-                spawnTimer = 0.8f
-                waveBanner = 2.0f
-                player = player.copy(hp = (player.hp + player.maxHp * 0.25f).coerceAtMost(player.maxHp))
-            }
-        }
+        val wasHurt = player.hurtFlash > state.player.hurtFlash
+        if (wasHurt) burstPower = maxOf(burstPower, TraitRules.burstWhenHit(burstFrom))
+        // Folds that go into a burst are used, not lost
+        if (wasHurt && player.folds > 0) player = player.copy(folds = 0, foldsLost = player.foldsLost + if (burstPower > 0f) 0 else 1)
 
-        if (player.hurtFlash > state.player.hurtFlash && player.folds > 0) player = player.copy(folds = 0, foldsLost = player.foldsLost + 1)
-
-        return state.copy(
-            phase = phase,
+        val next = state.copy(
             player = player,
             enemies = survivingEnemies,
             projectiles = nextProjectiles,
@@ -928,21 +797,16 @@ object ArenaEngine {
             groundLoot = remainingLoot,
             floatingTexts = texts,
             particles = particles,
-            boonChoices = boonChoices,
-            lootItemLevel = lootItemLevel,
-            act = act,
-            actRun = actRun,
+            foundTraits = foundTraits,
+            livingGiven = livingGiven,
             chests = chests,
             clearedRooms = clearedRooms,
             attackGap = attackGap,
-            actReward = actReward,
             collectedLoot = collectedLoot,
             backpack = backpack,
             shards = shards,
             wave = wave,
             waveBannerTimer = waveBanner,
-            spawnQueue = spawnQueue,
-            spawnTimer = spawnTimer,
             kills = kills,
             score = score,
             bestScore = maxOf(state.bestScore, score),
@@ -958,6 +822,59 @@ object ArenaEngine {
             activeBannerText = activeBannerText,
             activeBannerTimer = activeBannerTimer
         )
+        if (next.player.hp <= 0f) return next.copy(phase = ArenaPhase.DEFEAT)
+        val levelled = gainLevels(next)
+        if (next.map != null && next.map.finalRoom in clearedRooms) return finishZone(levelled)
+        if (burstPower <= 0f) return levelled
+        // The burst uses the heat from before this step: white heat has just ended, or a spell has stolen some
+        return burst(levelled.copy(player = levelled.player.copy(heat = burstFrom.heat, folds = burstFrom.folds)), burstPower, auto = true)
+    }
+
+    /** Turns experience into levels. Used for kills and for quest rewards. */
+    private fun gainLevels(state: ArenaState): ArenaState {
+        var next = state
+        while (next.player.level < MAX_LEVEL && next.player.xp >= next.player.xpToNext) next = levelUp(next)
+        return next
+    }
+
+    /** One level, and the only place where it happens: higher numbers, some health back and a short event. */
+    private fun levelUp(state: ArenaState): ArenaState {
+        val level = state.player.level + 1
+        val p = state.player.copy(
+            level = level,
+            xp = state.player.xp - state.player.xpToNext,
+            xpToNext = ArenaState.xpForNext(level)
+        ).withGear(state.equipped)
+        return state.copy(
+            player = p.copy(hp = (p.hp + p.maxHp * LEVEL_UP_HEAL).coerceAtMost(p.maxHp)),
+            enemyLevel = state.actRun?.zone?.enemyLevel(level) ?: level,
+            levelUps = state.levelUps + 1,
+            soundEvent = ArenaSoundEvent(state.nextId, RarityTier.UNIQUE, CombatSfx.LEVEL_UP),
+            activeBannerText = "LEVEL $level",
+            activeBannerTimer = 1.6f,
+            nextId = state.nextId + 1
+        )
+    }
+
+    /** The last room is empty. Loose items come along, and beams wait on the end screen. */
+    private fun finishZone(state: ArenaState): ArenaState {
+        val loose = state.groundLoot.filter { !it.beam }.map { it.item }
+        val run = state.actRun?.let { it.copy(waveIndex = it.zone.waves.size, killed = emptyMap()) }
+        val result = run?.let { ActOneRules.recordZoneClear(state.act, it) }
+        return state.copy(
+            phase = ArenaPhase.VICTORY,
+            groundLoot = emptyList(),
+            choice = state.groundLoot.filter { it.beam }.map { PendingChoice(it.item, it.pair) },
+            collectedLoot = state.collectedLoot + loose,
+            backpack = loose + state.backpack,
+            foundTraits = state.foundTraits + loose.mapNotNull { it.trait },
+            act = result?.progress ?: state.act,
+            actRun = run,
+            actReward = result?.reward,
+            shards = state.shards + (result?.reward?.shards ?: 0),
+            soundEvent = ArenaSoundEvent(state.nextId, RarityTier.MYTHIC, CombatSfx.VICTORY),
+            nextId = state.nextId + 1
+        )
     }
 
     fun triggerCleave(state: ArenaState, isEcho: Boolean = false): ArenaState {
@@ -965,7 +882,8 @@ object ArenaEngine {
         if (!isEcho && (state.player.cleaveCd > 0f || SkillGemId.CLEAVE !in state.gems.skills)) return state
         val mods = state.gems.modsFor(SkillGemId.CLEAVE)
         val heat = HeatRules.stage(state.player.heat)
-        val power = mods.more * heat.swingPower * if (isEcho) GemRules.ECHO_POWER else 1f
+        val swing = TraitRules.swing(state.player)
+        val power = mods.more * heat.swingPower * swing.more * if (isEcho) GemRules.ECHO_POWER else 1f
         val reach = state.player.cleaveRange * mods.areaMult * heat.swingReach
         var nextId = state.nextId
         var p = state.player
@@ -1012,7 +930,7 @@ object ArenaEngine {
                 val diff = abs(wrapAngle(eAngle - aimAngle))
                 if (diff <= 1.25f || dist < 0.16f) {
                     hitCount++
-                    val isCrit = p.bladestormTimer > 0f || Random.nextFloat() < p.critChance
+                    val isCrit = p.bladestormTimer > 0f || (swing.alwaysCrits && !isEcho) || Random.nextFloat() < p.critChance
                     if (isCrit) anyCrit = true
                     val raw = rollAttackDamage(p, lowHpMult)
                     val dmg = DamageMath.hit(raw, more = power * e.shellMult(), critMult = if (isCrit) p.critMultiplier else 1f)
@@ -1023,7 +941,7 @@ object ArenaEngine {
                         hitFlash = 0.16f,
                         knockVx = kx * 0.65f,
                         knockVy = ky * 0.65f
-                    ).struck().ignite(dmg, mods.burnFraction + heat.burn, mods.chill)
+                    ).let { if (swing.knocksBrutes && !isEcho) it.knocked() else it.struck() }.ignite(dmg, mods.burnFraction + heat.burn, mods.chill)
                     texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, if (isCrit) "CRIT $dmg!" else "$dmg", isCrit))
                     repeat(5) {
                         val a = eAngle + (Random.nextFloat() - 0.5f) * 1.1f
@@ -1069,10 +987,10 @@ object ArenaEngine {
         )
 
         // Haste directly accelerates attack speed!
-        val effectiveCd = (p.cleaveMaxCd * mods.cooldownMult / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.14f)
+        val effectiveCd = (p.cleaveMaxCd * mods.cooldownMult * swing.cooldown / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.14f)
 
         val cast = state.copy(
-            player = HeatRules.heated(if (isEcho) p else HeatRules.folded(p, hitCount), if (isEcho) 0f else HeatRules.gain(hitCount)).copy(facingX = aimX, facingY = aimY, cleaveCd = if (isEcho) p.cleaveCd else effectiveCd),
+            player = (if (isEcho) p else HeatRules.heated(HeatRules.folded(TraitRules.afterSwing(p, hitCount), hitCount), HeatRules.gain(hitCount) * swing.heat)).copy(facingX = aimX, facingY = aimY, cleaveCd = if (isEcho) p.cleaveCd else effectiveCd),
             enemies = enemies,
             slashArcs = arcs,
             lightningArcs = lightnings,
@@ -1098,29 +1016,40 @@ object ArenaEngine {
         if (shell || type == ArenaEnemyType.BOSS || staggerGuard > 0f) this
         else staggered(HeatRules.HIT_STAGGER).copy(staggerGuard = HeatRules.STAGGER_GUARD)
 
+    /** The Living sledge stops brutes too, shell or not. */
+    private fun ArenaEnemy.knocked(): ArenaEnemy =
+        if (type != ArenaEnemyType.BRUTE || staggerGuard > 0f) struck()
+        else staggered(TraitRules.SLEDGE_KNOCK).copy(staggerGuard = HeatRules.STAGGER_GUARD)
+
     private fun ArenaEnemy.staggered(seconds: Float): ArenaEnemy = copy(
         staggerTimer = maxOf(staggerTimer, seconds),
         telegraphTimer = 0f,
         attackCd = maxOf(attackCd, if (telegraphTimer > 0f) 0.7f else 0f)
     )
 
-    /** Quench: all heat leaves the weapon in one burst around the hero. */
-    fun triggerQuench(state: ArenaState): ArenaState {
-        if (state.phase != ArenaPhase.PLAYING || !HeatRules.canQuench(state.player)) return state
+    /** Quench: all heat leaves the weapon in one burst. */
+    fun triggerQuench(state: ArenaState): ArenaState =
+        if (state.phase != ArenaPhase.PLAYING || !HeatRules.canQuench(state.player)) state else burst(state)
+
+    /** [auto] is a burst set off by a trait. It calls nothing that could set off another one. */
+    private fun burst(state: ArenaState, power: Float = 1f, auto: Boolean = false): ArenaState {
         val p = state.player
-        val stage = HeatRules.stage(p.heat)
+        val stage = TraitRules.quenchStage(p)
+        val radius = TraitRules.quenchRadius(p)
+        val (cx, cy) = TraitRules.quenchCenter(p, state.enemies)
         val push = if (stage == HeatStage.RED) 2.4f else 1.1f
         var nextId = state.nextId
         val texts = state.floatingTexts.toMutableList()
         val particles = state.particles.toMutableList()
         val enemies = state.enemies.map { e ->
-            val dx = e.x - p.x
-            val dy = e.y - p.y
+            if (!e.awake || hypot(e.x - cx, e.y - cy) > radius + e.type.radius) return@map e
+            // Red always pushes away from the hero, wherever the quench lands
+            val dx = e.x - if (stage == HeatStage.RED) p.x else cx
+            val dy = e.y - if (stage == HeatStage.RED) p.y else cy
             val dist = hypot(dx, dy).coerceAtLeast(0.01f)
-            if (!e.awake || dist > stage.quenchRadius + e.type.radius) return@map e
             val cracks = e.shell && stage >= HeatStage.ORANGE
             val shell = if (cracks) 1f else e.shellMult()
-            val dmg = DamageMath.hit(rollAttackDamage(p, 1f), more = HeatRules.quenchPower(p) * shell)
+            val dmg = DamageMath.hit(rollAttackDamage(p, 1f), increased = p.quenchBonus, more = HeatRules.quenchPower(p) * power * shell)
             texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, "$dmg!", true))
             if (cracks) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.2f, "CRACKED", true, life = 1.1f, maxLife = 1.1f))
             val hit = e.copy(hp = e.hp - dmg, hitFlash = 0.2f, knockVx = dx / dist * push, knockVy = dy / dist * push, shell = e.shell && !cracks)
@@ -1135,18 +1064,18 @@ object ArenaEngine {
         }
         repeat(10 + stage.ordinal * 8) {
             val a = Random.nextFloat() * 2f * PI.toFloat()
-            val sp = stage.quenchRadius * (1f + Random.nextFloat())
-            particles.add(ArenaParticle(p.x, p.y, cos(a) * sp, sin(a) * sp, 0.5f, 0.5f, 5f, if (it % 3 == 0) ParticleColor.GOLD else ParticleColor.EMBER))
+            val sp = radius * (1f + Random.nextFloat())
+            particles.add(ArenaParticle(cx, cy, cos(a) * sp, sin(a) * sp, 0.5f, 0.5f, 5f, if (it % 3 == 0) ParticleColor.GOLD else ParticleColor.EMBER))
         }
         return state.copy(
-            player = p.copy(
+            player = TraitRules.afterQuench(p, stage, auto).copy(
                 // Red is the way out: it pushes everyone back and the dash is ready again
                 dashCd = if (stage == HeatStage.RED) 0f else p.dashCd,
-                heat = 0f, heatIdle = 0f, whiteTimer = 0f, folds = 0, lastFolds = p.folds, quenchCd = HeatRules.QUENCH_COOLDOWN, quenches = p.quenches + 1, lastQuench = stage),
+                heatIdle = 0f, whiteTimer = 0f, folds = 0, lastFolds = p.folds, quenchCd = HeatRules.QUENCH_COOLDOWN, quenches = p.quenches + 1, lastQuench = stage),
             enemies = enemies,
             floatingTexts = texts,
             particles = particles,
-            slashArcs = state.slashArcs + ArenaSlashArc(nextId++, p.x, p.y, 0f, stage.quenchRadius, 0.35f, 0.35f, isNova = true, colorKey = ParticleColor.GOLD),
+            slashArcs = state.slashArcs + ArenaSlashArc(nextId++, cx, cy, 0f, radius, 0.35f, 0.35f, isNova = true, colorKey = ParticleColor.GOLD),
             hitStopRemaining = 0.03f * stage.ordinal,
             shakeMagnitude = maxOf(state.shakeMagnitude, 5f * stage.ordinal),
             soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE, CombatSfx.FROST_NOVA),
@@ -1163,7 +1092,7 @@ object ArenaEngine {
         var p = state.player
         val target = aimTarget(state)
         val baseAngle = if (target != null) atan2(target.y - p.y, target.x - p.x) else atan2(p.facingY, p.facingX)
-        val count = p.boltCount + mods.extraProjectiles
+        val count = 1 + mods.extraProjectiles
         val spreadStep = 0.22f
         val newBolts = (0 until count).map { idx ->
             val offset = (idx - (count - 1) / 2f) * spreadStep
@@ -1251,22 +1180,6 @@ object ArenaEngine {
             particles.add(ArenaParticle(p.x, p.y, cos(a) * 0.5f, sin(a) * 0.5f, 0.3f, 0.3f, 4.5f, ParticleColor.CYAN))
         }
 
-        var enemies = state.enemies
-        var arcs = state.slashArcs
-        var texts = state.floatingTexts
-        if (p.dashNova) {
-            arcs = arcs + ArenaSlashArc(nextId++, p.x, p.y, 0f, 0.42f, 0.3f, 0.3f, isNova = true, colorKey = ParticleColor.EMBER)
-            val newTexts = texts.toMutableList()
-            enemies = enemies.map { e ->
-                if (hypot(e.x - p.x, e.y - p.y) <= 0.42f + e.type.radius) {
-                    val dmg = (p.spellPower * 1.15f).roundToInt().coerceAtLeast(1)
-                    newTexts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, "$dmg!", true))
-                    e.copy(hp = e.hp - dmg, hitFlash = 0.18f)
-                } else e
-            }
-            texts = newTexts
-        }
-
         return state.copy(
             player = p.copy(
                 dashTimer = 0.18f,
@@ -1275,269 +1188,75 @@ object ArenaEngine {
                 dashDirY = dy,
                 dashCd = (p.dashMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.75f)
             ),
-            enemies = enemies,
-            slashArcs = arcs,
-            floatingTexts = texts,
             particles = particles,
             soundEvent = ArenaSoundEvent(nextId++, RarityTier.COMMON, CombatSfx.DASH),
             nextId = nextId
         )
     }
 
-    fun chooseBoon(state: ArenaState, boon: ArenaBoon): ArenaState {
-        val p = state.player
-        val next = when (boon) {
-            ArenaBoon.WIDE_CLEAVE -> p.copy(cleaveRange = p.cleaveRange * 1.3f, bonusStr = p.bonusStr + 6)
-            ArenaBoon.TWIN_BOLT -> p.copy(boltCount = (p.boltCount + 1).coerceAtMost(5), bonusInt = p.bonusInt + 8)
-            ArenaBoon.DASH_NOVA -> p.copy(dashNova = true, bonusHaste = p.bonusHaste + 6)
-            ArenaBoon.CRIT_EDGE -> p.copy(bonusDex = p.bonusDex + 10, bonusCritChance = p.bonusCritChance + 0.10f)
-            ArenaBoon.VITAL_CORE -> p.copy(bonusVit = p.bonusVit + 10, hp = p.hp + p.maxHp * 0.45f)
-            ArenaBoon.HASTE_FORGE -> p.copy(bonusHaste = p.bonusHaste + 12, moveSpeed = (p.moveSpeed * 1.12f).coerceAtMost(1.18f))
-        }
-        return recalculateStats(
-            state.copy(phase = ArenaPhase.PLAYING, player = next, boonChoices = emptyList()),
-            preserveHpRatio = false
-        )
+    // --- Items ---
+
+    /** New numbers after a change of gear. The share of health that is left stays the same. */
+    private fun ArenaState.regeared(): ArenaState {
+        val left = if (player.maxHp > 0f) (player.hp / player.maxHp).coerceIn(0f, 1f) else 1f
+        val p = player.withGear(equipped)
+        return copy(player = p.copy(hp = p.maxHp * left))
     }
 
-    // --- Inventory, Equipment & Stat Recalculation ---
-
-    fun recalculateStats(state: ArenaState, preserveHpRatio: Boolean = true): ArenaState {
-        val p = state.player
-        val hpRatio = if (p.maxHp > 0f) (p.hp / p.maxHp).coerceIn(0.1f, 1f) else 1f
-        val computed = LootBalanceConfig.computeHeroStats(
-            heroLevel = p.level,
-            equipped = state.equipped,
-            bonusStr = p.bonusStr,
-            bonusInt = p.bonusInt,
-            bonusDex = p.bonusDex,
-            bonusVit = p.bonusVit,
-            bonusHaste = p.bonusHaste,
-            bonusCritChance = p.bonusCritChance,
-            bonusAtkMult = 1f + state.mightLevel * 0.04f,
-            boonCooldownScale = p.cooldownScale
-        )
-        val newHp = if (preserveHpRatio) (computed.maxHp * hpRatio).coerceIn(1f, computed.maxHp) else p.hp.coerceAtMost(computed.maxHp)
-        return state.copy(
-            player = p.copy(
-                weaponMinDamage = computed.weaponMinDamage,
-                weaponMaxDamage = computed.weaponMaxDamage,
-                attackPower = computed.attackPower,
-                spellPower = computed.spellPower * (1f + state.arcanaLevel * 0.05f),
-                critChance = computed.critChance,
-                critMultiplier = computed.critMultiplier,
-                attackSpeedMult = computed.attackSpeedMultiplier,
-                attributes = computed.attributes,
-                maxHp = computed.maxHp,
-                hp = newHp,
-                activeLegendaries = computed.activeLegendaries
-            )
-        )
-    }
-
-    fun equipItem(state: ArenaState, itemId: String): ArenaState {
-        val idx = state.backpack.indexOfFirst { it.id == itemId }
-        if (idx < 0) return state
-        val item = state.backpack[idx]
-        val nextBag = state.backpack.toMutableList()
-        nextBag.removeAt(idx)
-        val prevEquipped = state.equipped[item.slotType]
-        if (prevEquipped != null) {
-            nextBag.add(idx.coerceAtMost(nextBag.size), prevEquipped)
-        }
-        val nextEquipped = state.equipped.toMutableMap()
-        nextEquipped[item.slotType] = item
-        return recalculateStats(
-            state.copy(
-                backpack = nextBag,
-                equipped = nextEquipped,
-                soundEvent = ArenaSoundEvent(state.nextId + 1, item.rarity),
-                nextId = state.nextId + 2
-            ),
-            preserveHpRatio = true
-        )
-    }
-
-    fun unequipSlot(state: ArenaState, slot: EquipmentSlot): ArenaState {
-        val item = state.equipped[slot] ?: return state
-        if (state.backpack.size >= LootBalanceConfig.INVENTORY_CAPACITY) return state
-        val nextEquipped = state.equipped.toMutableMap()
-        nextEquipped.remove(slot)
-        val nextBag = listOf(item) + state.backpack
-        return recalculateStats(state.copy(equipped = nextEquipped, backpack = nextBag), preserveHpRatio = true)
-    }
-
-    fun salvageItem(state: ArenaState, itemId: String): ArenaState {
+    fun wearItem(state: ArenaState, itemId: String): ArenaState {
         val item = state.backpack.firstOrNull { it.id == itemId } ?: return state
-        val value = (item.rarity.ordinal + 1) * 8 + (item.itemLevel / 5)
+        val (worn, off) = ItemRules.wear(state.equipped, item)
         return state.copy(
-            backpack = state.backpack.filterNot { it.id == itemId },
-            shards = state.shards + value
-        )
+            backpack = state.backpack.flatMap { if (it.id == itemId) off else listOf(it) },
+            equipped = worn,
+            soundEvent = ArenaSoundEvent(state.nextId, item.kind.rarity),
+            nextId = state.nextId + 1
+        ).regeared()
     }
 
-    // --- Admin & Testing Tools ---
-
-    fun grantItem(state: ArenaState, item: LootItem, autoEquip: Boolean = false): ArenaState {
-        val nextBag = (listOf(item) + state.backpack).take(LootBalanceConfig.INVENTORY_CAPACITY)
-        val base = state.copy(
-            backpack = nextBag,
-            collectedLoot = listOf(item) + state.collectedLoot,
-            latestPickup = item,
-            pickupBannerTimer = 2.6f,
-            soundEvent = ArenaSoundEvent(state.nextId + 1, item.rarity),
-            nextId = state.nextId + 2
-        )
-        return if (autoEquip) equipItem(base, item.id) else base
+    /** Only from the bag, and never a locked item. */
+    fun meltItem(state: ArenaState, itemId: String): ArenaState {
+        val item = state.backpack.firstOrNull { it.id == itemId && !it.locked } ?: return state
+        return state.copy(backpack = state.backpack - item, shards = state.shards + ItemRules.MELT_SHARDS)
     }
 
-    fun equipBestGear(state: ArenaState): ArenaState {
-        var cur = state
-        EquipmentSlot.entries.forEach { slot ->
-            val bestInBag = cur.backpack.filter { it.slotType == slot }.maxByOrNull { it.itemPower }
-            val eq = cur.equipped[slot]
-            if (bestInBag != null && (eq == null || bestInBag.itemPower > eq.itemPower)) {
-                cur = equipItem(cur, bestInBag.id)
-            }
-        }
-        return cur
+    fun meltSpareCopies(state: ArenaState): ArenaState =
+        ItemRules.spareCopies(state.equipped.values, state.backpack).fold(state) { s, item -> meltItem(s, item.id) }
+
+    fun toggleLock(state: ArenaState, itemId: String): ArenaState {
+        fun flip(i: Item) = if (i.id == itemId) i.copy(locked = !i.locked) else i
+        return state.copy(backpack = state.backpack.map(::flip), equipped = state.equipped.mapValues { flip(it.value) })
     }
 
-    fun clearBackpack(state: ArenaState): ArenaState = state.copy(backpack = emptyList())
-
-    fun triggerBladestormNow(state: ArenaState): ArenaState {
-        val p = state.player
-        return state.copy(
-            phase = ArenaPhase.PLAYING,
-            player = p.copy(
-                bladestormTimer = LootBalanceConfig.BLADESTORM_DURATION_SEC,
-                bladestormTickCd = 0f
-            ),
-            activeBannerText = "BLADESTORM! (2s ALL CRIT)",
-            activeBannerTimer = 2.0f,
-            soundEvent = ArenaSoundEvent(state.nextId + 1, RarityTier.MYTHIC),
-            nextId = state.nextId + 2
-        )
-    }
-
-    fun spawnLootShower(state: ArenaState, count: Int = 5): ArenaState {
-        var nextId = state.nextId
-        val loot = state.groundLoot.toMutableList()
-        repeat(count) { i ->
-            val ang = i * (2f * PI.toFloat() / count.coerceAtLeast(1))
-            val radius = 0.28f + Random.nextFloat() * 0.14f
-            val item = if (i == 0) {
-                GrindSimulatorEngine.rollLegendary(LegendaryId.entries.random(), state.lootItemLevel)
-            } else {
-                GrindSimulatorEngine.rollLoot(state.magicFindPercent + 80f, 18, true, state.lootItemLevel)
-            }
-            loot.add(
-                ArenaGroundLoot(
-                    id = nextId++,
-                    x = (state.player.x + cos(ang) * radius).coerceIn(-0.82f, 0.82f),
-                    y = (state.player.y + sin(ang) * radius).coerceIn(-0.82f, 0.82f),
-                    item = item
-                )
+    /** Takes one beam: from the floor when it is quiet, or from the end screen. The other one of the pair melts. */
+    fun takeItem(state: ArenaState, itemId: String): ArenaState {
+        val floor = state.groundLoot.firstOrNull { it.beam && it.item.id == itemId }
+        val item: Item
+        val left: ArenaState
+        if (floor != null) {
+            // Standing at either beam is enough to compare and take
+            if (LootRules.beamInReach(state)?.pair != floor.pair) return state
+            item = floor.item
+            left = state.copy(
+                groundLoot = state.groundLoot.filter { it.pair != floor.pair },
+                shards = state.shards + state.groundLoot.count { it.pair == floor.pair && it.id != floor.id } * ItemRules.MELT_SHARDS
+            )
+        } else {
+            val chosen = state.choice.firstOrNull { it.item.id == itemId } ?: return state
+            item = chosen.item
+            left = state.copy(
+                choice = state.choice.filter { it.pair != chosen.pair },
+                shards = state.shards + state.choice.count { it.pair == chosen.pair && it.item.id != itemId } * ItemRules.MELT_SHARDS
             )
         }
-        return state.copy(
-            groundLoot = loot,
-            soundEvent = ArenaSoundEvent(nextId++, RarityTier.MYTHIC),
-            nextId = nextId
+        return left.copy(
+            backpack = listOf(item) + left.backpack,
+            collectedLoot = left.collectedLoot + item,
+            foundTraits = left.foundTraits + setOfNotNull(item.trait),
+            soundEvent = ArenaSoundEvent(left.nextId, item.kind.rarity),
+            nextId = left.nextId + 1
         )
     }
-
-    fun spawnBossNow(state: ArenaState): ArenaState {
-        val levelMult = LootBalanceConfig.enemyHpScale(state.lootItemLevel)
-        val hp = ArenaEnemyType.BOSS.baseHp * levelMult
-        val boss = ArenaEnemy(
-            id = state.nextId,
-            type = ArenaEnemyType.BOSS,
-            x = 0f,
-            y = -0.58f,
-            hp = hp,
-            maxHp = hp,
-            damage = ArenaEnemyType.BOSS.baseDamage * LootBalanceConfig.enemyDamageScale(state.lootItemLevel),
-            speed = ArenaEnemyType.BOSS.speed
-        )
-        return state.copy(
-            phase = ArenaPhase.PLAYING,
-            enemies = state.enemies + boss,
-            activeBannerText = "FORGE WARDEN SPAWNED",
-            activeBannerTimer = 1.8f,
-            nextId = state.nextId + 1
-        )
-    }
-
-    fun setLootLevel(state: ArenaState, level: Int): ArenaState =
-        state.copy(lootItemLevel = level.coerceIn(1, 100))
-
-    fun setMagicFind(state: ArenaState, magicFind: Float): ArenaState =
-        state.copy(magicFindPercent = magicFind.coerceIn(0f, 300f))
-
-    // --- M8: Forge Crafting & Dungeon Selection ---
-
-    fun reforgeItem(state: ArenaState, itemId: String): ArenaState {
-        if (state.shards < ForgeCrafting.COST_REFORGE_STATS) return state
-        val idx = state.backpack.indexOfFirst { it.id == itemId }
-        if (idx < 0) return state
-        val reforged = ForgeCrafting.reforge(state.backpack[idx])
-        val nextBag = state.backpack.toMutableList().also { it[idx] = reforged }
-        return state.copy(
-            backpack = nextBag,
-            shards = state.shards - ForgeCrafting.COST_REFORGE_STATS,
-            soundEvent = ArenaSoundEvent(state.nextId + 1, reforged.rarity),
-            nextId = state.nextId + 2
-        )
-    }
-
-    fun temperItem(state: ArenaState, itemId: String): ArenaState {
-        if (state.shards < ForgeCrafting.COST_TEMPER_LEVEL) return state
-        val idx = state.backpack.indexOfFirst { it.id == itemId }
-        if (idx < 0) return state
-        val item = state.backpack[idx]
-        if (item.itemLevel >= 100) return state
-        val tempered = ForgeCrafting.temper(item)
-        val nextBag = state.backpack.toMutableList().also { it[idx] = tempered }
-        return state.copy(
-            backpack = nextBag,
-            shards = state.shards - ForgeCrafting.COST_TEMPER_LEVEL,
-            soundEvent = ArenaSoundEvent(state.nextId + 1, RarityTier.RARE),
-            nextId = state.nextId + 2
-        )
-    }
-
-    fun upgradeItemRarity(state: ArenaState, itemId: String): ArenaState {
-        if (state.shards < ForgeCrafting.COST_UPGRADE_RARITY) return state
-        val idx = state.backpack.indexOfFirst { it.id == itemId }
-        if (idx < 0) return state
-        val upgraded = ForgeCrafting.upgradeRarity(state.backpack[idx]) ?: return state
-        // Same rule as for drops: nothing above Magic before level 11
-        if (upgraded.itemLevel <= 10 && upgraded.rarity > RarityTier.MAGIC) return state
-        val nextBag = state.backpack.toMutableList().also { it[idx] = upgraded }
-        return state.copy(
-            backpack = nextBag,
-            shards = state.shards - ForgeCrafting.COST_UPGRADE_RARITY,
-            soundEvent = ArenaSoundEvent(state.nextId + 1, upgraded.rarity),
-            nextId = state.nextId + 2
-        )
-    }
-
-    fun craftItemForSlot(state: ArenaState, slot: EquipmentSlot): ArenaState {
-        if (state.shards < ForgeCrafting.COST_CRAFT_SLOT || state.backpack.size >= LootBalanceConfig.INVENTORY_CAPACITY) return state
-        val crafted = ForgeCrafting.craftForSlot(slot, state.lootItemLevel)
-        return state.copy(
-            backpack = listOf(crafted) + state.backpack,
-            shards = state.shards - ForgeCrafting.COST_CRAFT_SLOT,
-            latestPickup = crafted,
-            pickupBannerTimer = 2.4f,
-            soundEvent = ArenaSoundEvent(state.nextId + 1, crafted.rarity),
-            nextId = state.nextId + 2
-        )
-    }
-
-    fun switchDungeon(state: ArenaState, dungeon: ArenaDungeon): ArenaState =
-        ArenaState.initial(state.lootItemLevel, state.magicFindPercent, state.toLoadout(), dungeon)
 
     // --- Act 1 ---
 
@@ -1569,7 +1288,10 @@ object ArenaEngine {
     private fun enter(state: ArenaState, run: ActOneRun, map: ActMap = ActMap.build(run.zone)): ArenaState {
         val zone = run.zone
         val level = zone.enemyLevel(state.player.level)
-        val base = ArenaState.initial(level, state.magicFindPercent, state.toLoadout(), zone.theme)
+        val base = ArenaState.initial(state.toLoadout(), zone.theme).let {
+            // Whoever leaves the beams behind gets the shards for them
+            it.copy(choice = emptyList(), shards = it.shards + it.choice.size * ItemRules.MELT_SHARDS, enemyLevel = level, levelUps = state.levelUps)
+        }
         val enemies = map.spawns.mapIndexed { i, spawn ->
             val hp = spawn.type.baseHp * LootBalanceConfig.enemyHpScale(level) *
                 if (spawn.type == ArenaEnemyType.BOSS) ActOneRules.BOSS_HP_MULT else ActOneRules.ENEMY_HP_MULT
@@ -1590,11 +1312,10 @@ object ArenaEngine {
         }
         return base.copy(
             player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f),
-            enemies = enemies,
+            enemies = LootRules.giveLoot(enemies, map, base.foundTraits),
             actRun = run,
             map = map,
             chests = map.chests.map { ArenaChest(it.first, it.second) },
-            spawnQueue = 0,
             wave = 1,
             maxWaves = map.fightRooms.size,
             nextId = 10_000L
@@ -1610,53 +1331,12 @@ object ArenaEngine {
         return giveReward(state.copy(act = result.progress), reward)
     }
 
-    private fun giveReward(state: ArenaState, reward: ActReward): ArenaState {
-        var level = state.player.level
-        var xp = state.player.xp + reward.xp
-        while (level < 100 && xp >= ArenaState.xpForNext(level)) {
-            xp -= ArenaState.xpForNext(level)
-            level++
-        }
-        val item = reward.item?.roll(level)
-        val fits = state.backpack.size < LootBalanceConfig.INVENTORY_CAPACITY
-        val leveled = state.copy(
-            player = state.player.copy(level = level, xp = xp, xpToNext = ArenaState.xpForNext(level)),
-            shards = state.shards + reward.shards + if (item != null && !fits) (item.rarity.ordinal + 1) * 6 else 0,
-            backpack = if (item != null && fits) listOf(item) + state.backpack else state.backpack
+    private fun giveReward(state: ArenaState, reward: ActReward): ArenaState = gainLevels(
+        state.copy(
+            player = state.player.copy(xp = state.player.xp + reward.xp),
+            shards = state.shards + reward.shards
         )
-        return recalculateStats(leveled)
-    }
-
-    fun buyItem(state: ArenaState, item: LootItem): ArenaState {
-        val price = MerchantRules.price(item)
-        if (VillageService.MERCHANT !in state.act.services || state.shards < price) return state
-        if (state.backpack.size >= LootBalanceConfig.INVENTORY_CAPACITY) return state
-        return state.copy(shards = state.shards - price, backpack = listOf(item) + state.backpack)
-    }
-
-    fun upgradeMastery(state: ArenaState, kind: String): ArenaState {
-        val current = when (kind) {
-            "might" -> state.mightLevel
-            "arcana" -> state.arcanaLevel
-            "fortune" -> state.fortuneLevel
-            else -> return state
-        }
-        if (current >= ArenaState.MAX_MASTERY_LEVEL) return state
-        val cost = ArenaState.masteryCost(current)
-        if (state.shards < cost) return state
-        val next = when (kind) {
-            "might" -> state.copy(mightLevel = current + 1, shards = state.shards - cost)
-            "arcana" -> state.copy(arcanaLevel = current + 1, shards = state.shards - cost)
-            else -> state.copy(fortuneLevel = current + 1, shards = state.shards - cost)
-        }
-        return recalculateStats(
-            next.copy(
-                soundEvent = ArenaSoundEvent(next.nextId + 1, RarityTier.RARE, CombatSfx.LEVEL_UP),
-                nextId = next.nextId + 2
-            ),
-            preserveHpRatio = true
-        )
-    }
+    )
 
     // --- Helpers ---
 
@@ -1664,8 +1344,7 @@ object ArenaEngine {
         val wMin = player.weaponMinDamage.toFloat().coerceAtLeast(1f)
         val wMax = player.weaponMaxDamage.toFloat().coerceAtLeast(wMin)
         val rolledWeapon = wMin + Random.nextFloat() * (wMax - wMin)
-        val strBonus = player.attributes.strength * LootBalanceConfig.ATK_PER_STR
-        return (rolledWeapon + strBonus) * lowHpMult
+        return (rolledWeapon + player.heroDamage) * lowHpMult
     }
 
     private fun triggerChainTempest(

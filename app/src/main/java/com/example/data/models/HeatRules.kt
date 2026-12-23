@@ -58,6 +58,7 @@ object HeatRules {
     fun cooled(p: ArenaPlayer, dt: Float): ArenaPlayer {
         val idle = p.heatIdle + dt
         val white = if (stage(p.heat) == HeatStage.WHITE) p.whiteTimer + dt else 0f
+        if (white > 0f && TraitRules.holdsWhite(p)) return p.copy(heatIdle = 0f, whiteTimer = 0f, quenchCd = (p.quenchCd - dt).coerceAtLeast(0f))
         if (white >= WHITE_SECONDS) return p.copy(heat = AFTER_OVERHEAT, heatIdle = 0f, whiteTimer = 0f, folds = 0)
         val heat = if (idle > COOL_AFTER) (p.heat - COOL_PER_SECOND * dt).coerceAtLeast(0f) else p.heat
         return p.copy(heat = heat, heatIdle = idle, whiteTimer = white, quenchCd = (p.quenchCd - dt).coerceAtLeast(0f))
@@ -67,7 +68,11 @@ object HeatRules {
     fun folded(p: ArenaPlayer, hits: Int): ArenaPlayer =
         if (hits > 0 && stage(p.heat) == HeatStage.WHITE) p.copy(folds = (p.folds + 1).coerceAtMost(MAX_FOLDS)) else p
 
-    fun quenchPower(p: ArenaPlayer): Float = stage(p.heat).quenchPower * (1f + p.folds * FOLD_POWER)
+    /** True when this step ends white heat by itself. */
+    fun whiteEnds(p: ArenaPlayer, dt: Float): Boolean =
+        stage(p.heat) == HeatStage.WHITE && !TraitRules.holdsWhite(p) && p.whiteTimer + dt >= WHITE_SECONDS
+
+    fun quenchPower(p: ArenaPlayer): Float = TraitRules.quenchStage(p).quenchPower * (1f + p.folds * FOLD_POWER)
 
     fun canQuench(p: ArenaPlayer): Boolean = p.quenchCd <= 0f && stage(p.heat) != HeatStage.COLD
 }

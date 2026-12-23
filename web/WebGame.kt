@@ -3,6 +3,7 @@
 package com.example.web
 
 import com.example.data.models.*
+import com.example.data.repository.Converted
 import com.example.data.repository.InventoryRepository
 import com.example.ui.viewmodels.ArenaEngine
 
@@ -16,49 +17,43 @@ private fun <T> List<T>.js(f: (T) -> dynamic): Array<dynamic> = map(f).toTypedAr
 /** The browser's door into the same rules the Android app uses. */
 @JsExport
 object Game {
-    private var s: ArenaState = ArenaState.initial(1, MAGIC_FIND)
+    private var s: ArenaState = ArenaState.initial()
+    private var converted: Converted? = null
 
     fun start(save: String?) {
-        val loadout = try {
-            if (save == null) null else InventoryRepository.decodeLoadout(save)
-        } catch (_: Throwable) { null } ?: InventoryRepository.defaultStarterLoadout()
-        s = ArenaState.initial(loadout.heroLevel, MAGIC_FIND, loadout)
+        val loadout = try { save?.let { InventoryRepository.decodeLoadout(it) } } catch (_: Throwable) { null }
+        // The page saves over the old text soon, so keep an old or unreadable save beside it
+        if (save != null && loadout == null) keep("emberforge_save_unreadable", save)
+        if (save != null && loadout?.converted != null) keep("emberforge_save_v1_backup", save)
+        converted = loadout?.converted
+        s = ArenaState.initial(loadout ?: InventoryRepository.defaultStarterLoadout())
     }
-    private var stock: List<LootItem> = emptyList()
+    @Suppress("UNUSED_PARAMETER")
+    private fun keep(key: String, save: String) { try { js("localStorage.setItem(key, save)") } catch (_: Throwable) {} }
 
-    fun zone(name: String) { s = ArenaEngine.startZone(s, ActOneZone.valueOf(name)); stock = emptyList() }
+    fun zone(name: String) { s = ArenaEngine.startZone(s, ActOneZone.valueOf(name)) }
     fun retry() { s = ArenaEngine.retryZone(s) }
     fun accept(name: String) { s = ArenaEngine.acceptQuest(s, ActOneQuest.valueOf(name)) }
     fun handIn(name: String) { s = ArenaEngine.handInQuest(s, ActOneQuest.valueOf(name)) }
-    fun buy(id: String) {
-        val i = stock.firstOrNull { it.id == id } ?: return
-        val before = s.backpack.size
-        s = ArenaEngine.buyItem(s, i)
-        if (s.backpack.size > before) stock = stock - i
-    }
-    fun forge(what: String, id: String) {
-        s = when (what) {
-            "temper" -> ArenaEngine.temperItem(s, id)
-            "reforge" -> ArenaEngine.reforgeItem(s, id)
-            else -> ArenaEngine.upgradeItemRarity(s, id)
-        }
-    }
-    /** Back in the village: rested, and the free arena no longer counts as a zone. */
-    fun rest() { s = ArenaState.initial(s.player.level, MAGIC_FIND, s.toLoadout()) }
-
-    fun replay() { s = ArenaState.initial(s.player.level, MAGIC_FIND, s.toLoadout(), s.dungeon) }
+    /** Back in the village, rested. */
+    fun rest() { s = ArenaState.initial(s.toLoadout()).copy(levelUps = s.levelUps) }
     fun save(): String = InventoryRepository.encodeLoadout(s.toLoadout())
     fun step(dt: Double, mx: Double, my: Double) { s = ArenaEngine.step(s, dt.toFloat(), mx.toFloat(), my.toFloat()) }
     fun cast(name: String) { SkillGemId.entries.firstOrNull { it.name == name }?.let { s = ArenaEngine.castSkill(s, it) } }
     fun dash(mx: Double, my: Double) { s = ArenaEngine.triggerDash(s, mx.toFloat(), my.toFloat()) }
     fun quench() { s = ArenaEngine.triggerQuench(s) }
-    fun boon(name: String) { s.boonChoices.firstOrNull { it.name == name }?.let { s = ArenaEngine.chooseBoon(s, it) } }
     fun skill(name: String) { s = ArenaEngine.toggleSkillGem(s, SkillGemId.valueOf(name)) }
     fun support(skill: String, sup: String) { s = ArenaEngine.toggleSupportGem(s, SkillGemId.valueOf(skill), SupportGemId.valueOf(sup)) }
-    fun equip(id: String) { s = ArenaEngine.equipItem(s, id) }
-    fun salvage(id: String) { s = ArenaEngine.salvageItem(s, id) }
-    fun takeOff(slot: String) { EquipmentSlot.entries.firstOrNull { it.label == slot }?.let { s = ArenaEngine.unequipSlot(s, it) } }
-    fun equipBest() { s = ArenaEngine.equipBestGear(s) }
+
+    // --- Items. Every id is the item's own id, on the ground, in the bag and on the end screen. ---
+    fun lootItem(id: String): dynamic =
+        (s.groundLoot.map { it.item } + s.choice.map { it.item } + s.backpack + s.equipped.values).firstOrNull { it.id == id }?.let { item(it) }
+    fun take(id: String) { s = ArenaEngine.takeItem(s, id) }
+    fun wear(id: String) { s = ArenaEngine.wearItem(s, id) }
+    fun melt(id: String): Int = paid { ArenaEngine.meltItem(s, id) }
+    fun meltAll(): Int = paid { ArenaEngine.meltSpareCopies(s) }
+    fun lock(id: String) { s = ArenaEngine.toggleLock(s, id) }
+    private fun paid(work: () -> ArenaState): Int { val before = s.shards; s = work(); return s.shards - before }
 
     /** The floor plan. It never changes during a visit, so the page asks for it once. */
     fun level(): dynamic {
@@ -73,10 +68,11 @@ object Game {
 
     fun view(): dynamic {
         val p = s.player
+        val aim = TraitRules.quenchCenter(p, s.enemies)
         return obj(
             "phase" to s.phase.name, "t" to s.elapsedSeconds, "wave" to s.wave, "waves" to s.maxWaves, "shake" to s.shakeMagnitude,
             "banner" to (if (s.activeBannerTimer > 0f) s.activeBannerText else null), "waveBanner" to s.waveBannerTimer,
-            "zone" to s.actRun?.zone?.name, "goal" to s.actRun?.zone?.goalText, "bossWave" to (s.map == null && s.wave == s.maxWaves),
+            "zone" to s.actRun?.zone?.name, "goal" to s.actRun?.zone?.goalText, "bossWave" to false,
             "room" to (s.map?.roomAt(p.x, p.y) ?: -1), "cleared" to s.clearedRooms.toTypedArray(),
             "target" to s.map?.let { m -> m.fightRooms.firstOrNull { it !in s.clearedRooms }?.let { obj("x" to m.rooms[it].rect.cx, "y" to m.rooms[it].rect.cy, "room" to it) } },
             "chests" to s.chests.js { obj("x" to it.x, "y" to it.y, "open" to it.opened) },
@@ -86,12 +82,13 @@ object Game {
                 "x" to p.x, "y" to p.y, "fx" to p.facingX, "fy" to p.facingY, "hp" to p.hp, "maxHp" to p.maxHp, "xp" to p.xp / p.xpToNext,
                 "level" to p.level, "hurt" to p.hurtFlash, "dash" to p.dashTimer, "storm" to p.bladestormTimer, "spin" to p.spinAngleRad,
                 "heat" to p.heat, "stage" to HeatRules.stage(p.heat).ordinal, "white" to p.whiteTimer / HeatRules.WHITE_SECONDS, "quenches" to p.quenches, "folds" to p.folds, "lastFolds" to p.lastFolds, "foldsLost" to p.foldsLost,
-                "lastQuench" to p.lastQuench.ordinal, "quenchR" to HeatRules.stage(p.heat).quenchRadius, "legend" to p.activeLegendaries.size,
-                "dashCd" to p.dashCd, "dashMax" to maxOf(p.dashMaxCd / p.attackSpeedMult, 0.75f), "tier" to (s.equipped[EquipmentSlot.CUIRASS]?.rarity?.ordinal ?: 0)
+                "lastQuench" to p.lastQuench.ordinal, "quenchR" to TraitRules.quenchRadius(p), "quenchX" to aim.first, "quenchY" to aim.second,
+                "strikes" to TraitRules.strikes(p), "coal" to TraitRules.coalGlows(p), "cold" to p.coldBlows, "legend" to p.activeLegendaries.size,
+                "dashCd" to p.dashCd, "dashMax" to maxOf(p.dashMaxCd / p.attackSpeedMult, 0.75f), "tier" to (s.equipped[EquipmentSlot.CUIRASS]?.kind?.rarity?.ordinal ?: 0)
             ),
             "skills" to s.gems.skills.js { k ->
                 val (left, max) = when (k) {
-                    SkillGemId.CLEAVE -> p.cleaveCd to p.cleaveMaxCd
+                    SkillGemId.CLEAVE -> p.cleaveCd to p.cleaveMaxCd * TraitRules.swing(p).cooldown
                     SkillGemId.BOLT -> p.boltCd to p.boltMaxCd
                     SkillGemId.FLAME_WAVE -> p.flameCd to p.flameMaxCd
                 }
@@ -102,7 +99,7 @@ object Game {
                 obj(
                     "id" to e.id.toString(), "type" to e.type.name, "x" to e.x, "y" to e.y, "hp" to e.hp / e.maxHp, "flash" to e.hitFlash,
                     "chill" to e.chillTimer, "burn" to e.burnTimer, "tel" to e.telegraphTimer, "telMax" to e.telegraphDuration,
-                    "telR" to e.telegraphRadius, "rage" to e.enraged, "sleep" to !e.awake, "stun" to e.staggerTimer, "cd" to e.attackCd, "shell" to e.shell
+                    "telR" to e.telegraphRadius, "rage" to e.enraged, "sleep" to !e.awake, "stun" to e.staggerTimer, "cd" to e.attackCd, "shell" to e.shell, "carrier" to e.carrier
                 )
             },
             "shots" to s.projectiles.js { obj("x" to it.x, "y" to it.y, "vx" to it.vx, "vy" to it.vy, "mine" to it.fromPlayer) },
@@ -110,38 +107,37 @@ object Game {
             "flames" to s.flameWaves.js { obj("x" to it.x, "y" to it.y, "a" to it.angleRad, "r" to it.range, "k" to 1f - it.life / it.maxLife) },
             "bolts" to s.lightningArcs.js { obj("x1" to it.x1, "y1" to it.y1, "x2" to it.x2, "y2" to it.y2, "k" to it.life / it.maxLife) },
             "rifts" to s.voidRifts.js { obj("x" to it.x, "y" to it.y, "r" to it.radius, "k" to it.life / it.maxLife) },
-            "loot" to s.groundLoot.js { obj("x" to it.x, "y" to it.y, "name" to it.item.name, "r" to it.item.rarity.ordinal, "age" to it.age) },
+            "loot" to s.groundLoot.js {
+                val i = it.item
+                obj("id" to i.id, "x" to it.x, "y" to it.y, "name" to i.name, "kind" to i.kind.name, "slot" to i.slot.label, "icon" to i.icon,
+                    "beam" to it.beam, "pair" to it.pair, "r" to i.kind.rarity.ordinal, "age" to it.age)
+            },
+            "near" to LootRules.beamInReach(s)?.item?.id, "levelUps" to s.levelUps,
             "texts" to s.floatingTexts.js { obj("x" to it.x, "y" to it.y, "s" to it.text, "crit" to it.isCrit, "heal" to it.isHeal, "loot" to (if (it.isLoot) it.lootRarity?.ordinal else null), "k" to it.life / it.maxLife) },
             "parts" to s.particles.js { obj("x" to it.x, "y" to it.y, "k" to it.life / it.maxLife, "z" to it.sizeDp, "c" to it.colorKey.name) }
         )
     }
 
-    private fun item(i: LootItem, eq: LootItem?): dynamic {
-        val d = i.stats - (eq?.stats ?: CharacterAttributes())
-        fun stats(a: CharacterAttributes) = arrayOf(a.strength, a.intelligence, a.dexterity, a.vitality, a.haste)
-        return obj(
-            "id" to i.id, "name" to i.name, "slot" to i.slotType.label, "r" to i.rarity.ordinal, "rarity" to i.rarity.name.lowercase().replaceFirstChar { it.uppercase() }, "lvl" to i.itemLevel,
-            "power" to i.itemPower, "dPower" to i.itemPower - (eq?.itemPower ?: 0), "min" to i.weaponMinDamage, "max" to i.weaponMaxDamage,
-            "dMin" to i.weaponMinDamage - (eq?.weaponMinDamage ?: 0), "dMax" to i.weaponMaxDamage - (eq?.weaponMaxDamage ?: 0),
-            "stats" to stats(i.stats), "dStats" to stats(d), "effect" to i.legendaryEffectDesc
-        )
-    }
+    private fun trait(t: TraitId, living: Boolean): dynamic = obj("id" to t.name, "title" to t.title, "text" to t.describe(living), "icon" to t.name.lowercase())
 
-    fun shop(): Array<dynamic> {
-        if (stock.isEmpty()) stock = MerchantRules.stock(s.player.level)
-        return stock.js { i ->
-            val o: dynamic = item(i, s.equipped[i.slotType])
-            o.price = MerchantRules.price(i)
-            o
-        }
+    private fun item(i: Item, pair: Int = 0): dynamic {
+        val lv = s.player.level
+        val worn = s.equipped[i.slot]
+        return obj(
+            "id" to i.id, "name" to i.name, "slot" to i.slot.label, "kind" to i.kind.name, "icon" to i.icon,
+            "num" to obj("label" to ItemRules.label(i.slot), "value" to ItemRules.text(i, lv), "delta" to ItemRules.number(i, lv) - ItemRules.number(worn, lv)),
+            "trait" to i.trait?.let { trait(it, i.living) }, "found" to (i.trait != null && i.trait !in s.foundTraits), "locked" to i.locked, "pair" to pair
+        )
     }
 
     fun menu(): dynamic {
         val lv = s.player.level
+        val news = converted
+        converted = null // told once
         return obj(
             "level" to lv, "shards" to s.shards, "slots" to GemRules.skillSlots(lv), "sockets" to GemRules.supportSockets(lv),
             "newGems" to GemRules.unlockedAt(lv).toTypedArray(),
-            "boons" to s.boonChoices.js { obj("id" to it.name, "title" to it.title, "text" to it.description) },
+            "boons" to emptyArray<dynamic>(), "costs" to obj(),
             "skills" to SkillGemId.entries.js { k ->
                 obj(
                     "id" to k.name, "title" to k.title, "text" to k.description, "lvl" to k.unlockLevel, "on" to (k in s.gems.skills),
@@ -158,19 +154,25 @@ object Game {
             },
             "quests" to ActOneQuest.entries.filter { it in ActOneRules.availableQuests(s.act) || it in s.act.acceptedQuests }.js { q ->
                 obj("id" to q.name, "title" to q.title, "giver" to q.giver, "text" to q.text, "taken" to (q in s.act.acceptedQuests), "ready" to ActOneRules.canHandIn(s.act, q),
-                    "reward" to listOfNotNull("${q.reward.shards} shards", "${q.reward.xp} experience", q.reward.item?.let { "a Magic ${it.slot.label.lowercase()}" }, q.unlocks?.let { "opens the ${it.title.lowercase()}" }).joinToString(", "))
+                    "reward" to listOfNotNull("${q.reward.shards} shards", "${q.reward.xp} experience").joinToString(", "))
             },
             "actDone" to s.act.isComplete,
-            "merchant" to (VillageService.MERCHANT in s.act.services), "smith" to (VillageService.FORGE in s.act.services),
+            // Closed for now. The services stay unlocked in the save.
+            "merchant" to false, "smith" to false,
             "chest" to s.actReward?.shards,
-            "costs" to obj("temper" to ForgeCrafting.COST_TEMPER_LEVEL, "reforge" to ForgeCrafting.COST_REFORGE_STATS, "upgrade" to ForgeCrafting.COST_UPGRADE_RARITY),
-            "worn" to EquipmentSlot.entries.toList().js { sl -> obj("slot" to sl.label, "item" to s.equipped[sl]?.let { item(it, null) }) },
-            "bag" to s.backpack.js { item(it, s.equipped[it.slotType]) },
-            "drops" to s.collectedLoot.js { item(it, null) }
+            "worn" to EquipmentSlot.entries.toList().js { sl -> obj("slot" to sl.label, "item" to s.equipped[sl]?.let { item(it) }) },
+            "bag" to s.backpack.js { item(it) },
+            "drops" to s.collectedLoot.js { item(it) },
+            "traits" to TraitId.entries.js { t -> 
+                val o: dynamic = trait(t, false)
+                o.slot = t.slot.label
+                o.found = t in s.foundTraits
+                o
+            },
+            "choice" to s.choice.js { item(it.item, it.pair) },
+            "converted" to news?.let { obj("items" to it.items, "shards" to it.shards) }
         )
     }
 }
-
-private const val MAGIC_FIND = 25f
 
 fun main() {}

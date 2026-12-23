@@ -29,7 +29,6 @@ class ActInGameTest {
         var s = start
         val ids = mutableSetOf<Long>()
         repeat(20_000) {
-            if (s.phase == ArenaPhase.LEVEL_UP) s = ArenaEngine.chooseBoon(s, s.boonChoices.first())
             if (s.phase != ArenaPhase.PLAYING) return s
             s.enemies.filter { ids.add(it.id) }.forEach { seen[it.type] = (seen[it.type] ?: 0) + 1 }
             s = ArenaEngine.step(s.copy(enemies = s.enemies.map { it.copy(hp = 0f) }, hitStopRemaining = 0f), 0.04f, 0f, 0f)
@@ -37,7 +36,7 @@ class ActInGameTest {
         return s
     }
 
-    private fun fresh() = ArenaState.initial(1, 0f, HeroLoadout())
+    private fun fresh() = ArenaState.initial(HeroLoadout())
 
     @Test
     fun aZoneSpawnsItsOwnPacksAndGivesItsChestOnce() {
@@ -79,13 +78,13 @@ class ActInGameTest {
         val s = clear(ArenaEngine.startZone(fresh(), ActOneZone.ASHFORD_FIELDS))
         val back = InventoryRepository.decodeLoadout(InventoryRepository.encodeLoadout(s.toLoadout()))
         assertEquals(s.act, back.act)
-        assertEquals(s.player.xp, ArenaState.initial(back.heroLevel, 0f, back).player.xp, 1f)
+        assertEquals(s.player.xp, ArenaState.initial(back).player.xp, 1f)
         assertEquals(ActOneProgress.forOldSave(), InventoryRepository.decodeLoadout("""{"characterLevel":9}""").act)
     }
 
     @Test
     fun impBlowMissesWhenYouStepAwayInTime() {
-        val base = fresh().copy(spawnQueue = 0)
+        val base = fresh()
         val imp = ArenaEnemy(1, ArenaEnemyType.IMP, base.player.x + 0.1f, base.player.y, 999f, 999f, 10f, 0f, attackCd = 0f)
         var s = ArenaEngine.step(base.copy(enemies = listOf(imp)), 0.02f, 0f, 0f)
         assertTrue("A warning comes first", s.enemies[0].telegraphTimer > 0f)

@@ -1,7 +1,5 @@
 package com.example.data.models
 
-import com.example.data.repository.GrindSimulatorEngine
-
 /** One pack of enemies. The next pack comes when every enemy in this one is dead. */
 data class ActWave(val enemies: Map<ArenaEnemyType, Int>) {
     val total: Int get() = enemies.values.sum()
@@ -25,12 +23,7 @@ private fun wave(imps: Int = 0, brutes: Int = 0, warlocks: Int = 0, boss: Int = 
     ).filterValues { it > 0 }
 )
 
-/** An item that the normal loot generator rolls when the reward is given. */
-data class ActItemReward(val slot: EquipmentSlot, val rarity: RarityTier = RarityTier.MAGIC) {
-    fun roll(heroLevel: Int): LootItem = GrindSimulatorEngine.rollSpecific(rarity, slot, heroLevel)
-}
-
-data class ActReward(val shards: Int = 0, val xp: Int = 0, val item: ActItemReward? = null)
+data class ActReward(val shards: Int = 0, val xp: Int = 0)
 
 enum class ActGoalType { CLEAR, RESCUE, BOSS }
 
@@ -65,7 +58,7 @@ enum class ActOneZone(
             wave(imps = 3), wave(imps = 5), wave(imps = 5),
             wave(imps = 6), wave(imps = 5), wave(imps = 7)
         ),
-        firstClearReward = ActReward(shards = 15, item = ActItemReward(EquipmentSlot.GLOVES))
+        firstClearReward = ActReward(shards = 40)
     ),
     OLD_MINE(
         title = "Old Mine",
@@ -79,7 +72,7 @@ enum class ActOneZone(
             wave(imps = 7), wave(imps = 5, brutes = 1), wave(imps = 3, brutes = 2),
             wave(imps = 8), wave(imps = 6, brutes = 1), wave(imps = 4, brutes = 3)
         ),
-        firstClearReward = ActReward(shards = 25, item = ActItemReward(EquipmentSlot.HELM))
+        firstClearReward = ActReward(shards = 50)
     ),
     BURNED_VILLAGE(
         title = "Burned Village",
@@ -93,7 +86,7 @@ enum class ActOneZone(
             wave(imps = 5, brutes = 2), wave(imps = 6, warlocks = 2), wave(imps = 9),
             wave(imps = 5, brutes = 1, warlocks = 1), wave(imps = 7, warlocks = 2), wave(imps = 4, brutes = 1, warlocks = 3)
         ),
-        firstClearReward = ActReward(shards = 35, item = ActItemReward(EquipmentSlot.CUIRASS))
+        firstClearReward = ActReward(shards = 60)
     ),
     FORGE_DEPTHS(
         title = "Forge Depths",
@@ -107,7 +100,7 @@ enum class ActOneZone(
             wave(imps = 5, brutes = 2, warlocks = 1), wave(imps = 10), wave(imps = 4, brutes = 1, warlocks = 2),
             wave(imps = 5, brutes = 2, warlocks = 2), wave(imps = 3, boss = 1)
         ),
-        firstClearReward = ActReward(shards = 60, item = ActItemReward(EquipmentSlot.AMULET))
+        firstClearReward = ActReward(shards = 85)
     );
 
     val totalEnemies: Int get() = waves.sumOf { it.total }
@@ -132,7 +125,7 @@ enum class ActOneQuest(
     IMPS_IN_THE_FIELDS(
         title = "Imps in the Fields",
         giver = "Elder Maren",
-        text = "Imps are burning our fields. Drive them out, and the merchant will dare to open again.",
+        text = "Imps are burning our fields. Drive them out, so the merchant dares to come back.",
         zone = ActOneZone.ASHFORD_FIELDS,
         reward = ActReward(shards = 20, xp = 60),
         unlocks = VillageService.MERCHANT
@@ -148,9 +141,9 @@ enum class ActOneQuest(
     ASHES_OF_HOME(
         title = "Ashes of Home",
         giver = "Brannoc the Smith",
-        text = "Warlocks burned the village where I was born. Silence them, and I will forge you a weapon.",
+        text = "Warlocks burned the village where I was born. Silence them, and my savings are yours.",
         zone = ActOneZone.BURNED_VILLAGE,
-        reward = ActReward(shards = 40, xp = 320, item = ActItemReward(EquipmentSlot.WEAPON))
+        reward = ActReward(shards = 80, xp = 320)
     ),
     THE_FORGE_WARDEN(
         title = "The Forge Warden",

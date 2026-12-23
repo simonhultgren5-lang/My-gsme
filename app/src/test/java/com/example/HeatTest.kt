@@ -7,7 +7,7 @@ import org.junit.Test
 
 class HeatTest {
     private fun state(heat: Float, vararg types: ArenaEnemyType): ArenaState {
-        val s = ArenaState.initial(1, 0f)
+        val s = ArenaState.initial()
         return s.copy(
             player = s.player.copy(x = 0f, y = 0f, heat = heat, critChance = 0f),
             enemies = types.mapIndexed { i, t -> ArenaEnemy(i + 1L, t, 0.2f, 0.02f * i, 5000f, 5000f, 5f, t.speed) }
@@ -19,7 +19,7 @@ class HeatTest {
         var s = ArenaEngine.triggerCleave(state(0f, ArenaEnemyType.IMP))
         assertEquals(HeatRules.PER_SWING, s.player.heat, 0.01f)
         assertEquals(0f, ArenaEngine.triggerCleave(state(0f)).player.heat, 0f)
-        s = s.copy(enemies = emptyList(), spawnQueue = 9, spawnTimer = 99f)
+        s = s.copy(enemies = emptyList())
         repeat(200) { s = ArenaEngine.step(s, 0.02f, 0f, 0f) }
         assertEquals(0f, s.player.heat, 0f)
     }

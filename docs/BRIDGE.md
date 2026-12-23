@@ -1,0 +1,50 @@
+# The bridge between the page and the rules
+`web/WebGame.kt` is the only door from the page into the shared Kotlin rules. The page calls `Game` (`G`). Change this file when the door changes.
+
+## Moments
+- `view()` every frame. `level()` once per zone. `menu()` when a menu opens. `lootItem(id)` when a card opens.
+- Every item has one id. It is the same on the ground, in the bag and on the end screen.
+
+## Item object
+`{id, name, slot, kind, icon, num, trait, found, locked, pair}`
+- `slot`: `Weapon`, `Gloves`, `Cuirass`, `Amulet`. `kind`: `PLAIN`, `MARKED`, `LIVING`.
+- `icon`: `weapon_1` to `weapon_3`, and the same for `gloves`, `cuirass`, `amulet`. Pictures in order: Blade, Axe, Hammer; Wraps, Grips, Gauntlets; Vest, Mail, Plate; Pendant, Charm, Locket.
+- `num`: `{label, value, delta}`. `value` is text to show, such as `23` or `+12%`. `delta` is the number against what is worn, 0 when it is worn.
+- `trait`: `null` or `{id, title, text, icon}`. `icon` is the id in lowercase. A Living item gives the Living text.
+- `found`: true when the trait is NEW to the hero. (In `menu().traits` the same word means the opposite: the hero has had it.)
+- `pair` (added): beams with the same number exclude each other. 0 for all other items.
+
+## view()
+- `loot`: `{id, x, y, name, kind, slot, icon, beam, pair, r, age}`. `r` is the old rarity number, for colours.
+- `near`: id of the beam the hero stands at and may take now, or `null`.
+- `enemies[].carrier`: this one drops the two beams.
+- `levelUps`: rises at each level-up. The game never stops for one. There is no `LEVEL_UP` phase.
+- `p.strikes` 0-3, where 3 means the next quench counts as white. `p.coal`: Last Coal is active.
+- `p.cold` (added): blows left that always crit (Cold Bite).
+- `p.quenchX`, `p.quenchY` (added): where a quench would land now. The same as the hero without Far Quench. `p.quenchR` includes the traits.
+- With Held Breath `p.white` stays 0, because white heat does not run out.
+
+## Functions
+| Call | What happens |
+|---|---|
+| `take(id)` | Takes a beam, from the floor when `near` belongs to the same pair, or from `choice`. It goes to the bag. The other one gives 10 shards |
+| `wear(id)` | From the bag. A second Living item takes the first one off |
+| `melt(id)` | Returns the shards. 0 for a worn or locked item |
+| `lock(id)` | Turns the lock on or off, also on a worn item |
+| `meltAll()` | Melts spare copies and returns the shards. The best copy of each trait always stays, and so do locked and Plain items |
+| `zone(id)`, `retry()`, `rest()` | Start a zone, get back up in it, go to the village |
+| `start(save)`, `save()` | See below |
+
+Removed: `boon`, `equip`, `equipBest`, `salvage`, `takeOff`, `shop`, `buy`, `forge`, `replay`.
+
+## menu()
+- `worn`: four of `{slot, item or null}`. `bag`: items. `drops`: items found in this zone.
+- `traits`: all eight, `{id, title, text, icon, slot, found}`.
+- `choice`: beams that were left when the zone ended. In the Forge Depths there can be two pairs, so group by `pair` and read `menu()` again after each `take`. What is still there when the next zone starts becomes 10 shards each.
+- `converted`: `{items, shards}` **the first time `menu()` is called** after an old save was loaded, then `null`.
+- `merchant` and `smith` are false. `boons` is empty and `costs` has nothing in it.
+
+## Saves
+- `save()` writes `"v": 2`. A save without `v` is old: its items and masteries become shards when it is loaded.
+- Before that, `start` copies the old text to `emberforge_save_v1_backup` in the browser's storage. A save that cannot be read goes to `emberforge_save_unreadable`.
+- The bag has no size limit.
