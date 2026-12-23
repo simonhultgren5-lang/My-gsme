@@ -21,6 +21,7 @@ $K/bin/kotlinc-js -nowarn -libraries $L -Xir-produce-klib-dir -ir-output-dir $W/
   $J/ui/viewmodels/ArenaEngine.kt web/shim/*.kt web/WebGame.kt $W/K.kt $W/S.kt
 $K/bin/kotlinc-js -nowarn -libraries $L -Xir-produce-js -Xir-dce -Xir-minimized-member-names -module-kind plain -main noCall \
   -Xinclude=$W/klib -ir-output-dir $W/js -ir-output-name game
+[ -n "$KEEP_JS" ] && cp $W/js/game.js "$KEEP_JS"
 python3 - $W/js/game.js "$OUT" <<'P'
 import sys,base64,glob,os
 js=open(sys.argv[1]).read().replace('</script','<\\/script')
