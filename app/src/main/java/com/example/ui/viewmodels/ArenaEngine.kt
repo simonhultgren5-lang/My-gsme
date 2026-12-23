@@ -1426,7 +1426,7 @@ object ArenaEngine {
             it.copy(choice = emptyList(), shards = it.shards + it.choice.size * ItemRules.MELT_SHARDS, enemyLevel = level, levelUps = state.levelUps, pickups = state.pickups)
         }
         val enemies = MobRules.muster(zone, map, level, MobBrain.dice).let { if (firing != null) FiringRules.temper(it, map, firing, MobBrain.dice) else it }
-            .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { it.copy(damage = it.damage * (1f - base.player.tree.armour)) }
+            .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }.map { it.copy(damage = it.damage * (1f - base.player.tree.armour)) }
         return base.copy(
             player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f, flaws = firing?.flaws.orEmpty()),
             enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned).let { if (firing != null) FiringRules.hide(it, firing, MobBrain.dice) else it },

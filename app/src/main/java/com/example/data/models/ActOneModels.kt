@@ -251,6 +251,24 @@ object ActOneRules {
     /** Enemies take turns on the maps, so each of them hits harder than in the arena. Their life is in MobRules. */
     const val ENEMY_DAMAGE_MULT = 2.4f
 
+    /**
+     * The first zone teaches, the others ask for more each time: how hard enemies hit and how much they take.
+     * Imps only hit harder, because a horde should still fall like grass.
+     */
+    val HARDER_HITS = listOf(1f, 1.7f, 2.3f, 2.5f)
+    val MORE_LIFE = listOf(1f, 1.15f, 1.3f, 1.4f)
+    const val BOSS_HARDER = 1.3f
+    const val BOSS_LONGER = 1.35f
+    const val FORGE_HARDER = 1.6f
+    const val FORGE_LONGER = 1.25f
+
+    fun hardened(e: ArenaEnemy, zone: ActOneZone, forge: Boolean): ArenaEnemy {
+        val boss = e.type == ArenaEnemyType.BOSS
+        val hits = if (forge) FORGE_HARDER else if (boss) BOSS_HARDER else HARDER_HITS[zone.ordinal]
+        val life = if (e.type == ArenaEnemyType.IMP) 1f else if (forge) FORGE_LONGER else if (boss) BOSS_LONGER else MORE_LIFE[zone.ordinal]
+        return e.copy(damage = e.damage * hits, hp = e.hp * life, maxHp = e.maxHp * life)
+    }
+
     internal fun isOpen(cleared: Set<ActOneZone>, zone: ActOneZone): Boolean =
         ActOneZone.entries.take(zone.ordinal).all { it in cleared }
 

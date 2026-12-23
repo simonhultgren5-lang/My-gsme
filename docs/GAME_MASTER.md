@@ -58,7 +58,7 @@ This replaces older status notes further down.
 - Shut the Valve: skills cost no heat, otherwise white was lost before it could burst.
 - An arrow points at the last enemy when it has slipped away. Before, a wounded mender could hide in the hall behind.
 - All 28 icons for the tree came from ChatGPT and are in (`web/icons`). Ordered from Gemini: a song for the Burned Village, six small side quests.
-- **Known: Act 1 is too easy.** A bot that never dodges clears it with 0 or 1 deaths, and the great forge gave one death in 12 steps. Waiting for the owner's own feeling before the enemies are made harder.
+- **Act 1 is harder** (owner 17:25: "Det är bra", balance taken as next step). The first zone is as before, then enemies hit 1.7, 2.3 and 2.5 times as hard and last a little longer (`ActOneRules.hardened`). Imps only hit harder, so hordes still fall. Bots over four builds: whoever dodges gets through without dying but came down to 13% life against the Forge Warden; whoever never dodges falls 8 to 11 times, mostly to the Warden. The great forge stays a place to rush through.
 
 **New build, 23 Dec afternoon** (replaces what the list below says about the village, the hero and folds)
 - Pictures and lines from ChatGPT and music and other help from Gemini, brought by the owner, are in: title picture as start screen, the village as a moving picture where Edric, Bram and Hilda stand, talk screens with portraits, item and skill icons.
