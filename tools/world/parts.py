@@ -32,6 +32,8 @@ def mat(name, c1, c2=None, rough=.8, metal=0, scale=2.2, grain=False, edge=.35, 
         h, power, sc_, wide = cracks; vo = N('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = sc_; mv = N('ShaderNodeMix'); mv.data_type = 'VECTOR'; mv.inputs[0].default_value = .16; L(mp.outputs[0], mv.inputs[4]); L(no.outputs[1], mv.inputs[5]); L(mv.outputs[1], vo.inputs['Vector'])
         r = N('ShaderNodeMapRange'); r.inputs['From Max'].default_value = wide; r.inputs['To Min'].default_value = power; r.inputs['To Max'].default_value = 0; L(vo.outputs[0], r.inputs[0]); b.inputs['Emission Color'].default_value = lin(h) + (1,); L(r.outputs[0], b.inputs['Emission Strength'])
     if glow: b.inputs['Emission Color'].default_value = lin(glow[0]) + (1,); b.inputs['Emission Strength'].default_value = glow[1]
+    if len(glow or ()) > 2:  # molten: bright veins in a darker skin
+        gr = N('ShaderNodeValToRGB'); e = gr.color_ramp.elements; e[0].position = .4; e[0].color = lin(glow[2]) + (1,); e[1].position = .62; e[1].color = lin(glow[0]) + (1,); L(no.outputs[0], gr.inputs[0]); L(gr.outputs[0], b.inputs['Emission Color'])
     return m
 class Kit:
     """Collects the pieces of one picture under a pivot."""

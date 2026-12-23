@@ -9,8 +9,8 @@ K = lambda n: KK + n + ('.glb' if os.path.exists(KK + n + '.glb') else '.gltf.gl
 STONE = lambda: mat('stone', '3d3b3a', '7a746c', scale=1.6); DRY = lambda: mat('dry', '45413c', '857d72', scale=1.8, vary=.35); ROCK = lambda: mat('rock', '34373c', '747a80', scale=1.3, vary=.25)
 WOOD = lambda: mat('wood', '33271d', '76604a', grain=True, edge=.5); CHAR = lambda: mat('char', '100d0d', '3d3532', grain=True, edge=.8, vary=.4, rough=.7); ASHW = lambda: mat('ashw', '2a2422', '6b615a', grain=True, edge=.6)
 IRON = lambda: mat('iron', '1f1e22', '55545c', rough=.42, metal=.75, edge=.9); RUST = lambda: mat('rust', '2b211d', '7a5238', rough=.7, metal=.4, edge=.5); BLACK = lambda: mat('black', '232128', '5a565f', scale=1.5, vary=.28, edge=.6)
-PLAST = lambda: mat('plaster', '4a433d', '9a8f82', scale=1.1, soot=.85, vary=.08); HAY = lambda: mat('hay', '2a2118', '80694a', scale=9, vary=.3); BONE = lambda: mat('bone', '6b6150', 'b0a58c', scale=6)
-HOT = lambda: mat('hot', '1a0f0a', '2a1712', cracks=('ff6a14', 3.2, 6, .07)); COAL = lambda: mat('coal', '120d0c', '2a2220', cracks=('ff7a1c', 4, 9, .10)); MELT = lambda: mat('melt', 'ff8a2a', glow=('ff7a1e', 2.4)); LAMP = lambda: mat('lamp', 'ffc070', glow=('ffb050', 3)); CLOTH = lambda: mat('cloth', '241d1c', '55463e', scale=5, soot=.4)
+PLAST = lambda: mat('plaster', '4a433d', '9a8f82', scale=1.1, soot=.85, vary=.0, edge=0); HAY = lambda: mat('hay', '2a2118', '80694a', scale=9, vary=.3); BONE = lambda: mat('bone', '6b6150', 'b0a58c', scale=6)
+HOT = lambda: mat('hot', '1a0f0a', '2a1712', cracks=('ff6a14', 3.2, 6, .07)); COAL = lambda: mat('coal', '120d0c', '2a2220', cracks=('ff7a1c', 4, 9, .10)); MELT = lambda: mat('melt', '2a120a', scale=3.4, glow=('ffb648', 1.0, 'b83606')); LAMP = lambda: mat('lamp', 'ffc070', glow=('ffb050', 3)); CLOTH = lambda: mat('cloth', '241d1c', '55463e', scale=5, soot=.4)
 CRY = lambda: mat('cry', '2c5a80', '7ab8dc', rough=.25, glow=('3a90d8', .25), edge=.8)
 def piece(*names):
     def d(f):
@@ -51,7 +51,7 @@ def w_mine(k, v, L):
             if v == 1: k.beam(WOOD(), (.4, -.1, 1.25), (1.0, -.1, 1.8), .12)
             for z in (.55, 1.0, 1.4): k.beam(ASHW(), (.2, .06, z), (L - .2, .06, z + k.r.uniform(-.08, .08)), .06, .22)
     if v == 3:
-        for i in range(9): a = k.r.uniform(-.7, .7); x = L * .5 + k.r.uniform(-.4, .4); z = k.r.uniform(.4, 1.2); k.tube(CRY(), [(x, .12, z), (x + a * .3, -.16 - k.r.uniform(0, .18), z + k.r.uniform(-.05, .3)), (x + a * .36, -.24 - k.r.uniform(0, .1), z + k.r.uniform(0, .4))], .06, .005, n=5)
+        for i in range(10): x = L * .5 + k.r.uniform(-.38, .38); z = k.r.uniform(.45, 1.25); q = k.r.uniform(.6, 1.1); k.tube(CRY(), [(x, .16, z), (x + k.r.uniform(-.22, .22) * q, -.34 * q, z + k.r.uniform(.05, .34) * q)], .07 * q, .006, n=5)
     k.rubble(ROCK(), 5, (.1, L - .1), (-.25, 0), (.08, .22))
 def w_village(k, v, L):
     courses(k, STONE(), L, .5, .4, (.2, .28), (.3, .6), top=.0, jit=.03, bev=.25)
@@ -65,7 +65,7 @@ def w_village(k, v, L):
         a = i * L / n; z = .5
         while z < tops[i]:
             q = min(.3, tops[i] - z); c = a + L / n / 2
-            if not (win and win[0] < c < win[1] and win[2] < z + q / 2 < win[3]) and q > .05: k.stone(PLAST(), (c, .18, z), (L / n + .015, .2, q + .015), k=.012, bev=.02, f=3, cuts=2)
+            if not (win and win[0] < c < win[1] and win[2] < z + q / 2 < win[3]) and q > .05: k.stone(PLAST(), (c, .18, z), (L / n + .05, .2, q + .05), k=.006, bev=.01, f=3, cuts=1)
             z += q
     F = CHAR(); k.beam(F, (0, .06, .56), (L, .06, .56), .16); k.beam(F, (0, .06, 1.62), (L, .06, 1.62 + k.r.uniform(-.03, .03)), .14)
     for x in ((.09, L - .09, L * .33, L * .67) if L > 2 else (.09, L - .09)): k.beam(F, (x, .06, .5), (x, .06, k.r.uniform(1.85, 2.35)), .15, k=.025)
@@ -118,6 +118,8 @@ def post(k, n):
     if zone == 'mine': k.beam(WOOD(), (0, 0, -.1), (.02, 0, 2.2), .3, k=.03); k.beam(WOOD(), (-.32, 0, 2.2), (.34, 0, 2.23), .24, k=.03); k.rubble(ROCK(), 7, (-.35, .35), (-.35, .2), (.12, .26))
     if zone == 'village': k.beam(CHAR(), (0, 0, -.1), (.03, .02, 2.35), .27, k=.035); k.beam(CHAR(), (0, 0, 1.5), (.35, .1, 2.0), .12); [k.stone(STONE(), (0, 0, i * .22), (.5, .5, .21), k=.03) for i in range(2)]
     if zone == 'forge': [k.stone(BLACK(), (0, 0, i * .55), (.56, .56, .54), k=.015, bev=.1) for i in range(4)]; k.stone(IRON(), (0, 0, 2.2), (.7, .7, .14), k=.004, bev=.15); [k.stone(IRON(), (0, 0, z), (.62, .62, .1), k=.003, bev=.1) for z in (.35, 1.5)]; k.lathe(IRON(), [(.2, 2.34), (.12, 2.45), (.02, 2.75)], n=4)
+def hearth(k, y, w):
+    k.stone(mat('pit', '050506'), (0, y, .08), (w, .08, w * 1.1), k=0, cuts=1); [k.boulder(COAL(), (k.r.uniform(-w, w) * .36, y - .05, .06), (w * .5, .14, w * .45)) for _ in range(4)]
 @piece('pil0', 'pil1')
 def pillar(k, n):
     v = int(n[3])
@@ -132,7 +134,7 @@ def pillar(k, n):
         if v: k.beam(CHAR(), (0, 0, -.1), (.05, .02, 2.2), .3, k=.04); k.beam(CHAR(), (-.4, 0, 1.75), (.5, .05, 1.85), .2, k=.03); k.beam(CHAR(), (.05, 0, 1.2), (.38, .02, 1.75), .12); [k.stone(STONE(), (0, 0, 0), (.62, .62, .3), k=.04)]
         else:  # a chimney stands when the house is gone
             for i in range(9): w = .74 - .02 * i; [k.stone(STONE(), (x * w / 4, y * w / 4, i * .23), (w / 2 - .01, w / 2 - .01, .22), (0, 0, k.r.uniform(-.05, .05)), k=.03, bev=.22) for x in (-1, 1) for y in (-1, 1) if i < 8 or x + y < 1]
-            k.stone(MELT(), (0, -.33, .12), (.3, .1, .3), k=0)
+            hearth(k, -.34, .3)
     if zone == 'forge':
         for i in range(4): k.lathe(BLACK(), [(0, i * .5), (.34, i * .5), (.37, i * .5 + .05), (.37, i * .5 + .43), (.34, i * .5 + .48), (0, i * .5 + .49)], n=8, k=.012)
         k.stone(BLACK(), (0, 0, 0), (.86, .86, .2), k=.01, bev=.1); k.stone(BLACK(), (0, 0, 2.0), (.9, .9, .2), k=.01, bev=.1); [k.ring(IRON(), (0, 0, z), .38, .045) for z in (.55, 1.5)]
@@ -215,7 +217,7 @@ def pots(k): k.model(K('barrel_large'), h=.8, loc=(-.3, .1, 0), tint=('241d1a', 
 @prop('village', 'p2')
 def heap(k): k.rubble(STONE(), 22, (-.6, .6), (-.3, .3), (.14, .32)); [k.beam(CHAR(), (k.r.uniform(-.7, .1), k.r.uniform(-.3, .3), .1), (k.r.uniform(0, .8), k.r.uniform(-.3, .3), k.r.uniform(.3, .9)), .12) for _ in range(5)]; [k.boulder(COAL(), (k.r.uniform(-.4, .4), k.r.uniform(-.3, .1), .12), (.2, .2, .16)) for _ in range(5)]
 @prop('village', 'p3')
-def cloth(k): k.model(K('shelf_large') if os.path.exists(K('shelf_large')) else K('box_large'), h=.9, tint=('241d1a', '5a4c42'), sat=.1); k.rubble(STONE(), 6, (-.5, .5), (-.4, 0), (.08, .2))
+def bed(k): k.model(K('bed_frame'), w=1.25, tint=('241d1a', '5a4c42'), sat=.1, rot=1.57); k.beam(CHAR(), (-.6, -.2, .3), (.5, .15, .95), .12); k.rubble(STONE(), 7, (-.5, .5), (-.4, 0), (.08, .22))
 @prop('village', 'o0')
 def well(k):
     for j in range(3): [k.stone(STONE(), (math.cos(a) * .62, math.sin(a) * .62, j * .24), (.38, .26, .23), (0, 0, a + pi / 2), k=.03, bev=.25) for a in [i * math.tau / 10 + j * .3 for i in range(10)]]
@@ -234,7 +236,7 @@ def vtree(k): k.tree(CHAR(), 4.2, .19, (.2, 0))
 @prop('village', 'o3')
 def chim(k):
     for i in range(12): w = 1.1 - .055 * i; [k.stone(STONE(), (x * w / 4, y * w / 4, i * .24), (w / 2 - .01, w / 2 - .01, .23), k=.03, bev=.22) for x in (-1, 1) for y in (-1, 1) if i < 11 or x > 0]
-    k.stone(MELT(), (0, -.5, .1), (.42, .1, .38), k=0); k.rubble(STONE(), 12, (-1, 1), (-.9, .2), (.12, .3)); k.beam(CHAR(), (.4, -.4, 0), (1.2, .3, 1.1), .15)
+    hearth(k, -.52, .42); k.rubble(STONE(), 12, (-1, 1), (-.9, .2), (.12, .3)); k.beam(CHAR(), (.4, -.4, 0), (1.2, .3, 1.1), .15)
 @prop('forge', 'p0')
 def anvil(k):
     m = IRON(); k.model(LOW + 'stump.glb', h=.42, tint=('2a211c', '5e4e42'), sat=.1); k.stone(m, (0, 0, .42), (.4, .26, .1), k=.003, bev=.1); k.stone(m, (0, 0, .5), (.22, .16, .14), k=.003, bev=.1); k.stone(m, (-.04, 0, .62), (.52, .24, .17), k=.003, bev=.08); k.tube(m, [(.2, 0, .72), (.36, 0, .73), (.52, 0, .755)], .08, .015, n=10); k.beam(MELT(), (-.25, -.02, .81), (.12, .03, .81), .05, .03, k=0)
