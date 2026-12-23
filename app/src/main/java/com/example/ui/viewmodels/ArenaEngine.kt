@@ -1505,7 +1505,8 @@ object ArenaEngine {
                 y = spawn.y,
                 hp = hp,
                 maxHp = hp,
-                damage = spawn.type.baseDamage * LootBalanceConfig.enemyDamageScale(level) * ActOneRules.ENEMY_DAMAGE_MULT,
+                damage = spawn.type.baseDamage * LootBalanceConfig.enemyDamageScale(level) *
+                    if (spawn.type == ArenaEnemyType.BOSS) ActOneRules.BOSS_DAMAGE_MULT else ActOneRules.ENEMY_DAMAGE_MULT,
                 speed = spawn.type.speed,
                 awake = false,
                 room = spawn.room,

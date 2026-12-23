@@ -33,7 +33,7 @@ Code review only; nothing was built or run.
 - Full bag on pickup already gives shards; no separate victory leftover handling seen.
 - New build.yml written but not uploaded or run. Next: add it as .github/workflows/build.yml, get a green build, then redo the missing changes.
 
-## Current status, 23 Dec 2026 00:05
+## Current status, 23 Dec 2026 10:00
 This replaces older status notes further down.
 
 **What the owner says (this comes first)**
@@ -45,26 +45,28 @@ This replaces older status notes further down.
 
 **Rule until the new plan is ready:** no new systems on top. Find out what to keep, rebuild or delete first.
 
-**What he can open now** (Emberforge in the browser, version "Act 1")
-- Village of Ashford with quests, merchant and smith, four zones, the Forge Warden, gems, bag, saves. Each zone is still one room with waves.
-
-**Built but not in his version yet** (branch claude/first-build)
-- Maps instead of waves: a start room, about eight fight rooms that lead up the screen, side rooms with chests, a last room. Minimap and direction arrow. Packs sleep until you come near. Dying puts you back in the last cleared room.
-- Imps and brutes take turns to attack. Aim prefers the direction you move. A press during a cooldown is remembered.
-- New supports: Force (level 7), Swift (8), Chill (9).
-- New look: camera further out, torch light in the dark, worn stone, bones, blood that stays, props for each zone, life globe, quieter numbers.
-- Not finished: the Forge Warden hits too hard. A bot died 16 times against him. New numbers are written (life x4, damage x1.25) but not tested or committed. Before that change the bot cleared the other zones in 38-48 seconds without dying, so they are still short and easy.
+**What he can open now** (Emberforge in the browser, version "Maps and darker look")
+- Village of Ashford as a menu: quests, merchant, smith. Four zones with maps: a start room, about eight fight rooms, side rooms with chests, a last room. Minimap, and an arrow that follows the halls. Dying puts you back in the last cleared room.
+- Imps and brutes take turns. Aim prefers the direction you move. A press during a cooldown is remembered.
+- Supports Force (level 7), Swift (8) and Chill (9). Torch light, worn stone, blood, props, life globe.
+- Forge Warden: life x4, damage x1.25.
 
 **Checks**
-- 41 rule tests passed before the last boss change. 1,000 random maps: every room can be reached.
-- The Android app builds and starts on emulators with Android 11 and 15. It has the rules but no village, and still opens on old design-tool screens (Codex, Systems, Grind Lab, Analyst, Vault).
-- No person has played the newer version. The combat test agent was stopped before it reported.
+- 41 rule tests pass. Three bots played all of Act 1: two that dodge never died, one that never dodges died twice. A zone takes a bot 40-60 seconds, so zones are too short.
+- No person has played this version yet.
+- The Android app builds and starts on emulators. It has the rules but no village, and is not being worked on.
 
-**Running now**
-- Research "Making Emberforge a great ARPG": visuals and art pipeline, combat and enemy AI, engine and code, and an honest review of the game with three ideas for its own identity. The result is a plan for what to keep, rebuild and delete.
+**What the audit found, 23 Dec** (bot numbers, details in the research notes)
+- Many items do nothing: 6 of 16 per run, and 42% of the merchant's goods. No stat changes how you play.
+- Temper is far too strong: 495 shards take the first axe from 17-25 to 116-190 damage.
+- Hits do not interrupt enemies. Every melee attack is a circle. The Warden has one attack.
+- Rares, uniques and all legendaries cannot drop in any zone. Boons vanish after each zone.
+- 46% of the Kotlin code is old design-tool screens, not game.
 
-**Waiting for the owner**
-- Finish the boss and put the newer version in the browser while the research runs?
+**Research**
+- Combat, code and the audit are done. Visuals is being finished. Then one plan.
+- Code advice: stop drawing people as shapes, use sprites rendered from 3D models, move the drawing to Phaser if the phone is fast enough, rewrite the rules only together with the new combat.
+- Suggested identity, not decided by the owner: "White Heat". The weapon heats up with every blow, and a Quench button spends the heat.
 
 ## Browser version
 - web/ holds it. web/build.sh compiles the same Kotlin rules as the Android app to JavaScript and packs one HTML file. Saves are kept in the browser.

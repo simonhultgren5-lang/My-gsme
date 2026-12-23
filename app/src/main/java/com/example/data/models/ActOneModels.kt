@@ -236,7 +236,8 @@ object ActOneRules {
     const val KILL_SHARD_MULT = 0.25f
 
     /** The Warden ends the act, so the fight has to last longer than in the old arena. */
-    const val BOSS_HP_MULT = 5f
+    const val BOSS_HP_MULT = 4f
+    const val BOSS_DAMAGE_MULT = 1.25f
 
     /** Enemies take turns on the maps, so each of them is sturdier and hits harder than in the arena. */
     const val ENEMY_HP_MULT = 1.9f
