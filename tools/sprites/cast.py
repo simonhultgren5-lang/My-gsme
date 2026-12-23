@@ -18,4 +18,9 @@ CAST = {
  'warden': dict(src='monarch.glb', hammer=True, zoom=2.5, big={'Shoulder.L': 1.5, 'Shoulder.R': 1.5, 'Torso': 1.25, 'Head': .85}, colors={'Metal': ('302a28', METAL), 'Metal_Dark': ('1a1615', METAL), 'DarkBrown': ('1c1412', dict(cracks=('ff4a08', 5, 5, .04))), 'Blue': ('2a1512', dict(cracks=('ff4a08', 7, 4, .06))), 'Beige': ('1f1714', dict(cracks=('ff4a08', 5, 5, .04))),
     'Skin': ('2b1b17', dict(cracks=('ff6a10', 8, 5, .06))), 'Hair_White': ('ff7a10', dict(glow=('ff5a08', 2.5))), 'Eye': ('ffd070', dict(glow=('ffc040', 8))), 'Gold': ('c07a2c', METAL)},
     acts={'idle': ('Idle_Sword', 6), 'run': ('Walk', 8), 'attack': ('Sword_Slash', 10), 'hit': ('HitRecieve', 3), 'death': ('Death', 8)}),
+ # Burnt bones in iron: guards the others.
+ 'shield': dict(src='Skeleton_Warrior.glb', zoom=2.6, tint=('6e6a6a', .5), big={'head': .54, 'spine': 1.12}, hold=[('handslot.l', 'Skeleton_Shield_Large_A.gltf', None), ('handslot.r', 'Skeleton_Blade.gltf', None)], colors={},
+    acts={'idle': ('Idle_Combat', 6), 'run': ('Walking_D_Skeletons', 8), 'attack': ('Block_Attack', 10), 'hit': ('Block_Hit', 3), 'death': ('Death_A', 8)}),
+ 'mender': dict(src='Skeleton_Mage.glb', zoom=2.6, tint=('5f7468', .45), eyes='5affb0', big={'head': .54, 'spine': 1.12}, hold=[('handslot.r', 'Skeleton_Staff.gltf', None)], colors={},
+    acts={'idle': ('Idle_Combat', 6), 'run': ('Walking_D_Skeletons', 8), 'attack': ('Spellcast_Raise', 10), 'hit': ('Hit_A', 3), 'death': ('Death_A', 8)}),
 }

@@ -24,6 +24,11 @@ if C.get('halo'):
         if d[t] > .4 * max(d) or min(d[u], d[w]) < .7 * max(d) or len(p) < 12: return False
         return min(math.hypot(v.co[u] - (lo[u] + hi[u]) / 2, v.co[w] - (lo[w] + hi[w]) / 2) for v in p) > .3 * max(d)
     bad = [p for p in parts if ring(p)]; print('PART', [len(p) for p in bad]); bmesh.ops.delete(bm, geom=[v for p in bad for v in p], context='VERTS'); bm.to_mesh(o.data)
+# things held in a hand: the model's own hand bones carry them
+for bone, f, hexa in C.get('hold', []):
+    old = set(sc.objects); bpy.ops.import_scene.gltf(filepath=MODELS + f)
+    for o in [o for o in sc.objects if o not in old and o.parent is None]:
+        ar = next(o for o in old if o.type == 'ARMATURE'); o.parent = ar; o.parent_type = 'BONE'; o.parent_bone = bone; b = ar.data.bones[bone]; o.matrix_parent_inverse = Matrix.Translation((0, -b.length, 0))
 piv = bpy.data.objects.new('piv', None); sc.collection.objects.link(piv); top = arm
 while top.parent: top = top.parent
 top.parent = piv
@@ -38,7 +43,11 @@ for m in bpy.data.materials:
     if col:
         for l in list(b.inputs['Base Color'].links): nt.links.remove(l)
     base = lin(col) if col else tuple(b.inputs['Base Color'].default_value)
-    if not col: print('NO COLOUR', m.name)
+    if key == 'Glow': b.inputs['Emission Color'].default_value = lin(C.get('eyes', 'ff6a10')); b.inputs['Emission Strength'].default_value = 5; b.inputs['Base Color'].default_value = (0, 0, 0, 1); continue
+    if not col and src and 'tint' in C:
+        hs = new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = .35; hs.inputs['Value'].default_value = C['tint'][1] * 1.6; link(src, hs.inputs['Color'])
+        mx = new('ShaderNodeVectorMath'); mx.operation = 'MULTIPLY'; link(hs.outputs[0], mx.inputs[0]); mx.inputs[1].default_value = lin(C['tint'][0])[:3]; sc3 = new('ShaderNodeVectorMath'); sc3.operation = 'SCALE'; link(mx.outputs[0], sc3.inputs[0]); sc3.inputs['Scale'].default_value = 2.4; src = sc3.outputs[0]
+    elif not col: print('NO COLOUR', m.name)
     # wear: broad stains, darker creases, light on worn edges, rough bumps
     tc = new('ShaderNodeTexCoord'); no = new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 7; no.inputs['Detail'].default_value = 9; no.inputs['Roughness'].default_value = .68; link(tc.outputs['Generated'], no.inputs['Vector'])
     ramp = new('ShaderNodeValToRGB'); e = ramp.color_ramp.elements; e[0].position = .36; e[0].color = (.42, .36, .33, 1); e[1].position = .66; e[1].color = (1.25, 1.2, 1.12, 1); link(no.outputs[0], ramp.inputs[0])

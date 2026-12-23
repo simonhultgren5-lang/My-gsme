@@ -1,7 +1,7 @@
 // Figures drawn from 3D models (tools/sprites). Eight directions: 0 faces the viewer, then turning towards screen right.
 const SHEETS={/*SHEETS*/},FOOT=.42*Math.cos(34.06*Math.PI/180),UP=Math.cos(34.06*Math.PI/180);
 // how tall each figure stands on the screen, and how much room it has in its cell
-const TALLNESS={hero:[64,2],imp:[42,2],brute:[72,2],warlock:[56,1.75],warden:[124,2.5]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden'};
+const TALLNESS={hero:[64,2],imp:[42,2],brute:[72,2],warlock:[56,1.75],warden:[124,2.5],shield:[58,2.6],mender:[58,2.6]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden',SHIELDBEARER:'shield',MENDER:'mender'};
 const HEATCOL=['#c9d2e0','#ff5a24','#ff9a2e','#fff1cf'];
 for(const n in SHEETS){const s=SHEETS[n],i=new Image();i.onload=()=>{s.img=i;const paint=(c,a)=>{const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const q=k.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=c;q.fillRect(0,0,k.width,k.height);return k};
 if(n==='blade')s.heat=HEATCOL.map((c,j)=>j?paint(c,1):null);if(n==='brute')s.open=paint('#6a2412',.3)};i.src=s.src}
@@ -11,18 +11,18 @@ function figure(n,act,d,k,X,Y,o={}){const s=SHEETS[n];if(!s||!s.img)return false
 const q=H*Z*zoom/(UP*s.m.cell)*(o.size||1),x=X+(f[4]-s.m.cell/2)*q,y=Y+(f[5]-s.m.cell*(.5+FOOT/zoom))*q,im=o.img||s.img;g.drawImage(im,f[0],f[1],f[2],f[3],x,y,f[2]*q,f[3]*q);
 const up=o.flash?.8:o.bright||0;if(up){const a=g.globalAlpha;g.globalCompositeOperation='lighter';g.globalAlpha=a*up;g.drawImage(im,f[0],f[1],f[2],f[3],x,y,f[2]*q,f[3]*q);g.globalAlpha=a;g.globalCompositeOperation='source-over'}return true}
 function foe(e,m){const n=FIG[e.type],X=sx(e.x,e.y);let Y=sy(e.x,e.y);const dx=X-(m.px??X),dy=Y-(m.py??Y);m.px=X;m.py=Y;
-const p=V.p,tx=sx(p.x,p.y)-X,ty=(sy(p.x,p.y)-Y)/K;if(m.d==null)m.d=Math.floor(R(0,8));if(!e.sleep&&!(e.stun>0)){const a=Math.atan2(tx,ty)/(TAU/8);let q=a-m.d;q-=Math.round(q/8)*8;if(Math.abs(q)>.62)m.d=dirOf(tx,ty)}
+const p=V.p,tx=sx(p.x,p.y)-X,ty=(sy(p.x,p.y)-Y)/K;if(m.d==null)m.d=Math.floor(R(0,8));if(!e.sleep&&!(e.stun>0)){const a=(e.face!==undefined?Math.atan2(Math.cos(e.face)-Math.sin(e.face),Math.cos(e.face)+Math.sin(e.face)):Math.atan2(tx,ty))/(TAU/8);let q=a-m.d;q-=Math.round(q/8)*8;if(Math.abs(q)>.62)m.d=dirOf(tx,ty)}
 m.go=(m.go||0)*.85+(Math.hypot(e.x-(m.wx??e.x),e.y-(m.wy??e.y))>.0012?.15:0);m.wx=e.x;m.wy=e.y;
-const o={flash:e.flash>.1,size:e.rage?1.08:1,img:e.type==='BRUTE'&&!e.shell?SHEETS.brute&&SHEETS.brute.open:null},loop={...o,loop:1};
+const o={flash:e.flash>.1,size:(e.size||1)*(e.type==='BOSS'&&e.rage?1.08:1),img:e.type==='BRUTE'&&!e.shell?SHEETS.brute&&SHEETS.brute.open:null},loop={...o,loop:1};
 if(e.type==='WARLOCK')Y-=6*Z+Math.sin(T*2.4+e.x*5)*2.5*Z;
 if(e.stun>0){m.st=Math.min(.99,(m.st||0)+.09);return figure(n,'hit',m.d,e.stun>.35?.5+.3*Math.sin(T*18):m.st,X+(e.stun>.35?Math.sin(T*34)*1.2:0),Y,o)}m.st=0;
 if(e.tel>0)return figure(n,'attack',m.d,(1-e.tel/e.telMax)*.5,X,Y,o);
-if(m.slam>0)return figure(n,'attack',m.d,.5+(1-m.slam/.3)*.49,X,Y,o);
-if(e.type==='WARLOCK'&&!e.sleep){if(e.cd<.45)return figure(n,'attack',m.d,(1-e.cd/.45)*.5,X,Y,o);if(e.cd>1.9)return figure(n,'attack',m.d,.5+(2.2-e.cd)/.3*.49,X,Y,o)}
+if(e.run)return figure(n,'attack',m.d,.55,X,Y,o);if(m.slam>0)return figure(n,'attack',m.d,.5+(1-m.slam/.3)*.49,X,Y,o);
+if(e.type==='WARLOCK'&&!e.sleep&&!e.move){if(e.cd<.45)return figure(n,'attack',m.d,(1-e.cd/.45)*.5,X,Y,o);if(e.cd>1.9)return figure(n,'attack',m.d,.5+(2.2-e.cd)/.3*.49,X,Y,o)}
 return m.go>.4?figure(n,'run',m.d,m.walk/TAU*(e.type==='BRUTE'||e.type==='BOSS'?.55:.75),X,Y,loop):figure(n,'idle',m.d,T*.8+m.d*.3,X,Y,loop)}
 /** The body falls and stays on the floor for a while. */
 function fallen(q){const n=FIG[q.type],s=SHEETS[n];if(!s||!s.img)return false;const big=q.type==='BOSS',L=big?1.3:.6,k=q.t/L,out=big?6:4.5;q.t+=1/60;if(q.t>out)return true;const e=1-Math.pow(1-Math.min(1,k),3),x=q.x+q.vx*e*(big?.02:.22),y=q.y+q.vy*e*(big?.02:.22);
-g.globalAlpha=q.t>out-1?out-q.t:1;figure(n,'death',q.d||0,Math.min(.999,k),sx(x,y),sy(x,y),{flash:q.t<.06,size:q.rage?1.08:1,img:q.type==='BRUTE'?s.open:null});g.globalAlpha=1;if(q.burn>0&&q.t<1.4)flameOn(sx(x,y),sy(x,y),(big?70:26)*Z*(1-q.t/1.5));return true}
+g.globalAlpha=q.t>out-1?out-q.t:1;figure(n,'death',q.d||0,Math.min(.999,k),sx(x,y),sy(x,y),{flash:q.t<.06,size:(q.size||1)*(big&&q.rage?1.08:1),img:q.type==='BRUTE'?s.open:null});g.globalAlpha=1;if(q.burn>0&&q.t<1.4)flameOn(sx(x,y),sy(x,y),(big?70:26)*Z*(1-q.t/1.5));return true}
 let heroDown=0;
 function heroFigure(X,Y,flash){const p=V.p,d=dirOf(H.fx,H.fy),st=p.stage;let act='idle',k=T*.7,o={loop:1},dd=d;
 if(V.phase==='DEFEAT'){heroDown+=1/60;act='death';k=Math.min(.999,heroDown/.7);o={}}else{heroDown=0;
@@ -34,12 +34,12 @@ if(!figure('hero',act,dd,k,X,Y,{...o,flash,bright:.5}))return false;
 const b=SHEETS.blade;if(b&&b.heat&&st>0){const F=b.m.acts[act][dd].length;g.globalCompositeOperation=st>2?'source-over':'lighter';g.globalAlpha=st===1?.75:1;figure('blade',act,dd,k,X,Y,{...o,img:b.heat[st]});if(st>1){g.globalCompositeOperation='lighter';g.globalAlpha=.45+.2*Math.sin(T*20);figure('blade',act,dd,k,X,Y,{...o,img:b.heat[2],size:1.05})}g.globalAlpha=1;g.globalCompositeOperation='source-over'}return true}
 
 // ---------- White Heat ----------
-let quenched=null,seenQ=0,seenF=0,seenLost=0,word=null;const QNAME=['','Breath','Crack','Release'];
+let lastAim=null,quenched=null,seenQ=0,seenF=0,seenLost=0,word=null;const QNAME=['','Breath','Crack','Release'];
 const steam=[];
 function hiss(st){if(!ac)return;const t=ac.currentTime,L=.35+st*.22,n=ac.createBuffer(1,ac.sampleRate*L|0,ac.sampleRate),q=n.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/q.length,2);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();s.buffer=n;f.type='bandpass';f.frequency.setValueAtTime(5200,t);f.frequency.exponentialRampToValueAtTime(900,t+L);f.Q.value=.7;v.gain.value=.22+st*.13;s.connect(f);f.connect(v);v.connect(ac.destination);s.start(t);
 const o=ac.createOscillator(),w=ac.createGain();o.frequency.setValueAtTime(150-st*20,t);o.frequency.exponentialRampToValueAtTime(34,t+.3);w.gain.setValueAtTime(.12+st*.16,t);w.gain.exponentialRampToValueAtTime(.001,t+.34);o.connect(w);w.connect(ac.destination);o.start(t);o.stop(t+.36)}
-function watchQuench(){const p=V.p;if(p.folds>seenF){sfx('FOLD'+Math.min(5,p.folds));}if(p.foldsLost>seenLost){word={s:'Folds lost',c:'#ff5a4a',t:0};sfx('FOLD_LOST')}seenF=p.folds;seenLost=p.foldsLost;if(p.quenches<seenQ)seenQ=p.quenches;if(p.quenches>seenQ){seenQ=p.quenches;const st=p.lastQuench,r=[0,.40,.54,.72][st];quenched={x:p.x,y:p.y,r,st,t:0};word={s:QNAME[st]+(p.lastFolds?' x'+p.lastFolds:''),c:HEATCOL[st],t:0};seenF=0;hiss(st);for(let i=0;i<10+st*8;i++){const a=R(0,TAU),q=r*Math.sqrt(Math.random());steam.push({x:p.x+Math.cos(a)*q,y:p.y+Math.sin(a)*q,z:R(0,10),v:R(16,46),s:R(9,17)*(1+st*.2),t:0,L:R(.6,1.3)})}}}
-function drawQuench(){const q=quenched;if(q){q.t+=1/60;const k=q.t/.42;if(k>=1)quenched=null;else{const e=1-Math.pow(1-k,3),c=HEATCOL[q.st];g.globalCompositeOperation='lighter';g.globalAlpha=(1-k)*.5;oval(q.x,q.y,q.r*e,c);g.globalAlpha=1-k;oval(q.x,q.y,q.r*e,null,c,(4+q.st*5)*(1-k)*Z+1);oval(q.x,q.y,q.r*e*.8,null,'#fff',2);g.globalAlpha=1;g.globalCompositeOperation='source-over'}}}
+function watchQuench(){const p=V.p;if(p.folds>seenF){sfx('FOLD'+Math.min(5,p.folds));}if(p.foldsLost>seenLost){word={s:'Folds lost',c:'#ff5a4a',t:0};sfx('FOLD_LOST')}seenF=p.folds;seenLost=p.foldsLost;if(p.quenches<seenQ)seenQ=p.quenches;if(p.quenches>seenQ){seenQ=p.quenches;const st=p.lastQuench,r=[0,.40,.54,.72][st];const ox=lastAim?lastAim[0]:p.x,oy=lastAim?lastAim[1]:p.y;quenched={x:ox,y:oy,r:lastAim&&lastAim[2]||r,st,t:0};word={s:QNAME[st]+(p.lastFolds?' x'+p.lastFolds:''),c:HEATCOL[st],t:0};seenF=0;hiss(st);for(let i=0;i<10+st*8;i++){const a=R(0,TAU),q=r*Math.sqrt(Math.random());steam.push({x:ox+Math.cos(a)*q,y:oy+Math.sin(a)*q,z:R(0,10),v:R(16,46),s:R(9,17)*(1+st*.2),t:0,L:R(.6,1.3)})}}}
+function drawQuench(){const p0=V.p;lastAim=p0.stage&&p0.quenchX!==undefined?[p0.quenchX,p0.quenchY,p0.quenchR]:null;if(lastAim&&p0.stage>1&&Math.hypot(p0.quenchX-p0.x,p0.quenchY-p0.y)>.05)oval(p0.quenchX,p0.quenchY,p0.quenchR,null,HEATCOL[p0.stage]+'88',2);const q=quenched;if(q){q.t+=1/60;const k=q.t/.42;if(k>=1)quenched=null;else{const e=1-Math.pow(1-k,3),c=HEATCOL[q.st];g.globalCompositeOperation='lighter';g.globalAlpha=(1-k)*.5;oval(q.x,q.y,q.r*e,c);g.globalAlpha=1-k;oval(q.x,q.y,q.r*e,null,c,(4+q.st*5)*(1-k)*Z+1);oval(q.x,q.y,q.r*e*.8,null,'#fff',2);g.globalAlpha=1;g.globalCompositeOperation='source-over'}}}
 const PUFF=(()=>{const k=document.createElement('canvas');k.width=k.height=64;const q=k.getContext('2d'),r=q.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#e8e0d6');r.addColorStop(.5,'#cfc8c077');r.addColorStop(1,'#cfc8c000');q.fillStyle=r;q.fillRect(0,0,64,64);return k})();
 const puff=(x,y,r)=>g.drawImage(PUFF,x-r,y-r*.8,r*2,r*1.6);
 function drawSteam(){for(let i=steam.length-1;i>=0;i--){const q=steam[i];q.t+=1/60;if(q.t>q.L){steam.splice(i,1);continue}const k=q.t/q.L;q.z+=q.v/60;g.globalAlpha=Math.sin(k*Math.PI)*.22;puff(sx(q.x,q.y),sy(q.x,q.y)-q.z*Z,q.s*(.8+k*1.3)*Z)}g.globalAlpha=1}
