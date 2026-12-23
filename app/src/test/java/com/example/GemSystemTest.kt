@@ -166,9 +166,14 @@ class GemSystemTest {
     @Test
     fun forceSwiftAndChillDoWhatTheySay() {
         fun with(g: SupportGemId) = GemLoadout(supports = mapOf(SkillGemId.CLEAVE to listOf(g)))
-        assertEquals(1.30f, with(SupportGemId.FORCE).modsFor(SkillGemId.CLEAVE).more, 0.001f)
-        val plain = ArenaEngine.triggerCleave(arena(10, GemLoadout(), dummy(1))).player.cleaveCd
-        assertEquals(plain * 0.75f, ArenaEngine.triggerCleave(arena(10, with(SupportGemId.SWIFT), dummy(1))).player.cleaveCd, 0.01f)
-        assertTrue(ArenaEngine.triggerCleave(arena(10, with(SupportGemId.CHILL), dummy(1))).enemies[0].chillTimer > 1.5f)
+        fun swing(g: GemLoadout, e: ArenaEnemy = dummy(1)) = ArenaEngine.triggerCleave(arena(10, g, e))
+        val plain = swing(GemLoadout())
+        val force = swing(with(SupportGemId.FORCE), dummy(1).copy(telegraphTimer = 0.4f))
+        assertEquals("Force stops a brute", 0f, force.enemies[0].telegraphTimer, 0f)
+        assertTrue(swing(GemLoadout(), dummy(1).copy(telegraphTimer = 0.4f)).enemies[0].telegraphTimer > 0f)
+        assertEquals(plain.player.cleaveCd * GemRules.FORCE_COOLDOWN, force.player.cleaveCd, 0.01f)
+        assertEquals(plain.player.cleaveCd * GemRules.SWIFT_COOLDOWN, swing(with(SupportGemId.SWIFT)).player.cleaveCd, 0.01f)
+        assertEquals("Swift is ready after a kill", GemRules.SWIFT_LEAST, swing(with(SupportGemId.SWIFT), dummy(1).copy(hp = 1f)).player.cleaveCd, 0.01f)
+        assertTrue(swing(with(SupportGemId.CHILL)).enemies[0].chillTimer > 1.5f)
     }
 }

@@ -25,7 +25,6 @@ object HeatRules {
     const val PER_SWING = 8f
     const val PER_EXTRA_TARGET = 2f
     const val MAX_EXTRA_TARGETS = 3
-    const val PER_FLAME_WAVE = 10f
     /** Seconds without a blow before the weapon starts to cool, and how fast it then cools. */
     const val COOL_AFTER = 2.2f
     const val COOL_PER_SECOND = 12f
@@ -80,8 +79,7 @@ object HeatRules {
     /** Cold Forge stops the blade just short of white. */
     private fun top(p: ArenaPlayer): Float = if (Keystone.COLD_FORGE in p.tree.keystones) HeatStage.WHITE.from - 1f else MAX
 
-    fun swingPower(p: ArenaPlayer): Float {
-        val stage = stage(p.heat)
+    fun swingPower(p: ArenaPlayer, stage: HeatStage = stage(p.heat)): Float {
         return stage.swingPower * if (stage != HeatStage.COLD && Keystone.NO_WATER in p.tree.keystones) 1.6f else 1f
     }
 

@@ -104,7 +104,7 @@ object Game {
             "p" to obj(
                 "x" to p.x, "y" to p.y, "fx" to p.facingX, "fy" to p.facingY, "hp" to p.hp, "maxHp" to p.maxHp, "xp" to p.xp / p.xpToNext,
                 "body" to (s.equipped[EquipmentSlot.CUIRASS]?.look ?: 1), "arms" to (s.equipped[EquipmentSlot.WEAPON]?.look ?: 1),
-                "level" to p.level, "hurt" to p.hurtFlash, "dash" to p.dashTimer, "storm" to p.bladestormTimer, "spin" to p.spinAngleRad,
+                "level" to p.level, "hurt" to p.hurtFlash, "dash" to p.dashTimer, "dashSt" to p.dashStage.ordinal, "storm" to p.bladestormTimer, "spin" to p.spinAngleRad,
                 "heat" to p.heat, "stage" to HeatRules.stage(p.heat).ordinal, "white" to p.whiteTimer / HeatRules.whiteSeconds(p), "quenches" to p.quenches, "folds" to p.folds, "lastFolds" to p.lastFolds, "foldsLost" to p.foldsLost,
                 "lastQuench" to p.lastQuench.ordinal, "quenchR" to TraitRules.quenchRadius(p), "quenchX" to aim.first, "quenchY" to aim.second,
                 "strikes" to TraitRules.strikes(p), "coal" to TraitRules.coalGlows(p), "cold" to p.coldBlows, "legend" to p.activeLegendaries.size,
@@ -116,7 +116,7 @@ object Game {
                     SkillGemId.BOLT -> p.boltCd to p.boltMaxCd
                     SkillGemId.FLAME_WAVE -> p.flameCd to p.flameMaxCd
                 }
-                obj("id" to k.name, "cd" to left, "max" to max / p.attackSpeedMult)
+                obj("id" to k.name, "cd" to left, "max" to max * s.gems.modsFor(k).cooldownMult / p.attackSpeedMult)
             },
             "treeDot" to (PassiveTree.points(p.level, s.passives) > 0), "maxFolds" to HeatRules.maxFolds(p),
             "gemDot" to GemRules.hasSomethingToPlace(s.gems, p.level),
@@ -138,9 +138,10 @@ object Game {
                     "k" to (if (h.armed) h.life / h.lifeMax.coerceAtLeast(0.01f) else 1f - h.wait / h.waitMax), "armed" to h.armed)
             },
             "links" to s.links.js { obj("x1" to it.x1, "y1" to it.y1, "x2" to it.x2, "y2" to it.y2, "kind" to it.kind, "armed" to it.armed) },
-            "shots" to s.projectiles.js { obj("x" to it.x, "y" to it.y, "vx" to it.vx, "vy" to it.vy, "mine" to it.fromPlayer) },
-            "arcs" to s.slashArcs.js { obj("x" to it.x, "y" to it.y, "a" to it.angleRad, "r" to it.range, "k" to it.life / it.maxLife, "nova" to it.isNova, "c" to it.colorKey.name) },
-            "flames" to s.flameWaves.js { obj("x" to it.x, "y" to it.y, "a" to it.angleRad, "r" to it.range, "k" to 1f - it.life / it.maxLife) },
+            "shots" to s.projectiles.js { obj("x" to it.x, "y" to it.y, "vx" to it.vx, "vy" to it.vy, "mine" to it.fromPlayer, "st" to it.stage.ordinal, "piece" to it.piece, "back" to it.returning) },
+            "arcs" to s.slashArcs.js { obj("x" to it.x, "y" to it.y, "a" to it.angleRad, "r" to it.range, "k" to it.life / it.maxLife, "nova" to it.isNova, "c" to it.colorKey.name, "st" to it.stage.ordinal, "full" to it.full, "again" to it.again) },
+            "flames" to s.flameWaves.js { obj("x" to it.x, "y" to it.y, "a" to it.angleRad, "r" to it.range, "k" to 1f - it.life / it.maxLife,
+                "id" to it.id.toInt(), "st" to it.stage.ordinal, "h" to it.halfAngle, "pops" to it.pops.js { q -> obj("x" to q.first, "y" to q.second) }) },
             "bolts" to s.lightningArcs.js { obj("x1" to it.x1, "y1" to it.y1, "x2" to it.x2, "y2" to it.y2, "k" to it.life / it.maxLife) },
             "rifts" to s.voidRifts.js { obj("x" to it.x, "y" to it.y, "r" to it.radius, "k" to it.life / it.maxLife) },
             "loot" to s.groundLoot.js {
@@ -167,6 +168,10 @@ object Game {
         )
     }
 
+    /** One line for each colour of the blade, straight from the rules. */
+    private fun heats(move: (HeatStage) -> HeatMove): Array<dynamic> =
+        HeatStage.entries.toList().js { obj("st" to it.ordinal, "name" to it.name.lowercase().replaceFirstChar { c -> c.uppercase() }, "text" to SkillHeat.describe(move(it))) }
+
     fun menu(): dynamic {
         val lv = s.player.level
         val news = converted
@@ -177,13 +182,14 @@ object Game {
             "boons" to emptyArray<dynamic>(), "costs" to obj(),
             "skills" to SkillGemId.entries.js { k ->
                 obj(
-                    "id" to k.name, "title" to k.title, "text" to k.description, "lvl" to k.unlockLevel, "on" to (k in s.gems.skills),
+                    "id" to k.name, "title" to k.title, "text" to k.description, "heats" to heats { SkillHeat.move(k, it) }, "lvl" to k.unlockLevel, "on" to (k in s.gems.skills),
                     "tags" to k.tags.map { it.label }.toTypedArray(),
                     "supports" to SupportGemId.entries.filter { GemRules.fits(k, it) }.js { u ->
                         obj("id" to u.name, "title" to u.title, "text" to u.description, "lvl" to 1, "owned" to (u in s.gems.owned), "on" to (u in s.gems.supportsOf(k)), "owner" to s.gems.ownerOf(u)?.title)
                     }
                 )
             },
+            "dash" to obj("title" to "Dash", "heats" to heats { SkillHeat.dash.getValue(it) }),
             "tree" to obj(
                 "points" to PassiveTree.points(lv, s.passives),
                 "nodes" to PassiveTree.nodes.js { n ->

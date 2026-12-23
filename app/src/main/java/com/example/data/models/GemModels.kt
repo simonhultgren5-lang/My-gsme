@@ -18,15 +18,15 @@ enum class SkillGemId(
     val tags: Set<GemTag>
 ) {
     CLEAVE(
-        "Cleave", "Swing your weapon at everything in front of you.",
+        "Cleave", "Swing your weapon. Every blow that lands feeds the heat.",
         1, setOf(GemTag.ATTACK, GemTag.AREA)
     ),
     BOLT(
-        "Arcane Bolt", "Fire a bolt that passes through enemies.",
+        "Arcane Bolt", "Fire a bolt at the nearest enemy. Each enemy it hits gives 8 heat.",
         1, setOf(GemTag.SPELL, GemTag.PROJECTILE)
     ),
     FLAME_WAVE(
-        "Flame Wave", "A wide wave of fire that leaves enemies burning.",
+        "Flame Wave", "A wave of fire that leaves enemies burning. Each enemy it hits gives 8 heat.",
         3, setOf(GemTag.SPELL, GemTag.AREA, GemTag.FIRE)
     )
 }
@@ -42,8 +42,13 @@ enum class SupportGemId(
     SPLIT("Split", "Fires 2 more projectiles. Each deals 25% less damage.", 3, GemTag.PROJECTILE),
     ECHO("Echo", "The skill repeats once by itself for 45% of the damage.", 4, null),
     WIDEN("Widen", "35% larger area.", 5, GemTag.AREA),
-    FORCE("Force", "30% more damage.", 7, null),
-    SWIFT("Swift", "25% shorter cooldown.", 8, null),
+    CHAIN("Chain", "Jumps to 2 more enemies. Each jump deals 40% less damage.", 4, GemTag.PROJECTILE),
+    BACKDRAFT("Backdraft", "Also strikes behind you for 60% of the damage.", 5, GemTag.AREA),
+    HOMEWARD("Homeward", "Flies back to you and hits again for 60% of the damage.", 6, GemTag.PROJECTILE),
+    AFTERGLOW("Afterglow", "Your quench repeats this skill for 45% of the damage, if you used it last.", 7, null),
+    COLD_CORE("Cold Core", "Always acts as if your blade is cold. Gives 50% more heat, but never white.", 8, GemTag.SPELL),
+    FORCE("Force", "Its hits stop the blow of every enemy but the Warden. 30% longer cooldown.", 7, null),
+    SWIFT("Swift", "A kill makes the skill ready at once. Otherwise 25% longer cooldown.", 8, null),
     CHILL("Chill", "Hits slow enemies for 2 seconds.", 9, null)
 }
 
@@ -55,7 +60,14 @@ data class SkillMods(
     val echo: Boolean = false,
     val burnFraction: Float = 0f,
     val cooldownMult: Float = 1f,
-    val chill: Boolean = false
+    val chill: Boolean = false,
+    val crushes: Boolean = false,
+    val readies: Boolean = false,
+    val jumps: Int = 0,
+    val backdraft: Boolean = false,
+    val comesBack: Boolean = false,
+    val afterglow: Boolean = false,
+    val coldCore: Boolean = false
 )
 
 data class GemLoadout(
@@ -72,13 +84,20 @@ data class GemLoadout(
         val s = supportsOf(skill)
         val innateBurn = if (GemTag.FIRE in skill.tags) GemRules.FIRE_SKILL_BURN else 0f
         return SkillMods(
-            more = (if (SupportGemId.SPLIT in s) GemRules.SPLIT_LESS else 1f) * (if (SupportGemId.FORCE in s) GemRules.FORCE_MORE else 1f),
+            crushes = SupportGemId.FORCE in s,
+            readies = SupportGemId.SWIFT in s,
+            more = if (SupportGemId.SPLIT in s) GemRules.SPLIT_LESS else 1f,
             areaMult = if (SupportGemId.WIDEN in s) GemRules.WIDEN_AREA else 1f,
             extraProjectiles = if (SupportGemId.SPLIT in s) 2 else 0,
             echo = SupportGemId.ECHO in s,
             burnFraction = innateBurn + if (SupportGemId.KINDLE in s) GemRules.KINDLE_BURN else 0f,
-            cooldownMult = if (SupportGemId.SWIFT in s) GemRules.SWIFT_COOLDOWN else 1f,
-            chill = SupportGemId.CHILL in s
+            cooldownMult = (if (SupportGemId.SWIFT in s) GemRules.SWIFT_COOLDOWN else 1f) * (if (SupportGemId.FORCE in s) GemRules.FORCE_COOLDOWN else 1f),
+            chill = SupportGemId.CHILL in s,
+            jumps = if (SupportGemId.CHAIN in s) GemRules.CHAIN_JUMPS else 0,
+            backdraft = SupportGemId.BACKDRAFT in s,
+            comesBack = SupportGemId.HOMEWARD in s,
+            afterglow = SupportGemId.AFTERGLOW in s,
+            coldCore = SupportGemId.COLD_CORE in s
         )
     }
 }
@@ -92,16 +111,26 @@ object GemRules {
     const val BURN_SECONDS = 3f
     const val BURN_TICK = 0.5f
     const val SPLIT_LESS = 0.75f
-    const val FORCE_MORE = 1.30f
-    const val SWIFT_COOLDOWN = 0.75f
+    const val FORCE_COOLDOWN = 1.3f
+    const val FORCE_STAGGER = 0.5f
+    const val SWIFT_COOLDOWN = 1.25f
+    /** A kill never makes a skill ready faster than this. */
+    const val SWIFT_LEAST = 0.16f
     const val CHILL_SECONDS = 2f
     const val WIDEN_AREA = 1.35f
     const val ECHO_POWER = 0.45f
     const val ECHO_DELAY = 0.28f
+    const val CHAIN_JUMPS = 2
+    const val CHAIN_LESS = 0.6f
+    const val BACKDRAFT_POWER = 0.6f
+    const val HOMEWARD_LESS = 0.6f
+    const val AFTERGLOW_DELAY = 0.2f
+    const val AFTERGLOW_COOLDOWN = 1.5f
 
+    const val BOLT_SPELL_MULT = 1.4f
     const val FLAME_WAVE_RANGE = 0.58f
     const val FLAME_WAVE_HALF_ANGLE = 0.87f
-    const val FLAME_WAVE_SPELL_MULT = 1.55f
+    const val FLAME_WAVE_SPELL_MULT = 1.6f
 
     fun skillSlots(level: Int): Int = when {
         level >= 12 -> 4
