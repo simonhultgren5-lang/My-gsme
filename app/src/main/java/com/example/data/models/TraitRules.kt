@@ -136,7 +136,7 @@ object TraitRules {
     }
 
     fun quenchRadius(p: ArenaPlayer): Float =
-        quenchStage(p).quenchRadius * if (p.living(TraitId.FAR_QUENCH)) FAR_WIDE else 1f
+        quenchStage(p).quenchRadius * (1f + p.tree.quenchArea) * if (p.living(TraitId.FAR_QUENCH)) FAR_WIDE else 1f
 
     /** The middle of the burst. Far Quench picks the enemy ahead of the hero that has the most others around it. */
     fun quenchCenter(p: ArenaPlayer, enemies: List<ArenaEnemy>): Pair<Float, Float> {

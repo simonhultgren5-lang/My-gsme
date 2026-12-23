@@ -1,6 +1,7 @@
 package com.example.ui.viewmodels
 
 import com.example.core.CombatSfx
+import com.example.data.models.PassiveTree
 import com.example.data.models.ActMap
 import com.example.data.models.ActOneQuest
 import com.example.data.models.ActOneRules
@@ -71,7 +72,10 @@ object ArenaEngine {
     ): ArenaState {
         val frozen = state.phase != ArenaPhase.PLAYING || state.hitStopRemaining > 0f
         val ready = if (frozen) state else stepGems(state, dtRaw.coerceIn(0.001f, 0.045f))
-        return stepCore(ready, dtRaw, moveX, moveY)
+        val next = stepCore(ready, dtRaw, moveX, moveY)
+        // Scavenger in the passive tree: a share more of every find, rounded by chance so small piles count too
+        val more = (next.shards - ready.shards) * next.player.tree.shards
+        return if (more > 0f) next.copy(shards = next.shards + (more + Random.nextFloat()).toInt()) else next
     }
 
     /** Burning, echoes and gem cooldowns. Runs before the main step, which handles the deaths. */
@@ -84,7 +88,7 @@ object ArenaEngine {
             val timer = (e.burnTimer - dt).coerceAtLeast(0f)
             if (tick > 0f && timer > 0f) return@map e.copy(burnTimer = timer, burnTickCd = tick)
             // The last tick only counts the time that has passed since the one before it.
-            val dmg = DamageMath.hit(e.burnPerSecond * (GemRules.BURN_TICK - tick.coerceAtLeast(0f)).coerceAtMost(GemRules.BURN_TICK))
+            val dmg = DamageMath.hit(e.burnPerSecond * (1f + state.player.tree.burn) * (GemRules.BURN_TICK - tick.coerceAtLeast(0f)).coerceAtMost(GemRules.BURN_TICK))
             texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.05f, "$dmg", isCrit = false, life = 0.5f, maxLife = 0.5f))
             e.copy(
                 hp = e.hp - dmg,
@@ -883,7 +887,7 @@ object ArenaEngine {
         val mods = state.gems.modsFor(SkillGemId.CLEAVE)
         val heat = HeatRules.stage(state.player.heat)
         val swing = TraitRules.swing(state.player)
-        val power = mods.more * heat.swingPower * swing.more * if (isEcho) GemRules.ECHO_POWER else 1f
+        val power = mods.more * HeatRules.swingPower(state.player) * swing.more * if (isEcho) GemRules.ECHO_POWER else 1f
         val reach = state.player.cleaveRange * mods.areaMult * heat.swingReach
         var nextId = state.nextId
         var p = state.player
@@ -1070,7 +1074,7 @@ object ArenaEngine {
         return state.copy(
             player = TraitRules.afterQuench(p, stage, auto).copy(
                 // Red is the way out: it pushes everyone back and the dash is ready again
-                dashCd = if (stage == HeatStage.RED) 0f else p.dashCd,
+                dashCd = if (HeatRules.readiesDash(p, stage)) 0f else p.dashCd,
                 heatIdle = 0f, whiteTimer = 0f, folds = 0, lastFolds = p.folds, quenchCd = HeatRules.QUENCH_COOLDOWN, quenches = p.quenches + 1, lastQuench = stage),
             enemies = enemies,
             floatingTexts = texts,
@@ -1261,6 +1265,25 @@ object ArenaEngine {
     // --- Act 1 ---
 
     /** Enters a zone, or returns the state unchanged when it is locked. */
+    /** Takes a node in the passive tree, or gives one back. */
+    fun setPassives(state: ArenaState, taken: Set<String>): ArenaState {
+        val old = state.player.tree
+        val gain = PassiveTree.totals(taken)
+        val share = state.player.hp / state.player.maxHp
+        val player = state.player.copy(tree = gain).withGear(state.equipped).let { it.copy(hp = it.maxHp * share) }
+        return state.copy(
+            passives = PassiveTree.clean(taken),
+            player = player,
+            enemies = state.enemies.map { it.copy(damage = it.damage * (1f - gain.armour) / (1f - old.armour)) }
+        )
+    }
+
+    fun takePassive(state: ArenaState, id: String): ArenaState =
+        if (PassiveTree.canTake(state.player.level, state.passives, id)) setPassives(state, state.passives + id) else state
+
+    fun giveBackPassive(state: ArenaState, id: String): ArenaState =
+        if (PassiveTree.canGiveBack(state.passives, id)) setPassives(state, state.passives - id) else state
+
     fun startZone(state: ArenaState, zone: ActOneZone): ArenaState =
         ActOneRules.startZone(state.act, zone)?.let { enter(state, it) } ?: state
 
@@ -1302,7 +1325,7 @@ object ArenaEngine {
                 y = spawn.y,
                 hp = hp,
                 maxHp = hp,
-                damage = spawn.type.baseDamage * LootBalanceConfig.enemyDamageScale(level) *
+                damage = (1f - base.player.tree.armour) * spawn.type.baseDamage * LootBalanceConfig.enemyDamageScale(level) *
                     if (spawn.type == ArenaEnemyType.BOSS) ActOneRules.BOSS_DAMAGE_MULT else ActOneRules.ENEMY_DAMAGE_MULT,
                 speed = spawn.type.speed,
                 awake = false,

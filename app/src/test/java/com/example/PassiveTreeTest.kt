@@ -33,4 +33,20 @@ class PassiveTreeTest {
     @Test fun everyNodeDoesSomething() {
         PassiveTree.nodes.filter { it.id != PassiveTree.START }.forEach { assertNotEquals(it.id, TreeGain(), it.gain) }
     }
+
+    @Test fun theTreeChangesTheHeroAndIsSaved() {
+        val hero = com.example.data.repository.HeroLoadout(heroLevel = 9, passives = setOf("e1", "e6", "a1"))
+        val back = com.example.data.repository.InventoryRepository.decodeLoadout(com.example.data.repository.InventoryRepository.encodeLoadout(hero))
+        assertEquals(hero.passives, back.passives)
+        val plain = ArenaState.initial(hero.copy(passives = emptySet())).player
+        val p = ArenaState.initial(hero).player
+        assertTrue(p.maxHp > plain.maxHp && p.weaponMaxDamage > plain.weaponMaxDamage)
+        assertEquals(6f, HeatRules.whiteSeconds(p), 0.01f)
+    }
+    @Test fun keystonesChangeRules() {
+        val white = ArenaPlayer(heat = 95f, folds = 5)
+        assertFalse(HeatRules.canQuench(white.copy(tree = TreeGain(keystones = setOf(Keystone.NO_WATER)))))
+        assertTrue(HeatRules.quenchPower(white.copy(tree = TreeGain(keystones = setOf(Keystone.GLASS_EDGE)))) > HeatRules.quenchPower(white))
+        assertEquals(HeatStage.ORANGE, HeatRules.stage(HeatRules.heated(ArenaPlayer(heat = 88f, tree = TreeGain(keystones = setOf(Keystone.COLD_FORGE))), 30f).heat))
+    }
 }

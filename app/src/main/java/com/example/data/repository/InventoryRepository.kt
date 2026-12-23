@@ -1,6 +1,7 @@
 package com.example.data.repository
 
 import android.content.Context
+import com.example.data.models.PassiveTree
 import com.example.data.models.ActOneProgress
 import com.example.data.models.EquipmentSlot
 import com.example.data.models.GemLoadout
@@ -27,6 +28,7 @@ data class HeroLoadout(
     val act: ActOneProgress = ActOneProgress(),
     val foundTraits: Set<TraitId> = emptySet(),
     val livingGiven: Boolean = false,
+    val passives: Set<String> = emptySet(),
     /** Beams that were not chosen when the hero left the zone. */
     val choice: List<PendingChoice> = emptyList(),
     /** Set only right after an old save was read, so the game can tell the player. It is never saved. */
@@ -98,6 +100,7 @@ class InventoryRepository(context: Context? = null) {
                 loadout.choice.forEach { arr.put(encodeItem(it.item).put("pair", it.pair)) }
             })
             root.put("found", nameArray(loadout.foundTraits.map { it.name }))
+            root.put("tree", nameArray(loadout.passives.toList()))
             root.put("livingGiven", loadout.livingGiven)
             root.put("gems", encodeGems(loadout.gems))
             root.put("xp", loadout.xp.toInt())
@@ -119,7 +122,8 @@ class InventoryRepository(context: Context? = null) {
                 bestScore = root.optInt("bestScore", 0).coerceAtLeast(0),
                 gems = GemRules.normalize(decodeGems(root.optJSONObject("gems")), heroLevel),
                 xp = root.optInt("xp", 0).coerceAtLeast(0).toFloat(),
-                act = decodeAct(root.optJSONObject("act1"))
+                act = decodeAct(root.optJSONObject("act1")),
+                passives = PassiveTree.clean(names(root.optJSONArray("tree")).toSet())
             )
             if (root.optInt("v", 1) < 2) return convertOld(root, base, shards)
 

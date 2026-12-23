@@ -212,7 +212,7 @@ function use(id){if(id==='CLEAVE'){const s=V.skills.find(s=>s.id===id);if(s&&s.c
 function buttons(){if(!V)return[];const spots=[[64,82,42],[146,190,28],[212,146,28],[212,212,26]],o=V.skills.map((s,i)=>({x:sw-spots[i][0],y:sh-spots[i][1],r:spots[i][2],f:()=>press(s.id),rep:1,icon:s.id.toLowerCase(),name:NAMES[s.id],cd:s.cd,max:s.max}));
 o.push({x:sw-60,y:sh-192,r:36,f:()=>G.quench(),icon:'quench',name:'Quench',heat:1});
 o.push({x:sw-150,y:sh-62,r:30,f:()=>G.dash(mx,my),rep:1,icon:'dash',name:'Dash',cd:V.p.dashCd,max:V.p.dashMax});
-o.push({x:sw-34,y:TOP+24,r:22,f:()=>open('pause'),icon:'settings',glyph:1},{x:sw-90,y:TOP+24,r:22,f:()=>open('bag'),icon:'bag',glyph:2,dot:V.gemDot,count:V.bag});return o}
+o.push({x:sw-34,y:TOP+24,r:22,f:()=>open('pause'),icon:'settings',glyph:1},{x:sw-90,y:TOP+24,r:22,f:()=>open('bag'),icon:'bag',glyph:2,dot:V.gemDot||V.treeDot,count:V.bag});return o}
 cv.addEventListener('pointerdown',e=>{wake();e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}const off=b=>Math.hypot(e.clientX-b.x,e.clientY-b.y)-b.r,b=buttons().filter(b=>off(b)<8).sort((a,b)=>off(a)-off(b))[0];
 if(b){b.f();if(b.rep)held[e.pointerId]=b.icon}else if(joy.id==null){joy.id=e.pointerId;joy.x=e.clientX;joy.y=e.clientY;joy.dx=joy.dy=0}});
 cv.addEventListener('pointermove',e=>{if(e.pointerId===joy.id){const x=e.clientX-joy.x,y=e.clientY-joy.y,m=Math.max(42,Math.hypot(x,y));joy.dx=x/m;joy.dy=y/m}});

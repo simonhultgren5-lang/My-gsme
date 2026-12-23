@@ -41,6 +41,8 @@ object Game {
     fun step(dt: Double, mx: Double, my: Double) { s = ArenaEngine.step(s, dt.toFloat(), mx.toFloat(), my.toFloat()) }
     fun cast(name: String) { SkillGemId.entries.firstOrNull { it.name == name }?.let { s = ArenaEngine.castSkill(s, it) } }
     fun dash(mx: Double, my: Double) { s = ArenaEngine.triggerDash(s, mx.toFloat(), my.toFloat()) }
+    fun treeTake(id: String) { s = ArenaEngine.takePassive(s, id) }
+    fun treeBack(id: String) { s = ArenaEngine.giveBackPassive(s, id) }
     fun quench() { s = ArenaEngine.triggerQuench(s) }
     fun skill(name: String) { s = ArenaEngine.toggleSkillGem(s, SkillGemId.valueOf(name)) }
     fun support(skill: String, sup: String) { s = ArenaEngine.toggleSupportGem(s, SkillGemId.valueOf(skill), SupportGemId.valueOf(sup)) }
@@ -81,7 +83,7 @@ object Game {
             "p" to obj(
                 "x" to p.x, "y" to p.y, "fx" to p.facingX, "fy" to p.facingY, "hp" to p.hp, "maxHp" to p.maxHp, "xp" to p.xp / p.xpToNext,
                 "level" to p.level, "hurt" to p.hurtFlash, "dash" to p.dashTimer, "storm" to p.bladestormTimer, "spin" to p.spinAngleRad,
-                "heat" to p.heat, "stage" to HeatRules.stage(p.heat).ordinal, "white" to p.whiteTimer / HeatRules.WHITE_SECONDS, "quenches" to p.quenches, "folds" to p.folds, "lastFolds" to p.lastFolds, "foldsLost" to p.foldsLost,
+                "heat" to p.heat, "stage" to HeatRules.stage(p.heat).ordinal, "white" to p.whiteTimer / HeatRules.whiteSeconds(p), "quenches" to p.quenches, "folds" to p.folds, "lastFolds" to p.lastFolds, "foldsLost" to p.foldsLost,
                 "lastQuench" to p.lastQuench.ordinal, "quenchR" to TraitRules.quenchRadius(p), "quenchX" to aim.first, "quenchY" to aim.second,
                 "strikes" to TraitRules.strikes(p), "coal" to TraitRules.coalGlows(p), "cold" to p.coldBlows, "legend" to p.activeLegendaries.size,
                 "dashCd" to p.dashCd, "dashMax" to maxOf(p.dashMaxCd / p.attackSpeedMult, 0.75f), "tier" to (s.equipped[EquipmentSlot.CUIRASS]?.kind?.rarity?.ordinal ?: 0)
@@ -94,6 +96,7 @@ object Game {
                 }
                 obj("id" to k.name, "cd" to left, "max" to max / p.attackSpeedMult)
             },
+            "treeDot" to (PassiveTree.points(p.level, s.passives) > 0), "maxFolds" to HeatRules.maxFolds(p),
             "gemDot" to GemRules.hasSomethingToPlace(s.gems, p.level),
             "enemies" to s.enemies.filter { s.map == null || kotlin.math.abs(it.x - p.x) + kotlin.math.abs(it.y - p.y) < 3.2f }.js { e ->
                 obj(
@@ -147,6 +150,14 @@ object Game {
                     }
                 )
             },
+            "tree" to obj(
+                "points" to PassiveTree.points(lv, s.passives),
+                "nodes" to PassiveTree.nodes.js { n ->
+                    obj("id" to n.id, "title" to n.title, "text" to n.text, "x" to n.x, "y" to n.y, "size" to n.size.name, "on" to (n.id == PassiveTree.START || n.id in s.passives),
+                        "can" to PassiveTree.canTake(lv, s.passives, n.id), "back" to PassiveTree.canGiveBack(s.passives, n.id))
+                },
+                "links" to PassiveTree.links.js { arrayOf(it.first, it.second).asDynamic() }
+            ),
             "hint" to ActOneRules.nextStep(s.act).hint,
             "zones" to ActOneZone.entries.js { z ->
                 obj("id" to z.name, "title" to z.title, "goal" to z.goalText, "from" to z.levels.first, "to" to z.levels.last,

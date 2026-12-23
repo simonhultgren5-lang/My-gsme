@@ -1,6 +1,7 @@
 package com.example.data.models
 
 import kotlin.math.pow
+import kotlin.math.roundToInt
 
 import com.example.data.repository.HeroLoadout
 import com.example.data.repository.InventoryRepository
@@ -44,6 +45,8 @@ data class ArenaPlayer(
     val attackSpeedMult: Float = 1.14f,
     val heroDamage: Float = 16f,
     val quenchBonus: Float = 0f,
+    /** What the passive tree gives. */
+    val tree: TreeGain = TreeGain(),
     val moveSpeed: Float = 0.78f,
     val cleaveRange: Float = 0.44f,
     val boltCastCounter: Int = 0,
@@ -240,6 +243,8 @@ data class ArenaState(
     val lightningArcs: List<ArenaLightningArc> = emptyList(),
     val voidRifts: List<ArenaVoidRift> = emptyList(),
     val flameWaves: List<ArenaFlameWave> = emptyList(),
+    /** Nodes taken in the passive tree. */
+    val passives: Set<String> = emptySet(),
     val gems: GemLoadout = GemLoadout(),
     val pendingEchoes: List<PendingEcho> = emptyList(),
     /** Act progress that is saved, and the zone being played now (null in the village). */
@@ -298,7 +303,8 @@ data class ArenaState(
         choice = choice + groundLoot.filter { it.beam }.map { PendingChoice(it.item, it.pair) },
         gems = gems,
         xp = player.xp,
-        act = act
+        act = act,
+        passives = passives
     )
 
     companion object {
@@ -312,6 +318,7 @@ data class ArenaState(
             val level = loadout.heroLevel
             val player = ArenaPlayer(
                 level = level,
+                tree = PassiveTree.totals(loadout.passives),
                 xpToNext = xpForNext(level),
                 xp = loadout.xp.coerceIn(0f, xpForNext(level) - 1f)
             ).withGear(loadout.equipped)
@@ -322,6 +329,7 @@ data class ArenaState(
                 foundTraits = loadout.foundTraits,
                 livingGiven = loadout.livingGiven,
                 choice = loadout.choice,
+                passives = loadout.passives,
                 shards = loadout.shards,
                 bestScore = loadout.bestScore,
                 gems = GemRules.normalize(loadout.gems, level),
@@ -338,16 +346,17 @@ fun ArenaPlayer.withGear(equipped: Map<EquipmentSlot, Item>): ArenaPlayer {
     val c = LootBalanceConfig.computeHeroStats(level, equipped)
     val traits = TraitRules.worn(equipped.values)
     return copy(
-        weaponMinDamage = c.weaponMinDamage,
-        weaponMaxDamage = c.weaponMaxDamage,
-        heroDamage = c.heroDamage,
-        attackPower = c.attackPower,
-        spellPower = c.spellPower,
-        critChance = c.critChance,
+        weaponMinDamage = (c.weaponMinDamage * (1f + tree.damage)).roundToInt(),
+        weaponMaxDamage = (c.weaponMaxDamage * (1f + tree.damage)).roundToInt(),
+        heroDamage = c.heroDamage * (1f + tree.damage),
+        attackPower = c.attackPower * (1f + tree.damage),
+        spellPower = c.spellPower * (1f + tree.spell),
+        critChance = c.critChance + tree.crit,
+        moveSpeed = ArenaPlayer().moveSpeed * (1f + tree.move),
         critMultiplier = c.critMultiplier,
-        attackSpeedMult = c.attackSpeedMultiplier,
-        quenchBonus = c.quenchBonus,
-        maxHp = c.maxHp,
+        attackSpeedMult = c.attackSpeedMultiplier + tree.speed,
+        quenchBonus = c.quenchBonus + tree.quench,
+        maxHp = c.maxHp * (1f + tree.life),
         traits = traits,
         // A charge does not outlive the item that gave it
         coldBlows = if (TraitId.COLD_BITE in traits) coldBlows else 0,
