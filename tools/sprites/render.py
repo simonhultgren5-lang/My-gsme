@@ -83,7 +83,7 @@ pose(C['acts']['idle'][0], 0); dg = bpy.context.evaluated_depsgraph_get(); zs = 
 for o in sc.objects:
     if o.type == 'MESH' and not o.hide_render:
         ev = o.evaluated_get(dg); me = ev.to_mesh(); zs += [(ev.matrix_world @ v.co).z for v in me.vertices]
-h = max(zs) - max(0, min(zs)); print('BONES', [b.name for b in arm.pose.bones][:40]) if C.get('big') else None; print('height', h, min(zs))
+h = C.get('height') or max(zs) - max(0, min(zs)); print('BONES', [b.name for b in arm.pose.bones][:40]) if C.get('big') else None; print('height', h, min(zs))
 el = math.radians(34.06); zoom = C.get('zoom', 1.75); cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = h * zoom; co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
 co.location = (0, -20 * h * math.cos(el), 20 * h * math.sin(el) + h * .42); co.rotation_euler = (math.pi / 2 - el, 0, 0); cam.clip_end = 100 * h
 def sun(rot, e, c, ang):
@@ -114,6 +114,9 @@ def seat():
     X = Matrix(cols).transposed()
     if X.determinant() < 0: cols[T] = -cols[T]; X = Matrix(cols).transposed()
     g = (lo + hi) / 2; g[L] = hi[L] - .1 * dm[L] if flip else lo[L] + .1 * dm[L]; sw.matrix_world = Matrix.Translation(M @ Vector((0, pb.length * .5, 0))) @ (X * (1.05 / dm[L])).to_4x4() @ Matrix.Translation(-g); bpy.context.view_layer.update()
+gear_step = None
+if 'gear' in C:
+    import gear; gear_step = gear.build(bpy, sc, arm, C, lin, piv)
 if os.environ.get('BLADE'):
     # only the sword, in white: the game paints the heat with it
     m = bpy.data.materials.new('w'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1, 1, 1, 1); b.inputs['Emission Strength'].default_value = 5
@@ -133,5 +136,6 @@ for act, (clip, nf) in C['acts'].items():
             pose(clip, f / (nf - 1 if act in ('attack', 'death', 'roll', 'hit') else nf))
             if C.get('grip'): seat()
             if C.get('hammer'): seat_hammer()
+            if gear_step: gear_step(act, f / nf)
             r.filepath = os.path.join(out, f'{act}_{d}_{f:02d}.png'); bpy.ops.render.render(write_still=True); n += 1
 print('FRAMES', n, 'each', round((time.time() - t0) / n, 2))

@@ -1,10 +1,13 @@
 """The look of every figure: which CC0 model it is, how it is recoloured, and which moves are drawn."""
 S = '/home/claude/models/'
 METAL = dict(rough=.35, metal=.85)
+HERO = dict(src='hooded_adventurer.glb', hide=['Sword'], zoom=2.0, dirs=16, height=1.875, colors={'Metal': ('d4deec', METAL), 'Metal_Dark': ('96a2b6', METAL), 'Brown2': ('5a3420', {}), 'Brown': ('5a3420', {}), 'DarkBrown': ('8a1a10', {}), 'LightBrown': ('4a2f1e', {}),
+    'Black': ('2c2a30', {}), 'Skin': ('a07450', {}), 'Gold': ('d49a3a', METAL), 'White': ('d8cdb8', {})},
+    acts={'idle': ('Idle_Sword', 6), 'run': ('Run', 14), 'attack': ('Sword_Slash', 12), 'roll': ('Roll', 7), 'hit': ('HitRecieve', 3), 'death': ('Death', 8)})
 CAST = {
- 'hero': dict(src='hooded_adventurer.glb', colors={'Metal': ('d4deec', METAL), 'Metal_Dark': ('96a2b6', METAL), 'Brown2': ('5a3420', {}), 'Brown': ('5a3420', {}), 'DarkBrown': ('b02416', {}), 'LightBrown': ('3a2a20', {}),
-    'Black': ('8c1a12', {}), 'Skin': ('9a6c4c', {}), 'Gold': ('d49a3a', METAL), 'White': ('d8cdb8', {})}, grip='X', zoom=2.0, dirs=16,
-    acts={'idle': ('Idle_Sword', 8), 'run': ('Run', 16), 'attack': ('Sword_Slash', 12), 'roll': ('Roll', 8), 'hit': ('HitRecieve', 3), 'death': ('Death', 8)}),
+ # The hero comes in three armours and carries one of three weapons. Body and weapon are drawn apart, so any pair works.
+ **{f'hero_{n}': dict(HERO, gear=n) for n in (1, 2, 3)},
+ **{f'weapon_{n}': dict(HERO, gear=0, weapon=n) for n in (1, 2, 3)},
  # A cinder: burnt outside, embers in the cracks.
  'imp': dict(src='demon.glb', zoom=2.0, hide=['Trident'], halo=True, colors={'Demon_Main': ('2a1512', dict(rough=.8, cracks=('ff4a08', 1.6, 4.5, .028))), 'Black': ('14100f', dict(rough=.6)), 'Eye_White': ('1a0800', dict(glow=('ff5a08', 2.2))), 'Eye_Black': ('ffd070', dict(glow=('ffc040', 4)))},
     acts={'idle': ('Idle', 6), 'run': ('Run', 14), 'attack': ('Punch', 10), 'hit': ('HitReact', 3), 'death': ('Death', 8)}),

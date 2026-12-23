@@ -5,7 +5,7 @@ src, out = sys.argv[1:3]; k = float(sys.argv[3]) if len(sys.argv) > 3 else 1; it
 for f in sorted(glob.glob(src + '/*.png')):
     im = Image.open(f).convert('RGBA')
     if k != 1: im = im.resize((round(im.width * k),) * 2, Image.LANCZOS)
-    if 'blade' not in out:
+    if 'weapon' not in out:
         # a dark edge, so every figure stands out from any ground
         al = im.getchannel('A'); wide = al.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.6)).point(lambda v: min(235, int(v * 1.15)))
         edge = Image.new('RGBA', im.size, (10, 6, 6, 0)); edge.putalpha(wide); edge.alpha_composite(im); im = edge
@@ -17,7 +17,7 @@ for n, i, b, _ in it:
     pos[n] = (x, y, i.width, i.height, b[0], b[1]); x += i.width + 2; h = max(h, i.height)
 sh = Image.new('RGBA', (W, y + h))
 for n, i, _, _ in it: sh.paste(i, pos[n][:2])
-sh.save(out + '.webp', quality=84, method=6); acts = {}
+sh.save(out + '.webp', quality=80, method=6); acts = {}
 names = [os.path.basename(f)[:-4] for f in glob.glob(src + '/*.png')]
 for n in sorted(names, key=lambda n: (n.rsplit('_', 2)[0], int(n.rsplit('_', 2)[1]), int(n.rsplit('_', 2)[2]))):
     a, d, f = n.rsplit('_', 2); L = acts.setdefault(a, [])
