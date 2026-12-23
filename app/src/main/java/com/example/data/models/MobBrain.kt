@@ -135,6 +135,8 @@ object MobBrain {
             }
         }
         e = MobFeet.follow(t, e, e.speed * e.mind.pace * haste(t, e), dt)
+        // Shooting the Warden from outside his room does not work
+        if (boss && e.mood == MobMood.IDLE) e = e.copy(hp = (e.hp + e.maxHp * 0.04f * dt).coerceAtMost(e.maxHp))
         val want = atan2(p.y - e.y, p.x - e.x)
         e = e.copy(
             face = if (e.type == ArenaEnemyType.SHIELDBEARER) e.face + Shapes.turn(want - e.face).coerceIn(-MobMove.SHIELD_TURN * dt, MobMove.SHIELD_TURN * dt) else want
