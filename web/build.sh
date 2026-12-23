@@ -30,6 +30,8 @@ more=','.join('%s:"data:image/webp;base64,%s"'%(os.path.basename(f)[:-5],base64.
 if more: icons+=','+more
 h=h.replace('/*CSS*/',open('web/ui.css').read()).replace('/*THREATS*/',open('web/threats.js').read()).replace('/*MENUS*/',open('web/menus.js').read())
 sheets=','.join('%s:{src:"data:image/webp;base64,%s",m:%s}'%(os.path.basename(f)[:-5],base64.b64encode(open(f,'rb').read()).decode(),open(f[:-5]+'.json').read()) for f in sorted(glob.glob('web/sprites/*.webp')))
+art=','.join('%s:{src:"data:image/webp;base64,%s",m:%s}'%(os.path.basename(f)[:-5],base64.b64encode(open(f,'rb').read()).decode(),open(f[:-5]+'.json').read() if os.path.exists(f[:-5]+'.json') else 'null') for f in sorted(glob.glob('web/world/*.webp')))
+h=h.replace('/*WORLD*/',open('web/world.js').read().replace('/*WORLDART*/',art))
 h=h.replace('/*FIGURES*/',open('web/figures.js').read().replace('/*SHEETS*/',sheets))
 h=h.replace('/*PROPS*/',open('web/props.js').read() if os.path.exists('web/props.js') else '').replace('/*ART*/',open('web/art.js').read()).replace('/*RULES*/',js).replace('/*ICONS*/',icons)
 open(sys.argv[2],'w').write(h); print(len(js),len(h))

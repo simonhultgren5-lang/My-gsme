@@ -8,7 +8,7 @@ if(n==='blade')s.heat=HEATCOL.map((c,j)=>j?paint(c,1):null);if(n==='brute')s.ope
 const dirOf=(fx,fy)=>((Math.round(Math.atan2(fx,fy)/(TAU/8))%8)+8)%8;
 /** One frame, standing on X,Y. k goes from 0 to 1 through the move, or counts on for a loop. */
 function figure(n,act,d,k,X,Y,o={}){const s=SHEETS[n];if(!s||!s.img)return false;const[H,zoom]=TALLNESS[n==='blade'?'hero':n],F=s.m.acts[act][d],i=o.loop?((Math.floor(k*F.length)%F.length)+F.length)%F.length:Math.min(F.length-1,Math.max(0,Math.floor(k*F.length))),f=F[i];if(!f)return true;
-const q=H*Z*zoom/(UP*s.m.cell)*(o.size||1),x=X+(f[4]-s.m.cell/2)*q,y=Y+(f[5]-s.m.cell*(.5+FOOT/zoom))*q,im=o.img||s.img;g.drawImage(im,f[0],f[1],f[2],f[3],x,y,f[2]*q,f[3]*q);
+const q=H*Z*zoom/(UP*s.m.cell)*(o.size||1),x=X+(f[4]-s.m.cell/2)*q,y=Y+(f[5]-s.m.cell*(.5+FOOT/zoom))*q,im=o.img||s.img;if(n==='hero')WORLD.hero=[im,f[0],f[1],f[2],f[3],x,y,f[2]*q,f[3]*q];g.drawImage(im,f[0],f[1],f[2],f[3],x,y,f[2]*q,f[3]*q);
 const up=o.flash?.8:o.bright||0;if(up){const a=g.globalAlpha;g.globalCompositeOperation='lighter';g.globalAlpha=a*up;g.drawImage(im,f[0],f[1],f[2],f[3],x,y,f[2]*q,f[3]*q);g.globalAlpha=a;g.globalCompositeOperation='source-over'}return true}
 function foe(e,m){const n=FIG[e.type],X=sx(e.x,e.y);let Y=sy(e.x,e.y);const dx=X-(m.px??X),dy=Y-(m.py??Y);m.px=X;m.py=Y;
 const p=V.p,tx=sx(p.x,p.y)-X,ty=(sy(p.x,p.y)-Y)/K;if(m.d==null)m.d=Math.floor(R(0,8));if(!e.sleep&&!(e.stun>0)){const a=(e.face!==undefined?Math.atan2(Math.cos(e.face)-Math.sin(e.face),Math.cos(e.face)+Math.sin(e.face)):Math.atan2(tx,ty))/(TAU/8);let q=a-m.d;q-=Math.round(q/8)*8;if(Math.abs(q)>.62)m.d=dirOf(tx,ty)}
