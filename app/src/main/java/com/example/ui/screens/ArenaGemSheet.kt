@@ -187,12 +187,12 @@ internal fun ArenaGemSheet(
                         SupportGemId.entries.filter { GemRules.fits(skill, it) }.forEach { support ->
                             val owner = gems.ownerOf(support)
                             val socketed = support in here
-                            val available = support.unlockLevel <= level
+                            val available = support in gems.owned
                             SupportRow(
                                 support = support,
                                 socketed = socketed,
                                 note = when {
-                                    !available -> "Level ${support.unlockLevel}"
+                                    !available -> "Not found"
                                     socketed -> "In use"
                                     owner != null -> "In ${owner.shortLabel()}"
                                     here.size >= sockets -> "No free socket"

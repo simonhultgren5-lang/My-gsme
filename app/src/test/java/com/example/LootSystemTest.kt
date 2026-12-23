@@ -93,7 +93,7 @@ class LootSystemTest {
                 val c = s.enemies.single { it.carrier }
                 assertNotEquals(ArenaEnemyType.BOSS, c.type)
                 assertTrue(c.room in s.map!!.fightRooms.drop(1).dropLast(1))
-                assertTrue("Nothing disturbs the first choice", s.enemies.none { it.surprise })
+                assertTrue("Nothing comes before the first choice", s.enemies.filter { it.surprise }.all { it.room > c.room })
             }
         }
     }
@@ -119,34 +119,36 @@ class LootSystemTest {
             var s = zone()
             val carrier = s.enemies.single { it.carrier }
             s = s.kill { it.id == carrier.id }
-            val (one, two) = s.groundLoot.also { assertEquals(2, it.size) }
+            val (one, two) = s.groundLoot.filter { it.beam }.also { assertEquals(2, it.size) }
+            val oneId = one.item!!.id
+            val twoId = two.item!!.id
             assertTrue(one.beam && two.beam && hypot(one.x - two.x, one.y - two.y) > 0.2f)
-            assertNotNull("On the floor", s.map!!.roomAt(one.x, one.y).takeIf { it >= 0 })
+            listOf(one, two).forEach { assertFalse("On the floor", s.map!!.blocksShot(it.x, it.y)) }
 
             // Standing on it does not pick it up
             s = s.standAt(two)
             val before = s
             val stay = ArenaEngine.step(s.copy(enemies = s.enemies.filter { it.room == s.map!!.finalRoom }), 0.02f, 0f, 0f)
-            assertEquals(2, stay.groundLoot.size)
+            assertEquals(2, stay.groundLoot.count { it.beam })
 
             val danger = s.copy(enemies = listOf(ArenaEnemy(99, ArenaEnemyType.IMP, two.x + 0.5f, two.y, 9f, 9f, 1f, 1f)))
             assertNull(LootRules.beamInReach(danger))
-            assertEquals(danger, ArenaEngine.takeItem(danger, two.item.id))
+            assertEquals(danger, ArenaEngine.takeItem(danger, twoId))
 
             val calm = before.copy(enemies = emptyList())
-            assertEquals(two.item.id, LootRules.beamInReach(calm)?.item?.id)
-            val took = ArenaEngine.takeItem(calm, two.item.id)
+            assertEquals(twoId, LootRules.beamInReach(calm)?.item?.id)
+            val took = ArenaEngine.takeItem(calm, twoId)
             assertEquals(listOf(two.item), took.backpack)
-            assertTrue(took.groundLoot.isEmpty())
+            assertTrue(took.groundLoot.none { it.beam })
             assertEquals(calm.shards + ItemRules.MELT_SHARDS, took.shards)
-            assertEquals(setOf(two.item.trait), took.foundTraits)
-            assertEquals("Only once", took, ArenaEngine.takeItem(took, one.item.id))
+            assertEquals(setOf(two.item?.trait), took.foundTraits)
+            assertEquals("Only once", took, ArenaEngine.takeItem(took, oneId))
         }
     }
 
     @Test
     fun beamsLeftBehindWaitOnTheEndScreenAndSurviveASave() {
-        var s = zone().kill { true }
+        var s = zone().let { z -> z.copy(enemies = z.enemies.map { it.copy(surprise = false) }) }.kill { true }
         assertEquals(ArenaPhase.VICTORY, s.phase)
         assertEquals(2, s.choice.size)
         val back = InventoryRepository.decodeLoadout(InventoryRepository.encodeLoadout(s.toLoadout()))
@@ -171,11 +173,11 @@ class LootSystemTest {
     fun theWardenGivesOneLivingItemInASave() {
         fun warden(l: HeroLoadout) = zone(ActOneZone.FORGE_DEPTHS, l).kill { it.type == ArenaEnemyType.BOSS }
         val first = warden(hero(found = setOf(TraitId.COLD_BITE)))
-        assertEquals(1, first.groundLoot.count { it.item.living })
+        assertEquals(1, first.groundLoot.count { it.item?.living == true })
         assertEquals(2, first.groundLoot.count { it.beam })
         val saved = InventoryRepository.decodeLoadout(InventoryRepository.encodeLoadout(first.toLoadout()))
         val second = warden(saved.copy(choice = emptyList()))
-        assertEquals(0, second.groundLoot.count { it.item.living })
+        assertEquals(0, second.groundLoot.count { it.item?.living == true })
         assertEquals(2, second.groundLoot.count { it.beam })
         // The carrier and the Warden are two separate choices
         val both = zone(ActOneZone.FORGE_DEPTHS).kill { true }
@@ -188,12 +190,68 @@ class LootSystemTest {
         var s = zone(loadout = hero(found = setOf(TraitId.COLD_BITE)))
         val who = s.enemies.first { !it.carrier }
         s = s.copy(enemies = s.enemies.map { it.copy(surprise = it.id == who.id) }).kill { it.id == who.id }
-        val drop = s.groundLoot.single()
+        val drop = s.groundLoot.single { it.item != null }
         assertFalse(drop.beam)
+        val waiting = ArenaEngine.step(s.standAt(drop).copy(enemies = s.enemies.filter { it.room == s.map!!.finalRoom }), 0.02f, 0f, 0f)
+        assertEquals("It is seen on the floor first", 0, waiting.pickups)
+        s = s.copy(groundLoot = listOf(drop.copy(age = 1f)))
         s = ArenaEngine.step(s.standAt(drop).copy(enemies = s.enemies.filter { it.room == s.map!!.finalRoom }), 0.02f, 0f, 0f)
         assertEquals(ArenaPhase.PLAYING, s.phase)
         assertEquals(listOf(drop.item), s.backpack)
-        assertTrue(drop.item.trait in s.foundTraits)
+        assertTrue(drop.item!!.trait in s.foundTraits)
+        assertEquals(1, s.pickups)
+    }
+
+    @Test
+    fun pilesPayAboutOneShardForEachKill() {
+        val r = Random(5)
+        val piles = List(20_000) { LootRules.pile(ArenaEnemyType.IMP, r) }
+        assertEquals(1.0, piles.average(), 0.05)
+        assertEquals(0.25, piles.count { it > 0 } / 20_000.0, 0.02)
+        // Whatever is left on the floor when a zone ends still counts
+        val s = zone()
+        val won = s.kill { true }
+        assertTrue(won.groundLoot.isEmpty())
+        assertTrue(won.shards > s.shards && won.pickups > 0)
+    }
+
+    @Test
+    fun everyZoneGivesANewSupportUntilAllAreFound() {
+        repeat(60) { seed ->
+            val r = Random(seed)
+            var owned = emptySet<SupportGemId>()
+            var zones = 0
+            while (owned.size < SupportGemId.entries.size) {
+                val gems = LootRules.zoneGems(owned, r)
+                assertTrue(gems.size in 1..2 && gems.none { it in owned } && gems.distinct() == gems)
+                if (zones++ == 0) assertTrue(SupportGemId.KINDLE in gems)
+                owned = owned + gems
+            }
+            assertTrue(LootRules.zoneGems(owned, r).isEmpty())
+        }
+        // Also for someone who runs past the enemy that has it
+        val s = zone()
+        val won = s.kill { it.room == s.map!!.finalRoom }
+        assertEquals(ArenaPhase.VICTORY, won.phase)
+        assertTrue(SupportGemId.KINDLE in won.gems.owned)
+    }
+
+    @Test
+    fun aSupportGemIsPickedUpAndSaved() {
+        val s = ArenaState.initial().let { it.copy(groundLoot = listOf(ArenaGroundLoot(1, it.player.x, it.player.y, gem = SupportGemId.ECHO, age = 1f), ArenaGroundLoot(2, it.player.x, it.player.y, shards = 4, age = 1f))) }
+        val got = ArenaEngine.step(s, 0.02f, 0f, 0f)
+        assertEquals(setOf(SupportGemId.ECHO), got.gems.owned)
+        assertEquals(s.shards + 4, got.shards)
+        assertEquals(2, got.pickups)
+        assertEquals(got.gems, InventoryRepository.decodeLoadout(InventoryRepository.encodeLoadout(got.toLoadout())).gems)
+        assertEquals("Leaving at once loses nothing", got.toLoadout(), s.toLoadout())
+    }
+
+    @Test
+    fun aZoneHidesAboutOneItem() {
+        val n = List(400) { zone(loadout = hero(found = setOf(TraitId.COLD_BITE))).enemies.count { it.surprise } }
+        assertEquals(1.0, n.average(), 0.15)
+        assertTrue(n.all { it <= 2 })
     }
 
     @Test
@@ -227,6 +285,7 @@ class LootSystemTest {
         assertEquals(VillageService.entries.toSet(), s.act.services)
         assertEquals(listOf(SkillGemId.CLEAVE, SkillGemId.FLAME_WAVE), s.gems.skills)
         assertEquals(listOf(SupportGemId.KINDLE), s.gems.supportsOf(SkillGemId.CLEAVE))
+        assertEquals("All that level 7 had opened", SupportGemId.entries.filter { it.level <= 7 }.toSet(), s.gems.owned)
         assertTrue(s.backpack.isEmpty())
         assertEquals(ItemKind.PLAIN, s.equipped.getValue(EquipmentSlot.WEAPON).kind)
 

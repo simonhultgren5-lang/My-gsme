@@ -15,7 +15,10 @@
 - `pair` (added): beams with the same number exclude each other. 0 for all other items.
 
 ## view()
-- `loot`: `{id, x, y, name, kind, slot, icon, beam, pair, r, age}`. `r` is the old rarity number, for colours.
+- `loot`: `{id, x, y, name, kind, slot, icon, gem, n, beam, pair, r, age}`. `r` is the old rarity number, for colours.
+  - Items have the kinds above. `SHARDS` is a small pile with `n` shards. `GEM` is a support gem: `gem` is its id in lowercase and `name` its title. For these two `slot` and `icon` are null, and `lootItem(id)` gives null.
+  - Everything with `beam` false is picked up by walking over it, after it has been on the floor for 0.3 seconds.
+- `pickups`: rises for each thing picked up by walking. Taking a beam does not count.
 - `near`: id of the beam the hero stands at and may take now, or `null`.
 - `enemies[].carrier`: this one drops the two beams.
 - `levelUps`: rises at each level-up. The game never stops for one. There is no `LEVEL_UP` phase.
@@ -38,6 +41,8 @@
 Removed: `boon`, `equip`, `equipBest`, `salvage`, `takeOff`, `shop`, `buy`, `forge`, `replay`.
 
 ## menu()
+- `skills[].supports[].owned`: the hero has found this support. `lvl` is always 1 for supports, because only `owned` decides. A support that is not owned cannot be set.
+- `newGems` only names skills now.
 - `worn`: four of `{slot, item or null}`. `bag`: items. `drops`: items found in this zone.
 - `traits`: all eight, `{id, title, text, icon, slot, found}`.
 - `choice`: beams that were left when the zone ended. In the Forge Depths there can be two pairs, so group by `pair` and read `menu()` again after each `take`. What is still there when the next zone starts becomes 10 shards each.
@@ -47,4 +52,6 @@ Removed: `boon`, `equip`, `equipBest`, `salvage`, `takeOff`, `shop`, `buy`, `for
 ## Saves
 - `save()` writes `"v": 2`. A save without `v` is old: its items and masteries become shards when it is loaded.
 - Before that, `start` copies the old text to `emberforge_save_v1_backup` in the browser's storage. A save that cannot be read goes to `emberforge_save_unreadable`.
+- `ownedSupports` is a list of support ids. A save without it owns every support its level had opened.
+- Loose loot on the floor is saved as picked up, and beams as `choice`, so closing the page in a zone loses nothing.
 - The bag has no size limit.

@@ -1,4 +1,6 @@
 # Act 1 design (levels 1-10)
+**Out of date since 23 December 2026:** all item rewards below are shards now, supports drop as loot instead of coming with levels, there are no waves or boons, and merchant and smith are closed. See docs/BRIDGE.md and section 2 of GAME_MASTER.md.
+
 First version, 22 December 2026. The data and rules are in `data/models/ActOneModels.kt`, the tests in `ActOneTest.kt`. **Nothing is connected to the game yet.**
 
 ## The path

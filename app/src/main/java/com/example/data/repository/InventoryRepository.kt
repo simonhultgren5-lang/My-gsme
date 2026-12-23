@@ -103,6 +103,7 @@ class InventoryRepository(context: Context? = null) {
             root.put("tree", nameArray(loadout.passives.toList()))
             root.put("livingGiven", loadout.livingGiven)
             root.put("gems", encodeGems(loadout.gems))
+            root.put("ownedSupports", nameArray(loadout.gems.owned.map { it.name }))
             root.put("xp", loadout.xp.toInt())
             root.put("act1", JSONObject().apply {
                 put("zones", nameArray(loadout.act.clearedZones.map { it.name }))
@@ -120,7 +121,7 @@ class InventoryRepository(context: Context? = null) {
             val base = HeroLoadout(
                 heroLevel = heroLevel,
                 bestScore = root.optInt("bestScore", 0).coerceAtLeast(0),
-                gems = GemRules.normalize(decodeGems(root.optJSONObject("gems")), heroLevel),
+                gems = GemRules.normalize(decodeGems(root.optJSONObject("gems")).copy(owned = ownedSupports(root, heroLevel)), heroLevel),
                 xp = root.optInt("xp", 0).coerceAtLeast(0).toFloat(),
                 act = decodeAct(root.optJSONObject("act1")),
                 passives = PassiveTree.clean(names(root.optJSONArray("tree")).toSet())
@@ -192,6 +193,11 @@ class InventoryRepository(context: Context? = null) {
                 names(obj.optJSONArray("done")),
                 names(obj.optJSONArray("services"))
             )
+
+        private fun ownedSupports(root: JSONObject, level: Int): Set<SupportGemId> {
+            val saved = root.optJSONArray("ownedSupports") ?: return GemRules.ownedByLevel(level)
+            return names(saved).mapNotNull { n -> SupportGemId.entries.firstOrNull { it.name == n } }.toSet()
+        }
 
         private fun encodeGems(gems: GemLoadout): JSONObject {
             val obj = JSONObject()

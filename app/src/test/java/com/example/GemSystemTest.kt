@@ -28,13 +28,15 @@ class GemSystemTest {
     )
 
     private fun arena(level: Int, gems: GemLoadout, vararg enemies: ArenaEnemy): ArenaState =
-        ArenaState.initial(HeroLoadout(heroLevel = level, gems = gems)).copy(enemies = enemies.toList())
+        ArenaState.initial(HeroLoadout(heroLevel = level, gems = gems.copy(owned = all))).copy(enemies = enemies.toList())
 
     private fun ArenaState.run(seconds: Float): ArenaState {
         var s = this
         repeat((seconds / 0.02f).toInt()) { s = ArenaEngine.step(s, 0.02f, 0f, 0f) }
         return s
     }
+
+    private val all = SupportGemId.entries.toSet()
 
     private fun ArenaState.lost() = 100_000f - enemies.first().hp
 
@@ -46,8 +48,10 @@ class GemSystemTest {
 
     @Test
     fun supportsFollowTagsLevelsAndSockets() {
-        val g = GemLoadout()
-        assertEquals(g, GemRules.toggleSupport(g, SkillGemId.CLEAVE, SupportGemId.KINDLE, 1))
+        val none = GemLoadout()
+        assertEquals("Not found yet", none, GemRules.toggleSupport(none, SkillGemId.CLEAVE, SupportGemId.KINDLE, 20))
+        val g = GemLoadout(owned = all)
+        assertEquals("No socket at level 1", g, GemRules.toggleSupport(g, SkillGemId.CLEAVE, SupportGemId.KINDLE, 1))
         assertEquals("Split needs a projectile", g, GemRules.toggleSupport(g, SkillGemId.CLEAVE, SupportGemId.SPLIT, 20))
         assertEquals("Widen needs an area", g, GemRules.toggleSupport(g, SkillGemId.BOLT, SupportGemId.WIDEN, 20))
         val one = GemRules.toggleSupport(g, SkillGemId.CLEAVE, SupportGemId.KINDLE, 4)
@@ -70,11 +74,13 @@ class GemSystemTest {
     fun gemsSurviveSavingAndOldSavesStillLoad() {
         val gems = GemLoadout(
             listOf(SkillGemId.FLAME_WAVE, SkillGemId.CLEAVE),
-            mapOf(SkillGemId.FLAME_WAVE to listOf(SupportGemId.ECHO, SupportGemId.WIDEN))
+            mapOf(SkillGemId.FLAME_WAVE to listOf(SupportGemId.ECHO, SupportGemId.WIDEN)),
+            owned = setOf(SupportGemId.ECHO, SupportGemId.WIDEN)
         )
         val save = InventoryRepository.encodeLoadout(HeroLoadout(heroLevel = 8, gems = gems))
         assertEquals(gems, InventoryRepository.decodeLoadout(save).gems)
-        assertEquals(GemLoadout(), InventoryRepository.decodeLoadout("""{"characterLevel":3,"shards":7}""").gems)
+        val old = InventoryRepository.decodeLoadout("""{"characterLevel":3,"shards":7}""").gems
+        assertEquals("An old save keeps what its level had opened", GemLoadout(owned = setOf(SupportGemId.KINDLE, SupportGemId.SPLIT)), old)
     }
 
     @Test

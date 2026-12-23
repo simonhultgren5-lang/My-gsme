@@ -226,7 +226,6 @@ sealed interface ActOneStep {
 object ActOneRules {
     /** A zone has many more kills than an old arena run, so each kill gives less. */
     const val KILL_XP_MULT = 0.35f
-    const val KILL_SHARD_MULT = 0.25f
 
     /** The Warden ends the act, so the fight has to last longer than in the old arena. */
     const val BOSS_HP_MULT = 4f
