@@ -57,6 +57,7 @@ This replaces older status notes further down.
 - Big packs that are cleared fast, with a few dangerous enemies in between.
 - Skill gems with linked supports that change how the skill works. Supports drop as loot.
 - Regular kills drop shards and gems on the ground, on top of the carrier's two beams.
+- A mob system (owner 10:26): packs with roles, enemy ranks (normal, empowered pack, elite with 1-3 powers, boss), better ranks drop more.
 - A passive tree: one point per level, the path shapes the build. It replaces level-up choices.
 - Crafting with found materials at the smith.
 
