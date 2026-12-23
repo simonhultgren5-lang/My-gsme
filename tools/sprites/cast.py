@@ -9,21 +9,21 @@ CAST = {
  **{f'hero_{n}': dict(HERO, gear=n) for n in (1, 2, 3)},
  **{f'weapon_{n}': dict(HERO, gear=0, weapon=n) for n in (1, 2, 3)},
  # A cinder: burnt outside, embers in the cracks.
- 'imp': dict(src='demon.glb', zoom=2.0, hide=['Trident'], halo=True, colors={'Demon_Main': ('2a1512', dict(rough=.8, cracks=('ff4a08', 1.6, 4.5, .028))), 'Black': ('14100f', dict(rough=.6)), 'Eye_White': ('1a0800', dict(glow=('ff5a08', 2.2))), 'Eye_Black': ('ffd070', dict(glow=('ffc040', 4)))},
+ 'imp': dict(src='demon.glb', foe='imp', zoom=2.3, hide=['Trident'], halo=64, colors={'Demon_Main': ('ee6a1c', dict(rough=.7, cracks=('ff8a18', .7, 4, .05))), 'Black': ('14100f', dict(rough=.6)), 'Eye_White': ('1a0800', dict(glow=('ff5a08', 2.2))), 'Eye_Black': ('ffd070', dict(glow=('ffc040', 4)))},
     acts={'idle': ('Idle', 6), 'run': ('Run', 14), 'attack': ('Punch', 10), 'hit': ('HitReact', 3), 'death': ('Death', 8)}),
  # Cold slag: grey stone with hardly any fire left in it.
- 'brute': dict(src='orc_brute.glb', zoom=2.0, colors={'Orc_Main': ('4b4c50', dict(rough=.85, cracks=('0a0b10', 0, 5, .045))), 'Orc_Secondary': ('2c2c30', dict(rough=.9)), 'Orc_Mouth': ('100c0c', {}), 'Tongue': ('241414', {}), 'Belt': ('33231a', {}), 'Eye_White': ('8c8474', dict(rough=.5)),
-    'Eye_Black': ('ff7a20', dict(glow=('ff6a10', 5))), 'Gold': ('5a4a30', METAL), 'Orc_Hair': ('101012', {}), 'Wood': ('2b1d16', {})},
+ 'brute': dict(src='orc_brute.glb', foe='brute', hide=['Orc_Weapon'], zoom=2.0, colors={'Orc_Main': ('77736e', dict(rough=.85, cracks=('0a0b10', 0, 5, .045))), 'Orc_Secondary': ('5a5652', dict(rough=.9)), 'Orc_Mouth': ('100c0c', {}), 'Tongue': ('241414', {}), 'Belt': ('33231a', {}), 'Eye_White': ('8c8474', dict(rough=.5)),
+    'Eye_Black': ('ffd21a', dict(glow=('ffd21a', 3))), 'Gold': ('5a4a30', METAL), 'Orc_Hair': ('101012', {}), 'Wood': ('2b1d16', {})},
     acts={'idle': ('Idle', 6), 'run': ('Walk', 14), 'attack': ('Weapon', 10), 'hit': ('HitReact', 3), 'death': ('Death', 8)}),
- 'warlock': dict(src='ghost_skull.glb', colors={'Ghost_Main': ('17111f', dict(rough=.9, cracks=('7a2aee', 1.1, 3.2, .022))), 'Ghost_Secondary': ('a3937a', dict(rough=.8, cracks=('1a1210', 0, 5, .03)))},
+ 'warlock': dict(src='ghost_skull.glb', foe='warlock', zoom=2.3, colors={'Ghost_Main': ('4a2a8c', dict(rough=.9)), 'Ghost_Secondary': ('e2d4b4', dict(rough=.8, cracks=('1a1210', 0, 5, .03)))},
     acts={'idle': ('Flying_Idle', 6), 'run': ('Fast_Flying', 6), 'attack': ('Punch', 10), 'hit': ('HitReact', 3), 'death': ('Death', 8)}),
  # The Forge Warden: black plate over a body of molten iron.
- 'warden': dict(src='monarch.glb', hammer=True, zoom=2.5, big={'Shoulder.L': 1.5, 'Shoulder.R': 1.5, 'Torso': 1.25, 'Head': .85}, colors={'Metal': ('302a28', METAL), 'Metal_Dark': ('1a1615', METAL), 'DarkBrown': ('1c1412', dict(cracks=('ff4a08', 5, 5, .04))), 'Blue': ('2a1512', dict(cracks=('ff4a08', 7, 4, .06))), 'Beige': ('1f1714', dict(cracks=('ff4a08', 5, 5, .04))),
-    'Skin': ('2b1b17', dict(cracks=('ff6a10', 8, 5, .06))), 'Hair_White': ('ff7a10', dict(glow=('ff5a08', 2.5))), 'Eye': ('ffd070', dict(glow=('ffc040', 8))), 'Gold': ('c07a2c', METAL)},
-    acts={'idle': ('Idle_Sword', 6), 'run': ('Walk', 8), 'attack': ('Sword_Slash', 10), 'hit': ('HitRecieve', 3), 'death': ('Death', 8)}),
+ 'warden': dict(src='monarch.glb', foe='warden', zoom=2.5, height=1.875, big={'UpperArm.L': 1.18, 'UpperArm.R': 1.18}, colors={'Metal': ('5d5450', METAL), 'Metal_Dark': ('3a3230', METAL), 'DarkBrown': ('4a3226', {}), 'Blue': ('4a3a34', {}), 'Beige': ('6a4a30', {}),
+    'Skin': ('5a3a2c', {}), 'Hair_White': ('ff7a10', {}), 'Eye': ('ffd070', {}), 'Gold': ('c4742c', METAL)},
+    acts={'idle': ('Idle_Sword', 6), 'run': ('Walk', 8), 'attack': ('Idle_Sword', 10), 'slam': ('Idle_Sword', 10), 'hit': ('HitRecieve', 3), 'death': ('Death', 8)}),
  # Burnt bones in iron: guards the others.
- 'shield': dict(src='Skeleton_Warrior.glb', zoom=2.6, tint=('6e6a6a', .5), big={'head': .54, 'spine': 1.12}, hold=[('handslot.l', 'Skeleton_Shield_Large_A.gltf', None), ('handslot.r', 'Skeleton_Blade.gltf', None)], colors={},
+ 'shield': dict(src='Skeleton_Warrior.glb', zoom=2.9, foe='shield', tint=('d8c8a8', .62), big={'head': .62, 'spine': 1.12}, hold=[('handslot.r', 'Skeleton_Blade.gltf', None)], colors={},
     acts={'idle': ('Idle_Combat', 6), 'run': ('Walking_D_Skeletons', 8), 'attack': ('Block_Attack', 10), 'hit': ('Block_Hit', 3), 'death': ('Death_A', 8)}),
- 'mender': dict(src='Skeleton_Mage.glb', zoom=2.6, tint=('5f7468', .45), eyes='5affb0', big={'head': .54, 'spine': 1.12}, hold=[('handslot.r', 'Skeleton_Staff.gltf', None)], colors={},
+ 'mender': dict(src='Skeleton_Mage.glb', zoom=2.9, foe='mender', height=1.88, tint=('c0b898', .5), eyes='5affb0', hide=['Hat'], big={'head': .62, 'spine': 1.12}, colors={},
     acts={'idle': ('Idle_Combat', 6), 'run': ('Walking_D_Skeletons', 8), 'attack': ('Spellcast_Raise', 10), 'hit': ('Hit_A', 3), 'death': ('Death_A', 8)}),
 }

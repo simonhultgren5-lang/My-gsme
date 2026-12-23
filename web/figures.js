@@ -20,8 +20,9 @@ m.go=(m.go||0)*.85+(Math.hypot(e.x-(m.wx??e.x),e.y-(m.wy??e.y))>.0012?.15:0);m.w
 const o={flash:e.flash>.1,size:(e.size||1)*(e.type==='BOSS'&&e.rage?1.08:1),img:e.type==='BRUTE'&&!e.shell?SHEETS.brute&&SHEETS.brute.open:null},loop={...o,loop:1};
 if(e.type==='WARLOCK')Y-=6*Z+Math.sin(T*2.4+e.x*5)*2.5*Z;
 if(e.stun>0){m.st=Math.min(.99,(m.st||0)+.09);return figure(n,'hit',m.d,e.stun>.35?.5+.3*Math.sin(T*18):m.st,X+(e.stun>.35?Math.sin(T*34)*1.2:0),Y,o)}m.st=0;
-if(e.tel>0)return figure(n,'attack',m.d,(1-e.tel/e.telMax)*.5,X,Y,o);
-if(e.run)return figure(n,'attack',m.d,.55,X,Y,o);if(m.slam>0)return figure(n,'attack',m.d,.5+(1-m.slam/.3)*.49,X,Y,o);
+// the Warden lifts his hammer high for everything but the sweep and the charge, and it stays in the floor after a slam
+if(e.tel>0)m.act=n==='warden'&&e.move!=='COMBO'&&e.move!=='RUSH'?'slam':'attack';const act=m.act||'attack';if(e.tel>0)return figure(n,act,m.d,(1-e.tel/e.telMax)*.5,X,Y,o);
+if(e.run)return figure(n,'attack',m.d,.55,X,Y,o);if(m.slam>0)return figure(n,act,m.d,.5+(1-m.slam/.3)*.49,X,Y,o);if(act==='slam'&&e.move==='SLAM'&&e.rest>.25)return figure(n,act,m.d,.99,X,Y,o);
 if(e.type==='WARLOCK'&&!e.sleep&&!e.move){if(e.cd<.45)return figure(n,'attack',m.d,(1-e.cd/.45)*.5,X,Y,o);if(e.cd>1.9)return figure(n,'attack',m.d,.5+(2.2-e.cd)/.3*.49,X,Y,o)}
 return m.go>.4?figure(n,'run',m.d,m.walk/TAU*(e.type==='BRUTE'||e.type==='BOSS'?.55:.75),X,Y,loop):figure(n,'idle',m.d,T*.8+m.d*.3,X,Y,loop)}
 /** The body falls and stays on the floor for a while. */

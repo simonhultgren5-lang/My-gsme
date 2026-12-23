@@ -17,7 +17,8 @@ for n, i, b, _ in it:
     pos[n] = (x, y, i.width, i.height, b[0], b[1]); x += i.width + 2; h = max(h, i.height)
 sh = Image.new('RGBA', (W, y + h))
 for n, i, _, _ in it: sh.paste(i, pos[n][:2])
-sh.save(out + '.webp', quality=80, method=6); acts = {}
+own = os.path.basename(out).startswith(('hero', 'weapon'))
+sh.save(out + '.webp', quality=80 if own else 74, alpha_quality=100 if own else 40, method=6); acts = {}  # the enemies have large flat areas: a rougher edge saves a third
 names = [os.path.basename(f)[:-4] for f in glob.glob(src + '/*.png')]
 for n in sorted(names, key=lambda n: (n.rsplit('_', 2)[0], int(n.rsplit('_', 2)[1]), int(n.rsplit('_', 2)[2]))):
     a, d, f = n.rsplit('_', 2); L = acts.setdefault(a, [])
