@@ -3,7 +3,7 @@ package com.example.data.models
 import kotlin.math.hypot
 
 /** One changed rule of heat. The name is the id in the save file and the icon key, so do not rename. */
-enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String, val livingText: String) {
+enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String, val livingText: String, val deep: Boolean = false) {
     COLD_BITE(
         "Cold Bite", EquipmentSlot.WEAPON,
         "Your first blow after a quench always crits.",
@@ -43,14 +43,42 @@ enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String,
         "Three Strikes", EquipmentSlot.AMULET,
         "After three red quenches, the next quench counts as white.",
         "After two red quenches, the next quench counts as white."
+    ),
+
+    // Only the great forge gives these. They are made for hordes.
+    SLAG_EDGE(
+        "Slag Edge", EquipmentSlot.WEAPON,
+        "An orange or white quench leaves a pool of fire behind.",
+        "An orange or white quench leaves a wide pool of fire behind.", deep = true
+    ),
+    TONGS_GRIP(
+        "Tongs Grip", EquipmentSlot.GLOVES,
+        "Your dash drags light enemies along.",
+        "Your dash drags light enemies along and gives 5 heat for each.", deep = true
+    ),
+    BELLOWS_PLATE(
+        "Bellows Plate", EquipmentSlot.CUIRASS,
+        "Folds you lose to a hit burst out as a wave.",
+        "Folds you lose to a hit burst out as a wave twice as strong.", deep = true
+    ),
+    RUNNING_FIRE(
+        "Running Fire", EquipmentSlot.AMULET,
+        "Enemies killed at orange heat burst too, not only at white.",
+        "Enemies killed at orange heat burst too, and every burst reaches further.", deep = true
     );
 
     fun describe(living: Boolean): String = if (living) livingText else text
 
     companion object {
+        /** What ordinary zones and Bram's pack can hold. */
+        val common: List<TraitId> get() = entries.filter { !it.deep }
+        fun pool(deep: Boolean): List<TraitId> = if (deep) entries else common
         fun fromId(raw: String?): TraitId? = entries.firstOrNull { it.name == raw }
     }
 }
+
+/** Fire that the hero left on the floor. Only enemies burn in it. */
+data class HeroPool(val x: Float, val y: Float, val r: Float, val life: Float, val perSecond: Float)
 
 /** How a trait changes one swing. */
 data class SwingRules(
@@ -166,6 +194,31 @@ object TraitRules {
         },
         heat = if (auto && p.living(TraitId.BOIL_OVER)) HeatRules.AFTER_OVERHEAT else 0f
     )
+
+    // --- The great forge ---
+
+    const val POOL_REACH = 0.34f
+    const val POOL_WIDE = 0.48f
+    const val POOL_SECONDS = 3.5f
+    /** Share of the weapon's damage for each second in the fire. */
+    const val POOL_BURN = 0.9f
+    const val TONGS_REACH = 0.17f
+    const val TONGS_HEAT = 5f
+    const val BELLOWS_REACH = 0.5f
+    const val BELLOWS_POWER = 1.3f
+
+    fun pool(p: ArenaPlayer, stage: HeatStage, x: Float, y: Float): HeroPool? =
+        if (!p.has(TraitId.SLAG_EDGE) || stage < HeatStage.ORANGE) null
+        else HeroPool(x, y, if (p.living(TraitId.SLAG_EDGE)) POOL_WIDE else POOL_REACH, POOL_SECONDS, p.heroDamage * POOL_BURN)
+
+    fun drags(p: ArenaPlayer): Boolean = p.has(TraitId.TONGS_GRIP) && p.dashTimer > 0f
+    fun dragHeat(p: ArenaPlayer): Float = if (p.living(TraitId.TONGS_GRIP)) TONGS_HEAT else 0f
+
+    /** The power of the wave for each fold that a hit took. */
+    fun bellows(p: ArenaPlayer): Float = if (!p.has(TraitId.BELLOWS_PLATE)) 0f else if (p.living(TraitId.BELLOWS_PLATE)) BELLOWS_POWER * 2f else BELLOWS_POWER
+
+    fun burstsAtOrange(p: ArenaPlayer): Boolean = p.has(TraitId.RUNNING_FIRE)
+    fun burstReach(p: ArenaPlayer): Float = HordeRules.BURST_REACH * if (p.living(TraitId.RUNNING_FIRE)) 1.35f else 1f
 
     // --- A dash ---
 

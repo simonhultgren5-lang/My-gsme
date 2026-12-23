@@ -35,7 +35,7 @@ class TraitTest {
 
     @Test fun textsAreShortAndEverySlotHasTwoRivals() {
         TraitId.entries.forEach { assertTrue(it.name, it.text.length <= 80 && it.livingText.length <= 80 && it.text != it.livingText) }
-        assertEquals(EquipmentSlot.entries.associateWith { 2 }, TraitId.entries.groupingBy { it.slot }.eachCount())
+        assertEquals(EquipmentSlot.entries.associateWith { 2 }, TraitId.common.groupingBy { it.slot }.eachCount())
     }
 
     @Test fun coldBiteCritsOnceAfterAQuench() {

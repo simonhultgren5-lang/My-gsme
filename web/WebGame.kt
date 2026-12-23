@@ -133,6 +133,7 @@ object Game {
                     "telA" to e.telA, "telLen" to (if (e.move == MobMove.NONE) e.telegraphRadius else e.telLen), "telW" to e.telWide
                 )
             },
+            "pools" to s.pools.js { obj("x" to it.x, "y" to it.y, "r" to it.r, "k" to it.life / TraitRules.POOL_SECONDS) },
             "hazards" to s.hazards.js { h ->
                 obj("id" to h.id.toString(), "kind" to h.kind.name, "shape" to h.shape.name, "x" to h.x, "y" to h.y, "r" to h.r, "a" to h.a, "len" to h.len, "w" to h.w,
                     "k" to (if (h.armed) h.life / h.lifeMax.coerceAtLeast(0.01f) else 1f - h.wait / h.waitMax), "armed" to h.armed)

@@ -1,0 +1,82 @@
+{
+ "villagers": [
+  {
+   "name": "Maren Holm",
+   "age": 64,
+   "appearance": "Stooped weaver in soot-stained wool with a crooked spectacles frame.",
+   "location": "Beside the sagging loom near the south gate.",
+   "activity": "Mending torn burlap sacks and counting intact nails.",
+   "dialogue": {
+    "on_arrival": "Mind the loose flagstone; it has claimed three ankles this week.",
+    "after_old_mine": "At least the ore dust smells like iron instead of rot now.",
+    "after_boss_dead": "Good. Now maybe the roof stops arguing with the wind.",
+    "great_forge_burning": "Even my cold toes have run out of complaints. Almost."
+   }
+  },
+  {
+   "name": "Toby Lind",
+   "age": 9,
+   "appearance": "Mud-streaked kid with a charcoal smudge and one oversized boot.",
+   "location": "Paces between the well curb and Bram's crate stack.",
+   "activity": "Stacking pebbles into towers and knocking them over.",
+   "dialogue": {
+    "on_arrival": "You look taller from further back, or maybe I am shrinking.",
+    "after_old_mine": "The lantern oil still tastes terrible, I checked.",
+    "after_boss_dead": "Hilda smiled once. I think the sky is still there.",
+    "great_forge_burning": "I can see my shadow in the sparks. That is a good shadow."
+   }
+  },
+  {
+   "name": "Orvar Blek",
+   "age": 41,
+   "appearance": "Broad-shouldered cooper with pitch-black forearms and a half-beard.",
+   "location": "Leans against the rain barrel outside the cooperage.",
+   "activity": "Tightening iron hoops on a barrel that still leaks.",
+   "dialogue": {
+    "on_arrival": "Water stays in the sky; everything else leaks out here.",
+    "after_old_mine": "Timber came back straighter. Shame the math did not.",
+    "after_boss_dead": "Right, I suppose I actually have to finish the staves.",
+    "great_forge_burning": "Hot enough to season oak without touching a match."
+   }
+  },
+  {
+   "name": "Signe Dal",
+   "age": 52,
+   "appearance": "Sharp-eyed herbalist with tied-back grey hair and a resin-glazed apron.",
+   "location": "Sits on an overturned trough by the herb plots.",
+   "activity": "Sorting dried willow bark and swatting midges.",
+   "dialogue": {
+    "on_arrival": "Save the heroics for after supper; the broth is thin.",
+    "after_old_mine": "Fewer coughs tonight. Still plenty of stubbornness.",
+    "after_boss_dead": "Keep your boots on. Heroes are terrible patients.",
+    "great_forge_burning": "Smells like a proper town again, not a wet cellar."
+   }
+  },
+  {
+   "name": "Knut Berg",
+   "age": 29,
+   "appearance": "Lanky mason with chalk-dusted knuckles and a lopsided cap.",
+   "location": "Walks the low wall between the square and the lane.",
+   "activity": "Tapping mortar blocks to see which ones ring hollow.",
+   "dialogue": {
+    "on_arrival": "Half this wall is held up by habit and spite.",
+    "after_old_mine": "Found three good lintels. Only dropped one on my toe.",
+    "after_boss_dead": "Edric asked for straight lines. I gave him polite ones.",
+    "great_forge_burning": "Light enough to lay brick without squinting at the dark."
+   }
+  },
+  {
+   "name": "Britta",
+   "age": 7,
+   "appearance": "One-eared grey hound with ash on her muzzle and a frayed rope collar.",
+   "location": "Trots in tight circles around the smithy threshold.",
+   "activity": "Sniffing cold slag and guarding a dropped leather strap.",
+   "dialogue": {
+    "on_arrival": "Low huff. Tail stays tucked until the iron cools.",
+    "after_old_mine": "One sharp bark at the road, then a long yawn.",
+    "after_boss_dead": "Thumps her tail twice and claims the warmest stone.",
+    "great_forge_burning": "Chases a stray ember, misses, looks deeply offended."
+   }
+  }
+ ]
+}

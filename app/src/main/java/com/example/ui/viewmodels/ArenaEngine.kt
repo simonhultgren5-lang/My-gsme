@@ -7,6 +7,8 @@ import com.example.data.models.Firing
 import com.example.data.models.FiringFlaw
 import com.example.data.models.FiringPrize
 import com.example.data.models.FiringRules
+import com.example.data.models.HordeRules
+import com.example.data.models.MobRank
 import com.example.data.models.ActMap
 import com.example.data.models.ActOneQuest
 import com.example.data.models.ActOneRules
@@ -352,7 +354,7 @@ object ArenaEngine {
                 player = player.copy(facingX = nx, facingY = ny)
                 // A blow has weight: the feet slow down while it lands
                 val striking = player.cleaveCd > 0f && player.cleaveMaxCd - player.cleaveCd < STRIKE_SECONDS
-                val speedFactor = mag.coerceAtMost(1f) * player.moveSpeed * if (striking) STRIKE_PACE else 1f
+                val speedFactor = mag.coerceAtMost(1f) * player.moveSpeed * HordeRules.pace(if (state.comboTimer > 0f) state.comboCount else 0) * if (striking) STRIKE_PACE else 1f
                 Pair(nx * speedFactor, ny * speedFactor)
             } else Pair(0f, 0f)
         }
@@ -362,6 +364,19 @@ object ArenaEngine {
         if (struck > 0f) player = HeatRules.heated(player, struck).copy(flintCd = TraitRules.FLINT_COOLDOWN)
 
         val enemies = state.enemies.toMutableList()
+        if (TraitRules.drags(player)) for (i in enemies.indices) {
+            // Caught ones come along at arm's length and cannot strike
+            val e = enemies[i]
+            if (!e.awake || MobRules.standsFirm(e) || hypot(e.x - state.player.x, e.y - state.player.y) > TraitRules.TONGS_REACH + e.type.radius) continue
+            val (ex, ey) = state.walk(e.x, e.y, e.x + heroX - state.player.x, e.y + heroY - state.player.y)
+            if (e.id !in state.dragged) player = HeatRules.heated(player, TraitRules.dragHeat(player))
+            enemies[i] = e.copy(x = ex, y = ey).staggered(0.45f)
+        }
+        val dragged = if (!TraitRules.drags(player)) emptySet() else state.dragged + enemies.filter { it.staggerTimer > 0.4f && hypot(it.x - heroX, it.y - heroY) < 0.4f }.map { it.id }
+        val pools = state.pools.mapNotNull { q -> (q.life - dt).takeIf { it > 0f }?.let { q.copy(life = it) } }
+        for (q in state.pools) for (i in enemies.indices) enemies[i].let { e ->
+            if (e.awake && hypot(e.x - q.x, e.y - q.y) <= q.r) enemies[i] = e.copy(hp = e.hp - q.perSecond * dt * e.shellMult(), burnTimer = maxOf(e.burnTimer, 0.3f), burnTickCd = maxOf(e.burnTickCd, 0.35f))
+        }
         val projectiles = state.projectiles.toMutableList()
         val arcs = state.slashArcs.mapNotNull {
             val rem = it.life - dt
@@ -635,16 +650,19 @@ object ArenaEngine {
         nextId = mobs.nextId
 
         // Handle defeated enemies + XP + loot drops
-        val survivingEnemies = mutableListOf<ArenaEnemy>()
+        var survivingEnemies = mutableListOf<ArenaEnemy>()
+        val white = HordeRules.bursts(state.player)
+        val fallen = mutableListOf<ArenaEnemy>()
         for (e in enemies) {
             if (e.hp <= 0f || e.id in deadEnemyIds) {
                 kills++
-                comboCount = (comboCount + 1).coerceAtMost(25)
-                comboTimer = 3.5f
+                comboCount++
+                comboTimer = HordeRules.ROW_SECONDS
+                if (white) fallen.add(e)
                 val comboMult = if (comboCount <= 1) 1f else (1f + (comboCount - 1) * 0.1f).coerceAtMost(2.5f)
                 val basePts = if (e.type == ArenaEnemyType.BOSS) 1000 else 100 + wave * 25
                 score += (basePts * comboMult).roundToInt()
-                player = player.copy(xp = player.xp + e.type.xpReward * ActOneRules.KILL_XP_MULT)
+                player = player.copy(xp = player.xp + e.type.xpReward * ActOneRules.KILL_XP_MULT * e.worth)
                 if (hasBloodCrown) {
                     val heal = (player.maxHp * LootBalanceConfig.BLOOD_KILL_HEAL_PCT).roundToInt().coerceAtLeast(2)
                     player = player.copy(hp = (player.hp + heal).coerceAtMost(player.maxHp), crimsonPulseTimer = 0.30f)
@@ -667,7 +685,7 @@ object ArenaEngine {
                     if (living) livingGiven = true
                     val spots = LootRules.beamSpots(e.x, e.y) { x, y -> state.walk(e.x, e.y, x, y) }
                     val fine = state.actRun?.firing?.prize == FiringPrize.FINE_STEEL
-                    LootRules.pair(state.foundTraits, living).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
+                    LootRules.pair(state.foundTraits, living, deep = state.actRun?.firing != null).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
                         loot.add(ArenaGroundLoot(nextId++, at.first, at.second, item = item, pair = pair))
                     }
                     soundEvent = ArenaSoundEvent(nextId++, if (living) RarityTier.MYTHIC else RarityTier.UNIQUE)
@@ -675,11 +693,16 @@ object ArenaEngine {
                 val pile = LootRules.pile(e)
                 if (pile > 0) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, shards = pile))
                 if (e.gem != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, gem = e.gem))
-                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise()))
+                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(deep = state.actRun?.firing != null)))
                 if (e.gem != null || e.surprise) soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE)
             } else {
                 survivingEnemies.add(e)
             }
+        }
+
+        if (fallen.isNotEmpty()) {
+            survivingEnemies = HordeRules.chain(survivingEnemies, fallen, TraitRules.burstReach(state.player)).toMutableList()
+            fallen.take(5).forEach { arcs.add(ArenaSlashArc(nextId++, it.x, it.y, 0f, HordeRules.BURST_REACH, 0.22f, 0.22f, isNova = true, colorKey = ParticleColor.EMBER)) }
         }
 
         // Loose loot close to the hero slides to him. Beams wait for a choice.
@@ -714,9 +737,22 @@ object ArenaEngine {
         if (wasHurt) burstPower = maxOf(burstPower, TraitRules.burstWhenHit(burstFrom))
         // Folds that go into a burst are used, not lost
         // A heavy blow shakes out every fold, any other takes one
+        val foldsBefore = player.folds
         if (wasHurt && player.folds > 0) player = player.copy(folds = if (mobs.heavyHit || burstPower > 0f || FiringFlaw.BRITTLE_STEEL in player.flaws) 0 else player.folds - 1, foldsLost = player.foldsLost + if (burstPower > 0f) 0 else 1)
 
+        val wave2 = if (burstPower > 0f) 0f else TraitRules.bellows(player) * (foldsBefore - player.folds)
+        if (wave2 > 0f) {
+            arcs.add(ArenaSlashArc(nextId++, player.x, player.y, 0f, TraitRules.BELLOWS_REACH, 0.3f, 0.3f, isNova = true, colorKey = ParticleColor.GOLD))
+            survivingEnemies = survivingEnemies.map { e ->
+                val d = hypot(e.x - player.x, e.y - player.y).coerceAtLeast(0.01f)
+                if (!e.awake || d > TraitRules.BELLOWS_REACH) e
+                else e.copy(hp = e.hp - player.heroDamage * wave2 * e.shellMult(), hitFlash = 0.2f, knockVx = (e.x - player.x) / d * 1.6f, knockVy = (e.y - player.y) / d * 1.6f).struck()
+            }.toMutableList()
+        }
+
         val next = state.copy(
+            pools = pools,
+            dragged = dragged,
             player = player,
             enemies = survivingEnemies,
             projectiles = nextProjectiles,
@@ -1046,6 +1082,7 @@ object ArenaEngine {
             particles.add(ArenaParticle(cx, cy, cos(a) * sp, sin(a) * sp, 0.5f, 0.5f, 5f, if (it % 3 == 0) ParticleColor.GOLD else ParticleColor.EMBER))
         }
         return state.copy(
+            pools = state.pools + listOfNotNull(TraitRules.pool(p, stage, cx, cy)),
             player = TraitRules.afterQuench(p, stage, auto).copy(
                 // Red is the way out: it pushes everyone back and the dash is ready again
                 dashCd = if (HeatRules.readiesDash(p, stage)) 0f else p.dashCd,
@@ -1324,8 +1361,7 @@ object ArenaEngine {
     /** Lights the great forge with one of its three cards. */
     fun startFiring(state: ArenaState, card: Int): ArenaState {
         val f = state.firing.cards.getOrNull(card)?.takeIf { FiringRules.isOpen(state.act) } ?: return state
-        val map = FiringRules.fill(ActMap.build(f.zone), f, MobBrain.dice)
-        return enter(state, ActOneRun(f.zone, firing = f), map)
+        return enter(state, ActOneRun(f.zone, firing = f))
     }
 
     /** After dying: back on your feet in the last room you cleared. What you killed stays dead. */
@@ -1345,19 +1381,23 @@ object ArenaEngine {
             hazards = emptyList(),
             links = emptyList(),
             pendingEchoes = emptyList(),
+            pools = emptyList(),
             comboCount = 0
         )
     }
 
-    private fun enter(state: ArenaState, run: ActOneRun, map: ActMap = ActMap.build(run.zone)): ArenaState {
+    private fun enter(state: ArenaState, run: ActOneRun): ArenaState {
         val zone = run.zone
         val firing = run.firing
+        val planned = ActMap.build(zone)
+        val map = HordeRules.crowd(planned, HordeRules.extra(zone, firing), MobBrain.dice)
         val level = if (firing != null) FiringRules.LEVEL else zone.enemyLevel(state.player.level)
         val base = ArenaState.initial(state.toLoadout(), zone.theme).let {
             // Whoever leaves the beams behind gets the shards for them
             it.copy(choice = emptyList(), shards = it.shards + it.choice.size * ItemRules.MELT_SHARDS, enemyLevel = level, levelUps = state.levelUps, pickups = state.pickups)
         }
-        val enemies = MobRules.muster(zone, map, level, MobBrain.dice).let { if (firing != null) FiringRules.temper(it, map, firing, MobBrain.dice) else it }.map { it.copy(damage = it.damage * (1f - base.player.tree.armour)) }
+        val enemies = MobRules.muster(zone, map, level, MobBrain.dice).let { if (firing != null) FiringRules.temper(it, map, firing, MobBrain.dice) else it }
+            .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { it.copy(damage = it.damage * (1f - base.player.tree.armour)) }
         return base.copy(
             player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f, flaws = firing?.flaws.orEmpty()),
             enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned).let { if (firing != null) FiringRules.hide(it, firing, MobBrain.dice) else it },

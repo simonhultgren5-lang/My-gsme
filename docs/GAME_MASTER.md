@@ -60,6 +60,17 @@ This replaces older status notes further down.
 - ChatGPT's 22 named items with icons are in `docs/from_chatgpt/items.json`: candidates for the next Living items, one at a time and balanced first.
 - Owner 14:32: the workers should work. Running on their own branches: shops, heat-changing skills, enemy looks, and a review of how the systems fit together.
 
+**Version "Hordes and the great forge", 23 Dec 16:10.** 162 rule tests pass. Bots: the act in 52, 51, 48 s and the depths without dying, all twelve forge steps without dying (a bot that always dodges; nobody has judged the feel yet).
+- Hordes (`HordeRules.kt`): 25-60% more imps in the act, 70-150% more in the great forge. Killed at white heat they burst and take the next ones along. Every tenth kill in a row gives 7% speed, up to 35%.
+- The great forge (`FiringRules.kt`): after the Warden, twelve steps, three cards each, six flaws, four prizes, Hilda's lines. Four traits are only found there: Slag Edge, Tongs Grip, Bellows Plate, Running Fire.
+- Skills change with red, orange and white. Bolt and Flame Wave heat the blade for each enemy hit. One skill alone clears the Old Mine in 115, 114 and 115 s. Force and Swift now change behaviour.
+- New looks for all six enemies, 24 frames in the hero's run, words on the screen painted once (nearly halved the drawing time in a horde).
+
+**Owner wishes, 23 Dec 15:47-16:00, in this order after the version above**
+1. Endgame: zoom through and blow whole packs apart. Done as a first version, to be judged by him.
+2. **The village is a place to walk around in**, like a zone of its own: walk up to Hilda, Bram, Edric and the forge. The picture becomes the loading screen. People: `docs/from_gemini/villagers.json`.
+3. **A much bigger passive tree.** About 90 nodes and 35 points, so nobody can have everything. Different roads, complex builds, more fun. ChatGPT has been asked for a design.
+
 **Owner rule, 23 Dec 15:28: finish the systems and Act 1 before Act 2.** Walking feels better now but wants a little more; overall improvement comes first. Nothing of Act 2 is built until he says so.
 
 **Systems review, 23 Dec 15:20** (docs/research/systems_together.md, based on bots, not on people): kills, loot and shards feed each other, but nothing comes after the Warden. Order of work: heat for Bolt and no plain-number supports (with the skills branch), then "Firings" (the four zones again, hotter, with flaws you choose, twelve steps and an end), then keystones that change a rule instead of switching things off. Done now: Hilda only makes traits the hero has already found.

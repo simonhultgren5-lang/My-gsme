@@ -33,7 +33,7 @@ class ShopTest {
     fun theStockHasOneThingForEachSlotAndOneSpecial() {
         repeat(300) { seed ->
             val r = Random(seed)
-            val found = TraitId.entries.filter { r.nextBoolean() }.toSet()
+            val found = TraitId.common.filter { r.nextBoolean() }.toSet()
             val worn = found.groupBy { it.slot }.mapValues { LootRules.roll(it.value.random(r), random = r) }
             val level = 1 + r.nextInt(10)
             val stock = ShopRules.stock(level, found, worn, r)
@@ -41,7 +41,7 @@ class ShopTest {
             assertEquals(4, stock.size)
             val star = stock.single { it.special }
             assertEquals(ItemRules.MAX_QUALITY, star.item.quality)
-            if (found.size < TraitId.entries.size) assertFalse(star.item.trait in found)
+            if (found.size < TraitId.common.size) assertFalse(star.item.trait in found)
             assertTrue(stock.none { it.item.living || it.item.trait in worn.values.map { w -> w.trait } })
             assertTrue(stock.filter { !it.special }.all { it.item.quality in (if (level < 6) 0..1 else 1..2) && it.price < star.price })
         }
@@ -111,7 +111,7 @@ class ShopTest {
         assertEquals(listOf(vest.copy(trait = TraitId.HELD_BREATH)), bag.backpack)
         // A Plain item may get either trait of its slot
         val plain = ItemRules.plainWeapon()
-        assertEquals(listOf(TraitId.COLD_BITE, TraitId.SLEDGE_RHYTHM), ShopRules.otherTraits(plain))
+        assertEquals(listOf(TraitId.COLD_BITE, TraitId.SLEDGE_RHYTHM, TraitId.SLAG_EDGE), ShopRules.otherTraits(plain))
         assertEquals(ItemKind.MARKED, ShopRules.withTrait(plain, TraitId.COLD_BITE).kind)
         assertEquals(bag.toLoadout(), reload(bag).toLoadout())
     }

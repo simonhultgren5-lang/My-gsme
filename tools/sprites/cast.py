@@ -9,7 +9,7 @@ CAST = {
  **{f'hero_{n}': dict(HERO, gear=n) for n in (1, 2, 3)},
  **{f'weapon_{n}': dict(HERO, gear=0, weapon=n) for n in (1, 2, 3)},
  # A cinder: burnt outside, embers in the cracks.
- 'imp': dict(src='demon.glb', foe='imp', zoom=2.3, hide=['Trident'], halo=64, colors={'Demon_Main': ('ee6a1c', dict(rough=.7, cracks=('ff8a18', .7, 4, .05))), 'Black': ('14100f', dict(rough=.6)), 'Eye_White': ('1a0800', dict(glow=('ff5a08', 2.2))), 'Eye_Black': ('ffd070', dict(glow=('ffc040', 4)))},
+ 'imp': dict(src='demon.glb', foe='imp', zoom=2.3, hide=['Trident'], halo=64, colors={'Demon_Main': ('6b2614', dict(rough=.75, cracks=('ff6a10', 2.6, 4.2, .05))), 'Black': ('14100f', dict(rough=.6)), 'Eye_White': ('1a0800', dict(glow=('ff5a08', 2.2))), 'Eye_Black': ('ffd070', dict(glow=('ffc040', 4)))},
     acts={'idle': ('Idle', 6), 'run': ('Run', 14), 'attack': ('Punch', 10), 'hit': ('HitReact', 3), 'death': ('Death', 8)}),
  # Cold slag: grey stone with hardly any fire left in it.
  'brute': dict(src='orc_brute.glb', foe='brute', hide=['Orc_Weapon'], zoom=2.0, colors={'Orc_Main': ('77736e', dict(rough=.85, cracks=('0a0b10', 0, 5, .045))), 'Orc_Secondary': ('5a5652', dict(rough=.9)), 'Orc_Mouth': ('100c0c', {}), 'Tongue': ('241414', {}), 'Belt': ('33231a', {}), 'Eye_White': ('8c8474', dict(rough=.5)),

@@ -42,14 +42,15 @@ object LootRules {
     )
 
     /** Two different traits. The first one is new to the hero as long as there are new ones. */
-    fun pair(found: Set<TraitId>, living: Boolean = false, random: Random = Random): List<Item> {
+    fun pair(found: Set<TraitId>, living: Boolean = false, random: Random = Random, deep: Boolean = false): List<Item> {
         if (found.isEmpty() && !living) return FIRST_PAIR.map { roll(it, random = random) }
-        val first = (TraitId.entries - found).ifEmpty { TraitId.entries }.random(random)
-        val second = (TraitId.entries - first).random(random)
+        val pool = TraitId.pool(deep)
+        val first = (pool - found).ifEmpty { pool }.random(random)
+        val second = (pool - first).random(random)
         return listOf(roll(first, if (living) ItemKind.LIVING else ItemKind.MARKED, random), roll(second, random = random))
     }
 
-    fun surprise(random: Random = Random): Item = roll(TraitId.entries.random(random), random = random)
+    fun surprise(random: Random = Random, deep: Boolean = false): Item = roll(TraitId.pool(deep).random(random), random = random)
 
     /** Stronger enemies drop more. Enemies that a power called in drop nothing. */
     fun pile(e: ArenaEnemy, random: Random = Random): Int = when {

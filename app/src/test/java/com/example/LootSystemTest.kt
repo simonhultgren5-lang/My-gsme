@@ -102,10 +102,10 @@ class LootSystemTest {
     fun pairsAreDifferentAndShowSomethingNewWhileTheyCan() {
         repeat(300) { seed ->
             val r = Random(seed)
-            val found = TraitId.entries.shuffled(r).take(1 + seed % 8).toSet()
+            val found = TraitId.common.shuffled(r).take(1 + seed % 8).toSet()
             val (a, b) = LootRules.pair(found, living = seed % 2 == 0, random = r)
             assertNotEquals(a.trait, b.trait)
-            if (found.size < TraitId.entries.size) assertTrue(a.trait !in found || b.trait !in found)
+            if (found.size < TraitId.common.size) assertTrue(a.trait !in found || b.trait !in found)
             assertEquals(seed % 2 == 0, a.living)
             assertFalse(b.living)
             listOf(a, b).forEach { assertEquals(it.trait!!.slot, it.slot) }

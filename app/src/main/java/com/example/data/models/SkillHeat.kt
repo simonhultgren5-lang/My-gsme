@@ -39,6 +39,8 @@ object SkillHeat {
     /** Heat for each enemy a Bolt or a Flame Wave hits, for at most this many. Cleave has its own rule in HeatRules. */
     const val HEAT_PER_HIT = 8f
     const val HITS_THAT_HEAT = 3
+    /** A wave reaches many at once and comes seldom, so more of them count. */
+    const val WAVE_HITS_THAT_HEAT = 6
 
     /** The hands are busy this long after a skill, so the skills share the time instead of adding up. */
     const val HANDS = 0.3f
@@ -84,7 +86,7 @@ object SkillHeat {
     fun stage(p: ArenaPlayer, mods: SkillMods, echo: PendingEcho? = null): HeatStage =
         if (mods.coldCore) HeatStage.COLD else echo?.stage ?: HeatRules.stage(p.heat)
 
-    fun waveHeat(hits: Int): Float = hits.coerceAtMost(HITS_THAT_HEAT) * HEAT_PER_HIT
+    fun waveHeat(hits: Int): Float = hits.coerceAtMost(WAVE_HITS_THAT_HEAT) * HEAT_PER_HIT
 
     fun gained(p: ArenaPlayer, amount: Float, coldCore: Boolean): ArenaPlayer {
         if (!coldCore) return HeatRules.heated(p, amount)

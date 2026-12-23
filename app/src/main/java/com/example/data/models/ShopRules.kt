@@ -54,10 +54,12 @@ object ShopRules {
      */
     fun stock(level: Int, found: Set<TraitId>, worn: Map<EquipmentSlot, Item>, random: Random = Random): List<StockItem> {
         val wearing = worn.values.mapNotNull { it.trait }.toSet()
-        val star = (TraitId.entries - found).ifEmpty { TraitId.entries - wearing }.ifEmpty { TraitId.entries }.random(random)
+        // What only the great forge gives must be found there first
+        val sold = TraitId.entries.filter { !it.deep || it in found }
+        val star = (TraitId.common - found).ifEmpty { sold - wearing }.ifEmpty { sold }.random(random)
         val better = if (level >= BETTER_GOODS_LEVEL) 1 else 0
         val rest = (EquipmentSlot.entries - star.slot).map { slot ->
-            val trait = TraitId.entries.filter { it.slot == slot && it !in wearing }.random(random)
+            val trait = sold.filter { it.slot == slot && it !in wearing }.random(random)
             StockItem(LootRules.roll(trait, random = random).copy(quality = better + random.nextInt(2)))
         }
         return listOf(StockItem(LootRules.roll(star, random = random).copy(quality = ItemRules.MAX_QUALITY), special = true)) + rest

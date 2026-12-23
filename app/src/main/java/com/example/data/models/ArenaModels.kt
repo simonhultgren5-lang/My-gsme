@@ -139,6 +139,8 @@ data class ArenaEnemy(
     val powers: List<MobPower> = emptyList(),
     val size: Float = 1f,
     val lootWeight: Float = rank.loot,
+    /** Experience for the kill, as a share. The extra bodies of a horde are worth less. */
+    val worth: Float = 1f,
     /** How much of a hit gets through right now: wards, shields and openings. */
     val takes: Float = 1f,
     // The move it is making (EnemyMoves). telegraphTimer is the warning, moveTimer the travel, restTimer the opening after
@@ -339,6 +341,9 @@ data class ArenaState(
     /** What Bram has in his pack. New after every cleared zone. */
     val stock: List<StockItem> = emptyList(),
     val firing: FiringProgress = FiringProgress(),
+    val pools: List<HeroPool> = emptyList(),
+    /** Those the hero has caught in this dash. */
+    val dragged: Set<Long> = emptySet(),
     val levelUps: Int = 0,
     val pickups: Int = 0,
     val shards: Int = 25,

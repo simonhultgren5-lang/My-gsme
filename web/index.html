@@ -127,7 +127,7 @@ function sfx(n){const f=SOUND[n];if(!ac||!f||ac.state!=='running')return;desk();
 const wake=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(!document.hidden)ac.resume()};
 /** Music: one song per place, faded in and out. It needs a touch before the phone lets it start. */
 const SONGS={/*SONGS*/};let song=null,quiet=false;try{quiet=localStorage.getItem('emberforge_quiet')==='1'}catch{}
-const songFor=()=>inVillage?'village':V&&V.phase==='VICTORY'&&SONGS.victory?'victory':LV&&V&&V.enemies.some(e=>e.type==='BOSS'&&!e.sleep)&&SONGS.boss?'boss':SONGS.mine&&V&&V.zone==='OLD_MINE'?'mine':'fight';
+const songFor=()=>kind==='forge'&&SONGS.forge?'forge':inVillage?'village':V&&V.phase==='VICTORY'&&SONGS.victory?'victory':LV&&V&&V.enemies.some(e=>e.type==='BOSS'&&!e.sleep)&&SONGS.boss?'boss':V&&V.firing&&SONGS.forge?'forge':SONGS.mine&&V&&V.zone==='OLD_MINE'?'mine':SONGS.depths&&V&&V.zone==='FORGE_DEPTHS'?'depths':'fight';
 function music(){const want=quiet||document.hidden||!ac?null:songFor(),next=SONGS[want]?want:null;if(song&&song.n!==next){song.a.volume=Math.max(0,song.a.volume-.05);if(song.a.volume<=.01||document.hidden){song.a.pause();song=null}return}
 if(!next)return;if(!song){const a=new Audio(SONGS[next]);a.loop=next!=='victory';a.volume=next==='victory'?.5:0;song={n:next,a,ok:0}}if(song.a.paused&&!song.wait&&!song.a.ended){song.wait=1;song.a.play().then(()=>{song&&(song.wait=0)},()=>{setTimeout(()=>{song&&(song.wait=0)},1500)})}if(song.a.volume<.5)song.a.volume=Math.min(.5,song.a.volume+.025)}
 setInterval(music,80);addEventListener('pointerup',wake);document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();music()});
@@ -138,6 +138,11 @@ const mem={};let H={x:0,y:0,r:9,fx:0,fy:1,walk:0,atk:0,dur:.24,combo:2,tier:0,ca
 function swingNow(){H.combo=(H.combo+1)%2;H.atk=H.dur}
 
 // ---------- drawing ----------
+// Outlined words are slow to draw, so each one is painted once and then stamped. strokeText waits for the fillText that always follows it.
+{const fill0=g.fillText.bind(g),kept=new Map();let wait=null;g.strokeText=(s,x,y)=>{wait=[s,g.strokeStyle,g.lineWidth]};
+g.fillText=(s,x,y)=>{if(!wait||wait[0]!==s){wait=null;return fill0(s,x,y)}const[,edge,lw]=wait;wait=null;const key=g.font+g.fillStyle+edge+lw+'|'+s+'|'+dpr;let m=kept.get(key);if(!m){if(kept.size>240)kept.delete(kept.keys().next().value);const w=g.measureText(s).width,size=parseFloat(g.font.match(/([\d.]+)px/)[1]),k=document.createElement('canvas'),pad=lw+1;k.width=Math.ceil((w+pad*2)*dpr);k.height=Math.ceil((size*1.5+pad*2)*dpr);const q=k.getContext('2d');q.scale(dpr,dpr);q.font=g.font;q.lineJoin='round';q.lineWidth=lw;q.strokeStyle=edge;q.fillStyle=g.fillStyle;q.strokeText(s,pad,pad+size*1.08);q.fillText(s,pad,pad+size*1.08);m={k,w,pad,up:pad+size*1.08};kept.set(key,m)}
+const left=x-(g.textAlign==='center'?m.w/2:g.textAlign==='right'?m.w:0)-m.pad,r=v=>Math.round(v*dpr)/dpr;g.drawImage(m.k,r(left),r(y-m.up),m.k.width/dpr,m.k.height/dpr)};
+if(document.fonts)document.fonts.addEventListener('loadingdone',()=>kept.clear())}
 const oval=(x,y,r,fill,stroke,lw)=>{const X=sx(x,y),Y=sy(x,y),a=r*S*Q;g.beginPath();g.ellipse(X,Y,a,a*K,0,0,TAU);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2;g.stroke()}};
 const inArt=(x,y,o,f)=>{const X=sx(x,y),Y=sy(x,y);o.x=0;o.y=0;const hx=hero.x;hero.x=(sx(V.p.x,V.p.y)-X)/Z;g.save();g.translate(X,Y);g.scale(Z,Z*TALL);f(o);g.restore();hero.x=hx};const TALL=1.16;
 /*FIGURES*/
@@ -186,7 +191,7 @@ watchDeaths();FX.watch();const tx=(p.x-p.y)*S*(LV?1:.8)+(LV?mx-my:0)*S*.12,ty=(p
 g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#07050d';g.fillRect(0,0,sw,sh);
 if(LV)WORLD.ready()?WORLD.under():drawPlan();else{walls();for(const[a,b,c]of[[[-1.07,1.07],[1.07,1.07],'#141020'],[[1.07,1.07],[1.07,-1.07],'#0f0c19']]){const x1=sx(...a),y1=sy(...a),x2=sx(...b),y2=sy(...b);poly(c,x1,y1,x2,y2,x2,y2+34*Z,x1,y1+34*Z)}const fw=W0*4*S,ox=sx(0,0),oy=sy(0,0);g.drawImage(floor,ox-fw/2,oy-fw*K/2,fw,fw*K);}
 // warnings lie on the floor, at their real size
-FX.floor();drawDust();threats();
+FX.floor();drawDust();heroPools();threats();
 for(const r of v.rifts){g.globalAlpha=Math.min(1,r.k*2);oval(r.x,r.y,r.r,'#5a1fb033','#a86bff',2);oval(r.x,r.y,r.r*(.35+.1*Math.sin(T*9)),'#000c','#d9b8ff',3);g.globalAlpha=1}
 for(const w of v.flames)flameWave(w);watchQuench();drawQuench();
 for(const a of v.arcs)if(a.nova&&a.c!=='GOLD'){g.globalAlpha=a.k;oval(a.x,a.y,a.r*(1.05-a.k*.35),null,COL[a.c],10*a.k);g.globalAlpha=1}
@@ -231,7 +236,7 @@ if(!LV){g.textAlign='left';g.fillText('Wave '+v.wave+' of '+v.waves,14,TOP+14)}
 if(LV){miniMap();nextWay()}const b=v.enemies.find(e=>e.type==='BOSS'&&!e.sleep);if(b){const bw=Math.min(320,sw-40),x=(sw-bw)/2,Y=TOP+212;bar(x,Y,bw,10,b.hp,b.rage?'#ffb02e':'#ff6a2a');g.textAlign='center';g.lineWidth=4;g.strokeStyle='#05040a';g.font='700 16px Cinzel,Georgia,serif';g.strokeText('Forge Warden',sw/2,Y-7);g.fillStyle='#ffd9a0';g.fillText('Forge Warden',sw/2,Y-7)}
 if(v.levelUps>seenLv)sfx('LEVEL_UP');if((v.pickups||0)>seenPick)sfx('LOOT_COMMON');seenPick=v.pickups||0;seenLv=v.levelUps||0;if(!kind)peek(v.near||null);
 const say=v.banner||(v.waveBanner>0?(v.bossWave?'The Forge Warden comes':v.goal?v.goal:'Wave '+v.wave):null);if(say){g.textAlign='center';g.font=`700 ${say.length>28?17:22}px Cinzel,Georgia,serif`;g.lineWidth=5;g.strokeStyle='#05040a';const sy0=TOP+184;g.strokeText(say,sw/2,sy0);g.fillStyle='#ffd9a0';g.fillText(say,sw/2,sy0)}
-if(v.combo>4){g.textAlign='right';g.font='700 14px Cinzel,Georgia,serif';g.fillStyle='#b8923f';g.fillText(v.combo+' kills in a row',sw-14,TOP+164)}
+if(v.combo>4){g.textAlign='right';g.font='700 14px Cinzel,Georgia,serif';g.fillStyle='#b8923f';{const n=Math.min(5,Math.floor(v.combo/10));g.fillText(v.combo+' in a row',sw-14,TOP+164);if(n){g.font='700 13px system-ui';g.fillStyle='#ffd27a';g.fillText('+'+n*7+'% speed',sw-14,TOP+181)}}}
 const tip=v.phase!=='PLAYING'||p.level>4?null:p.stage===3&&p.quenches<6?(p.folds>2?'Strong now. One more blow, or quench?':'White hot! Each blow makes the quench stronger'):p.level<4&&p.stage===3?null:p.stage>0&&!p.quenches?'The blade is hot. Quench now, or wait for white':v.enemies.some(e=>e.shell&&!e.sleep&&Math.hypot(e.x-p.x,e.y-p.y)<.8)&&p.stage<2?'Slag shell: crack it with an orange quench':null;
 if(tip){g.textAlign='center';g.font='700 14px system-ui';g.lineWidth=4;g.strokeStyle='#05040a';g.strokeText(tip,sw/2,sh*.655);g.fillStyle=HEATCOL[Math.max(1,p.stage)];g.fillText(tip,sw/2,sh*.655)}
 if(!tip&&v.t<8&&v.wave===1&&joy.id==null&&V.p.level<3){g.textAlign='center';g.font='600 15px system-ui';g.fillStyle='#f1e6d0cc';g.fillText('Drag to move. Hold Cleave to fight.',sw/2,sh*.64)}
