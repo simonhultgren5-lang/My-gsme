@@ -53,7 +53,11 @@ This replaces older status notes further down.
 - Walking: movement follows real time, floors are painted behind a loading card, sharpness drops by itself on slow phones. Pictures and music lie beside the page (`pics/`), which took the page itself from 15 MB to 1.5 MB.
 - Forge Warden: slam 1.1 s with a closing ring and a white edge the last 0.3 s, sweeps 0.75 then 0.65 s in orange, aftershock 0.75 s after the slam (0.55 late in the fight; ChatGPT proposed 0.45, which left too little time to step in).
 - **Fold rule: a normal hit takes one fold. A heavy blow (Warden slam and rush, brute charge) takes all.**
-- Music in Ashford (`web/music/village.mp3`), with an off button. A file named `fight.mp3`, `boss.mp3` or `mine.mp3` in that folder plays by itself in that place.
+- Music: village, fight, boss and mine each have a song (`web/music/`), with an off button in the village and in pause. A short `victory.mp3` is still wanted.
+- Zone pictures as loading screens, a full-screen entrance when the Forge Warden wakes, and dawn in Ashford when he is dead.
+- Sound effects are made in code from struck iron, steam and low thuds. The blade's pitch rises with heat and folds.
+- ChatGPT's mini game "The Last Bell" (parry a closing ring) was reviewed. Owner 14:58: do not put it in, take only what is useful. Taken: layered iron sound with rising pitch. Kept as an idea: a small reward for dodging at the last moment.
+- ChatGPT's 22 named items with icons are in `docs/from_chatgpt/items.json`: candidates for the next Living items, one at a time and balanced first.
 - Owner 14:32: the workers should work. Running on their own branches: shops, heat-changing skills, enemy looks, and a review of how the systems fit together.
 
 **What he can open now** (version "Hordes and elites", 23 Dec 11:40)
