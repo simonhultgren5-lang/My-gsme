@@ -5,7 +5,7 @@ import kotlin.random.Random
 enum class MobRank(val life: Float, val damage: Float, val speed: Float, val size: Float, val loot: Float) {
     NORMAL(1f, 1f, 1f, 1f, 1f),
     EMPOWERED(1.35f, 1.1f, 1.05f, 1.1f, 2f),
-    ELITE(6f, 1.25f, 0.88f, 1.4f, 10f),
+    ELITE(7f, 1.15f, 0.88f, 1.4f, 10f),
     BOSS(1f, 1f, 1f, 1f, 25f)
 }
 
@@ -48,8 +48,9 @@ data class MobMind(
 )
 
 object MobRules {
-    /** Life of an ordinary zone enemy, and of the weak imps in swarms and hordes. Tune the length of zones here. */
-    const val LIFE = 1.0f
+    /** Life of ordinary zone enemies, of imps, and of the weak imps in swarms and hordes. Tune the length of zones here. */
+    const val LIFE = 2.2f
+    const val IMP_LIFE = 1.3f
     const val WEAK_LIFE = 0.45f
     const val WEAK_DAMAGE = 0.7f
     const val WEAK_SIZE = 0.85f
@@ -116,9 +117,14 @@ object MobRules {
 
     fun hasShell(type: ArenaEnemyType, powers: List<MobPower>): Boolean = type == ArenaEnemyType.BRUTE || MobPower.SLAG_SKIN in powers
 
-    /** Fresh and calm at its own place, for a new visit and after the hero has died. */
+    /** An elite or the Warden keeps part of its wounds when the hero dies, so every try counts. */
+    private const val WOUNDS_KEPT = 0.6f
+
+    /** Calm at its own place again, after the hero has died. */
     fun asleep(e: ArenaEnemy): ArenaEnemy = e.copy(
-        x = e.mind.homeX, y = e.mind.homeY, hp = e.maxHp, awake = false, telegraphTimer = 0f, burnTimer = 0f, staggerTimer = 0f,
+        x = e.mind.homeX, y = e.mind.homeY,
+        hp = if (e.rank == MobRank.ELITE || e.rank == MobRank.BOSS) e.maxHp - (e.maxHp - e.hp) * WOUNDS_KEPT else e.maxHp,
+        awake = false, telegraphTimer = 0f, burnTimer = 0f, staggerTimer = 0f,
         shell = hasShell(e.type, e.powers), knockVx = 0f, knockVy = 0f, move = MobMove.NONE, moveTimer = 0f, restTimer = 0f,
         mood = MobMood.IDLE, takes = 1f, enraged = false, speed = e.type.speed * e.rank.speed,
         mind = MobMind(homeX = e.mind.homeX, homeY = e.mind.homeY, ambush = e.mind.ambush, side = e.mind.side)
@@ -162,7 +168,7 @@ object MobRules {
             make(
                 i + 1L, s.type, s.x, s.y, level, rank, powers, leader?.third, weak,
                 // Already heavy bodies grow less
-                more = if (rank == MobRank.ELITE && s.type == ArenaEnemyType.BRUTE) 0.85f else 1f
+                more = if (rank == MobRank.ELITE && s.type == ArenaEnemyType.BRUTE) 0.75f else 1f
             ).let {
                 it.copy(
                     awake = false, room = s.room, pack = s.pack,
@@ -178,7 +184,7 @@ object MobRules {
     ): ArenaEnemy {
         val boss = type == ArenaEnemyType.BOSS
         val hp = type.baseHp * LootBalanceConfig.enemyHpScale(level) * more * rank.life *
-            (if (boss) ActOneRules.BOSS_HP_MULT else LIFE) * if (weak) WEAK_LIFE else 1f
+            (if (boss) ActOneRules.BOSS_HP_MULT else if (type == ArenaEnemyType.IMP) IMP_LIFE else LIFE) * if (weak) WEAK_LIFE else 1f
         return ArenaEnemy(
             id = id, type = type, x = x, y = y, hp = hp, maxHp = hp,
             damage = type.baseDamage * LootBalanceConfig.enemyDamageScale(level) * rank.damage *

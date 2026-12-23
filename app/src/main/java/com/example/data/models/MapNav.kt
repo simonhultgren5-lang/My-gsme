@@ -39,6 +39,9 @@ class MapNav(private val map: ActMap) {
         return -1
     }
 
+    /** In different rooms, or one of them in a hall: a straight walk may end at a wall. */
+    fun apart(x: Float, y: Float, tx: Float, ty: Float): Boolean = partAt(x, y) != partAt(tx, ty)
+
     /** The point to walk towards now, to end up at (tx, ty). */
     fun toward(x: Float, y: Float, tx: Float, ty: Float): Pair<Float, Float> {
         val from = partAt(x, y)

@@ -21,7 +21,7 @@ enum class ArenaEnemyType(
     val radius: Float,
     val xpReward: Float
 ) {
-    IMP("Cinder Imp", 42f, 8f, 0.56f, 0.065f, 12f),
+    IMP("Cinder Imp", 42f, 8f, 0.56f, 0.065f, 10f),
     BRUTE("Obsidian Brute", 105f, 16f, 0.34f, 0.095f, 34f),
     WARLOCK("Rift Warlock", 68f, 14f, 0.30f, 0.075f, 28f),
     BOSS("Forge Warden", 540f, 26f, 0.28f, 0.145f, 140f),

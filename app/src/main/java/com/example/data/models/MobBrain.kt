@@ -59,6 +59,7 @@ object MobBrain {
         val m = e.mind
         val hot = if (e.type == ArenaEnemyType.IMP) 1f + 0.2f * HeatRules.stage(t.player.heat).ordinal else 1f
         fun down(v: Float) = if (v > dt) v - dt else 0f
+        // One copy for each step at most here: these objects are large and there can be sixty of them
         return e.copy(
             hitFlash = down(e.hitFlash), chillTimer = down(e.chillTimer), staggerGuard = down(e.staggerGuard),
             attackCd = (e.attackCd - dt * hot * if (m.rage > 0f) 1.4f else 1f).coerceAtLeast(0f),
@@ -93,7 +94,7 @@ object MobBrain {
         for (i in list.indices) {
             val e = list[i]
             if (e.awake || (e.pack !in woken && e.pack !in called)) continue
-            val wait = 0.35f + (t.distance(e) * 0.3f).coerceAtMost(0.45f) + t.dice.nextFloat() * 0.15f + if (e.pack in called) 0.7f else 0f
+            val wait = 0.28f + (t.distance(e) * 0.3f).coerceAtMost(0.45f) + t.dice.nextFloat() * 0.15f + if (e.pack in called) 0.7f else 0f
             list[i] = e.copy(
                 awake = true, mood = MobMood.ALARM, attackCd = 0.4f + t.dice.nextFloat() * 0.8f, face = atan2(t.player.y - e.y, t.player.x - e.x),
                 mind = e.mind.copy(alarm = wait, thinkIn = 0f, called = e.pack in called, lost = 0f, powerCd = maxOf(e.mind.powerCd, 1.5f))
@@ -133,10 +134,7 @@ object MobBrain {
                 return guarded(t, attack, pack)
             }
         }
-        val m = e.mind
-        val gx = if (m.track) p.x + m.goalX else m.goalX
-        val gy = if (m.track) p.y + m.goalY else m.goalY
-        e = MobFeet.step(t, e, gx, gy, e.speed * m.pace * haste(t, e), dt)
+        e = MobFeet.follow(t, e, e.speed * e.mind.pace * haste(t, e), dt)
         val want = atan2(p.y - e.y, p.x - e.x)
         e = e.copy(
             face = if (e.type == ArenaEnemyType.SHIELDBEARER) e.face + Shapes.turn(want - e.face).coerceIn(-MobMove.SHIELD_TURN * dt, MobMove.SHIELD_TURN * dt) else want
@@ -200,7 +198,7 @@ object MobBrain {
             m = m.copy(shaken = true)
             react(t, e, rage = true)
         }
-        return e.copy(hp = hp, mind = m)
+        return if (m === e.mind && hp == e.hp) e else e.copy(hp = hp, mind = m)
     }
 
     private object LootHp {

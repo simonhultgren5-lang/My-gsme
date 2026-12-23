@@ -12,6 +12,15 @@ object MobFeet {
 
     fun body(e: ArenaEnemy): Float = e.type.radius * e.size
 
+    /** Towards the place it chose beside the hero. While a wall is between them, first towards the hero himself. */
+    fun follow(t: MobTurn, e: ArenaEnemy, speed: Float, dt: Float): ArenaEnemy {
+        val p = t.player
+        val m = e.mind
+        if (!m.track) return step(t, e, m.goalX, m.goalY, speed, dt)
+        val way = m.flee <= 0f && t.map?.nav?.apart(e.x, e.y, p.x, p.y) == true
+        return if (way) step(t, e, p.x, p.y, speed, dt) else step(t, e, p.x + m.goalX, p.y + m.goalY, speed, dt)
+    }
+
     /** One step towards a point on the floor. [speed] is units per second. */
     fun step(t: MobTurn, e: ArenaEnemy, gx: Float, gy: Float, speed: Float, dt: Float): ArenaEnemy {
         var x = e.x
@@ -44,7 +53,7 @@ object MobFeet {
         val (ex, ey) = t.walk(x, y, x + (vx + e.knockVx * hold) * dt, y + (vy + e.knockVy * hold) * dt, body(e) * 0.7f)
         x = ex
         y = ey
-        return e.copy(x = x, y = y)
+        return if (x == e.x && y == e.y) e else e.copy(x = x, y = y)
     }
 
     /** The angle to turn away with when a pillar stands in the way. */
@@ -99,7 +108,7 @@ object MobFeet {
                 if (q < need * need) {
                     var d = sqrt(q)
                     if (d < 0.004f) { dx = 0.004f; dy = if (a % 2 == 0) 0.004f else -0.004f; d = 0.0057f }
-                    val push = (need - d) * 0.35f / d
+                    val push = (need - d) * 0.5f / d
                     val share = ws[b] / (ws[a] + ws[b])
                     xs[a] -= dx * push * share
                     ys[a] -= dy * push * share
@@ -118,12 +127,13 @@ object MobFeet {
             val d = hypot(dx, dy)
             val need = rs[k] + HERO_ROOM
             if (d < need) {
-                val f = (need - d) * 0.5f
+                val f = (need - d) * 0.7f
                 if (d > 0.004f) { xs[k] += dx / d * f; ys[k] += dy / d * f } else xs[k] += f
                 moved[k] = true
             }
             if (!moved[k]) continue
             val e = list[order[k]]
+            if (abs(xs[k] - e.x) + abs(ys[k] - e.y) < 0.0012f) continue
             val (x, y) = t.walk(e.x, e.y, xs[k], ys[k], rs[k] * 0.7f)
             list[order[k]] = e.copy(x = x, y = y)
         }
