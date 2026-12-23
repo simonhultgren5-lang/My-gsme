@@ -3,7 +3,7 @@ package com.example.data.models
 import com.example.data.repository.GrindSimulatorEngine
 
 /** One pack of enemies. The next pack comes when every enemy in this one is dead. */
-data class ActWave(val enemies: Map<ArenaEnemyType, Int>) {
+data class ActWave(val enemies: Map<ArenaEnemyType, Int>, val kind: PackKind = PackKind.PACK) {
     val total: Int get() = enemies.values.sum()
 
     /** The order to spawn in: types are mixed evenly and a boss always comes last. */
@@ -16,14 +16,25 @@ data class ActWave(val enemies: Map<ArenaEnemyType, Int>) {
     }
 }
 
-private fun wave(imps: Int = 0, brutes: Int = 0, warlocks: Int = 0, boss: Int = 0) = ActWave(
+private fun wave(
+    imps: Int = 0, brutes: Int = 0, warlocks: Int = 0, boss: Int = 0, shields: Int = 0, menders: Int = 0, kind: PackKind = PackKind.PACK
+) = ActWave(
     mapOf(
         ArenaEnemyType.IMP to imps,
         ArenaEnemyType.BRUTE to brutes,
         ArenaEnemyType.WARLOCK to warlocks,
+        ArenaEnemyType.SHIELDBEARER to shields,
+        ArenaEnemyType.MENDER to menders,
         ArenaEnemyType.BOSS to boss
-    ).filterValues { it > 0 }
+    ).filterValues { it > 0 },
+    kind
 )
+
+private fun swarm(imps: Int, warlocks: Int = 0) = wave(imps = imps, warlocks = warlocks, kind = PackKind.SWARM)
+private fun horde(imps: Int, brutes: Int = 1) = wave(imps = imps, brutes = brutes, kind = PackKind.HORDE)
+private fun ambush(imps: Int, warlocks: Int = 0) = wave(imps = imps, warlocks = warlocks, kind = PackKind.AMBUSH)
+private fun guard(shields: Int, warlocks: Int = 0, menders: Int = 0, imps: Int = 0, brutes: Int = 0) =
+    wave(imps, brutes, warlocks, shields = shields, menders = menders, kind = PackKind.GUARD)
 
 /** An item that the normal loot generator rolls when the reward is given. */
 data class ActItemReward(val slot: EquipmentSlot, val rarity: RarityTier = RarityTier.MAGIC) {
@@ -60,10 +71,10 @@ enum class ActOneZone(
         goalType = ActGoalType.CLEAR,
         goalText = "Drive the imps out of the fields.",
         waves = listOf(
-            wave(imps = 2), wave(imps = 3), wave(imps = 3),
-            wave(imps = 4), wave(imps = 4), wave(imps = 5),
-            wave(imps = 3), wave(imps = 5), wave(imps = 5),
-            wave(imps = 6), wave(imps = 5), wave(imps = 7)
+            wave(imps = 3), wave(imps = 4), swarm(8),
+            wave(imps = 5), swarm(9), wave(imps = 6),
+            ambush(8), swarm(10), wave(imps = 7),
+            swarm(12), ambush(8), wave(imps = 9)
         ),
         firstClearReward = ActReward(shards = 15, item = ActItemReward(EquipmentSlot.GLOVES))
     ),
@@ -74,10 +85,10 @@ enum class ActOneZone(
         goalType = ActGoalType.RESCUE,
         goalText = "Break through and free the blacksmith.",
         waves = listOf(
-            wave(imps = 4), wave(imps = 3, brutes = 1), wave(imps = 5),
-            wave(imps = 4, brutes = 1), wave(imps = 6), wave(imps = 2, brutes = 2),
-            wave(imps = 7), wave(imps = 5, brutes = 1), wave(imps = 3, brutes = 2),
-            wave(imps = 8), wave(imps = 6, brutes = 1), wave(imps = 4, brutes = 3)
+            swarm(8), wave(imps = 5, brutes = 1), swarm(10),
+            guard(shields = 2, imps = 4), swarm(12), horde(10),
+            ambush(8), guard(shields = 1, imps = 5, brutes = 1), swarm(12),
+            wave(imps = 5, brutes = 2), swarm(10), guard(shields = 2, imps = 8, brutes = 2)
         ),
         firstClearReward = ActReward(shards = 25, item = ActItemReward(EquipmentSlot.HELM))
     ),
@@ -88,10 +99,10 @@ enum class ActOneZone(
         goalType = ActGoalType.CLEAR,
         goalText = "Silence the warlocks in the ruins.",
         waves = listOf(
-            wave(imps = 4, warlocks = 1), wave(imps = 6), wave(imps = 5, warlocks = 1),
-            wave(imps = 4, brutes = 1, warlocks = 1), wave(imps = 8), wave(imps = 4, warlocks = 2),
-            wave(imps = 5, brutes = 2), wave(imps = 6, warlocks = 2), wave(imps = 9),
-            wave(imps = 5, brutes = 1, warlocks = 1), wave(imps = 7, warlocks = 2), wave(imps = 4, brutes = 1, warlocks = 3)
+            swarm(10, warlocks = 1), swarm(12), guard(shields = 2, warlocks = 2, imps = 6),
+            wave(imps = 8, brutes = 1, menders = 1), swarm(14), guard(shields = 2, warlocks = 2, imps = 4),
+            horde(12), ambush(8, warlocks = 2), swarm(14),
+            wave(imps = 7, brutes = 1, warlocks = 1, menders = 1), swarm(12, warlocks = 2), guard(shields = 1, warlocks = 2, menders = 1, imps = 8, brutes = 1)
         ),
         firstClearReward = ActReward(shards = 35, item = ActItemReward(EquipmentSlot.CUIRASS))
     ),
@@ -102,10 +113,10 @@ enum class ActOneZone(
         goalType = ActGoalType.BOSS,
         goalText = "Reach the great forge and slay the Forge Warden.",
         waves = listOf(
-            wave(imps = 6, brutes = 1), wave(imps = 5, warlocks = 2), wave(imps = 5, brutes = 2),
-            wave(imps = 9), wave(imps = 5, brutes = 1, warlocks = 1), wave(imps = 6, warlocks = 2),
-            wave(imps = 5, brutes = 2, warlocks = 1), wave(imps = 10), wave(imps = 4, brutes = 1, warlocks = 2),
-            wave(imps = 5, brutes = 2, warlocks = 2), wave(imps = 3, boss = 1)
+            wave(imps = 9, brutes = 2), swarm(12, warlocks = 2), guard(shields = 1, imps = 8, brutes = 2),
+            swarm(14), guard(shields = 2, warlocks = 2, menders = 1, imps = 6), ambush(10, warlocks = 2),
+            horde(14, brutes = 2), swarm(14), guard(shields = 2, warlocks = 2, imps = 7),
+            wave(imps = 8, brutes = 2, warlocks = 2, menders = 1), wave(imps = 4, boss = 1)
         ),
         firstClearReward = ActReward(shards = 60, item = ActItemReward(EquipmentSlot.AMULET))
     );

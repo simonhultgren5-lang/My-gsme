@@ -21,10 +21,14 @@ enum class ArenaEnemyType(
     val radius: Float,
     val xpReward: Float
 ) {
-    IMP("Cinder Imp", 42f, 8f, 0.56f, 0.065f, 18f),
+    IMP("Cinder Imp", 42f, 8f, 0.56f, 0.065f, 12f),
     BRUTE("Obsidian Brute", 105f, 16f, 0.34f, 0.095f, 34f),
     WARLOCK("Rift Warlock", 68f, 14f, 0.30f, 0.075f, 28f),
-    BOSS("Forge Warden", 540f, 26f, 0.28f, 0.145f, 140f)
+    BOSS("Forge Warden", 540f, 26f, 0.28f, 0.145f, 140f),
+    /** Blocks from the front. Walk around it, or quench. */
+    SHIELDBEARER("Shieldbearer", 88f, 13f, 0.36f, 0.085f, 24f),
+    /** Heals the others. Any blow stops it. */
+    MENDER("Mender", 58f, 8f, 0.36f, 0.070f, 24f)
 }
 
 enum class ArenaBoon(
@@ -132,8 +136,31 @@ data class ArenaEnemy(
     // Knocked out of its move, and how long before a swing can do that again
     val staggerTimer: Float = 0f,
     val staggerGuard: Float = 0f,
-    val shell: Boolean = type == ArenaEnemyType.BRUTE
+    val shell: Boolean = type == ArenaEnemyType.BRUTE,
+    // Rank and powers (MobRules). lootWeight: how much it should drop, 1 for an ordinary enemy
+    val rank: MobRank = if (type == ArenaEnemyType.BOSS) MobRank.BOSS else MobRank.NORMAL,
+    val title: String? = null,
+    val powers: List<MobPower> = emptyList(),
+    val size: Float = 1f,
+    val lootWeight: Float = rank.loot,
+    /** How much of a hit gets through right now: wards, shields and openings. */
+    val takes: Float = 1f,
+    // The move it is making (EnemyMoves). telegraphTimer is the warning, moveTimer the travel, restTimer the opening after
+    val move: MobMove = MobMove.NONE,
+    val moveTimer: Float = 0f,
+    val restTimer: Float = 0f,
+    val telX: Float = 0f,
+    val telY: Float = 0f,
+    val telA: Float = 0f,
+    val telLen: Float = 0f,
+    val telWide: Float = 0f,
+    val face: Float = 0f,
+    val mood: MobMood = MobMood.CHASE,
+    val mind: MobMind = MobMind(homeX = x, homeY = y, lastX = x, lastY = y, side = if (id % 2 == 0L) 1f else -1f)
 )
+
+/** How the hero has been moving. Brutes watch this. */
+data class HeroTrack(val vx: Float = 0f, val vy: Float = 0f, val still: Float = 0f, val straight: Float = 0f)
 
 data class ArenaChest(val x: Float, val y: Float, val opened: Boolean = false)
 
@@ -258,6 +285,11 @@ data class ArenaState(
     val map: ActMap? = null,
     val chests: List<ArenaChest> = emptyList(),
     val clearedRooms: Set<Int> = emptySet(),
+    /** Danger on the floor and lines between enemies (MobBrain). */
+    val hazards: List<MobHazard> = emptyList(),
+    val links: List<MobLink> = emptyList(),
+    val floorBurnCd: Float = 0f,
+    val heroTrack: HeroTrack = HeroTrack(),
     /** Time until another enemy may start a blow, so they take turns. */
     val attackGap: Float = 0f,
     val actReward: ActReward? = null,

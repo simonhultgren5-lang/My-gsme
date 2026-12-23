@@ -190,7 +190,7 @@ class ActOneTest {
         assertEquals(ArenaEnemyType.BOSS, allWaves.last().spawnOrder().last())
         allWaves.forEach { assertEquals(it.enemies, it.spawnOrder().groupingBy { t -> t }.eachCount()) }
 
-        assertTrue("Early packs are small", ActOneZone.ASHFORD_FIELDS.waves.take(4).all { it.total <= 4 })
+        assertTrue("Early packs are small", ActOneZone.ASHFORD_FIELDS.waves.take(2).all { it.total <= 4 })
         assertTrue(ActOneZone.ASHFORD_FIELDS.waves.all { it.enemies.keys == setOf(ArenaEnemyType.IMP) })
         assertEquals((1..10).toList(), ActOneZone.entries.flatMap { it.levels })
     }
