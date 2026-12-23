@@ -32,6 +32,7 @@ object Game {
     private fun keep(key: String, save: String) { try { js("localStorage.setItem(key, save)") } catch (_: Throwable) {} }
 
     fun zone(name: String) { s = ArenaEngine.startZone(s, ActOneZone.valueOf(name)) }
+    fun fire(card: Int) { s = ArenaEngine.startFiring(s, card) }
     fun retry() { s = ArenaEngine.retryZone(s) }
     fun accept(name: String) { s = ArenaEngine.acceptQuest(s, ActOneQuest.valueOf(name)) }
     fun handIn(name: String) { s = ArenaEngine.handInQuest(s, ActOneQuest.valueOf(name)) }
@@ -59,6 +60,10 @@ object Game {
     fun sell(id: String): Int = paid { ArenaEngine.sellItem(s, id) }
     fun strengthen(id: String, toStep: Int): Boolean = changed { ArenaEngine.strengthenItem(s, id, toStep) }
     fun changeTrait(id: String, trait: String): Boolean = changed { TraitId.fromId(trait)?.let { ArenaEngine.changeTrait(s, id, it) } ?: s }
+    private fun card(f: Firing): dynamic = obj(
+        "step" to f.step, "id" to f.zone.name, "title" to f.zone.title, "goal" to f.zone.goalText, "shards" to FiringRules.shards(f),
+        "flaws" to f.flaws.toList().js { obj("title" to it.title, "text" to it.text) }, "prize" to obj("title" to f.prize.title, "text" to f.prize.text, "id" to f.prize.name)
+    )
     private fun changed(work: () -> ArenaState): Boolean { val before = s; s = work(); return s !== before }
 
     /** What Hilda can do with one item of the hero, before and after. */
@@ -90,7 +95,7 @@ object Game {
         return obj(
             "phase" to s.phase.name, "t" to s.elapsedSeconds, "wave" to s.wave, "waves" to s.maxWaves, "shake" to s.shakeMagnitude,
             "banner" to (if (s.activeBannerTimer > 0f) s.activeBannerText else null), "waveBanner" to s.waveBannerTimer,
-            "zone" to s.actRun?.zone?.name, "goal" to s.actRun?.zone?.goalText, "bossWave" to false,
+            "zone" to s.actRun?.zone?.name, "firing" to (s.actRun?.firing?.step ?: 0), "goal" to s.actRun?.zone?.goalText, "bossWave" to false,
             "room" to (s.map?.roomAt(p.x, p.y) ?: -1), "cleared" to s.clearedRooms.toTypedArray(),
             "target" to s.map?.let { m -> m.fightRooms.firstOrNull { it !in s.clearedRooms }?.let { obj("x" to m.rooms[it].rect.cx, "y" to m.rooms[it].rect.cy, "room" to it) } },
             "chests" to s.chests.js { obj("x" to it.x, "y" to it.y, "open" to it.opened) },
@@ -197,6 +202,8 @@ object Game {
                     "reward" to listOfNotNull("${q.reward.shards} shards", "${q.reward.xp} experience").joinToString(", "))
             },
             "actDone" to s.act.isComplete,
+            "firing" to obj("open" to FiringRules.isOpen(s.act), "done" to s.firing.done, "steps" to FiringRules.STEPS,
+                "now" to s.actRun?.firing?.let { card(it) }, "cards" to s.firing.cards.js { card(it) }),
             "merchant" to ShopRules.merchantOpen(s.act), "smith" to ShopRules.forgeOpen(s.act), "sellFor" to ItemRules.MELT_SHARDS,
             "stock" to s.stock.js { g -> val o: dynamic = item(g.item); o.price = g.price; o.special = g.special; o },
             "chest" to s.actReward?.shards,

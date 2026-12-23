@@ -2,6 +2,11 @@ package com.example.ui.viewmodels
 
 import com.example.core.CombatSfx
 import com.example.data.models.PassiveTree
+import com.example.data.models.ActOneResult
+import com.example.data.models.Firing
+import com.example.data.models.FiringFlaw
+import com.example.data.models.FiringPrize
+import com.example.data.models.FiringRules
 import com.example.data.models.ActMap
 import com.example.data.models.ActOneQuest
 import com.example.data.models.ActOneRules
@@ -58,6 +63,8 @@ import kotlin.random.Random
 object ArenaEngine {
     private const val ARENA_BOUND = 0.92f
     private const val MAX_LEVEL = 100
+    private const val STRIKE_SECONDS = 0.18f
+    private const val STRIKE_PACE = 0.7f
     private const val LEVEL_UP_HEAL = 0.30f
     private const val CARRIER_PAIR = 1
     private const val WARDEN_PAIR = 2
@@ -268,7 +275,9 @@ object ArenaEngine {
                 val nx = moveX / mag
                 val ny = moveY / mag
                 player = player.copy(facingX = nx, facingY = ny)
-                val speedFactor = mag.coerceAtMost(1f) * player.moveSpeed
+                // A blow has weight: the feet slow down while it lands
+                val striking = player.cleaveCd > 0f && player.cleaveMaxCd - player.cleaveCd < STRIKE_SECONDS
+                val speedFactor = mag.coerceAtMost(1f) * player.moveSpeed * if (striking) STRIKE_PACE else 1f
                 Pair(nx * speedFactor, ny * speedFactor)
             } else Pair(0f, 0f)
         }
@@ -550,7 +559,8 @@ object ArenaEngine {
                     val living = pair == WARDEN_PAIR && !livingGiven
                     if (living) livingGiven = true
                     val spots = LootRules.beamSpots(e.x, e.y) { x, y -> state.walk(e.x, e.y, x, y) }
-                    LootRules.pair(state.foundTraits, living).zip(spots).forEach { (item, at) ->
+                    val fine = state.actRun?.firing?.prize == FiringPrize.FINE_STEEL
+                    LootRules.pair(state.foundTraits, living).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
                         loot.add(ArenaGroundLoot(nextId++, at.first, at.second, item = item, pair = pair))
                     }
                     soundEvent = ArenaSoundEvent(nextId++, if (living) RarityTier.MYTHIC else RarityTier.UNIQUE)
@@ -597,7 +607,7 @@ object ArenaEngine {
         if (wasHurt) burstPower = maxOf(burstPower, TraitRules.burstWhenHit(burstFrom))
         // Folds that go into a burst are used, not lost
         // A heavy blow shakes out every fold, any other takes one
-        if (wasHurt && player.folds > 0) player = player.copy(folds = if (mobs.heavyHit || burstPower > 0f) 0 else player.folds - 1, foldsLost = player.foldsLost + if (burstPower > 0f) 0 else 1)
+        if (wasHurt && player.folds > 0) player = player.copy(folds = if (mobs.heavyHit || burstPower > 0f || FiringFlaw.BRITTLE_STEEL in player.flaws) 0 else player.folds - 1, foldsLost = player.foldsLost + if (burstPower > 0f) 0 else 1)
 
         val next = state.copy(
             player = player,
@@ -689,7 +699,7 @@ object ArenaEngine {
         ).withGear(state.equipped)
         return state.copy(
             player = p.copy(hp = (p.hp + p.maxHp * LEVEL_UP_HEAL).coerceAtMost(p.maxHp)),
-            enemyLevel = state.actRun?.zone?.enemyLevel(level) ?: level,
+            enemyLevel = if (state.actRun?.firing != null) state.enemyLevel else state.actRun?.zone?.enemyLevel(level) ?: level,
             levelUps = state.levelUps + 1,
             soundEvent = ArenaSoundEvent(state.nextId, RarityTier.UNIQUE, CombatSfx.LEVEL_UP),
             activeBannerText = "LEVEL $level",
@@ -704,13 +714,16 @@ object ArenaEngine {
         val missed = at.enemies.mapNotNull { it.gem }.map { ArenaGroundLoot(0L, 0f, 0f, gem = it) }
         val state = LootRules.pickUp(at, at.groundLoot.filter { !it.beam } + missed)
         val run = state.actRun?.let { it.copy(waveIndex = it.zone.waves.size, killed = emptyMap()) }
-        val result = run?.let { ActOneRules.recordZoneClear(state.act, it) }
+        val firing = run?.firing
+        val result = run?.let { if (firing != null) ActOneResult(state.act, ActReward(shards = FiringRules.shards(firing))) else ActOneRules.recordZoneClear(state.act, it) }
+        val act = result?.progress ?: state.act
         return state.copy(
             phase = ArenaPhase.VICTORY,
             groundLoot = emptyList(),
-            choice = LootRules.beams(state.groundLoot),
+            choice = LootRules.beams(state.groundLoot) + if (firing?.prize == FiringPrize.LIVING) FiringRules.livingPair(state.foundTraits) else emptyList(),
+            firing = if (firing != null) FiringRules.won(state.firing, firing) else FiringRules.ready(state.firing, act),
             stock = ShopRules.stock(state.player.level, state.foundTraits, state.equipped),
-            act = result?.progress ?: state.act,
+            act = act,
             actRun = run,
             actReward = result?.reward,
             shards = state.shards + (result?.reward?.shards ?: 0),
@@ -1168,6 +1181,13 @@ object ArenaEngine {
     fun startZone(state: ArenaState, zone: ActOneZone): ArenaState =
         ActOneRules.startZone(state.act, zone)?.let { enter(state, it) } ?: state
 
+    /** Lights the great forge with one of its three cards. */
+    fun startFiring(state: ArenaState, card: Int): ArenaState {
+        val f = state.firing.cards.getOrNull(card)?.takeIf { FiringRules.isOpen(state.act) } ?: return state
+        val map = FiringRules.fill(ActMap.build(f.zone), f, MobBrain.dice)
+        return enter(state, ActOneRun(f.zone, firing = f), map)
+    }
+
     /** After dying: back on your feet in the last room you cleared. What you killed stays dead. */
     fun retryZone(state: ArenaState): ArenaState {
         val map = state.map ?: return state
@@ -1191,15 +1211,16 @@ object ArenaEngine {
 
     private fun enter(state: ArenaState, run: ActOneRun, map: ActMap = ActMap.build(run.zone)): ArenaState {
         val zone = run.zone
-        val level = zone.enemyLevel(state.player.level)
+        val firing = run.firing
+        val level = if (firing != null) FiringRules.LEVEL else zone.enemyLevel(state.player.level)
         val base = ArenaState.initial(state.toLoadout(), zone.theme).let {
             // Whoever leaves the beams behind gets the shards for them
             it.copy(choice = emptyList(), shards = it.shards + it.choice.size * ItemRules.MELT_SHARDS, enemyLevel = level, levelUps = state.levelUps, pickups = state.pickups)
         }
-        val enemies = MobRules.muster(zone, map, level, MobBrain.dice).map { it.copy(damage = it.damage * (1f - base.player.tree.armour)) }
+        val enemies = MobRules.muster(zone, map, level, MobBrain.dice).let { if (firing != null) FiringRules.temper(it, map, firing, MobBrain.dice) else it }.map { it.copy(damage = it.damage * (1f - base.player.tree.armour)) }
         return base.copy(
-            player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f),
-            enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned),
+            player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f, flaws = firing?.flaws.orEmpty()),
+            enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned).let { if (firing != null) FiringRules.hide(it, firing, MobBrain.dice) else it },
             actRun = run,
             map = map,
             chests = map.chests.map { ArenaChest(it.first, it.second) },

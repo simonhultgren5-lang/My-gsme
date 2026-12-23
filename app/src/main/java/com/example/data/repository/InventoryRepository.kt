@@ -3,8 +3,14 @@ package com.example.data.repository
 import android.content.Context
 import com.example.data.models.PassiveTree
 import com.example.data.models.ActOneProgress
+import com.example.data.models.ActOneZone
 import com.example.data.models.EquipmentSlot
 import com.example.data.models.GemLoadout
+import com.example.data.models.Firing
+import com.example.data.models.FiringFlaw
+import com.example.data.models.FiringPrize
+import com.example.data.models.FiringProgress
+import com.example.data.models.FiringRules
 import com.example.data.models.GemRules
 import com.example.data.models.Item
 import com.example.data.models.ItemKind
@@ -35,6 +41,7 @@ data class HeroLoadout(
     /** Beams that were not chosen when the hero left the zone. */
     val choice: List<PendingChoice> = emptyList(),
     val stock: List<StockItem> = emptyList(),
+    val firing: FiringProgress = FiringProgress(),
     /** Set only right after an old save was read, so the game can tell the player. It is never saved. */
     val converted: Converted? = null
 )
@@ -106,6 +113,14 @@ class InventoryRepository(context: Context? = null) {
             root.put("stock", JSONArray().also { arr ->
                 loadout.stock.forEach { arr.put(encodeItem(it.item).put("special", it.special)) }
             })
+            root.put("firing", JSONObject().apply {
+                put("done", loadout.firing.done)
+                put("cards", JSONArray().also { arr ->
+                    loadout.firing.cards.forEach { c ->
+                        arr.put(JSONObject().put("step", c.step).put("zone", c.zone.name).put("prize", c.prize.name).put("flaws", nameArray(c.flaws.map { it.name })))
+                    }
+                })
+            })
             root.put("found", nameArray(loadout.foundTraits.map { it.name }))
             root.put("tree", nameArray(loadout.passives.toList()))
             root.put("livingGiven", loadout.livingGiven)
@@ -123,8 +138,19 @@ class InventoryRepository(context: Context? = null) {
 
         fun decodeLoadout(raw: String): HeroLoadout {
             val root = JSONObject(raw)
-            return withStock(root, decodeHero(root), raw)
+            return withStock(root, decodeHero(root), raw).copy(firing = decodeFiring(root.optJSONObject("firing")))
         }
+
+        /** A card this version cannot read is dropped, and ArenaState then deals three new ones. */
+        private fun decodeFiring(obj: JSONObject?): FiringProgress = if (obj == null) FiringProgress() else FiringProgress(
+            done = obj.optInt("done", 0).coerceIn(0, FiringRules.STEPS),
+            cards = objects(obj.optJSONArray("cards")).mapNotNull { c ->
+                val flaws = names(c.optJSONArray("flaws")).mapNotNull { n -> FiringFlaw.entries.firstOrNull { it.name == n } }.toSet()
+                val prize = FiringPrize.entries.firstOrNull { it.name == c.optString("prize") }
+                val zone = ActOneZone.entries.firstOrNull { it.name == c.optString("zone") }
+                if (zone != null && prize != null) Firing(c.optInt("step", 1).coerceIn(1, FiringRules.STEPS), zone, flaws, prize) else null
+            }
+        )
 
         /** Saves from before the shop get a first stock. The seed is the save itself, so loading again shows the same goods. */
         private fun withStock(root: JSONObject, hero: HeroLoadout, raw: String): HeroLoadout {

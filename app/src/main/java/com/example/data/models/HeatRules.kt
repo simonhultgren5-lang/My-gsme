@@ -60,7 +60,7 @@ object HeatRules {
         val white = if (stage(p.heat) == HeatStage.WHITE) p.whiteTimer + dt else 0f
         if (white > 0f && TraitRules.holdsWhite(p)) return p.copy(heatIdle = 0f, whiteTimer = 0f, quenchCd = (p.quenchCd - dt).coerceAtLeast(0f))
         if (white >= whiteSeconds(p)) return p.copy(heat = AFTER_OVERHEAT, heatIdle = 0f, whiteTimer = 0f, folds = 0)
-        val heat = if (idle > COOL_AFTER) (p.heat - COOL_PER_SECOND * (1f - p.tree.slowCool) * dt).coerceAtLeast(0f) else p.heat
+        val heat = if (idle > if (FiringFlaw.COLD_DRAUGHT in p.flaws) FiringRules.DRAUGHT_COOL_AFTER else COOL_AFTER) (p.heat - COOL_PER_SECOND * (1f - p.tree.slowCool) * dt).coerceAtLeast(0f) else p.heat
         return p.copy(heat = heat, heatIdle = idle, whiteTimer = white, quenchCd = (p.quenchCd - dt).coerceAtLeast(0f))
     }
 

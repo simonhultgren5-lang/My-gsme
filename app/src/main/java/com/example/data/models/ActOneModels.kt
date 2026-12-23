@@ -208,7 +208,9 @@ data class ActOneProgress(
 data class ActOneRun(
     val zone: ActOneZone,
     val waveIndex: Int = 0,
-    val killed: Map<ArenaEnemyType, Int> = emptyMap()
+    val killed: Map<ArenaEnemyType, Int> = emptyMap(),
+    /** Set when the zone is played hotter, after the act. */
+    val firing: Firing? = null
 ) {
     val isCleared: Boolean get() = waveIndex >= zone.waves.size
     val wave: ActWave? get() = zone.waves.getOrNull(waveIndex)

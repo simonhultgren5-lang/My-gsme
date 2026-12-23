@@ -52,6 +52,8 @@ data class ArenaPlayer(
     /** What the passive tree gives. */
     val tree: TreeGain = TreeGain(),
     val moveSpeed: Float = 0.78f,
+    /** What the great forge does to the hero this time. */
+    val flaws: Set<FiringFlaw> = emptySet(),
     val cleaveRange: Float = 0.44f,
     val boltCastCounter: Int = 0,
     val invulnTimer: Float = 0f,
@@ -308,6 +310,7 @@ data class ArenaState(
     val choice: List<PendingChoice> = emptyList(),
     /** What Bram has in his pack. New after every cleared zone. */
     val stock: List<StockItem> = emptyList(),
+    val firing: FiringProgress = FiringProgress(),
     val levelUps: Int = 0,
     val pickups: Int = 0,
     val shards: Int = 25,
@@ -350,11 +353,13 @@ data class ArenaState(
         xp = player.xp,
         act = act,
         passives = passives,
-        stock = stock
+        stock = stock,
+        firing = firing
     )
 
     companion object {
-        fun xpForNext(level: Int): Float = 75f * 1.32f.pow(level - 1)
+        /** Steep through the act, gentler after it, so that levels keep coming at the great forge. */
+        fun xpForNext(level: Int): Float = 75f * 1.32f.pow(minOf(level, 10) - 1) * 1.12f.pow((level - 10).coerceAtLeast(0))
 
         /** A rested hero with nobody around. ArenaEngine.startZone adds the map and the enemies. */
         fun initial(
@@ -376,6 +381,7 @@ data class ArenaState(
                 livingGiven = loadout.livingGiven,
                 choice = loadout.choice,
                 stock = loadout.stock,
+                firing = FiringRules.ready(loadout.firing, loadout.act),
                 passives = loadout.passives,
                 shards = loadout.shards,
                 bestScore = loadout.bestScore,

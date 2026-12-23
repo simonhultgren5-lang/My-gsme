@@ -80,3 +80,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .pay{flex:1;display:flex;justify-content:center;align-items:center;gap:12px}.pay .money{color:inherit}
 .deal{max-height:88%;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}.num .to{color:var(--ash)}
 .pips{display:flex;gap:5px;margin-top:8px}.pips i{width:22px;height:7px;border:1px solid var(--edge);background:#000}.pips i.on{background:var(--gold);border-color:#e8c27a}
+
+/* the great forge */
+.fires{display:grid;grid-template-columns:repeat(12,1fr);gap:5px}.fires i{height:16px;background:#1b1410;border:1px solid #4a3828;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.fires .on{background:linear-gradient(#ffe2a0,#ff7a1a)}.fires .next{background:#7a3410;animation:glow 1.4s infinite alternate}@keyframes glow{to{background:#ff8a2e}}
+.fire{display:grid;gap:7px;justify-items:start;text-align:left;padding:14px 16px;background-size:cover;background-position:center 22%;border-color:#7a5a38;min-height:132px}.fire b{font:700 21px Cinzel,Georgia,serif;color:#ffe2b0}.fire span{font-size:15px;line-height:1.35;font-weight:400}.fire em{font-style:normal;font-weight:700}.fire .flaw em{color:#ff9a78}.fire .prize em{color:#ffd27a}

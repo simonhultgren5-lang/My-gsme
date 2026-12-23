@@ -60,6 +60,8 @@ This replaces older status notes further down.
 - ChatGPT's 22 named items with icons are in `docs/from_chatgpt/items.json`: candidates for the next Living items, one at a time and balanced first.
 - Owner 14:32: the workers should work. Running on their own branches: shops, heat-changing skills, enemy looks, and a review of how the systems fit together.
 
+**Owner rule, 23 Dec 15:28: finish the systems and Act 1 before Act 2.** Walking feels better now but wants a little more; overall improvement comes first. Nothing of Act 2 is built until he says so.
+
 **Systems review, 23 Dec 15:20** (docs/research/systems_together.md, based on bots, not on people): kills, loot and shards feed each other, but nothing comes after the Warden. Order of work: heat for Bolt and no plain-number supports (with the skills branch), then "Firings" (the four zones again, hotter, with flaws you choose, twelve steps and an end), then keystones that change a rule instead of switching things off. Done now: Hilda only makes traits the hero has already found.
 
 **Owner feedback, 23 Dec 15:13:** the game is getting better, but the hero looked like "a picture flying around on a picture": dancing, not standing on the floor.
