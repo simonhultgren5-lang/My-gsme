@@ -1,8 +1,8 @@
 """Draws the icon set into web/icons.
 Usage: <python with bpy and pillow> tools/sprites/icons.py [key ...]      no key = all of them
        <python with bpy and pillow> tools/sprites/icons.py sheet <out.png>   every icon at 96 px, 40 px and 40 px grey
-Three swords come from CC0 models by Quaternius (netforge asset library, see its NOTICE), the rest is built here.
-ICON_MODELS = folder with sword.glb and greatsword.glb, unpacked first with: npx @gltf-transform/cli copy in.glb out.glb"""
+The sword comes from a CC0 model by Quaternius (netforge asset library, see its NOTICE), the rest is built here.
+ICON_MODELS = folder with sword.glb, unpacked first with: npx @gltf-transform/cli copy in.glb out.glb"""
 import sys, os, math, random, io
 from PIL import Image, ImageDraw, ImageFilter
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'web', 'icons')
@@ -33,8 +33,8 @@ def M(col, rough=.6, metal=0, glow=None, cracks=None, wear=1, bump=.5, fire=None
         # flames and melt: hot at the bottom, dark red at the tips
         sp = new('ShaderNodeSeparateXYZ'); link(tc.outputs['Generated'], sp.inputs[0]); no = new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 3.5; link(tc.outputs['Object'], no.inputs['Vector'])
         ad = new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; ad.inputs[1].default_value = .5; link(no.outputs[0], ad.inputs[0]); link(sp.outputs[2], ad.inputs[2])
-        r = new('ShaderNodeValToRGB'); link(ad.outputs[0], r.inputs[0]); e = r.color_ramp.elements; e[0].position = .2; e[0].color = lin(fire[0]); e[1].position = 1.15 if False else 1; e[1].color = lin(fire[2]); q = e.new(.6); q.color = lin(fire[1])
-        b.inputs['Base Color'].default_value = lin(fire[2]); link(r.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = glow or 1; return m
+        r = new('ShaderNodeValToRGB'); link(ad.outputs[0], r.inputs[0]); e = r.color_ramp.elements; e[0].position = .2; e[0].color = lin(fire[0]); e[1].position = 1; e[1].color = lin(fire[2]); q = e.new(.6); q.color = lin(fire[1])
+        b.inputs['Base Color'].default_value = (0, 0, 0, 1); lw = new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .35; mc = new('ShaderNodeMix'); mc.data_type = 'RGBA'; link(lw.outputs['Facing'], mc.inputs[0]); link(r.outputs[0], mc.inputs[6]); mc.inputs[7].default_value = lin(fire[0] if fire[0][:2] < fire[2][:2] else fire[2]); link(mc.outputs[2], b.inputs['Emission Color']); b.inputs['Roughness'].default_value = 1; b.inputs['Emission Strength'].default_value = glow or 1; return m
     no = new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = scale; no.inputs['Detail'].default_value = 8; no.inputs['Roughness'].default_value = .66; link(tc.outputs['Object'], no.inputs['Vector'])
     ramp = new('ShaderNodeValToRGB'); e = ramp.color_ramp.elements; e[0].position = .36; e[0].color = (.42, .36, .33, 1); e[1].position = .62; e[1].color = (1.25, 1.2, 1.12, 1); link(no.outputs[0], ramp.inputs[0])
     ao = new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = .3; ao.samples = 4
@@ -55,11 +55,15 @@ def M(col, rough=.6, metal=0, glow=None, cracks=None, wear=1, bump=.5, fire=None
         mr = new('ShaderNodeMapRange'); mr.inputs['From Max'].default_value = wide; mr.inputs['To Min'].default_value = power; mr.inputs['To Max'].default_value = 0; link(vo.outputs[0], mr.inputs['Value']); b.inputs['Emission Color'].default_value = lin(c2); link(mr.outputs[0], b.inputs['Emission Strength'])
     return m
 steel = lambda: M('aab2be', .36, .6); iron = lambda: M('747a85', .46, .55); dark = lambda: M('474a53', .5, .5); black = lambda: M('26262c', .6, .3)
-brass = lambda: M('a87c38', .4, .6); leather = lambda: M('7a4c2c', .68); hide = lambda: M('4c3020', .72); wood = lambda: M('5e4029', .8, scale=5); bone = lambda: M('c6b491', .7); stone = lambda: M('6c6a6c', .9, cracks=None); cloth = lambda: M('5b5148', .95); paper = lambda: M('b59c70', .9, bump=.25)
+brass = lambda: M('a87c38', .4, .6); leather = lambda: M('5c4730', .75); hide = lambda: M('3b2d22', .8); wood = lambda: M('54402f', .85, scale=5); bone = lambda: M('c6b491', .7); stone = lambda: M('6c6a6c', .9, cracks=None); cloth = lambda: M('5b5148', .95); paper = lambda: M('b59c70', .9, bump=.25)
 ice = lambda: M('8cc8ea', .2, 0, glow=('4a9ad8', .35), bump=.2); water = lambda: M('5a9cc8', .15, 0, glow=('3a80b8', .35), wear=.3, bump=.1)
 void = lambda: M('0a0808', 1, wear=0)
 def flame(s=1.0): return M('000000', fire=('ffd98a', 'ff7a18', 'b02806'), glow=s)
-def melt(s=1.0): return M('000000', fire=('ff5a0c', 'ff8a20', 'ffc860'), glow=s)
+def steam():
+    """Pale mist that fades out towards its rim."""
+    m = bpy.data.materials.new('s'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = lin('c4ccd6'); b.inputs['Emission Color'].default_value = lin('8a96a6'); b.inputs['Emission Strength'].default_value = .35; b.inputs['Roughness'].default_value = 1
+    lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = .15; mr.inputs['From Max'].default_value = .62; mr.inputs['To Min'].default_value = .5; mr.inputs['To Max'].default_value = 0; nt.links.new(lw.outputs['Facing'], mr.inputs['Value']); nt.links.new(mr.outputs[0], b.inputs['Alpha']); return m
+def melt(s=1.0): return M('000000', fire=('c83206', 'ff6a10', 'ffa838'), glow=s)
 def ember(p=4, sc=3, w=.05): return M('2a1a16', .85, cracks=('ff5a10', p, sc, w))
 
 # ---- shapes: every mesh is stored in world space; the icon faces -Y, Z is up ----
@@ -121,7 +125,7 @@ def blade(prof, t, m, loc=(0, 0, 0), rot=(0, 0, 0), ridge=0):
         for j in range(4): F.append((i * 4 + j, i * 4 + (j + 1) % 4, i * 4 + 4 + (j + 1) % 4, i * 4 + 4 + j))
     return put(raw(V, F + [(0, 1, 2, 3), tuple(range(4 * k - 4, 4 * k))]), m, loc, rot, smooth=.12)
 def wrap(z0, z1, r, m, x=0, n=7):
-    for i in range(n): z = z0 + (z1 - z0) * (i + .5) / n; ring(r, abs(z1 - z0) / n * .52, (x, 0, z), m, (80, 0, 0) if i % 1 else (84, 6, 0))
+    for i in range(n): z = z0 + (z1 - z0) * (i + .5) / n; ring(r, abs(z1 - z0) / n * .52, (x, 0, z), m, (84, 6, 0))
 def model(f, h, cols):
     old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(MODELS, f)); new = [o for o in bpy.data.objects if o not in old]; bpy.context.view_layer.update(); ms = [o for o in new if o.type == 'MESH']; pts = [o.matrix_world @ v.co for o in ms for v in o.data.vertices]
     lo, hi = (Vector([f(p[i] for p in pts) for i in range(3)]) for f in (min, max)); d = hi - lo; ax = sorted(range(3), key=lambda i: d[i]); R = Matrix(); R.zero(); R[3][3] = 1
@@ -143,12 +147,12 @@ def flames(P, d=.3, loc=(0, 0, 0), s=1, g=1.0):
     P = spl(P, 6); puff([(x * s, z * s) for x, z in P], d * s, flame(g), loc, mid=(0, .35 * s))
 FL = [(0, -.1), (.42, .02), (.52, .42), (.3, .72), (.34, 1.0), (.12, .9), (.02, 1.42), (-.16, 1.02), (-.3, .78), (-.36, 1.02), (-.56, .5), (-.42, .02)]
 def drop(s, loc, m, rot=(0, 0, 0)): return lathe([(.02, 1.5), (.1, 1.2), (.26, .85), (.44, .5), (.55, .12), (.52, -.18), (.36, -.42), (.12, -.53), (.02, -.55)], m, loc, rot, scale=(s, s, s), smooth=2)
-def spark(s, loc, rot=0, m=None): m = m or M('ffb040', glow=('ffa030', 1)); slab([(0, s), (s * .17, s * .17), (s * .7, 0), (s * .17, -s * .17), (0, -s), (-s * .17, -s * .17), (-s * .7, 0), (-s * .17, s * .17)], .06, m, loc, (0, rot, 0), bev=0)
+def spark(s, loc, rot=0, m=None): m = m or M('200800', wear=0, glow=('ff7410', 1)); slab([(0, s), (s * .17, s * .17), (s * .7, 0), (s * .17, -s * .17), (0, -s), (-s * .17, -s * .17), (-s * .7, 0), (-s * .17, s * .17)], .06, m, loc, (0, rot, 0), bev=0)
 def pail(m=None, band=None):
     """A wooden quench bucket, open at the top."""
     m = m or wood(); band = band or iron(); n = 14
     for i in range(n):
-        a = math.tau * i / n; b = math.degrees(a); lathe([(.001, 0), (.001, .01)], m); o = box((.27, .1, 1.2), (0, 0, 0), m, bev=.03)
+        a = math.tau * i / n; o = box((.27, .1, 1.2), (0, 0, 0), m, bev=.03)
         for v in o.data.vertices: v.co.x *= 1 + .16 * v.co.z / .6
         o.data.transform(Matrix.Rotation(a, 4, 'Z') @ Matrix.Translation((0, -.6, 0)) @ Matrix.Rotation(math.radians(8), 4, 'X'))
     for z, r in ((-.36, .61), (.36, .71)): lathe([(r, -.07), (r + .06, -.07), (r + .08, .07), (r, .07)], band, (0, 0, z))
@@ -189,7 +193,8 @@ DIAG = (0, 45, 0)
 def sword_cols(): s = steel(); return {'DarkSteel': dark(), 'DarkWood': hide(), 'LightWood': leather(), 'LightSteel': s, 'Steel': iron()}
 
 @icon((8, 45, 0))
-def weapon_1(): model('sword.glb', 3, sword_cols())
+def weapon_1():
+    for o in model('sword.glb', 3, sword_cols()): o.data.transform(Matrix.Diagonal((1.35, 1.35, 1, 1)))
 @icon((0, 38, 0))
 def weapon_2():
     sweep([(0, 0, -1.5), (.04, 0, -.6), (0, 0, .3), (0, 0, 1.25)], [.1, .085, .085, .1], wood()); wrap(-1.4, -.7, .095, hide(), .02)
@@ -204,7 +209,7 @@ def weapon_3():
 @icon((0, -14, 14), 8)
 def gloves_1():
     m = leather(); hand(m); lathe([(.36, .3), (.4, .1), (.5, -.4), (.54, -.46), (.48, -.46)], m, (-.02, .02, -.75), scale=(1, .62, 1)); lathe([(.41, .08), (.45, .08), (.46, -.08), (.43, -.08)], hide(), (-.02, .02, -.72), scale=(1.02, .68, 1)); box((.17, .08, .2), (.02, -.33, -.73), brass(), bev=.03)
-    for x in (-.2, .0, .2): sweep([(x, -.27, .12), (x * .9, -.29, -.2)], .022, hide())
+    puff(spl([(-.36, -.3), (.3, -.3), (.38, .1), (.2, .24), (-.24, .22), (-.38, .1)], 5), .1, hide(), (0, -.2, .02), back=.02)
 @icon((0, 12, -14), 8)
 def gloves_2():
     s = iron(); hand(hide(), s); 
@@ -220,11 +225,14 @@ def gloves_3():
 
 @icon((0, 0, 20), 8)
 def cuirass_1():
-    m = leather(); torso(m); h = hide()
-    for s in (-1, 1): strap([(s * .5, .92), (s * .42, .5), (s * -.02, -.05), (s * -.62, -.4)], .09, h, .52)
-    for z in (-.62, -.84): strap([(-.64, z), (0, z - .06), (.64, z)], .075, h, .52)
-    box((.26, .1, .24), (0, -.56, -.1), iron()); box((.2, .1, .15), (0, -.42, -.68), iron(), bev=.03); box((.2, .1, .15), (0, -.33, -.9), iron(), bev=.03)
-    for s in (-1, 1): puff(spl([(-.2, -.2), (.2, -.2), (.22, .14), (0, .24), (-.22, .14)], 4), .2, h, (s * .62, -.05, .86), (0, s * 30, 0))
+    m = leather(); torso(m, .5); h = hide(); d = iron()
+    for q in (-1, 1):
+        for i in range(3): puff(spl([(-.3, -.12), (.3, -.12), (.27, .16), (-.27, .16)], 4), .2, h if i else m, (q * (.64 + .07 * i), -.06, .84 - .2 * i), (0, q * (30 - 7 * i), 0), back=.2)
+    sweep([(0, surf(0, z, .5) - .01, z) for z in (.7, .5, .3, .1, -.1, -.3, -.5)], .035, black())
+    for z in (.52, .28, .04, -.2, -.44):
+        for q in (-1, 1): sweep([(q * -.17, surf(.1, z) - .03, z - .06), (0, surf(0, z) - .06, z), (q * .17, surf(.1, z) - .03, z + .06)], .028, M('8a7656', .85))
+    strap([(-.64, -.66), (0, -.72), (.64, -.66)], .13, h, .52); box((.3, .1, .28), (0, -.45, -.72), d, bev=.05); box((.15, .12, .13), (0, -.46, -.72), black(), bev=.02)
+    for x in (-.46, .46): ball(.06, (x, surf(x, .1) - .02, .1), d); ball(.06, (x, surf(x, -.3) - .02, -.3), d)
 @icon((0, 0, -18), 8)
 def cuirass_2():
     s = steel(); torso(s, .58); d = iron(); b = brass()
@@ -243,27 +251,28 @@ def cuirass_3():
 
 @icon((0, 0, 0), 5)
 def amulet_1():
-    cord(leather(), .05, .8, .95); b = bone(); sweep(spl([(0, 0, .12), (-.02, -.02, -.3), (-.04, -.03, -.75), (.1, 0, -1.2), (.36, .02, -1.5)], 6, False), [.24, .25, .26, .265, .27, .27, .27, .265, .26, .25, .24, .23, .22, .205, .19, .17, .15, .13, .11, .09, .07, .05, .035, .02, .01], b); wrap(.2, -.14, .26, hide(), n=4)
+    cord(leather(), .065, .62, .6); b = bone(); sweep(spl([(0, 0, .12), (-.02, -.02, -.3), (-.04, -.03, -.75), (.1, 0, -1.2), (.36, .02, -1.5)], 6, False), [.24, .25, .26, .265, .27, .27, .27, .265, .26, .25, .24, .23, .22, .205, .19, .17, .15, .13, .11, .09, .07, .05, .035, .02, .01], b); wrap(.2, -.14, .26, hide(), n=4)
     for s in (-1, 1): ball(.13, (s * .3, 0, .33), iron()); ball(.1, (s * .47, 0, .52), b)
 @icon((0, 0, 0), 5)
 def amulet_2():
-    b = brass(); chain(b, .82, .9, 24, .1); z = -.72; ring(.62, .11, (0, 0, z), b, flat=1); ring(.13, .05, (0, 0, .02), b)
+    b = brass(); chain(b, .7, .55, 13, .15); z = -.72; ring(.62, .11, (0, 0, z), b, flat=1); ring(.13, .05, (0, 0, .02), b)
     put(bmm(lambda q: bmesh.ops.create_icosphere(q, subdivisions=1, radius=1)), ice(), (0, 0, z), (0, 20, 0), smooth=.01, scale=(.42, .3, .5))
     for a in (45, 135, 225, 315): r = math.radians(a); lathe([(.1, 0), (.06, .2), (.02, .34)], b, (math.cos(r) * .62, -.05, z + math.sin(r) * .62), (0, -90 - a, 0), n=10)
 @icon((0, 0, 0), 5)
 def amulet_3():
-    d = iron(); chain(dark(), .82, .85, 20, .12); z = -.78; k = [(math.sin(math.tau * i / 6) * .82, math.cos(math.tau * i / 6) * .82) for i in range(6)]; slab(k, .2, d, (0, 0, z), bev=.05); slab([(x * .72, y * .72) for x, y in k], .14, black(), (0, -.08, z), bev=.03)
-    rock((.36, .26, .36), (0, -.17, z), ember(5, 2.6, .09), 3, .25)
+    d = iron(); chain(iron(), .7, .5, 15, .13); z = -.78; k = [(math.sin(math.tau * i / 6) * .82, math.cos(math.tau * i / 6) * .82) for i in range(6)]; slab(k, .2, d, (0, 0, z), bev=.05); slab([(x * .72, y * .72) for x, y in k], .14, black(), (0, -.08, z), bev=.03)
+    ball((.4, .24, .4), (0, -.12, z), M('000000', fire=('c83206', 'ff6a10', 'ffa838'), glow=1)); [box((.075, .09, .98), (0, -.36, z), black(), (0, a, 0), .02) for a in (0, 60, 120)]
     for i in range(6): ball(.075, (k[i][0] * .84, -.11, z + k[i][1] * .84), brass())
     ring(.12, .05, (0, 0, .07), d)
     for i in (-1, 0, 1): lathe([(.09, 0), (.06, .14), (.01, .3)], d, (i * .36, 0, z - .66 - (.12 if i == 0 else 0)), (180, 0, 0), n=6)
 
-@icon((4, 36, 0), 5)
+@icon((6, 40, 0), 5)
 def cold_bite():
-    blade([(-1.5, -.42, .42), (.7, -.4, .42), (1.35, -.2, .3), (1.75, .1, .12)], .17, steel()); i = ice(); random.seed(4)
-    for k in range(9):
-        z = -1.35 + k * .31; L = .38 + .32 * random.random(); x = -.38 if z < .7 else -.38 + (z - .7) * .42; a = -100 + random.uniform(-14, 34); lathe([(.05, -.1), (.15, .08), (.12, L * .55), (.005, L)], i, (x, -.05, z), (0, a, 0), n=6, smooth=.01)
-    slab([(-.42, -1.5), (-.42, .7), (-.22, 1.35), (.06, 1.7), (-.1, 1.1), (-.22, .7), (-.1, .4), (-.24, .1), (-.08, -.3), (-.25, -.6), (-.1, -1.0), (-.2, -1.5)], .2, M('b8e0f4', .5, glow=('5aa8e0', .25)), bev=.02)
+    blade([(-.8, -.34, .34), (.9, -.36, .38), (1.5, -.16, .28), (1.85, .1, .12)], .15, steel()); i = ice(); random.seed(4); d = dark()
+    for k in range(8):
+        z = -.62 + k * .28; L = .42 + .3 * random.random(); x = -.32 if z < .9 else -.32 + (z - .9) * .42; a = -84 + random.uniform(-12, 30); lathe([(.05, -.12), (.16, .06), (.12, L * .55), (.005, L)], i, (x, -.05, z), (0, a, 0), n=6, smooth=.01)
+    slab([(-.36, -.7), (-.38, .9), (-.18, 1.5), (.08, 1.8), (-.06, 1.2), (-.2, .8), (-.06, .5), (-.2, .2), (-.04, -.1), (-.2, -.4)], .18, M('a8d4ec', .5, glow=('4a94cc', .3)), bev=.02)
+    box((1.15, .32, .2), (0, 0, -.88), d, bev=.05); sweep([(0, 0, -.9), (0, 0, -1.6)], .11, hide()); wrap(-1.0, -1.5, .115, leather(), n=5); ball(.17, (0, 0, -1.68), d)
 @icon((10, 36, -28), 14)
 def sledge_rhythm():
     hammer(2.3, 1.7, .86, iron()); wrap(-1.1, -.5, .1, hide())
@@ -277,13 +286,13 @@ def flint_step():
     for x, z, s in ((-.95, -.95, .34), (-1.3, -.5, .22), (-.68, -1.42, .24), (-1.45, -1.2, .16), (-1.05, -.08, .13)): spark(s, (x, -.1, z), x * 50)
 @icon((0, 0, 0), 24)
 def last_coal():
-    rock((.95, .85, .8), (0, 0, .1), M('241614', .9, cracks=('ff5208', 7, 1.7, .13)), 5, .42); a = M('77716c', 1); random.seed(3)
+    rock((.95, .85, .8), (0, 0, .1), M('241614', .9, cracks=('ff5208', 6, 1.8, .085)), 5, .42); a = M('77716c', 1); random.seed(3)
     for i in range(15): t = math.tau * i / 15; rock(random.uniform(.17, .3), (math.cos(t) * 1.0, math.sin(t) * .8, -.52 + random.uniform(-.05, .04)), a, i, .5, sub=2)
 @icon((0, 0, 0), 20)
 def boil_over():
-    c = M('6b625e', .75, .1); lathe([(.4, -1), (.62, -.95), (.86, -.4), (.93, .2), (.86, .5), (.98, .55), (.98, .7), (.8, .7), (.78, .4)], c); h = melt(1.0)
+    c = M('77747a', .75, .1); lathe([(.4, -1), (.62, -.95), (.86, -.4), (.93, .2), (.86, .5), (.98, .55), (.98, .7), (.8, .7), (.78, .4)], c); h = melt(1.0)
     lathe([(.02, .98), (.4, .92), (.7, .78), (.86, .74), (.98, .7), (.9, .6), (.8, .5)], h)
-    for a, L, r in ((-150, .55, .15), (-112, 1.15, .19), (-78, .5, .14), (-45, .9, .17)):
+    for a, L, r in ((-128, .95, .17), (-52, .5, .16), (-92, .3, .15)):
         t = math.radians(a); P = [(math.cos(t) * q, math.sin(t) * q, z) for q, z in ((.8, .76), (1.0, .7), (1.04, .5), (.99, .5 - L * .5), (.93, .5 - L))]; sweep(spl(P, 4, False), [r * .9] * 9 + [r * k for k in (.85, .8, .8, .85, .95, 1.1, 1.0, .5)], h)
     for x, z, s in ((-.42, 1.35, .15), (.3, 1.5, .19), (.02, 1.95, .11), (.72, 1.2, .1)): ball(s, (x, 0, z), h)
     for s in (-.3, .28): ball((.3, .3, .24), (s, -.1, .92), h)
@@ -297,9 +306,10 @@ def held_breath():
     for x, z in ((-.42, -.22), (.42, -.22), (-.3, -.72), (.3, -.72)): ball(.065, (x, -.66, z), brass())
 @icon((0, 0, 0), 12)
 def far_quench():
-    turn(made(pail), (0, 62, 0), (-.95, 0, -.75), .82); w = water(); random.seed(1)
-    sweep(spl([(-.8, -.1, -.65), (-.3, -.1, -.3), (.2, -.1, .25), (.7, -.1, .62), (1.05, -.1, .7)], 6, False), [.45 - .36 * (i / 24) ** .8 for i in range(25)], w, flat=.75); drop(.62, (1.55, -.1, .55), w, (0, -65, 0))
-    for x, z, s in ((.15, .85, .2), (.62, 1.15, .13), (.75, .1, .14), (-.35, .45, .12)): drop(s, (x, -.1, z), w, (0, -50, 0))
+    turn(made(pail), (0, 50, 0), (-.95, 0, -.95), .92); w = water(); turn(made(lambda: cyl(.62, .05, (0, 0, .5), w)), (0, 50, 0), (-.95, 0, -.95), .92)
+    for P, R in (([(-.7, -.75), (-.35, -.4), (.1, .1), (.45, .62), (.85, .95)], .46), ([(-.6, -.85), (-.1, -.62), (.25, -.5), (.6, -.5)], .24)): Q = spl([(x, -.1, z) for x, z in P], 6, False); sweep(Q, [R * (1 - (i / (len(Q) - 1)) ** 1.6) + .01 for i in range(len(Q))], w)
+    for x, z, s, a in ((-.1, .75, .16, -28), (.4, 1.12, .2, -45)): drop(s, (x, -.1, z), w, (0, a, 0))
+    drop(.85, (1.6, -.1, .55), w, (0, -48, 0)); drop(.15, (.95, -.1, -.12), w, (0, -60, 0))
 @icon((0, 0, 0), 16)
 def three_strikes():
     box((2.5, .8, .5), (0, 0, -.85), wood(), bev=.07); m = steel()
@@ -310,18 +320,24 @@ def three_strikes():
 def shard():
     m = M('9ab0c0', .25, .5, wear=1.4, bump=.3)
     for P, d, l in (([(-.1, 1.5), (.42, .6), (.5, -.2), (.15, -1.35), (-.35, -.7), (-.45, .3)], .34, (0, 0, 0)), ([(.62, .55), (.98, -.1), (.8, -.8), (.42, -1.15), (.4, -.2)], .24, (.05, .1, 0)), ([(-.6, .1), (-.5, -.6), (-.35, -1.2), (-.85, -.85), (-.95, -.3)], .22, (0, .1, 0))): puff(P, d, m, l, back=.1, p=1, n=2, smooth=.01)
-@icon((0, 0, 14), 10)
+@icon((0, 0, 10), 10)
 def bag():
-    m = leather(); h = hide(); puff(spl([(-.8, .5), (0, .56), (.8, .5), (1.0, -.1), (.92, -.75), (.5, -.98), (-.5, -.98), (-.92, -.75), (-1.0, -.1)], 5), .6, m, back=.35, n=12); puff(spl([(-.86, .62), (0, .72), (.86, .62), (.96, .2), (.62, -.2), (0, -.42), (-.62, -.2), (-.96, .2)], 5), .56, h, (0, -.16, 0), back=.4, n=12)
-    sweep(spl([(-.86, .1, .3), (-.72, .1, .95), (0, .1, 1.35), (.72, .1, .95), (.86, .1, .3)], 7, False), .1, h, flat=.7); box((.3, .12, .62), (0, -.72, -.38), m, bev=.04); ring(.2, .055, (0, -.8, -.36), brass()); ball(.07, (0, -.82, -.36), brass())
-    for s in (-1, 1): box((.5, .4, .4), (s * .55, -.34, -.72), h, bev=.1)
-@icon((0, 0, 0), 38)
+    m = leather(); h = hide(); c = M('a08c66', .85); puff(spl([(-.34, .5), (.34, .5), (.74, .1), (.98, -.42), (.82, -.94), (.4, -1.08), (-.4, -1.08), (-.82, -.94), (-.98, -.42), (-.74, .1)], 5), .68, m, back=.35, n=14, mid=(0, -.4))
+    V = []; n = 60
+    for z, r, w in ((.3, .52, .03), (.5, .36, .05), (.62, .38, .07), (.95, .66, .13), (1.02, .6, .12), (.8, .4, .06)): V += [((r + w * math.sin(9 * math.tau * j / n)) * math.cos(math.tau * j / n), (r * .8 + w * math.sin(9 * math.tau * j / n)) * math.sin(math.tau * j / n), z + w * .5 * math.sin(4 * math.tau * j / n)) for j in range(n)]
+    put(raw(V, [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(5) for j in range(n)]), m, smooth=2)
+    ring(.42, .07, (0, 0, .5), c, (90, 0, 0), sz=.84); ring(.42, .06, (0, 0, .4), c, (84, 0, 0), sz=.84)
+    for q in (-1, 1): sweep(spl([(q * .06, -.42, .46), (q * .24, -.56, .2), (q * .3, -.72, -.1), (q * .36, -.76, -.34)], 5, False), .045, c); ball((.09, .09, .12), (q * .37, -.77, -.4), iron())
+    slab([(-.26, -.2), (.2, -.24), (.26, .18), (-.2, .22)], .06, h, (-.42, -.56, -.62), (14, 0, -20), bev=.02)
+@icon((0, 0, 0), 52)
 def skills():
-    c = hide(); p = paper(); box((2.5, 1.7, .1), (0, 0, -.12), c, bev=.05)
-    for s in (-1, 1):
-        V = [(0, -.02), (.1, .2), (.4, .3), (.8, .24), (1.14, .12), (1.14, -.06), (0, -.06)]; slab(V if s > 0 else [(-x, z) for x, z in V], 1.5, p, bev=.02)
-        for q in range(4): sweep([(s * x, -.5 + q * .27, .015 + (.3 if x < .5 else .25 if x < .85 else .17)) for x in (.28, .5, .84, .98)], .028, M('4a3020', wear=0)) if s < 0 else None
-    T = made(lambda: (slab([(.3, .5), (.44, .5), (.44, -.25), (.3, -.25)], .05, black(), bev=0), slab([(.05, .75), (.7, .75), (.7, .42), (.05, .42)], .05, black(), bev=0))); turn(T, (-90, 0, 0), (.24, .08, .31)); turn(T, (0, 8, 0), (0, 0, .06)); box((.14, .9, .05), (.0, -.6, .2), M('8a2018', .8), (-14, 0, 0), .02)
+    c = hide(); p = paper(); box((2.5, 1.95, .1), (0, 0, -.12), c, bev=.05); k = M('2c1e16', wear=0)
+    for s in (-1, 1): V = [(0, -.02), (.1, .2), (.4, .3), (.8, .24), (1.14, .12), (1.14, -.06), (0, -.06)]; slab(V if s > 0 else [(-x, z) for x, z in V], 1.75, p, bev=.02)
+    for q in range(5): sweep([(-x, -.62 + q * .3, z) for x, z in ((.26, .28), (.5, .3), (.84, .245), (.98 if q else .7, .19))], .034, k)
+    T = made(lambda: (slab([(-.07, -.62), (.07, -.62), (.07, .3), (-.07, .3)], .06, k, bev=0), slab([(-.36, .16), (.36, .16), (.36, .52), (-.36, .52)], .06, k, bev=0))); turn(T, (-90, 0, -38)); turn(T, (0, 9, 0), (.62, .0, .29))
+    box((.15, 1.0, .05), (.0, -.62, .16), M('8a2018', .8), (-6, 0, 0), .02)
+    for x in (-1.2, 1.2):
+        for y in (-.92, .92): box((.2, .2, .16), (x, y, -.1), brass(), bev=.03)
 @icon((0, 0, 20), 16)
 def smith():
     m = iron(); d = dark(); box((1.45, .7, .42), (.1, 0, .5), m, bev=.05); lathe([(.36, 0), (.3, .3), (.16, .7), (.03, 1.0)], m, (-.55, 0, .53), (0, -86, 0), scale=(.62, .95, 1)); box((.42, .56, .3), (.95, 0, .56), m, bev=.05); slab(spl(mir([(0, .35), (.62, .35), (.36, .1), (.3, -.15), (.42, -.42), (.8, -.6), (0, -.6)]), 1), .6, d, bev=.05); box((1.65, .86, .24), (0, 0, -.68), d, bev=.05)
@@ -342,9 +358,9 @@ def quest():
     rock((.26, .1, .26), (.26, -.08, -.5), M('9a2218', .5), 1, .25, facet=False); ring(.14, .03, (.26, -.18, -.5), M('c04030', .5))
 @icon((0, 0, 0), 24)
 def map():
-    p = paper(); W = .62; Y = lambda x: -.16 * abs(((x / W + 1) % 2) - 1)
+    p = paper(); W = .62
     for i in range(4): x0 = (i - 2) * W; a, b = (0, -.24) if i % 2 == 0 else (-.24, 0); z0, z1 = -.85, .85; put(raw([(x0, a, z0 + a * .4), (x0 + W, b, z0 + b * .4), (x0 + W, b, z1 + b * .4), (x0, a, z1 + a * .4), (x0, a + .05, z0 + a * .4), (x0 + W, b + .05, z0 + b * .4), (x0 + W, b + .05, z1 + b * .4), (x0, a + .05, z1 + a * .4)], [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (0, 3, 7, 4)]), p, smooth=0)
-    R = lambda x: -.24 * (1 - abs((x / W) % 2 - 1)) - .035 if False else -.24 * abs((x / W) % 2 - 0 if (x / W) % 2 <= 1 else 2 - (x / W) % 2) - .035
+    R = lambda x: -.24 * abs((x / W) % 2 - 0 if (x / W) % 2 <= 1 else 2 - (x / W) % 2) - .035
     k = M('3c281a', wear=0)
     for x, z in ((-.98, -.5), (-.76, -.3), (-.5, -.22), (-.22, -.28), (.04, -.12), (.26, .12)): ball((.075, .03, .075), (x, R(x), z), k)
     r = M('a02418', .8)
@@ -360,7 +376,7 @@ def leave():
     w = wood(); T = made(lambda: (slab([(x + .68, z) for x, z in P], .13, w, bev=.03), [box((1.0, .05, .13), (.6, -.09, z), dark(), bev=.02) for z in (-.65, .5)], ring(.12, .035, (1.05, -.13, -.1), brass()))); turn(T, (0, 0, -58), (-.68, -.05, 0)); box((2.3, .8, .2), (0, -.1, -1.2), s, bev=.05)
 @icon((0, 0, 16), 6)
 def elder():
-    c = M('5d5a62', .95); puff(spl(mir([(0, 1.35), (.42, 1.15), (.72, .6), (.8, 0), (1.05, -.6), (1.15, -1.1), (0, -1.15)]), 6), .5, c, back=.4, mid=(0, .1), n=12); slab(spl(mir([(0, .86), (.36, .7), (.5, .2), (.42, -.3), (0, -.45)]), 5), .1, void(), (0, -.52, 0), bev=0); sweep(spl(mir([(0, .95), (.4, .78), (.56, .22), (.5, -.4)]), 6, False), .13, c, (0, 0, 0)) if False else sweep(spl([(-.5, -.5, -.45), (-.57, -.56, .2), (-.4, -.58, .78), (0, -.6, .98), (.4, -.58, .78), (.57, -.56, .2), (.5, -.5, -.45)], 6, False), .13, c)
+    c = M('5d5a62', .95); puff(spl(mir([(0, 1.35), (.42, 1.15), (.72, .6), (.8, 0), (1.05, -.6), (1.15, -1.1), (0, -1.15)]), 6), .5, c, back=.4, mid=(0, .1), n=12); slab(spl(mir([(0, .86), (.36, .7), (.5, .2), (.42, -.3), (0, -.45)]), 5), .1, void(), (0, -.52, 0), bev=0); sweep(spl([(-.5, -.5, -.45), (-.57, -.56, .2), (-.4, -.58, .78), (0, -.6, .98), (.4, -.58, .78), (.57, -.56, .2), (.5, -.5, -.45)], 6, False), .13, c)
     f = M('9a6e50', .8); puff(spl(mir([(0, .62), (.3, .55), (.38, .2), (.3, -.2), (0, -.3)]), 5), .2, f, (0, -.54, 0)); w = M('c8c2b6', .95, scale=8); puff(spl([(-.38, .08), (-.12, -.04), (0, -.1), (.12, -.04), (.38, .08), (.44, -.35), (.3, -.85), (.08, -1.25), (0, -1.45), (-.1, -1.2), (-.3, -.85), (-.44, -.35)], 5), .3, w, (0, -.62, 0)); lathe([(.06, .3), (.09, 0), (.12, -.08), (.04, -.14)], f, (0, -.8, .12), scale=(1, 1.1, 1))
     for s in (-1, 1): sweep([(s * .05, -.78, .3), (s * .2, -.79, .36), (s * .34, -.7, .28)], [.03, .065, .02], w); sweep(spl([(0, -.92, -.1), (s * .2, -.92, -.12), (s * .4, -.82, -.32)], 5, False), [.08] * 8 + [.05, .03, .01], w); ball(.035, (s * .17, -.75, .24), black())
 @icon((0, 0, 16), 8)
@@ -370,14 +386,21 @@ def lock():
     cyl(.27, .1, (0, -.29, -.42), brass(), (90, 0, 0)); cyl(.1, .12, (0, -.32, -.36), void(), (90, 0, 0), bev=0); slab([(-.05, 0), (.05, 0), (.09, -.26), (-.09, -.26)], .12, void(), (0, -.32, -.36), bev=0)
 @icon((0, 0, 0), 14)
 def melt_():
-    T = made(lambda: (lathe([(.05, -.5), (.4, -.42), (.62, -.12), (.68, .2), (.74, .22), (.74, .3), (.6, .3), (.56, .1)], dark()), slab([(-.2, .1), (.2, .1), (.28, .3), (-.28, .3)], .3, dark(), (0, 0, 0)) if False else None, sweep([(0, .0, 0), (.6, 0, .2), (1.2, 0, .62), (2.1, 0, 1.25)], [.1, .12, .1, .11], iron()))); turn(T, (0, -38, 0), (-.05, 0, .45)); h = melt(1)
+    T = made(lambda: (lathe([(.05, -.5), (.4, -.42), (.62, -.12), (.68, .2), (.74, .22), (.74, .3), (.6, .3), (.56, .1)], iron()), sweep([(0, .0, 0), (.5, 0, .2), (1.0, 0, .55), (1.6, 0, 1.0)], [.12, .15, .13, .15], iron()))); turn(T, (0, -38, 0), (-.05, 0, .45)); h = melt(1)
     sweep(spl([(.1, -.1, .55), (-.4, -.1, .45), (-.68, -.1, .2), (-.76, -.1, -.4), (-.76, -.1, -1.1)], 6, False), [.32] * 5 + [.26, .24, .22, .2, .19, .18] + [.17] * 14, h); lathe([(.02, .16), (.35, .12), (.7, .04), (.85, -.06), (.8, -.14)], h, (-.7, -.05, -1.15), scale=(1, .7, 1)); 
     for x, z, s in ((-1.25, -.75, .09), (-.3, -.8, .08), (-1.12, -.45, .06)): ball(s, (x, -.1, z), h)
-@icon((0, 0, 24), 8)
+@icon((0, 0, 22), 6)
 def wear():
-    m = iron(); d = dark(); lathe([(.66, -.75), (.74, -.6), (.72, -.1), (.74, .3), (.66, .7), (.45, 1.0), (.2, 1.15), (.02, 1.2)], m, scale=(1, 1.12, 1)); slab(spl([(-.62, .0), (-.1, .0), (-.1, -.85), (.1, -.85), (.1, 0), (.62, 0), (.6, .2), (0, .24), (-.6, .2)], 1), .9, void(), (0, -.42, .02), bev=0)
-    b = brass(); sweep(spl([(-.76, -.2, .3), (-.45, -.7, .34), (0, -.86, .32), (.45, -.7, .34), (.76, -.2, .3)], 6, False), .075, b); sweep([(0, -.85, .3), (0, -.7, .8), (0, -.3, 1.16), (0, .3, 1.16)], .085, b); blade([(-.55, -.02, .02), (-.35, -.1, .1), (.35, -.08, .08)], .1, b, (0, -.84, 0)); lathe([(.68, 0), (.84, -.12), (.95, -.3), (.88, -.3)], d, (0, 0, -.68), scale=(1, 1.12, 1))
-    for q in (-1, 1): sweep(spl([(q * .7, 0, .5), (q * 1.1, 0, .62), (q * 1.3, -.05, 1.0), (q * 1.25, -.1, 1.45)], 5, False), [.18 - .17 * i / 15 for i in range(16)], bone())
+    m = iron(); d = dark(); V = 1.14; lathe([(.6, -1.0), (.7, -.95), (.68, -.6), (.74, -.1), (.76, .3), (.68, .7), (.46, 1.0), (.2, 1.14), (.02, 1.18)], m, scale=(1, V, 1))
+    def shell(P, out, mat):   # a flat shape laid on the round front
+        n = len(P); f = lambda x, z, o: (x, -math.sqrt(max(0, (.76 + o) ** 2 - x * x)) * V, z); W = [f(x, z, out) for x, z in P]
+        put(raw(W + [f(x, z, -.2) for x, z in P], [tuple(range(n)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]), mat, smooth=.5)
+    for q in (-1, 1): shell([(q * x, z) for x, z in ((.12, .2), (.3, .22), (.5, .16), (.52, -.02), (.3, -.06), (.12, -.06))], .03, void())
+    shell([(-.12, .2), (.12, .2), (.12, -.4), (.14, -1.02), (-.14, -1.02), (-.12, -.4)], .03, void())
+    b = brass(); rim = lambda P: sweep([(x, -math.sqrt(max(0, .81 ** 2 - x * x)) * V, z) for x, z in spl(P, 6, False)], .05, b)
+    for q in (-1, 1): rim([(q * .17, -1.0), (q * .17, -.5), (q * .2, -.12), (q * .5, -.09), (q * .6, .06), (q * .5, .24), (q * .25, .3), (0, .24)])
+    sweep(spl([(0, -.86, .32), (0, -.8, .75), (0, -.48, 1.12), (0, 0, 1.26), (0, .5, 1.1)], 6, False), .1, d)
+    for x in (-.62, -.45, .45, .62): ball(.05, (x, -math.sqrt(.75 ** 2 - x * x) * V, -.82), b)
 @icon((0, 0, 0), 8)
 def settings():
     m = iron(); P = []
@@ -385,37 +408,36 @@ def settings():
         for a, r in ((-15, .84), (-10, 1.16), (10, 1.16), (15, .84)): t = math.radians(i * 45 + a); P.append((math.sin(t) * r, math.cos(t) * r))
     slab(P, .34, m, rot=(0, 11, 0), bev=.05); ring(.66, .09, (0, -.17, 0), dark()); cyl(.38, .5, (0, 0, 0), dark(), (90, 0, 0)); cyl(.2, .54, (0, 0, 0), void(), (90, 0, 0), v=6, bev=0)
     for i in range(4): t = math.radians(45 + i * 90); ball(.075, (math.sin(t) * .52, -.18, math.cos(t) * .52), brass())
-@icon((0, 0, 14), 6)
+@icon((0, 0, 14), 6, .78)
 def heart():
-    m = M('9a1c1c', .35, 0, glow=('6a0808', .25), bump=.35); puff(spl([(0, .55), (.3, .88), (.7, .86), (.96, .5), (.88, .02), (.5, -.5), (.0, -1.05), (-.5, -.5), (-.88, .02), (-.96, .5), (-.7, .86), (-.3, .88)], 5), .56, m, back=.3, mid=(0, 0), n=14); d = iron()
+    m = M('861616', .55, .15, glow=('4a0404', .2), bump=.8, scale=2.6); puff(spl([(0, .55), (.3, .88), (.7, .86), (.96, .5), (.88, .02), (.5, -.5), (.0, -1.05), (-.5, -.5), (-.88, .02), (-.96, .5), (-.7, .86), (-.3, .88)], 5), .56, m, back=.3, mid=(0, 0), n=14); d = iron()
     sweep(spl([(-.95, -.02, .42), (-.6, -.52, .16), (0, -.63, -.05), (.55, -.5, -.1), (.8, -.05, -.18)], 6, False), .1, d, flat=.45); sweep(spl([(.52, -.1, .9), (.42, -.42, .55), (.1, -.62, 0), (-.18, -.42, -.55), (-.3, -.05, -.78)], 6, False), .1, d, flat=.45); ball((.13, .09, .13), (.06, -.7, -.05), brass())
 
 @icon((0, 0, 14), 8)
 def ashford_fields():
-    w = wood(); c = M('6e5a42', .95); s = M('b8964e', .9, scale=9); sweep([(0, .05, -1.6), (0, .05, 1.0)], .07, w); sweep([(-1.25, 0, .3), (0, 0, .36), (1.25, 0, .3)], .06, w)
-    puff(spl([(-.28, .5), (.28, .5), (1.05, .46), (1.08, .12), (.42, .1), (.5, -.5), (.62, -.92), (.3, -.78), (.12, -1.02), (-.1, -.8), (-.36, -1.0), (-.6, -.85), (-.42, -.2), (-.42, .1), (-1.08, .1), (-1.05, .46)], 4), .28, c, back=.12, mid=(0, .28)); sweep([(-.44, -.2, -.2), (0, -.32, -.24), (.44, -.2, -.2)], .06, hide()); ball((.32, .3, .36), (0, -.05, .82), M('a08a60', .95)); h = hide(); lathe([(.7, -.03), (.72, .03), (.34, .1), (.26, .4), (.1, .62), (.02, .66)], h, (0, -.03, 1.02), (0, 7, 0)); random.seed(7)
+    w = wood(); c = M('625244', .95); s = M('b8964e', .9, scale=9); sweep([(0, .05, -1.5), (0, .05, 1.0)], .08, w); sweep([(-1.2, 0, .34), (0, 0, .4), (1.2, 0, .22)], .07, w)
+    puff(spl([(-.28, .55), (.28, .55), (1.0, .46), (1.04, .02), (.42, .08), (.5, -.5), (.62, -.92), (.3, -.78), (.12, -1.02), (-.1, -.8), (-.36, -1.0), (-.6, -.85), (-.42, -.2), (-.42, .1), (-1.0, .1), (-1.04, .52)], 4), .28, c, back=.12, mid=(0, .28)); sweep([(-.44, -.2, -.2), (0, -.32, -.24), (.44, -.2, -.2)], .06, hide()); ball((.36, .33, .4), (0, -.05, .86), M('a08a60', .95)); lathe([(.78, -.05), (.8, .02), (.4, .1), (.3, .42), (.12, .7), (.02, .74)], hide(), (0, -.03, 1.1), (0, 9, 0)); random.seed(7)
     for q in (-1, 1):
-        ball(.05, (q * .12, -.33, .86), black())
-        for i in range(6): a = 90 + random.uniform(-32, 32); lathe([(.035, 0), (.03, .2), (.004, .42)], s, (q * 1.02, -.05, .3), (0, q * a, 0), n=6)
-    for i in range(9): x = -.9 + i * .22; sweep([(x, -.1 + .1 * (i % 2), -1.6), (x + .06, -.1, -1.2 + .12 * (i % 3)), (x + .16, -.1, -.95 + .12 * (i % 3))], [.035, .04, .075], s)
+        ball((.075, .05, .09), (q * .13, -.35, .9), black())
+        for i in range(5): lathe([(.05, 0), (.045, .2), (.004, .42)], s, (q * .98, -.05, .28), (0, q * (90 + random.uniform(-34, 34)), 0), n=6)
+    for i in range(8):
+        x = -1.05 + i * .3; h = random.uniform(-1.05, -.5) + abs(x) * .25; b = random.uniform(-.1, .2); y = -.25 + .2 * (i % 2); sweep(spl([(x, y, -1.55), (x + b * .3, y, (h - 1.5) / 2), (x + b, y, h)], 5, False), .035, s); lathe([(.03, 0), (.11, .12), (.1, .3), (.01, .52)], s, (x + b, y, h - .05), (0, b * 90, 0), n=8)
+    box((2.3, .6, .12), (0, -.1, -1.56), M('3c322a', .95), bev=.05)
 @icon((0, 0, 14), 16)
 def old_mine():
     s = M('5a5a62', .95); w = wood(); random.seed(8)
     for x, y, z, r in ((-.95, .35, -.55, .62), (.98, .35, -.5, .62), (-.62, .4, .3, .62), (.62, .4, .35, .6), (0, .5, .75, .66), (-1.25, .1, -.9, .34), (1.3, .1, -.9, .32)): rock((r * 1.1, r, r), (x, y, z), s, x * 3 + z, .45, sub=2)
     slab([(-.6, -1.1), (.6, -1.1), (.5, .3), (-.5, .3)], .06, void(), (0, -.2, 0), bev=0)
     for q in (-1, 1): box((.22, .26, 1.6), (q * .62, -.35, -.35), w, (0, q * -5, 0), .04)
-    box((1.75, .3, .25), (0, -.37, .5), w, (0, 2, 0), .04); T = made(lambda: (box((.6, .5, .36), (0, 0, 0), iron(), bev=.05), rock((.3, .22, .2), (0, 0, .2), M('9a7a40', .5, .4), 4, .5, sub=1), [cyl(.12, .06, (x, -.28, -.24), black(), (90, 0, 0)) for x in (-.18, .18)])); turn(T, (0, 0, 0), (0, -.75, -.82), 1.05)
+    box((1.75, .3, .25), (0, -.37, .5), w, (0, 2, 0), .04); T = made(lambda: (box((.6, .5, .36), (0, 0, 0), iron(), bev=.05), rock((.3, .22, .2), (0, 0, .2), M('9a7a40', .5, .4), 4, .5, sub=1), [cyl(.12, .06, (x, -.28, -.24), black(), (90, 0, 0)) for x in (-.18, .18)])); turn(T, (0, 0, 0), (0, -.8, -.72), 1.45)
     for q in (-1, 1): box((.05, 1.0, .06), (q * .2, -.8, -1.15), iron(), bev=.01)
-@icon((0, 0, 24), 14)
+@icon((0, 0, 16), 8)
 def burned_village():
-    c = M('2e2826', .95, cracks=('ff5a10', 2.2, 2.2, .035)); s = M('62605f', .95); random.seed(3)
-    for x in (-.85, .85):
-        for y in (-.5, .5): box((.18, .18, 1.2 - (.5 if x > 0 and y < 0 else 0)), (x, y, -.5 - (.25 if x > 0 and y < 0 else 0)), c, (0, 0, 0), .03)
-    for y in (-.5, .5):
-        box((.17, .17, 1.45), (-.47, y, .58), c, (0, 44, 0), .03); box((.17, .17, 1.45 if y > 0 else .8), (.47 if y > 0 else .22, y, .58 if y > 0 else .82), c, (0, -44, 0), .03); box((1.9, .16, .16), (0, y, .1), c, bev=.03)
-    box((.16, 1.3, .16), (0, 0, 1.06), c, bev=.03); box((.16, 1.2, .14), (-.5, 0, .58), c, (0, 44, 0), .03); box((.44, .44, 2.3), (.5, .5, .1), s, bev=.05); box((.55, .55, .16), (.5, .5, 1.28), s, bev=.04)
-    for i in range(9): rock(random.uniform(.12, .24), (random.uniform(-1, 1), -.65 + random.uniform(-.1, .2), -1.05), s, i, .5, sub=2)
-    flames(FL, .3, (-.25, 0, -.98), .9); flames(FL, .3, (.42, -.2, -.98), .55)
+    c = M('302a28', .95, cracks=('ff5a10', .9, 2.6, .02)); s = M('6a676a', .95); random.seed(3); box((.42, .42, 2.5), (.62, .45, .1), s, bev=.05); box((.58, .56, .18), (.62, .45, 1.36), s, bev=.05)
+    for x, h, a in ((-.85, 1.25, 0), (.85, 1.0, 3)): box((.24, .24, h), (x, 0, -1.1 + h / 2), c, (0, a, 0), .04)
+    box((2.1, .22, .22), (0, 0, .12), c, (0, 2, 0), .04); box((.22, .24, 1.62), (-.52, 0, .66), c, (0, 46, 0), .04); box((.22, .24, 1.1), (.34, 0, .82), c, (0, -46, 0), .04); box((.16, .16, .95), (-.05, .02, .55), c, bev=.03); box((.17, .17, 1.1), (.5, -.12, -.6), c, (0, -38, 0), .03)
+    flames(FL, .3, (-.2, .1, -1.05), .95, 1.0); flames([(-a, b) for a, b in FL], .25, (.3, -.02, -1.05), .6, 1.0)
+    for i in range(8): rock(random.uniform(.13, .24), (-1.05 + i * .3, -.3 + random.uniform(-.05, .1), -1.1), s, i, .5, sub=2)
 @icon((0, 0, 0), 10)
 def forge_depths():
     s = M('5e5c62', .95); random.seed(9); puff(spl(mir([(0, .95), (.6, .9), (.98, .45), (1.12, -.3), (1.2, -1.05), (0, -1.05)]), 3), .5, M('46444a', .95), back=.4, mid=(0, -.2))
@@ -429,22 +451,23 @@ def forge_depths():
     for x in (-.4, -.13, .13, .4): box((.07, .08, .6), (x, -.68, -.82), black(), bev=.02)
     box((1.6, .3, .16), (0, -.62, -1.1), dark(), bev=.04); box((.62, .5, .75), (0, 0, 1.2), s, bev=.06); box((.8, .62, .2), (0, 0, 1.6), dark(), bev=.05)
 
-def arc(R, w, a0, a1, m, loc=(0, 0, 0), y=0):
+def arc(R, w, a0, a1, m, loc=(0, 0, 0)):
+    """The trail of a blade: full width at angle a0, where the blade is, and a point at a1."""
     o, n = [], 30
     for i in range(n + 1): t = math.radians(a0 + (a1 - a0) * i / n); o.append((math.cos(t) * R, math.sin(t) * R))
-    for i in range(n, -1, -1): u = i / n; t = math.radians(a0 + (a1 - a0) * u); r = R - w * math.sin(math.pi * min(1, u * .9 + .02)) ** .8; o.append((math.cos(t) * r, math.sin(t) * r))
+    for i in range(n, -1, -1): u = i / n; t = math.radians(a0 + (a1 - a0) * u); r = R - w * (1 - u) ** .8; o.append((math.cos(t) * r, math.sin(t) * r))
     slab(o, .08, m, loc, bev=0)
 @icon((0, 0, 0), 4)
 def hew():
-    T = made(lambda: model('sword.glb', 2.7, sword_cols())); turn(T, (0, 40, 0), (.1, 0, .05)); arc(1.6, .5, 95, -32, M('000000', fire=('b02806', 'ff7a18', 'ffd98a'), glow=1), (-.35, .15, -.35))
+    T = made(lambda: [o.data.transform(Matrix.Diagonal((1.7, 1.5, 1, 1))) for o in model('sword.glb', 3.1, sword_cols())]); turn(T, (0, 0, 0), (0, 0, .95)); turn(T, (0, 58, 0)); arc(2.5, 1.0, 43, 150, M('000000', fire=('ffb040', 'ff6a10', 'b02806'), glow=1), (0, .2, 0))
 @icon((0, 0, 0), 4)
 def slagshot():
     T = made(lambda: (rock(.62, (0, -.1, 0), M('2c1814', .8, cracks=('ff5a10', 6, 2.0, .14)), 6, .4), [sweep(spl([(x * .3, 0, .3), (x, 0, L * .55), (x * 1.15 + b, 0, L)], 6, False), [r * (1 - (i / 12) ** 1.4) + .01 for i in range(13)], M('000000', fire=('ffc860', 'ff6a10', '8a1c04'), glow=1)) for x, L, r, b in ((-.38, 1.5, .26, .1), (.02, 2.5, .42, .12), (.4, 1.7, .26, -.05))])); turn(T, (0, -128, 0))
     for x, z, s in ((-.35, 1.0, .1), (.55, -.85, .09), (-1.3, .15, .08)): rock(s, (x, 0, z), melt(1), x, .4, sub=1)
-@icon((0, 0, 0), 10)
+@icon((0, 38, 0), 16)
 def rivet():
-    T = made(lambda: (box((1.5, .22, 1.5), (0, 0, 0), dark(), (0, 0, 0), .06), [ball(.09, (x, -.13, z), iron()) for x in (-.56, .56) for z in (-.56, .56)])); turn(T, (28, 0, 38), (.1, .3, -.55))
-    T = made(lambda: (lathe([(.2, -1.2), (.22, -1.15), (.22, .15), (.3, .2)], M('3a1408', .5, glow=('ff5208', .8)), n=20), lathe([(.3, .12), (.58, .16), (.62, .3), (.5, .55), (.26, .7), (.02, .74)], steel(), n=24))); turn(T, (28, 34, 0), (.18, -.35, .42), 1.05)
+    lathe([(.02, -1.75), (.16, -1.3), (.24, -1.0), (.25, .5)], M('000000', fire=('ffb040', 'ff6a10', '4a1206'), glow=1), n=24); d = dark(); T = made(lambda: (box((1.7, 1.3, .24), (0, 0, 0), d, bev=.06), [ball(.09, (x, y, .13), brass()) for x in (-.64, .64) for y in (-.45, .45)])); turn(T, (0, -10, 0), (0, 0, -.3)); cyl(.4, .1, (0, 0, -.12), iron(), (0, -10, 0))
+    lathe([(.26, .42), (.62, .46), (.68, .62), (.6, .86), (.36, 1.06), (.02, 1.12)], steel(), n=28)
 @icon((0, 0, 0), 14)
 def fire_front():
     for x, s, y in ((-1.15, .66, .15), (1.15, .7, .15), (-.55, 1.0, .1), (.6, 1.06, .1), (0, 1.3, 0)): flames(FL if x >= 0 else [(-a, b) for a, b in FL], .3, (x, y, -.6), s)
@@ -454,10 +477,11 @@ def fire_front():
 def dash():
     puff([(1.35, 0), (.1, .95), (.32, .22), (-.1, 0), (.32, -.22), (.1, -.95)], .24, steel(), back=.1, p=1, mid=(.55, 0), n=2, smooth=.01); m = M('7e98ae', .7, glow=('5a82a8', .25), wear=.2)
     for z, x0, L, r in ((.52, -.12, 1.15, .1), (0, -.28, 1.6, .15), (-.52, -.12, .95, .1)): sweep([(x0, 0, z), (x0 - L * .3, 0, z), (x0 - L, 0, z)], [r, r * .85, .01], m, flat=.6)
-@icon((0, 0, 0), 14)
+@icon((0, 0, 0), 12)
 def quench():
-    pail(); cyl(.62, .05, (0, 0, .46), water()); T = made(lambda: (blade([(-1.0, -.17, .17), (.7, -.2, .2), (.8, -.14, .14)], .08, M('000000', fire=('ffd98a', 'ff7a18', '9a3a1a'), glow=1)), box((.8, .2, .16), (0, 0, .85), dark(), bev=.04), sweep([(0, 0, .85), (0, 0, 1.45)], .085, hide()), ball(.14, (0, 0, 1.52), dark()))); turn(T, (0, 14, 0), (.1, 0, 1.15)); s = M('b8bcc4', .95, wear=.2)
-    for x, h, b, r in ((-.42, 1.5, -.25, .15), (.5, 1.1, .25, .12), (-.12, .8, .1, .1)): sweep(spl([(x, -.25, .5), (x + b, -.25, .5 + h * .3), (x - b * .3, -.25, .5 + h * .6), (x + b * .8, -.25, .5 + h)], 6, False), [r * (.5 + 1.2 * math.sin(math.pi * min(1, (i + 2) / 20))) * (1 - .55 * i / 18) + .005 for i in range(19)], s)
+    pail(); cyl(.64, .05, (0, 0, .46), water()); T = made(lambda: (blade([(-1.0, -.24, .24), (.62, -.27, .27), (.72, -.2, .2)], .1, M('000000', fire=('ffd080', 'ff7a18', 'a83410'), glow=1)), box((.98, .24, .19), (0, 0, .78), iron(), bev=.05), sweep([(0, 0, .8), (0, 0, 1.38)], .11, hide()), wrap(.92, 1.3, .115, leather(), n=4), ball(.18, (0, 0, 1.46), iron()))); turn(T, (0, 17, 0), (.05, 0, 1.12)); s = steam(); w = water()
+    for a in range(9): t = math.radians(a * 40 + 10); lathe([(.09, 0), (.07, .16), (.01, .4)], w, (math.cos(t) * .5, math.sin(t) * .5, .45), (math.sin(t) * -24, math.cos(t) * 28, 0), n=8, smooth=2)
+    for x, z, q in ((-.55, .75, .3), (-.78, 1.1, .34), (-.6, 1.5, .28), (-.8, 1.85, .2), (.75, .8, .27), (.98, 1.12, .24), (.9, 1.45, .17), (-.25, .7, .24), (.35, .65, .24)): rock(q * 1.2, (x, -.35, z), s, x * 9 + z, .7, facet=False)
 
 I['melt'] = I.pop('melt_')
 
@@ -477,9 +501,9 @@ def draw(key):
     wd = bpy.data.worlds.new('w'); sc.world = wd; wd.use_nodes = True; bg = wd.node_tree.nodes['Background']; bg.inputs[0].default_value = (.2, .2, .25, 1); bg.inputs[1].default_value = .8
     r = sc.render; r.engine = 'CYCLES'; cy = sc.cycles; cy.samples = 32; cy.use_denoising = True; cy.device = 'CPU'; cy.max_bounces = 3; r.film_transparent = True; r.resolution_x = r.resolution_y = 256; sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'
     tmp = os.path.join(bpy.app.tempdir, key + '.png'); r.filepath = tmp; bpy.ops.render.render(write_still=True); im = Image.open(tmp).convert('RGBA').resize((128, 128), Image.LANCZOS)
-    a = im.getchannel('A'); rgb = im.convert('RGB'); lum = sorted(l for l, q in zip(rgb.convert('L').getdata(), a.getdata()) if q > 128); p = lum[int(len(lum) * .9)]; g = min(1.5, max(.85, 175 / max(p, 1))) * gain
-    rgb = rgb.point(lambda v: min(255, int(255 * (1 - (1 - min(1, v * g / 255)) ** 1.0)))).filter(ImageFilter.UnsharpMask(1.2, 60, 2)); im = Image.merge('RGBA', (*rgb.split(), a)); os.makedirs(OUT, exist_ok=True)
-    for q in (86, 82, 76, 70, 62):
+    a = im.getchannel('A'); rgb = im.convert('RGB'); lum = sorted(l for l, q in zip(rgb.convert('L').getdata(), a.getdata()) if q > 128); p = lum[int(len(lum) * .9)]; g = min(1.35, max(.75, 158 / max(p, 1))) * gain
+    rgb = rgb.point(lambda v: min(255, int(v * g))).filter(ImageFilter.UnsharpMask(1.2, 60, 2)); im = Image.merge('RGBA', (*rgb.split(), a)); os.makedirs(OUT, exist_ok=True)
+    for q in (86, 82, 76, 70, 62, 54, 46):
         b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=6, alpha_quality=80)
         if b.tell() < 5000: break
     open(os.path.join(OUT, key + '.webp'), 'wb').write(b.getvalue()); print('ICON', key, b.tell(), 'q', q, 'gain', round(g, 2), flush=True)
