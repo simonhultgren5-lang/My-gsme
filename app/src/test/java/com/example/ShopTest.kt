@@ -96,13 +96,15 @@ class ShopTest {
 
     @Test
     fun hildaChangesATraitAndKeepsTheRest() {
-        val s = village()
+        val s = village().copy(foundTraits = TraitId.entries.toSet())
         val sledge = ArenaEngine.changeTrait(s, "blade", TraitId.SLEDGE_RHYTHM)
         assertEquals(blade.copy(trait = TraitId.SLEDGE_RHYTHM, look = 3), sledge.equipped[EquipmentSlot.WEAPON])
         assertEquals(s.shards - ShopRules.TRAIT_PRICE, sledge.shards)
         assertEquals(setOf(TraitId.SLEDGE_RHYTHM), sledge.player.traits.keys)
         assertTrue(TraitId.SLEDGE_RHYTHM in sledge.foundTraits)
         assertSame("A second tap", sledge, ArenaEngine.changeTrait(sledge, "blade", TraitId.SLEDGE_RHYTHM))
+        val unseen = village().copy(foundTraits = setOf(TraitId.COLD_BITE))
+        assertSame("Never found", unseen, ArenaEngine.changeTrait(unseen, "blade", TraitId.SLEDGE_RHYTHM))
         assertSame("Wrong slot", s, ArenaEngine.changeTrait(s, "blade", TraitId.FLINT_STEP))
         // In the bag, Living and locked: all of it stays
         val bag = ArenaEngine.changeTrait(s, "vest", TraitId.HELD_BREATH)
@@ -116,7 +118,7 @@ class ShopTest {
 
     @Test
     fun nothingHappensWithoutEnoughShardsOrOutsideTheVillage() {
-        val s = village()
+        val s = village().copy(foundTraits = TraitId.entries.toSet())
         fun tries(at: ArenaState) = listOf(
             ArenaEngine.buyItem(at, at.stock[0].item.id),
             ArenaEngine.strengthenItem(at, "blade", 2),

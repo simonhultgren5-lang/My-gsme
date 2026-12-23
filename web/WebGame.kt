@@ -68,7 +68,7 @@ object Game {
         return obj(
             "step" to i.quality, "maxStep" to ShopRules.MAX_STEP, "label" to ItemRules.label(i.slot), "now" to ItemRules.text(i, lv),
             "next" to ShopRules.stepPrice(i)?.let { obj("step" to i.quality + 1, "value" to ItemRules.text(ShopRules.stronger(i), lv), "price" to it) },
-            "traits" to ShopRules.otherTraits(i).js { t -> val o: dynamic = trait(t, i.living); o.name = ShopRules.withTrait(i, t).name; o.price = ShopRules.TRAIT_PRICE; o }
+            "traits" to ShopRules.otherTraits(i).js { t -> val o: dynamic = trait(t, i.living); o.name = ShopRules.withTrait(i, t).name; o.price = ShopRules.TRAIT_PRICE; o.found = t in s.foundTraits; o }
         )
     }
     private fun paid(work: () -> ArenaState): Int { val before = s.shards; s = work(); return s.shards - before }

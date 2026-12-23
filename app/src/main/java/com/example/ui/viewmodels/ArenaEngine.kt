@@ -1094,8 +1094,9 @@ object ArenaEngine {
         ShopRules.stepPrice(item)?.takeIf { toStep == item.quality + 1 }?.let { ShopRules.stronger(item) to it }
     }
 
+    /** Hilda can only make what the hero has shown her: a trait that has not been found yet is still something to look for. */
     fun changeTrait(state: ArenaState, itemId: String, trait: TraitId): ArenaState = atForge(state, itemId) { item ->
-        if (trait in ShopRules.otherTraits(item)) ShopRules.withTrait(item, trait) to ShopRules.TRAIT_PRICE else null
+        if (trait in ShopRules.otherTraits(item) && trait in state.foundTraits) ShopRules.withTrait(item, trait) to ShopRules.TRAIT_PRICE else null
     }
 
     /** [work] gives the new item and its price. The item keeps its place, worn or in the bag. */
