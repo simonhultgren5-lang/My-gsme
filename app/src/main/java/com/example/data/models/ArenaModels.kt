@@ -65,9 +65,9 @@ data class ArenaPlayer(
     val cleaveCd: Float = 0f,
     val cleaveMaxCd: Float = 0.46f,
     val boltCd: Float = 0f,
-    val boltMaxCd: Float = 1.35f,
+    val boltMaxCd: Float = 0.55f,
     val flameCd: Float = 0f,
-    val flameMaxCd: Float = 3.2f,
+    val flameMaxCd: Float = 1.0f,
     val chainCd: Float = 0f,
     val critHealCd: Float = 0f,
     val bladestormCd: Float = 0f,
@@ -180,9 +180,11 @@ data class ArenaProjectile(
     val returning: Boolean = false,
     val piece: Boolean = false,
     val splash: Float = 0f,
-    /** Heat for the first enemy it hits. */
+    /** Heat for each enemy it hits. */
     val heat: Float = 0f,
     val folds: Boolean = false,
+    val crushes: Boolean = false,
+    val readies: Boolean = false,
     val coldCore: Boolean = false
 )
 

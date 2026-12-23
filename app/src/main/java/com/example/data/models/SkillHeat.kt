@@ -5,12 +5,13 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
-/** What a skill does at one colour. heat: gained when it hits, or paid when it is used if below zero. fold: adds one when it hits. */
-data class HeatMove(val text: String, val heat: Float = 0f, val fold: Boolean = false)
+/** What a skill does at one colour. cost: heat paid when it is used, hit or miss. fold: adds one when it hits. */
+data class HeatMove(val text: String, val cost: Float = 0f, val fold: Boolean = false)
 
 /**
  * The colour of the blade changes what every skill does, one clear thing for each colour.
- * Cold and red skills feed the blade. Orange and white Bolts and Flame Waves pay with heat that a quench could have used.
+ * Every skill heats the blade when it hits, so each can carry a build. Hot Bolts and Flame Waves also cost heat that a quench could
+ * have used: with many enemies in the way they win it back, against one they do not.
  */
 object SkillHeat {
     // Cleave
@@ -35,6 +36,13 @@ object SkillHeat {
     const val DASH_BURN = 0.6f
     const val DASH_CUT = 0.8f
 
+    /** Heat for each enemy a Bolt or a Flame Wave hits, for at most this many. Cleave has its own rule in HeatRules. */
+    const val HEAT_PER_HIT = 8f
+    const val HITS_THAT_HEAT = 3
+
+    /** The hands are busy this long after a skill, so the skills share the time instead of adding up. */
+    const val HANDS = 0.3f
+
     /** Cold Core gives more heat, but never white. Only for spells: on Cleave it cleared packs twice as fast as anything else. */
     const val COLD_CORE_HEAT = 1.5f
 
@@ -53,31 +61,30 @@ object SkillHeat {
             HeatStage.WHITE to HeatMove("Cuts all the way around you.")
         ),
         SkillGemId.BOLT to mapOf(
-            HeatStage.COLD to HeatMove("Stops at the first enemy.", 4f),
-            HeatStage.RED to HeatMove("Bursts and hurts those beside it.", 4f),
-            HeatStage.ORANGE to HeatMove("Flies through everyone.", -6f),
-            HeatStage.WHITE to HeatMove("Splits into three that seek new enemies.", -12f, fold = true)
+            HeatStage.COLD to HeatMove("Stops at the first enemy."),
+            HeatStage.RED to HeatMove("Bursts and hurts those beside it."),
+            HeatStage.ORANGE to HeatMove("Flies through everyone.", 4f),
+            HeatStage.WHITE to HeatMove("Splits into three that seek new enemies.", 20f, fold = true)
         ),
         SkillGemId.FLAME_WAVE to mapOf(
-            HeatStage.COLD to HeatMove("A fan of fire.", 8f),
-            HeatStage.RED to HeatMove("Throws light enemies back and stops their blows.", 8f),
-            HeatStage.ORANGE to HeatMove("A narrow tongue that reaches half as far again.", -8f),
-            HeatStage.WHITE to HeatMove("Enemies that already burn burst.", -12f, fold = true)
+            HeatStage.COLD to HeatMove("A fan of fire."),
+            HeatStage.RED to HeatMove("Throws light enemies back and stops their blows."),
+            HeatStage.ORANGE to HeatMove("A narrow tongue that reaches half as far again.", 4f),
+            HeatStage.WHITE to HeatMove("Enemies that already burn burst.", 20f, fold = true)
         )
     )
 
     fun move(skill: SkillGemId, stage: HeatStage): HeatMove = moves.getValue(skill).getValue(stage)
 
     /** The line in the skills screen. The heat comes from the rule itself, so it is never wrong. */
-    fun describe(move: HeatMove): String = move.text + when {
-        move.heat > 0f -> " Gives ${move.heat.toInt()} heat."
-        move.heat < 0f -> " Costs ${(-move.heat).toInt()} heat" + if (move.fold) ", adds a fold." else "."
-        else -> ""
-    }
+    fun describe(move: HeatMove): String = move.text +
+        if (move.cost > 0f) " Costs ${move.cost.toInt()} heat" + (if (move.fold) ", adds a fold." else ".") else ""
 
     /** The colour a skill acts as. A repeat is as hot as the blade was when it was set off. */
     fun stage(p: ArenaPlayer, mods: SkillMods, echo: PendingEcho? = null): HeatStage =
         if (mods.coldCore) HeatStage.COLD else echo?.stage ?: HeatRules.stage(p.heat)
+
+    fun waveHeat(hits: Int): Float = hits.coerceAtMost(HITS_THAT_HEAT) * HEAT_PER_HIT
 
     fun gained(p: ArenaPlayer, amount: Float, coldCore: Boolean): ArenaPlayer {
         if (!coldCore) return HeatRules.heated(p, amount)
@@ -91,7 +98,7 @@ object SkillHeat {
 
     /** Paid at once, hit or miss. */
     fun paid(p: ArenaPlayer, move: HeatMove): ArenaPlayer =
-        if (move.heat >= 0f) p else p.copy(heat = (p.heat + move.heat).coerceAtLeast(0f), heatIdle = 0f)
+        if (move.cost <= 0f) p else p.copy(heat = (p.heat - move.cost).coerceAtLeast(0f), heatIdle = 0f)
 
     /** Afterglow: a quench made by hand repeats the last skill once. A repeat can never set off another. */
     fun afterglow(before: ArenaState, after: ArenaState): ArenaState {
@@ -117,7 +124,7 @@ object ShotRules {
         if (s.jumps > 0) {
             val next = near(target, enemies, s.hitIds, SEEK).firstOrNull()
             if (next != null) return pieces + aimed(s, target.x, target.y, atan2(next.y - target.y, next.x - target.x))
-                .copy(jumps = s.jumps - 1, damage = s.damage * GemRules.CHAIN_LESS, life = maxOf(s.life, SHARD_LIFE))
+                .copy(jumps = s.jumps - 1, splash = 0f, damage = s.damage * GemRules.CHAIN_LESS, life = maxOf(s.life, SHARD_LIFE))
         }
         return if (s.pierce) pieces + s else pieces + listOfNotNull(turned(s.copy(x = target.x, y = target.y), hero))
     }
@@ -130,7 +137,7 @@ object ShotRules {
             val a = if (e != null) atan2(e.y - target.y, e.x - target.x) else ahead + (i - 1) * 0.6f
             aimed(shot, target.x, target.y, a).copy(
                 damage = shot.damage * SkillHeat.SHARD_POWER, life = SHARD_LIFE, radius = 0.04f, hitIds = setOf(target.id),
-                fork = false, jumps = 0, comesBack = false, pierce = false, splash = 0f, heat = 0f, folds = false, piece = true
+                fork = false, jumps = 0, comesBack = false, pierce = false, splash = 0f, folds = false, piece = true
             )
         }
     }

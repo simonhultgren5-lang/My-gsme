@@ -111,7 +111,7 @@ object Game {
                     SkillGemId.BOLT -> p.boltCd to p.boltMaxCd
                     SkillGemId.FLAME_WAVE -> p.flameCd to p.flameMaxCd
                 }
-                obj("id" to k.name, "cd" to left, "max" to max / p.attackSpeedMult)
+                obj("id" to k.name, "cd" to left, "max" to max * s.gems.modsFor(k).cooldownMult / p.attackSpeedMult)
             },
             "treeDot" to (PassiveTree.points(p.level, s.passives) > 0), "maxFolds" to HeatRules.maxFolds(p),
             "gemDot" to GemRules.hasSomethingToPlace(s.gems, p.level),

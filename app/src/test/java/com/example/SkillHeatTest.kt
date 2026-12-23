@@ -65,13 +65,38 @@ class SkillHeatTest {
         assertTrue("And nothing is left flying", white.projectiles.isEmpty())
     }
 
-    @Test fun boltFeedsAColdBladeAndCostsAHotOne() {
+    @Test fun everyEnemyABoltHitsGivesHeat() {
         val hit = ArenaEngine.triggerBolt(arena(0f, 0.2f to 0f)).run(0.3f)
-        assertEquals(4f, hit.player.heat, 0.01f)
+        assertEquals(SkillHeat.HEAT_PER_HIT, hit.player.heat, 0.01f)
         assertEquals("A miss gives nothing", 0f, ArenaEngine.triggerBolt(arena(0f)).run(0.6f).player.heat, 0f)
-        assertEquals(64f, ArenaEngine.triggerBolt(arena(70f)).player.heat, 0.01f)
-        val white = ArenaEngine.triggerBolt(arena(100f)).player
-        assertEquals(HeatStage.ORANGE, HeatRules.stage(white.heat))
+        val cost = SkillHeat.move(SkillGemId.BOLT, HeatStage.ORANGE).cost
+        assertEquals("Paid at once", 70f - cost, ArenaEngine.triggerBolt(arena(70f)).player.heat, 0.01f)
+        val crowd = Array(7) { 0.2f + 0.08f * it to 0f }
+        assertEquals("Only so many count", 70f - cost + SkillHeat.HEAT_PER_HIT * SkillHeat.HITS_THAT_HEAT, ArenaEngine.triggerBolt(arena(70f, *crowd)).run(0.6f).player.heat, 0.01f)
+        assertEquals(HeatStage.ORANGE, HeatRules.stage(ArenaEngine.triggerBolt(arena(100f)).player.heat))
+    }
+
+    @Test fun skillsShareTheHands() {
+        val s = ArenaEngine.triggerCleave(arena(0f, 0.2f to 0f))
+        assertTrue("Not in the same moment", ArenaEngine.triggerBolt(s).projectiles.isEmpty())
+        assertEquals(1, ArenaEngine.triggerBolt(s.run(SkillHeat.HANDS + 0.04f)).projectiles.size)
+    }
+
+    /** No Water can never quench and Cold Forge never turns white. The skills must still change with the blade. */
+    @Test fun skillsStillChangeWithEveryKeystone() {
+        for (k in Keystone.entries) for (skill in skills) {
+            val s = arena(0f, 0.3f to 0f, 0.3f to 0.2f, -0.3f to 0f).let { it.copy(player = it.player.copy(tree = TreeGain(keystones = setOf(k)))) }
+            var hot = HeatRules.heated(s.player, 100f)
+            assertEquals(if (k == Keystone.COLD_FORGE) HeatStage.ORANGE else HeatStage.WHITE, HeatRules.stage(hot.heat))
+            hot = hot.copy(critChance = 0f)
+            val cast = ArenaEngine.castSkill(s.copy(player = hot), skill)
+            val own = when (skill) {
+                SkillGemId.CLEAVE -> cast.slashArcs[0].full || cast.pendingEchoes.isNotEmpty()
+                SkillGemId.BOLT -> cast.projectiles[0].let { it.pierce || it.fork }
+                SkillGemId.FLAME_WAVE -> cast.flameWaves[0].stage >= HeatStage.ORANGE
+            }
+            assertTrue("$skill with $k", own)
+        }
     }
 
     @Test fun flameWaveThrowsReachesAndBursts() {
@@ -87,7 +112,7 @@ class SkillHeatTest {
         val burst = ArenaEngine.triggerFlameWave(lit)
         assertEquals(1, burst.flameWaves[0].pops.size)
         assertEquals(setOf(1L, 3L), burst.enemies.filter { it.hp < it.maxHp }.map { it.id }.toSet())
-        assertEquals(83f, burst.player.heat, 0.01f)
+        assertEquals(95f - SkillHeat.move(SkillGemId.FLAME_WAVE, HeatStage.WHITE).cost + 2 * SkillHeat.HEAT_PER_HIT, burst.player.heat, 0.01f)
         assertEquals("A white wave that hits adds a fold", 1, burst.player.folds)
         assertEquals(0, ArenaEngine.triggerFlameWave(arena(95f)).player.folds)
     }
@@ -148,8 +173,8 @@ class SkillHeatTest {
 
     @Test fun coldCoreHeatsFastButNeverReachesWhite() {
         val gems = with(SkillGemId.BOLT, SupportGemId.COLD_CORE)
-        assertEquals(4f * SkillHeat.COLD_CORE_HEAT, ArenaEngine.triggerBolt(arena(0f, 0.2f to 0f, supports = gems)).run(0.3f).player.heat, 0.01f)
-        val hot = ArenaEngine.triggerBolt(arena(88f, 0.2f to 0f, 0.4f to 0f, supports = gems)).run(0.3f)
+        assertEquals(SkillHeat.HEAT_PER_HIT * SkillHeat.COLD_CORE_HEAT, ArenaEngine.triggerBolt(arena(0f, 0.2f to 0f, supports = gems)).run(0.3f).player.heat, 0.01f)
+        val hot = ArenaEngine.triggerBolt(arena(86f, 0.2f to 0f, 0.4f to 0f, supports = gems)).run(0.3f)
         assertEquals("Not white, and it stops at the first", HeatStage.ORANGE to 1, HeatRules.stage(hot.player.heat) to hot.hurt())
         assertEquals("White from elsewhere is kept", 95f, ArenaEngine.triggerBolt(arena(95f, 0.2f to 0f, supports = gems)).run(0.3f).player.heat, 0.01f)
         assertFalse("Not for Cleave", GemRules.fits(SkillGemId.CLEAVE, SupportGemId.COLD_CORE))
@@ -175,7 +200,7 @@ class SkillHeatTest {
             assertEquals(4, lines.toSet().size)
         }
         assertEquals(4, SkillHeat.dash.values.map { it.text }.toSet().size)
-        assertEquals("Flies through everyone. Costs 6 heat.", SkillHeat.describe(SkillHeat.move(SkillGemId.BOLT, HeatStage.ORANGE)))
+        assertEquals("Flies through everyone. Costs 4 heat.", SkillHeat.describe(SkillHeat.move(SkillGemId.BOLT, HeatStage.ORANGE)))
     }
 
     @Test fun newSupportsAreSavedAndUnknownOnesAreIgnored() {

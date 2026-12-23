@@ -104,4 +104,65 @@ class SkillBalanceTest {
             for ((u, t) in times) assertTrue("$u on $k: $t against $plain", t > plain * 0.6f && t < plain * 1.6f)
         }
     }
+
+    /** Shells only give way to an orange or white quench. */
+    private fun crack(s: ArenaState) =
+        if (s.player.heat >= 60f && s.enemies.any { it.shell && it.awake && hypot(it.x - s.player.x, it.y - s.player.y) < 0.5f }) ArenaEngine.triggerQuench(s) else s
+
+    /** A whole zone for a hero that walks to the nearest enemy, quenches at white and is never hurt.
+     *  With Cleave he waits for three folds. A hot spell leaves white, so without Cleave he quenches at once. */
+    private fun zone(skills: List<SkillGemId>, supports: Map<SkillGemId, List<SupportGemId>> = emptyMap(), level: Int = 6, zone: ActOneZone = ActOneZone.OLD_MINE): Float {
+        var total = 0f
+        val runs = Integer.getInteger("balance.zones", 1)
+        repeat(runs) { n ->
+            MobBrain.dice = Random(n)
+            val act = ActOneProgress(clearedZones = ActOneZone.entries.toSet(), acceptedQuests = ActOneQuest.entries.toSet())
+            var s = ArenaEngine.startZone(ArenaState.initial(HeroLoadout(heroLevel = level, act = act, gems = GemLoadout(skills, supports, SupportGemId.entries.toSet()))), zone)
+            val nav = MapNav(s.map!!)
+            var t = 0f
+            var fight = 0f
+            val stages = FloatArray(4)
+            while (s.phase == ArenaPhase.PLAYING && t < 400f) {
+                val p = s.player
+                s = s.copy(player = p.copy(invulnTimer = 9f, hp = p.maxHp))
+                val e = s.enemies.minByOrNull { hypot(it.x - p.x, it.y - p.y) + if (nav.apart(p.x, p.y, it.x, it.y)) 1f else 0f }
+                var mx = 0f
+                var my = 0f
+                if (e != null) {
+                    val d = hypot(e.x - p.x, e.y - p.y)
+                    val seen = nav.clear(p.x, p.y, e.x, e.y)
+                    // A Bolt can be shot from afar, the others need to stand close
+                    val reach = if (skills == listOf(SkillGemId.BOLT)) 0.5f else 0.3f
+                    val use = if (skills == listOf(SkillGemId.FLAME_WAVE)) 0.5f else reach + 0.4f
+                    if (e.awake) { fight += 0.03f; stages[HeatRules.stage(p.heat).ordinal] += 0.03f }
+                    if (seen && e.awake && d < use) s = crack(atWhite(if (SkillGemId.CLEAVE in skills) 3 else 0)(press(*skills.toTypedArray())(s)))
+                    if (d > reach || !seen || !e.awake) {
+                        val (tx, ty) = nav.toward(p.x, p.y, e.x, e.y)
+                        val q = hypot(tx - p.x, ty - p.y).coerceAtLeast(0.01f)
+                        mx = (tx - p.x) / q
+                        my = (ty - p.y) / q
+                    }
+                }
+                s = ArenaEngine.step(s, 0.03f, mx, my)
+                t += 0.03f
+            }
+            total += t
+            if (System.getProperty("balance.zones") != null && level == 6) println("  $zone ${skills.map { it.name }} %.0f s, fighting %.0f, stages %s, quenches %d".format(t, fight, stages.joinToString("/") { "%.0f".format(it) }, s.player.quenches))
+        }
+        MobBrain.dice = Random.Default
+        return total / runs
+    }
+
+    @Test fun oneSkillCarriesAZone() {
+        for (z in listOf(ActOneZone.entries[1], ActOneZone.entries[2])) {
+            val times = SkillGemId.entries.associateWith { zone(listOf(it), zone = z) }
+            println("BALANCE zone $z alone: " + times.entries.joinToString { "${it.key} %.0f".format(it.value) } + ", all three %.0f".format(zone(SkillGemId.entries, zone = z)))
+            assertTrue("$times", times.values.max() < times.values.min() * 1.6f)
+        }
+    }
+
+    @Test fun supportsOverAZone() {
+        for (k in SkillGemId.entries) println("BALANCE zone $k alone with: none %.0f, ".format(zone(listOf(k), level = 12)) +
+            SupportGemId.entries.filter { GemRules.fits(k, it) }.joinToString { "$it %.0f".format(zone(listOf(k), mapOf(k to listOf(it)), 12)) })
+    }
 }
