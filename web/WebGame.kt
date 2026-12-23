@@ -51,6 +51,7 @@ object Game {
     fun step(dt: Double, mx: Double, my: Double) { s = ArenaEngine.step(s, dt.toFloat(), mx.toFloat(), my.toFloat()) }
     fun cast(name: String) { SkillGemId.entries.firstOrNull { it.name == name }?.let { s = ArenaEngine.castSkill(s, it) } }
     fun dash(mx: Double, my: Double) { s = ArenaEngine.triggerDash(s, mx.toFloat(), my.toFloat()) }
+    fun quench() { s = ArenaEngine.triggerQuench(s) }
     fun boon(name: String) { s.boonChoices.firstOrNull { it.name == name }?.let { s = ArenaEngine.chooseBoon(s, it) } }
     fun skill(name: String) { s = ArenaEngine.toggleSkillGem(s, SkillGemId.valueOf(name)) }
     fun support(skill: String, sup: String) { s = ArenaEngine.toggleSupportGem(s, SkillGemId.valueOf(skill), SupportGemId.valueOf(sup)) }
@@ -84,6 +85,8 @@ object Game {
             "p" to obj(
                 "x" to p.x, "y" to p.y, "fx" to p.facingX, "fy" to p.facingY, "hp" to p.hp, "maxHp" to p.maxHp, "xp" to p.xp / p.xpToNext,
                 "level" to p.level, "hurt" to p.hurtFlash, "dash" to p.dashTimer, "storm" to p.bladestormTimer, "spin" to p.spinAngleRad,
+                "heat" to p.heat, "stage" to HeatRules.stage(p.heat).ordinal, "white" to p.whiteTimer / HeatRules.WHITE_SECONDS, "quenches" to p.quenches,
+                "lastQuench" to p.lastQuench.ordinal, "quenchR" to HeatRules.stage(p.heat).quenchRadius, "legend" to p.activeLegendaries.size,
                 "dashCd" to p.dashCd, "dashMax" to maxOf(p.dashMaxCd / p.attackSpeedMult, 0.75f), "tier" to (s.equipped[EquipmentSlot.CUIRASS]?.rarity?.ordinal ?: 0)
             ),
             "skills" to s.gems.skills.js { k ->
@@ -99,7 +102,7 @@ object Game {
                 obj(
                     "id" to e.id.toString(), "type" to e.type.name, "x" to e.x, "y" to e.y, "hp" to e.hp / e.maxHp, "flash" to e.hitFlash,
                     "chill" to e.chillTimer, "burn" to e.burnTimer, "tel" to e.telegraphTimer, "telMax" to e.telegraphDuration,
-                    "telR" to e.telegraphRadius, "rage" to e.enraged, "sleep" to !e.awake
+                    "telR" to e.telegraphRadius, "rage" to e.enraged, "sleep" to !e.awake, "stun" to e.staggerTimer, "shell" to e.shell
                 )
             },
             "shots" to s.projectiles.js { obj("x" to it.x, "y" to it.y, "vx" to it.vx, "vy" to it.vy, "mine" to it.fromPlayer) },

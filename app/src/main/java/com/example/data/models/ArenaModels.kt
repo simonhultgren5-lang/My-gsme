@@ -86,6 +86,13 @@ data class ArenaPlayer(
     val dashCd: Float = 0f,
     val dashMaxCd: Float = 2.3f,
     val hurtFlash: Float = 0f,
+    // White Heat
+    val heat: Float = 0f,
+    val heatIdle: Float = 0f,
+    val whiteTimer: Float = 0f,
+    val quenchCd: Float = 0f,
+    val quenches: Int = 0,
+    val lastQuench: HeatStage = HeatStage.COLD,
     // Legendary active states
     val bladestormTimer: Float = 0f,
     val bladestormTickCd: Float = 0f,
@@ -118,7 +125,11 @@ data class ArenaEnemy(
     // On a map, a pack sleeps until the hero comes near or hits it
     val awake: Boolean = true,
     val room: Int = -1,
-    val pack: Int = -1
+    val pack: Int = -1,
+    // Knocked out of its move, and how long before a swing can do that again
+    val staggerTimer: Float = 0f,
+    val staggerGuard: Float = 0f,
+    val shell: Boolean = type == ArenaEnemyType.BRUTE
 )
 
 data class ArenaChest(val x: Float, val y: Float, val opened: Boolean = false)
