@@ -1,0 +1,179 @@
+package com.example.data.models
+
+import kotlin.math.hypot
+
+/** One changed rule of heat. The name is the id in the save file and the icon key, so do not rename. */
+enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String, val livingText: String) {
+    COLD_BITE(
+        "Cold Bite", EquipmentSlot.WEAPON,
+        "Your first blow after a quench always crits.",
+        "Your first two blows after a quench always crit."
+    ),
+    SLEDGE_RHYTHM(
+        "Sledge Rhythm", EquipmentSlot.WEAPON,
+        "You swing half as often. Each blow is huge and gives triple heat.",
+        "You swing half as often. Blows give triple heat and knock brutes down."
+    ),
+    FLINT_STEP(
+        "Flint Step", EquipmentSlot.GLOVES,
+        "Dash through an attack to gain 30 heat.",
+        "Dash through an attack to gain 50 heat."
+    ),
+    LAST_COAL(
+        "Last Coal", EquipmentSlot.GLOVES,
+        "Below half health, your blows give double heat.",
+        "Below half health, your blows give triple heat."
+    ),
+    BOIL_OVER(
+        "Boil Over", EquipmentSlot.CUIRASS,
+        "When white heat runs out, it bursts by itself at full power.",
+        "When white heat runs out, it bursts at full power and you keep 30 heat."
+    ),
+    HELD_BREATH(
+        "Held Breath", EquipmentSlot.CUIRASS,
+        "White heat lasts until you are hit. Then it bursts at half power.",
+        "White heat lasts until you are hit. Then it bursts at full power."
+    ),
+    FAR_QUENCH(
+        "Far Quench", EquipmentSlot.AMULET,
+        "Your quench lands where you aim, not around you.",
+        "Your quench lands where you aim and reaches a third further."
+    ),
+    THREE_STRIKES(
+        "Three Strikes", EquipmentSlot.AMULET,
+        "After three red quenches, the next quench counts as white.",
+        "After two red quenches, the next quench counts as white."
+    );
+
+    fun describe(living: Boolean): String = if (living) livingText else text
+
+    companion object {
+        fun fromId(raw: String?): TraitId? = entries.firstOrNull { it.name == raw }
+    }
+}
+
+/** How a trait changes one swing. */
+data class SwingRules(
+    val more: Float = 1f,
+    val cooldown: Float = 1f,
+    val heat: Float = 1f,
+    val alwaysCrits: Boolean = false,
+    val knocksBrutes: Boolean = false
+)
+
+/**
+ * Every trait lives here as a small hook that the engine calls at one moment. Two rules keep them from feeding each other:
+ * a burst that a trait sets off can never set off another burst, and Flint Step has its own cooldown.
+ */
+object TraitRules {
+    const val SLEDGE_MORE = 2.1f
+    const val SLEDGE_COOLDOWN = 2f
+    const val SLEDGE_HEAT = 3f
+    const val SLEDGE_KNOCK = 0.8f
+    const val LAST_COAL_BELOW = 0.5f
+    const val FLINT_HEAT = 30f
+    const val FLINT_HEAT_LIVING = 50f
+    const val FLINT_COOLDOWN = 1f
+    const val HELD_BREATH_POWER = 0.5f
+    const val STRIKES_NEEDED = 3
+    const val FAR_REACH = 1.1f
+    const val FAR_WIDE = 4f / 3f
+
+    /** The traits of what is worn, and whether each is the Living one. */
+    fun worn(items: Collection<Item>): Map<TraitId, Boolean> =
+        items.mapNotNull { i -> i.trait?.let { it to i.living } }.toMap()
+
+    private fun ArenaPlayer.has(t: TraitId) = t in traits
+    private fun ArenaPlayer.living(t: TraitId) = traits[t] == true
+
+    // --- A swing ---
+
+    fun swing(p: ArenaPlayer): SwingRules {
+        val sledge = p.has(TraitId.SLEDGE_RHYTHM)
+        val coal = if (!coalGlows(p)) 1f else if (p.living(TraitId.LAST_COAL)) 3f else 2f
+        return SwingRules(
+            more = if (sledge) SLEDGE_MORE else 1f,
+            cooldown = if (sledge) SLEDGE_COOLDOWN else 1f,
+            heat = (if (sledge) SLEDGE_HEAT else 1f) * coal,
+            alwaysCrits = p.coldBlows > 0,
+            knocksBrutes = p.living(TraitId.SLEDGE_RHYTHM)
+        )
+    }
+
+    fun coalGlows(p: ArenaPlayer): Boolean = p.has(TraitId.LAST_COAL) && p.hp < p.maxHp * LAST_COAL_BELOW
+
+    /** Cold Bite is only used up by a blow that hits something. */
+    fun afterSwing(p: ArenaPlayer, hits: Int): ArenaPlayer =
+        if (hits > 0 && p.coldBlows > 0) p.copy(coldBlows = p.coldBlows - 1) else p
+
+    // --- White heat ---
+
+    fun holdsWhite(p: ArenaPlayer): Boolean = p.has(TraitId.HELD_BREATH)
+
+    /** The power of the burst when white heat runs out, or 0 for none. */
+    fun burstWhenWhiteEnds(p: ArenaPlayer): Float = if (p.has(TraitId.BOIL_OVER)) 1f else 0f
+
+    /** The power of the burst when the hero is hit at white, or 0 for none. */
+    fun burstWhenHit(p: ArenaPlayer): Float = when {
+        !p.has(TraitId.HELD_BREATH) || HeatRules.stage(p.heat) != HeatStage.WHITE -> 0f
+        p.living(TraitId.HELD_BREATH) -> 1f
+        else -> HELD_BREATH_POWER
+    }
+
+    // --- A quench ---
+
+    /** What the next quench counts as. */
+    fun quenchStage(p: ArenaPlayer): HeatStage {
+        val stage = HeatRules.stage(p.heat)
+        return if (stage != HeatStage.COLD && strikes(p) >= STRIKES_NEEDED) HeatStage.WHITE else stage
+    }
+
+    /** 0 to 3, where 3 means the next quench counts as white. The Living amulet starts one ahead. */
+    fun strikes(p: ArenaPlayer): Int = when {
+        !p.has(TraitId.THREE_STRIKES) -> 0
+        p.living(TraitId.THREE_STRIKES) -> (p.redQuenches + 1).coerceAtMost(STRIKES_NEEDED)
+        else -> p.redQuenches.coerceAtMost(STRIKES_NEEDED)
+    }
+
+    fun quenchRadius(p: ArenaPlayer): Float =
+        quenchStage(p).quenchRadius * if (p.living(TraitId.FAR_QUENCH)) FAR_WIDE else 1f
+
+    /** The middle of the burst. Far Quench picks the enemy ahead of the hero that has the most others around it. */
+    fun quenchCenter(p: ArenaPlayer, enemies: List<ArenaEnemy>): Pair<Float, Float> {
+        if (!p.has(TraitId.FAR_QUENCH)) return p.x to p.y
+        val reach = quenchRadius(p)
+        val near = enemies.filter { it.awake && it.hp > 0f && hypot(it.x - p.x, it.y - p.y) <= FAR_REACH }
+        val ahead = near.filter { e ->
+            val dx = e.x - p.x
+            val dy = e.y - p.y
+            dx * p.facingX + dy * p.facingY >= 0.3f * hypot(dx, dy)
+        }
+        val target = ahead.ifEmpty { near }.maxByOrNull { c ->
+            near.count { hypot(it.x - c.x, it.y - c.y) <= reach } - 0.1f * hypot(c.x - p.x, c.y - p.y)
+        }
+        return if (target != null) target.x to target.y else p.x to p.y
+    }
+
+    /** [auto] is a burst that a trait set off. */
+    fun afterQuench(p: ArenaPlayer, countedAs: HeatStage, auto: Boolean): ArenaPlayer = p.copy(
+        coldBlows = if (!p.has(TraitId.COLD_BITE)) 0 else if (p.living(TraitId.COLD_BITE)) 2 else 1,
+        redQuenches = when {
+            !p.has(TraitId.THREE_STRIKES) -> 0
+            auto -> p.redQuenches
+            strikes(p) >= STRIKES_NEEDED -> 0
+            countedAs == HeatStage.RED -> p.redQuenches + 1
+            else -> p.redQuenches
+        },
+        heat = if (auto && p.living(TraitId.BOIL_OVER)) HeatRules.AFTER_OVERHEAT else 0f
+    )
+
+    // --- A dash ---
+
+    /** Flint Step: the heat gained when the hero dashes inside a warning ring or past a shot. */
+    fun dashHeat(p: ArenaPlayer, enemies: List<ArenaEnemy>, shots: List<ArenaProjectile>): Float {
+        if (!p.has(TraitId.FLINT_STEP) || p.dashTimer <= 0f || p.flintCd > 0f) return 0f
+        val ring = enemies.any { it.telegraphTimer > 0f && hypot(it.x - p.x, it.y - p.y) <= it.telegraphRadius }
+        val shot = shots.any { !it.fromPlayer && hypot(it.x - p.x, it.y - p.y) <= 0.15f + it.radius }
+        return if (!ring && !shot) 0f else if (p.living(TraitId.FLINT_STEP)) FLINT_HEAT_LIVING else FLINT_HEAT
+    }
+}

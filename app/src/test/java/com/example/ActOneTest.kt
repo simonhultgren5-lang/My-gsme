@@ -7,8 +7,6 @@ import com.example.data.models.ActOneRun
 import com.example.data.models.ActOneStep
 import com.example.data.models.ActOneZone
 import com.example.data.models.ArenaEnemyType
-import com.example.data.models.EquipmentSlot
-import com.example.data.models.RarityTier
 import com.example.data.models.VillageService
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -221,19 +219,5 @@ class ActOneTest {
         assertEquals(1, ActOneZone.ASHFORD_FIELDS.enemyLevel(1))
         assertEquals(3, ActOneZone.ASHFORD_FIELDS.enemyLevel(40))
         assertEquals(9, ActOneZone.FORGE_DEPTHS.enemyLevel(5))
-    }
-
-    @Test
-    fun itemRewardsAreMagicAndFillDifferentSlots() {
-        val items = ActOneZone.entries.mapNotNull { it.firstClearReward.item } +
-            ActOneQuest.entries.mapNotNull { it.reward.item }
-        assertEquals(items.size, items.map { it.slot }.toSet().size)
-        assertTrue(items.any { it.slot == EquipmentSlot.WEAPON })
-        items.forEach {
-            val rolled = it.roll(heroLevel = 5)
-            assertEquals(it.slot, rolled.slotType)
-            assertEquals(RarityTier.MAGIC, rolled.rarity)
-            assertNull("Legendaries begin in Act 2", rolled.legendaryId)
-        }
     }
 }

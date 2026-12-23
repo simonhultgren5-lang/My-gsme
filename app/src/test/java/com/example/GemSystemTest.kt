@@ -28,8 +28,7 @@ class GemSystemTest {
     )
 
     private fun arena(level: Int, gems: GemLoadout, vararg enemies: ArenaEnemy): ArenaState =
-        ArenaState.initial(level, 0f, HeroLoadout(heroLevel = level, gems = gems))
-            .copy(enemies = enemies.toList(), spawnQueue = 0)
+        ArenaState.initial(HeroLoadout(heroLevel = level, gems = gems)).copy(enemies = enemies.toList())
 
     private fun ArenaState.run(seconds: Float): ArenaState {
         var s = this

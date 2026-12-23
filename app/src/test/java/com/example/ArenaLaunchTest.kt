@@ -34,8 +34,6 @@ class ArenaLaunchTest {
                 var inArena by remember { mutableStateOf(false) }
                 if (inArena) {
                     ArenaScreen(
-                        playerLevel = 55,
-                        magicFindPercent = 25f,
                         onExit = { inArena = false },
                         onLogRunToVault = { inArena = false }
                     )

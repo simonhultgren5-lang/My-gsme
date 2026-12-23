@@ -2,42 +2,39 @@ package com.example.data.repository
 
 import android.content.Context
 import com.example.data.models.ActOneProgress
-import com.example.data.models.CharacterAttributes
 import com.example.data.models.EquipmentSlot
 import com.example.data.models.GemLoadout
 import com.example.data.models.GemRules
-import com.example.data.models.LegendaryId
-import com.example.data.models.LootAffix
-import com.example.data.models.LootBalanceConfig
-import com.example.data.models.LootItem
+import com.example.data.models.Item
+import com.example.data.models.ItemKind
+import com.example.data.models.ItemRules
+import com.example.data.models.PendingChoice
 import com.example.data.models.RarityTier
 import com.example.data.models.SkillGemId
 import com.example.data.models.SupportGemId
+import com.example.data.models.TraitId
 import org.json.JSONArray
 import org.json.JSONObject
 
 data class HeroLoadout(
-    val backpack: List<LootItem> = emptyList(),
-    val equipped: Map<EquipmentSlot, LootItem> = emptyMap(),
+    val backpack: List<Item> = emptyList(),
+    val equipped: Map<EquipmentSlot, Item> = emptyMap(),
     val heroLevel: Int = 1,
     val shards: Int = 0,
-    val mightLevel: Int = 0,
-    val arcanaLevel: Int = 0,
-    val fortuneLevel: Int = 0,
     val bestScore: Int = 0,
     val gems: GemLoadout = GemLoadout(),
     val xp: Float = 0f,
-    val act: ActOneProgress = ActOneProgress()
+    val act: ActOneProgress = ActOneProgress(),
+    val foundTraits: Set<TraitId> = emptySet(),
+    val livingGiven: Boolean = false,
+    /** Beams that were not chosen when the hero left the zone. */
+    val choice: List<PendingChoice> = emptyList(),
+    /** Set only right after an old save was read, so the game can tell the player. It is never saved. */
+    val converted: Converted? = null
 )
 
-data class ItemComparison(
-    val candidate: LootItem,
-    val equipped: LootItem?,
-    val itemPowerDelta: Int,
-    val minDamageDelta: Int,
-    val maxDamageDelta: Int,
-    val statDelta: CharacterAttributes
-)
+/** What an old save turned into. The shards are already in the loadout. */
+data class Converted(val items: Int, val shards: Int)
 
 /**
  * Reliable device-local save/load for inventory, equipped gear, and shards using
@@ -48,11 +45,14 @@ class InventoryRepository(context: Context? = null) {
 
     fun load(): HeroLoadout {
         val raw = prefs?.getString(KEY_LOADOUT, null) ?: return defaultStarterLoadout()
-        return try {
+        val loaded = try {
             decodeLoadout(raw)
         } catch (_: Exception) {
-            defaultStarterLoadout()
+            null
         }
+        // The next save overwrites the old one, so an old or unreadable save is kept beside it
+        if (loaded == null || loaded.converted != null) prefs?.edit()?.putString(KEY_BACKUP, raw)?.apply()
+        return loaded ?: defaultStarterLoadout()
     }
 
     fun save(loadout: HeroLoadout) {
@@ -66,50 +66,27 @@ class InventoryRepository(context: Context? = null) {
     companion object {
         private const val PREFS_NAME = "emberforge_loot_save_v1"
         private const val KEY_LOADOUT = "hero_loadout_json"
+        private const val KEY_BACKUP = "hero_loadout_json_backup"
 
-        fun defaultStarterLoadout(): HeroLoadout {
-            val starterWeapon = GrindSimulatorEngine.rollSpecific(
-                rarity = RarityTier.MAGIC,
-                slot = EquipmentSlot.WEAPON,
-                playerLevel = 1
-            )
-            return HeroLoadout(
-                backpack = emptyList(),
-                equipped = mapOf(EquipmentSlot.WEAPON to starterWeapon),
-                heroLevel = 1,
-                shards = 25
-            )
-        }
+        /** 1: items with five attributes (no "v" field). 2: four slots with a number and a trait. */
+        const val VERSION = 2
+        const val OLD_ITEM_SHARDS = 6
+        const val OLD_RARE_SHARDS = 15
 
-        fun compare(candidate: LootItem, equipped: Map<EquipmentSlot, LootItem>): ItemComparison {
-            val current = equipped[candidate.slotType]
-            val minDelta = candidate.weaponMinDamage - (current?.weaponMinDamage ?: 0)
-            val maxDelta = candidate.weaponMaxDamage - (current?.weaponMaxDamage ?: 0)
-            val powerDelta = candidate.itemPower - (current?.itemPower ?: 0)
-            val statDelta = candidate.stats - (current?.stats ?: CharacterAttributes())
-            return ItemComparison(
-                candidate = candidate,
-                equipped = current,
-                itemPowerDelta = powerDelta,
-                minDamageDelta = minDelta,
-                maxDamageDelta = maxDelta,
-                statDelta = statDelta
-            )
-        }
+        fun defaultStarterLoadout(): HeroLoadout = HeroLoadout(
+            equipped = mapOf(EquipmentSlot.WEAPON to ItemRules.plainWeapon()),
+            shards = 25
+        )
 
         fun encodeLoadout(loadout: HeroLoadout): String {
             val root = JSONObject()
+            root.put("v", VERSION)
             root.put("characterLevel", loadout.heroLevel)
             root.put("shards", loadout.shards)
-            root.put("mightLevel", loadout.mightLevel)
-            root.put("arcanaLevel", loadout.arcanaLevel)
-            root.put("fortuneLevel", loadout.fortuneLevel)
             root.put("bestScore", loadout.bestScore)
 
             val bagArr = JSONArray()
-            loadout.backpack.take(LootBalanceConfig.INVENTORY_CAPACITY).forEach {
-                bagArr.put(encodeItem(it))
-            }
+            loadout.backpack.forEach { bagArr.put(encodeItem(it)) }
             root.put("backpack", bagArr)
 
             val eqObj = JSONObject()
@@ -117,6 +94,11 @@ class InventoryRepository(context: Context? = null) {
                 eqObj.put(slot.name, encodeItem(item))
             }
             root.put("equipped", eqObj)
+            root.put("choice", JSONArray().also { arr ->
+                loadout.choice.forEach { arr.put(encodeItem(it.item).put("pair", it.pair)) }
+            })
+            root.put("found", nameArray(loadout.foundTraits.map { it.name }))
+            root.put("livingGiven", loadout.livingGiven)
             root.put("gems", encodeGems(loadout.gems))
             root.put("xp", loadout.xp.toInt())
             root.put("act1", JSONObject().apply {
@@ -132,38 +114,65 @@ class InventoryRepository(context: Context? = null) {
             val root = JSONObject(raw)
             val heroLevel = root.optInt("characterLevel", 1).coerceIn(1, 100)
             val shards = root.optInt("shards", 0).coerceAtLeast(0)
-
-            val bagList = mutableListOf<LootItem>()
-            val bagArr = root.optJSONArray("backpack")
-            if (bagArr != null) {
-                for (i in 0 until bagArr.length()) {
-                    bagArr.optJSONObject(i)?.let { bagList.add(decodeItem(it)) }
-                }
-            }
-
-            val equippedMap = mutableMapOf<EquipmentSlot, LootItem>()
-            val eqObj = root.optJSONObject("equipped")
-            if (eqObj != null) {
-                EquipmentSlot.entries.forEach { slot ->
-                    eqObj.optJSONObject(slot.name)?.let {
-                        equippedMap[slot] = decodeItem(it)
-                    }
-                }
-            }
-            return HeroLoadout(
-                backpack = bagList.take(LootBalanceConfig.INVENTORY_CAPACITY),
-                equipped = equippedMap,
+            val base = HeroLoadout(
                 heroLevel = heroLevel,
-                shards = shards,
-                mightLevel = root.optInt("mightLevel", 0).coerceIn(0, 5),
-                arcanaLevel = root.optInt("arcanaLevel", 0).coerceIn(0, 5),
-                fortuneLevel = root.optInt("fortuneLevel", 0).coerceIn(0, 5),
                 bestScore = root.optInt("bestScore", 0).coerceAtLeast(0),
                 gems = GemRules.normalize(decodeGems(root.optJSONObject("gems")), heroLevel),
                 xp = root.optInt("xp", 0).coerceAtLeast(0).toFloat(),
                 act = decodeAct(root.optJSONObject("act1"))
             )
+            if (root.optInt("v", 1) < 2) return convertOld(root, base, shards)
+
+            // An item this version cannot read becomes shards instead of vanishing
+            var unreadable = 0
+            fun items(arr: JSONArray?): List<Pair<Item, JSONObject>> = objects(arr).mapNotNull { obj ->
+                val item = decodeItem(obj)
+                if (item == null) unreadable++
+                item?.let { it to obj }
+            }
+            val bag = items(root.optJSONArray("backpack")).map { it.first }
+            val choice = items(root.optJSONArray("choice")).map { (item, obj) -> PendingChoice(item, obj.optInt("pair", 1).coerceAtLeast(1)) }
+            val eqObj = root.optJSONObject("equipped")
+            val worn = EquipmentSlot.entries.mapNotNull { slot ->
+                val obj = eqObj?.optJSONObject(slot.name) ?: return@mapNotNull null
+                val item = decodeItem(obj)?.takeIf { it.slot == slot }
+                if (item == null) unreadable++
+                item?.let { slot to it }
+            }.toMap()
+            return base.copy(
+                backpack = bag,
+                equipped = armed(worn),
+                shards = shards + unreadable * ItemRules.MELT_SHARDS,
+                foundTraits = names(root.optJSONArray("found")).mapNotNull { TraitId.fromId(it) }.toSet() +
+                    (bag + worn.values).mapNotNull { it.trait },
+                livingGiven = root.optBoolean("livingGiven", false),
+                choice = choice
+            )
         }
+
+        private fun armed(worn: Map<EquipmentSlot, Item>): Map<EquipmentSlot, Item> =
+            if (EquipmentSlot.WEAPON in worn) worn else worn + (EquipmentSlot.WEAPON to ItemRules.plainWeapon())
+
+        /** Every old item is paid for in shards, and so are the old masteries. */
+        private fun convertOld(root: JSONObject, base: HeroLoadout, shards: Int): HeroLoadout {
+            val eqObj = root.optJSONObject("equipped")
+            // The old game had six slots, so their names are written out here
+            val old = objects(root.optJSONArray("backpack")) +
+                listOf("WEAPON", "HELM", "CUIRASS", "GLOVES", "RING", "AMULET").mapNotNull { eqObj?.optJSONObject(it) }
+            val forItems = old.sumOf { item ->
+                val rarity = RarityTier.entries.firstOrNull { it.name == item.optString("rarity", "") } ?: RarityTier.COMMON
+                if (rarity >= RarityTier.RARE) OLD_RARE_SHARDS else OLD_ITEM_SHARDS
+            }
+            // A mastery step cost 25 shards, and 20 more for each step before it
+            val forMasteries = listOf("mightLevel", "arcanaLevel", "fortuneLevel").sumOf { key ->
+                (0 until root.optInt(key, 0).coerceIn(0, 5)).sumOf { 25 + it * 20 }
+            }
+            val paid = forItems + forMasteries
+            return base.copy(equipped = armed(emptyMap()), shards = shards + paid, converted = Converted(old.size, paid))
+        }
+
+        private fun objects(arr: JSONArray?): List<JSONObject> =
+            if (arr == null) emptyList() else (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }
 
         private fun nameArray(names: List<String>) = JSONArray().also { arr -> names.forEach { arr.put(it) } }
 
@@ -208,93 +217,30 @@ class InventoryRepository(context: Context? = null) {
             return GemLoadout(skills, supports)
         }
 
-        private fun encodeItem(item: LootItem): JSONObject {
-            val obj = JSONObject()
-            obj.put("id", item.id)
-            obj.put("name", item.name)
-            obj.put("slot", item.slot)
-            obj.put("slotType", item.slotType.name)
-            obj.put("rarity", item.rarity.name)
-            obj.put("itemLevel", item.itemLevel)
-            obj.put("baseStat", item.baseStat)
-            obj.put("chaseScore", item.chaseScore)
-            obj.put("designNote", item.designNote)
-            obj.put("weaponMinDamage", item.weaponMinDamage)
-            obj.put("weaponMaxDamage", item.weaponMaxDamage)
-            obj.put("itemPower", item.itemPower)
-            if (item.legendaryId != null) obj.put("legendaryId", item.legendaryId)
-            if (item.legendaryEffectName != null) obj.put("legendaryEffectName", item.legendaryEffectName)
-            if (item.legendaryEffectDesc != null) obj.put("legendaryEffectDesc", item.legendaryEffectDesc)
-
-            val statsObj = JSONObject()
-            statsObj.put("str", item.stats.strength)
-            statsObj.put("int", item.stats.intelligence)
-            statsObj.put("dex", item.stats.dexterity)
-            statsObj.put("vit", item.stats.vitality)
-            statsObj.put("haste", item.stats.haste)
-            obj.put("stats", statsObj)
-
-            val affixArr = JSONArray()
-            item.affixes.forEach { a ->
-                val ao = JSONObject()
-                ao.put("isPrefix", a.isPrefix)
-                ao.put("statText", a.statText)
-                ao.put("tierLabel", a.tierLabel)
-                affixArr.put(ao)
-            }
-            obj.put("affixes", affixArr)
-            return obj
+        private fun encodeItem(item: Item): JSONObject = JSONObject().apply {
+            put("id", item.id)
+            put("slot", item.slot.name)
+            put("kind", item.kind.name)
+            item.trait?.let { put("trait", it.name) }
+            put("quality", item.quality)
+            put("look", item.look)
+            put("locked", item.locked)
         }
 
-        private fun decodeItem(obj: JSONObject): LootItem {
-            val slotType = EquipmentSlot.fromLabel(obj.optString("slotType", obj.optString("slot", "WEAPON")))
-            val rarityName = obj.optString("rarity", RarityTier.COMMON.name)
-            val rarity = RarityTier.entries.firstOrNull { it.name == rarityName } ?: RarityTier.COMMON
-
-            val statsObj = obj.optJSONObject("stats")
-            val stats = CharacterAttributes(
-                strength = statsObj?.optInt("str", 0) ?: 0,
-                intelligence = statsObj?.optInt("int", 0) ?: 0,
-                dexterity = statsObj?.optInt("dex", 0) ?: 0,
-                vitality = statsObj?.optInt("vit", 0) ?: 0,
-                haste = statsObj?.optInt("haste", 0) ?: 0
-            )
-
-            val affixList = mutableListOf<LootAffix>()
-            val affixArr = obj.optJSONArray("affixes")
-            if (affixArr != null) {
-                for (i in 0 until affixArr.length()) {
-                    val ao = affixArr.optJSONObject(i) ?: continue
-                    affixList.add(
-                        LootAffix(
-                            isPrefix = ao.optBoolean("isPrefix", true),
-                            statText = ao.optString("statText", ""),
-                            tierLabel = ao.optString("tierLabel", "T1")
-                        )
-                    )
-                }
-            }
-
-            val legId = obj.optString("legendaryId").takeIf { it.isNotBlank() }
-            val legDef = LegendaryId.fromId(legId)
-            return LootItem(
-                id = obj.optString("id", "item_${System.nanoTime()}"),
-                name = obj.optString("name", "Unknown Item"),
-                slot = obj.optString("slot", slotType.label),
-                rarity = rarity,
-                itemLevel = obj.optInt("itemLevel", 1).coerceIn(1, 100),
-                baseStat = obj.optString("baseStat", ""),
-                affixes = affixList,
-                chaseScore = obj.optInt("chaseScore", 25),
-                designNote = obj.optString("designNote", ""),
-                slotType = slotType,
-                weaponMinDamage = obj.optInt("weaponMinDamage", 0),
-                weaponMaxDamage = obj.optInt("weaponMaxDamage", 0),
-                stats = stats,
-                legendaryId = legId,
-                legendaryEffectName = obj.optString("legendaryEffectName").takeIf { it.isNotBlank() } ?: legDef?.effectName,
-                legendaryEffectDesc = obj.optString("legendaryEffectDesc").takeIf { it.isNotBlank() } ?: legDef?.effectDescription,
-                itemPower = obj.optInt("itemPower", 20)
+        /** Null when the slot or the trait is unknown, so nothing half-read can be worn. */
+        private fun decodeItem(obj: JSONObject): Item? {
+            val slot = EquipmentSlot.entries.firstOrNull { it.name == obj.optString("slot", "") } ?: return null
+            val kind = ItemKind.entries.firstOrNull { it.name == obj.optString("kind", "") } ?: return null
+            val trait = TraitId.fromId(obj.optString("trait", "")).takeIf { kind != ItemKind.PLAIN }
+            if (kind != ItemKind.PLAIN && trait?.slot != slot) return null
+            return Item(
+                id = obj.optString("id", "").ifBlank { ItemRules.newId() },
+                slot = slot,
+                kind = kind,
+                trait = trait,
+                quality = obj.optInt("quality", 0).coerceIn(0, ItemRules.MAX_QUALITY),
+                look = obj.optInt("look", 1).coerceIn(1, 3),
+                locked = obj.optBoolean("locked", false)
             )
         }
     }

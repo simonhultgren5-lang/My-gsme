@@ -60,7 +60,7 @@ class ActMapTest {
 
     @Test
     fun packsSleepUntilYouComeNearAndDeathKeepsProgress() {
-        var s = ArenaEngine.startZone(ArenaState.initial(1, 0f, HeroLoadout()), ActOneZone.ASHFORD_FIELDS)
+        var s = ArenaEngine.startZone(ArenaState.initial(HeroLoadout()), ActOneZone.ASHFORD_FIELDS)
         repeat(100) { s = ArenaEngine.step(s, 0.03f, 0f, 0f) }
         assertTrue("Nobody comes to the start room", s.enemies.none { it.awake })
         val map = s.map!!
@@ -71,7 +71,6 @@ class ActMapTest {
 
         val left = s.enemies.count { it.room != first }
         s = ArenaEngine.step(s.copy(enemies = s.enemies.map { if (it.room == first) it.copy(hp = 0f) else it }), 0.03f, 0f, 0f)
-        if (s.phase == ArenaPhase.LEVEL_UP) s = ArenaEngine.chooseBoon(s, s.boonChoices.first())
         assertTrue(first in s.clearedRooms)
         s = ArenaEngine.retryZone(s.copy(phase = ArenaPhase.DEFEAT, player = s.player.copy(hp = 0f)))
         assertEquals(ArenaPhase.PLAYING, s.phase)
@@ -82,7 +81,7 @@ class ActMapTest {
 
     @Test
     fun chestsOpenOnce() {
-        var s = ArenaEngine.startZone(ArenaState.initial(1, 0f, HeroLoadout()), ActOneZone.ASHFORD_FIELDS)
+        var s = ArenaEngine.startZone(ArenaState.initial(HeroLoadout()), ActOneZone.ASHFORD_FIELDS)
         val c = s.chests.first()
         val before = s.shards
         s = ArenaEngine.step(s.copy(player = s.player.copy(x = c.x, y = c.y)), 0.03f, 0f, 0f)
