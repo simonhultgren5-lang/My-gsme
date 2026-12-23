@@ -102,7 +102,14 @@ let ac,lastSfx='';const TONES={CLEAVE:[.11,240,95,.3],CRIT:[.16,420,140,.42],BOL
 LOOT_COMMON:[.12,700,900,.14],LOOT_MAGIC:[.25,620,1240,.2],LOOT_RARE:[.35,520,1040,.26],LOOT_UNIQUE:[.45,390,1170,.32],LOOT_MYTHIC:[.7,260,1300,.4]};
 function sfx(n){const q=TONES[n];if(!ac||!q)return;const[du,a,b,vol]=q,t=ac.currentTime,v=R(.94,1.06),out=ac.createGain();out.gain.setValueAtTime(vol*.6,t);out.gain.exponentialRampToValueAtTime(.001,t+du);out.connect(ac.destination);
 for(const[m,k]of[[1,1],[2,.35]]){const o=ac.createOscillator(),l=ac.createGain();l.gain.value=k;o.type=n[0]==='L'?'sine':'triangle';o.frequency.setValueAtTime(a*m*v,t);o.frequency.exponentialRampToValueAtTime(b*m*v,t+du);o.connect(l);l.connect(out);o.start(t);o.stop(t+du)}}
-const wake=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()};
+const wake=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(!document.hidden)ac.resume()};
+/** Music: one song per place, faded in and out. It needs a touch before the phone lets it start. */
+const SONGS={/*SONGS*/};let song=null,quiet=false;try{quiet=localStorage.getItem('emberforge_quiet')==='1'}catch{}
+const songFor=()=>inVillage?'village':LV&&V&&V.enemies.some(e=>e.type==='BOSS'&&!e.sleep)&&SONGS.boss?'boss':SONGS.mine&&V&&V.zone==='OLD_MINE'?'mine':'fight';
+function music(){const want=quiet||document.hidden||!ac?null:songFor(),next=SONGS[want]?want:null;if(song&&song.n!==next){song.a.volume=Math.max(0,song.a.volume-.05);if(song.a.volume<=.01||document.hidden){song.a.pause();song=null}return}
+if(!next)return;if(!song){const a=new Audio(SONGS[next]);a.loop=true;a.volume=0;song={n:next,a,ok:0}}if(song.a.paused&&!song.wait){song.wait=1;song.a.play().then(()=>{song&&(song.wait=0)},()=>{setTimeout(()=>{song&&(song.wait=0)},1500)})}if(song.a.volume<.5)song.a.volume=Math.min(.5,song.a.volume+.025)}
+setInterval(music,80);addEventListener('pointerup',wake);document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();music()});
+function hush(on){quiet=on;try{localStorage.setItem('emberforge_quiet',on?'1':'0')}catch{}}
 
 // ---------- visual memory: walking, facing, swings ----------
 const mem={};let H={x:0,y:0,r:9,fx:0,fy:1,walk:0,atk:0,dur:.24,combo:2,tier:0,cape:[{x:0,y:0},{x:0,y:0},{x:0,y:0}],moving:false};
@@ -127,7 +134,7 @@ if(m.tel>0&&e.tel<=0)m.slam=.3;m.tel=e.tel;m.slam=Math.max(0,m.slam-DT);
 const o={x:0,y:0,r:9,hp:1,max:1,flash:e.flash,walk:m.walk,wind:0,rise:0,aim:Math.PI/2,rage:e.rage,slam:m.slam,glow:0};hero={x:sx(V.p.x,V.p.y)/Z,y:0};
 const big=e.type==='BOSS';if(big&&e.tel>0){o.wind=e.tel/e.telMax}
 m.type=e.type;m.burn=e.burn;m.rage=e.rage;m.size=e.size||1;if(e.flash>.1&&!(m.hit>T)){m.hit=T+.16;if(e.type!=='BRUTE')for(let i=0;i<5;i++){const a=Math.atan2(e.y-V.p.y,e.x-V.p.x)+R(-.7,.7),q=R(.3,.9);drops.push({x:e.x,y:e.y,z:18,vx:Math.cos(a)*q,vy:Math.sin(a)*q,vz:R(20,70)})}if(Math.random()<.35)bleed(e.x+R(-.05,.05),e.y+R(-.05,.05),.03)}oval(e.x,e.y,big?.12:e.type==='BRUTE'?.075:.05,'#0009');
-under(e);if(!foe(e,m)){const Z0=Z;if(big)Z=Z0*1.25;hero.x=sx(V.p.x,V.p.y)/Z;inArt(e.x,e.y,o,ART[e.type]);Z=Z0}
+under(e);if(!foe(e,m)){const Z0=Z;if(big)Z=Z0*1.25;hero.x=sx(V.p.x,V.p.y)/Z;inArt(e.x,e.y,o,ART[e.type]||ART.BRUTE);Z=Z0}
 const X=sx(e.x,e.y),Y=sy(e.x,e.y),h=(big?120:e.type==='BRUTE'?76:e.type==='IMP'?46:66)*Z*(e.size||1);overhead(e,X,Y,h);
 if(e.carrier){g.globalCompositeOperation='lighter';const q=g.createRadialGradient(X,Y-h*.4,0,X,Y-h*.4,h*.9);q.addColorStop(0,'#ffce6a66');q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(X-h,Y-h*1.4,h*2,h*1.9);for(let i=0;i<6;i++){const k=(T*.8+i/6)%1,a=i*2.4+T;g.globalAlpha=1-k;ell(X+Math.cos(a)*h*.35,Y-k*h*1.3,2.2,2.2,'#ffe9a8')}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 if(e.chill>0)oval(e.x,e.y,.07,'#4cc9ff44','#a9ecff',1.5);
@@ -244,7 +251,7 @@ G.start(store.get());fresh();open('title');
 /** Keeps it smooth: if the phone falls behind for two seconds, the picture is drawn a little coarser. */
 let slow=0,paceAt=0,paceN=0;function pace(t){if(kind||document.hidden){paceAt=0;return}if(!paceAt){paceAt=t;paceN=0;return}paceN++;if(t-paceAt>2000){const ms=(t-paceAt)/paceN;paceAt=0;if(ms>21&&QUAL>1.1){QUAL=QUAL>1.6?1.5:QUAL>1.3?1.25:1.1;size();if(LV)for(const r of LV.rooms.concat(LV.halls))r.c=null;if(typeof WORLD!=='undefined'&&WORLD.prepare)while(WORLD.prepare()>0);}}}
 function loop(t){const dt=Math.min(.04,(t-last)/1000||.016);last=t;T+=dt;DT=dt;
-if(!kind){grace=Math.max(0,grace-dt);if(!grace){control();G.step(dt,mx,my)}fresh();const s=V.sfx;if(s&&s.id!==lastSfx){lastSfx=s.id;sfx(s.name)}
+if(!kind){grace=Math.max(0,grace-dt);if(!grace){control();G.step(dt,mx,my)}fresh();bossCard();const s=V.sfx;if(s&&s.id!==lastSfx){lastSfx=s.id;sfx(s.name)}
 if(V.phase!=='PLAYING'){save();endAt=endAt||T;if(T-endAt>.7){endAt=0;open('end')}}else endAt=0;
 if(T-saved>3){saved=T;save();for(const k in mem)if(T-mem[k].seen>2)delete mem[k]}}
 draw();pace(t);requestAnimationFrame(loop)}

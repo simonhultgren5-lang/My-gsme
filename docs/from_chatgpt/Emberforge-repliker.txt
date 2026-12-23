@@ -1,0 +1,23 @@
+Smeden – Hilda
+Hilda · Första mötet — That's a fine blade. Shame about the edge.
+Hilda · Vanligt besök — Let me see what you've broken this time.
+Hilda · Gruvan rensad — Good. I was getting tired of melting down spoons.
+Hilda · Före bossen — Keep your grip loose. You always hold too tight.
+Hilda · Efter bossen — Sit down. You're shaking. I'll put the kettle on.
+Hilda · Efter döden — I fixed the dent. How's your head?
+
+Köpmannen – Bram
+Bram · Första mötet — I sell useful things. A few pretty ones, too.
+Bram · Vanligt besök — Have a look. My back could use a lighter load.
+Bram · Gruvan rensad — The short road's open again. My knees thank you.
+Bram · Före bossen — Take the good flask. We can argue about the price later.
+Bram · Efter bossen — I might stay another week. Funny how that happens.
+Bram · Efter döden — Well, this is awkward. I've already sold your boots.
+
+Byäldsten – Edric
+Edric · Första mötet — Shut the door, please. It's cold enough in here.
+Edric · Vanligt besök — There's soup left. It was better yesterday.
+Edric · Gruvan rensad — Three families can go back to work tomorrow. Thank you.
+Edric · Före bossen — I'll leave the lamp burning. Take your time.
+Edric · Efter bossen — First quiet night in months. Now I can't sleep.
+Edric · Efter döden — I dug half a grave. You can fill it in.

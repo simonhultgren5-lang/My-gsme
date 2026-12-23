@@ -362,7 +362,18 @@ class MobTest {
         }
         assertEquals(setOf(0, 1, 2), blows)
         assertTrue(open > 1.7f)
-        assertTrue("shortest warning $shortest", shortest >= 0.8f)
+        assertTrue("shortest warning $shortest", shortest >= 0.65f)
+    }
+
+    @Test fun aHeavyBlowTakesEveryFoldAndASweepTakesOne() {
+        fun hit(move: MobMove): Int {
+            val s = scene(warden()).edit(1) { MobAttacks.begin(it, move, atan2(-it.y, -it.x)) }.at(0.2f, 0f).heat(95f)
+            var left = 3
+            s.copy(player = s.player.copy(folds = 3)).run(1.3f) { if (it.player.foldsLost > 0) left = minOf(left, it.player.folds) }
+            return left
+        }
+        assertEquals(0, hit(MobMove.SLAM))
+        assertEquals(2, hit(MobMove.COMBO))
     }
 
     @Test fun theWardenCanBeLuredIntoAPillar() {

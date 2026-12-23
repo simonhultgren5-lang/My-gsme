@@ -42,14 +42,14 @@ class HeatTest {
         assertTrue(p.heat <= HeatRules.AFTER_OVERHEAT)
     }
 
-    @Test fun blowsAtWhiteFoldTheSteelAndAHitLosesThem() {
+    @Test fun blowsAtWhiteFoldTheSteelAndAHitTakesOne() {
         var s = state(95f, ArenaEnemyType.IMP)
         repeat(7) { s = ArenaEngine.triggerCleave(s.copy(player = s.player.copy(cleaveCd = 0f))) }
         assertEquals(HeatRules.MAX_FOLDS, s.player.folds)
         assertEquals(HeatStage.WHITE.quenchPower * 2f, HeatRules.quenchPower(s.player), 0.01f)
         s = s.copy(hitStopRemaining = 0f, enemies = s.enemies.map { it.copy(x = 0.05f, y = 0f, staggerTimer = 0f, telegraphTimer = 0.01f, telegraphRadius = 0.3f) })
         s = ArenaEngine.step(s, 0.02f, 0f, 0f)
-        assertEquals(0, s.player.folds)
+        assertEquals(HeatRules.MAX_FOLDS - 1, s.player.folds)
         assertEquals(0, ArenaEngine.triggerCleave(state(80f, ArenaEnemyType.IMP)).player.folds)
     }
 

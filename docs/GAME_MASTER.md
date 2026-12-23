@@ -45,6 +45,17 @@ This replaces older status notes further down.
 
 **Rule until the new plan is ready:** no new systems on top. Find out what to keep, rebuild or delete first.
 
+**New build, 23 Dec afternoon** (replaces what the list below says about the village, the hero and folds)
+- Pictures and lines from ChatGPT and music and other help from Gemini, brought by the owner, are in: title picture as start screen, the village as a moving picture where Edric, Bram and Hilda stand, talk screens with portraits, item and skill icons.
+- Names: the elder is Edric, the smith is Hilda, the merchant is Bram. Their line depends on what has happened (first meeting, visit, mine cleared, before and after the boss, after a death).
+- Fight screen after the ChatGPT mock-up: level shield, long life bar, round map, Quench as an anvil with fold marks, visible stick.
+- Hero drawn from three armours and three weapons, so what is worn is what is seen.
+- Walking: movement follows real time, floors are painted behind a loading card, sharpness drops by itself on slow phones. Pictures and music lie beside the page (`pics/`), which took the page itself from 15 MB to 1.5 MB.
+- Forge Warden: slam 1.1 s with a closing ring and a white edge the last 0.3 s, sweeps 0.75 then 0.65 s in orange, aftershock 0.75 s after the slam (0.55 late in the fight; ChatGPT proposed 0.45, which left too little time to step in).
+- **Fold rule: a normal hit takes one fold. A heavy blow (Warden slam and rush, brute charge) takes all.**
+- Music in Ashford (`web/music/village.mp3`), with an off button. A file named `fight.mp3`, `boss.mp3` or `mine.mp3` in that folder plays by itself in that place.
+- Owner 14:32: the workers should work. Running on their own branches: shops, heat-changing skills, enemy looks, and a review of how the systems fit together.
+
 **What he can open now** (version "Hordes and elites", 23 Dec 11:40)
 - Mob system: packs of up to about 16, ranks (normal, empowered pack, elite with a name and 1-3 powers, boss), 12 powers, own behaviour for each type, shieldbearer and mender, new Forge Warden with combo, slam, charge, ember rain and burning floor. Leaders always hide an item.
 - White Heat with folds and a job for each quench colour (red Breath, orange Crack, white Release).
