@@ -73,7 +73,8 @@ object LootRules {
     ): List<ArenaEnemy> {
         val middle = map.fightRooms.drop(1).dropLast(1)
         val normal = enemies.filter { it.type != ArenaEnemyType.BOSS }
-        val carrier = normal.filter { it.room == middle[middle.size / 3 + random.nextInt(maxOf(1, middle.size / 3))] }.random(random)
+        val room = middle[middle.size / 3 + random.nextInt(maxOf(1, middle.size / 3))]
+        val carrier = normal.filter { it.room == room }.random(random)
         val others = (normal - carrier).shuffled(random)
         val gems = others.filter { it.room != map.fightRooms.first() }.zip(zoneGems(owned, random)).associate { (e, gem) -> e.id to gem }
         val rest = others.filter { it.id !in gems }

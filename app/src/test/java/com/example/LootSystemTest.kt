@@ -88,7 +88,7 @@ class LootSystemTest {
     @Test
     fun everyZoneHasOneCarrierInAMiddleRoom() {
         ActOneZone.entries.forEach { zone ->
-            repeat(50) {
+            repeat(2000) {
                 val s = zone(zone)
                 val c = s.enemies.single { it.carrier }
                 assertNotEquals(ArenaEnemyType.BOSS, c.type)
