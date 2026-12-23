@@ -66,7 +66,9 @@ class Kit:
         s.aim('UpperArm.' + side, (d * x + q * h).normalized()); s.aim('LowerArm.' + side, (a + d * L - s.at('LowerArm.' + side)).normalized())
 
 def build(bpy, sc, arm, C, lin, piv):
-    K = Kit(bpy, sc, arm, lin, piv); return globals()[C['foe']](K, C)
+    K = Kit(bpy, sc, arm, lin, piv)
+    if C.get('folk'): import folk; return folk.build(K, C['folk'], C)
+    return globals()[C['foe']](K, C)
 
 def warden(K, C):
     """A furnace that walks: iron barrel, grate, two chimneys, leather apron, and a hammer as long as he is tall."""

@@ -136,10 +136,10 @@ object TraitRules {
 
     // --- White heat ---
 
-    fun holdsWhite(p: ArenaPlayer): Boolean = p.has(TraitId.HELD_BREATH)
+    fun holdsWhite(p: ArenaPlayer): Boolean = p.has(TraitId.HELD_BREATH) && !TreeRules.valve(p)
 
     /** The power of the burst when white heat runs out, or 0 for none. */
-    fun burstWhenWhiteEnds(p: ArenaPlayer): Float = if (p.has(TraitId.BOIL_OVER)) 1f else 0f
+    fun burstWhenWhiteEnds(p: ArenaPlayer): Float = if (TreeRules.valve(p)) TreeRules.VALVE_POWER else if (p.has(TraitId.BOIL_OVER)) 1f else 0f
 
     /** The power of the burst when the hero is hit at white, or 0 for none. */
     fun burstWhenHit(p: ArenaPlayer): Float = when {
@@ -164,7 +164,7 @@ object TraitRules {
     }
 
     fun quenchRadius(p: ArenaPlayer): Float =
-        quenchStage(p).quenchRadius * (1f + p.tree.quenchArea) * if (p.living(TraitId.FAR_QUENCH)) FAR_WIDE else 1f
+        quenchStage(p).quenchRadius * (1f + p.tree.quenchArea) * TreeRules.quenchReach(p, quenchStage(p)) * if (p.living(TraitId.FAR_QUENCH)) FAR_WIDE else 1f
 
     /** The middle of the burst. Far Quench picks the enemy ahead of the hero that has the most others around it. */
     fun quenchCenter(p: ArenaPlayer, enemies: List<ArenaEnemy>): Pair<Float, Float> {
@@ -224,13 +224,14 @@ object TraitRules {
 
     /** Flint Step: the heat gained when the hero dashes inside a warning ring or past a shot. */
     fun dashHeat(p: ArenaPlayer, enemies: List<ArenaEnemy>, shots: List<ArenaProjectile>, hazards: List<MobHazard> = emptyList()): Float {
-        if (!p.has(TraitId.FLINT_STEP) || p.dashTimer <= 0f || p.flintCd > 0f) return 0f
+        val crossing = if (TreeSkill.HOT_CROSSING in p.tree) TreeRules.CROSSING_HEAT else 0f
+        if ((!p.has(TraitId.FLINT_STEP) && crossing <= 0f) || p.dashTimer <= 0f || p.flintCd > 0f) return 0f
         val ring = enemies.any { e ->
             val shape = e.move.shape
             if (e.move == MobMove.NONE) e.telegraphTimer > 0f && hypot(e.x - p.x, e.y - p.y) <= e.telegraphRadius
             else shape != null && (e.telegraphTimer > 0f || e.moveTimer > 0f) && Shapes.holds(shape, e.telX, e.telY, e.telA, e.telLen, e.telWide, p.x, p.y)
         } || hazards.any { it.holds(p.x, p.y) }
         val shot = shots.any { !it.fromPlayer && hypot(it.x - p.x, it.y - p.y) <= 0.15f + it.radius }
-        return if (!ring && !shot) 0f else if (p.living(TraitId.FLINT_STEP)) FLINT_HEAT_LIVING else FLINT_HEAT
+        return if (!ring && !shot) 0f else crossing + if (!p.has(TraitId.FLINT_STEP)) 0f else if (p.living(TraitId.FLINT_STEP)) FLINT_HEAT_LIVING else FLINT_HEAT
     }
 }

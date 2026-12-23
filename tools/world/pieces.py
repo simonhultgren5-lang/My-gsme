@@ -2,7 +2,7 @@
 Writes one trimmed-to-frame picture per piece and anchors.json: where the piece's ground point lies in its picture."""
 import sys, os, json, time, glob; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parts import *
-zone, out = sys.argv[1:3]; only = sys.argv[3].split(',') if len(sys.argv) > 3 else None; os.makedirs(out, exist_ok=True)
+zone, out = sys.argv[1:3]; place = zone; zone = 'field' if place == 'ashford' else zone; only = sys.argv[3].split(',') if len(sys.argv) > 3 else None; os.makedirs(out, exist_ok=True)
 RS = 300; sc, ppm = scene(RS, 100, 100, samples=28); T = {}; pi = math.pi
 K = lambda n: KK + n + ('.glb' if os.path.exists(KK + n + '.glb') else '.gltf.glb')
 # palette
@@ -275,6 +275,7 @@ if zone == 'chest':  # shared by all zones
         k.model(K('chest_gold'), w=.98, tint=('4a3826', 'a08660'), sat=.55, rough=.5, open=op)
         if n == 'open': k.stone(mat('coins', '7a5a20', 'e0b050', rough=.3, metal=.6, scale=14), (0, -.02, .22), (.7, .4, .2), k=.05, f=6)
     T['closed'] = T['open'] = chest
+if place == 'ashford': exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ashford.py')).read())
 def shoot(n):
     k = Kit(zone + n); k.piv.rotation_euler[2] = math.radians(-45); T[n](k, n); bpy.context.view_layer.update(); fx = []; fy = []; se, ce = math.sin(EL), math.cos(EL); obs = [o for o in k.obs if o.type == 'MESH' and not o.hide_render]
     for o in obs:

@@ -36,11 +36,13 @@ small={os.path.basename(f)[4:-5]:inline(f) for f in sorted(glob.glob('app/src/ma
 small.update({os.path.basename(f)[:-5]:inline(f) for f in glob.glob('web/icons/*.webp')})
 small.update({os.path.basename(f)[:-5]:ship(f) for f in glob.glob('web/art/*.webp')+glob.glob('web/art/people/*.webp')+glob.glob('web/art/scenes/*.webp')})
 icons=','.join('%s:"%s"'%kv for kv in sorted(small.items()))
-h=h.replace('/*CSS*/',open('web/ui.css').read()).replace('/*FX*/',open('web/fx.js').read()).replace('/*THREATS*/',open('web/threats.js').read()).replace('/*MENUS*/',open('web/menus.js').read())
+h=h.replace('/*CSS*/',open('web/ui.css').read()).replace('/*FX*/',open('web/fx.js').read()).replace('/*THREATS*/',open('web/threats.js').read()).replace('/*MENUS*/',open('web/menus.js').read()+open('web/village.js').read()+open('web/tree.js').read())
 sheets=','.join('%s:{src:"%s",m:%s}'%(os.path.basename(f)[:-5],ship(f),open(f[:-5]+'.json').read()) for f in sorted(glob.glob('web/sprites/*.webp')))
 art=','.join('%s:{src:"%s",m:%s}'%(os.path.basename(f)[:-5],ship(f),open(f[:-5]+'.json').read() if os.path.exists(f[:-5]+'.json') else 'null') for f in sorted(glob.glob('web/world/*.webp')))
 h=h.replace('/*WORLD*/',open('web/world.js').read().replace('/*WORLDART*/',art))
 h=h.replace('/*FIGURES*/',open('web/figures.js').read().replace('/*SHEETS*/',sheets))
+takes=','.join('%s:"%s"'%(os.path.basename(f)[:-4],base64.b64encode(open(f,'rb').read()).decode()) for f in sorted(glob.glob('web/sounds/*.mp3')))
+h=h.replace('/*TAKES*/',takes)
 songs=[]
 for f in sorted(glob.glob('web/music/*.mp3')):
     d=open(f,'rb').read(); n=os.path.basename(f)[:-4]+'-'+hashlib.sha1(d).hexdigest()[:8]+'.mp3'; open(os.path.join(out,n),'wb').write(d); songs.append('%s:"pics/%s"'%(os.path.basename(f)[:-4],n))

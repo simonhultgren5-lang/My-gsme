@@ -139,7 +139,7 @@ object ShotRules {
             val a = if (e != null) atan2(e.y - target.y, e.x - target.x) else ahead + (i - 1) * 0.6f
             aimed(shot, target.x, target.y, a).copy(
                 damage = shot.damage * SkillHeat.SHARD_POWER, life = SHARD_LIFE, radius = 0.04f, hitIds = setOf(target.id),
-                fork = false, jumps = 0, comesBack = false, pierce = false, splash = 0f, folds = false, piece = true
+                fork = false, jumps = 0, comesBack = false, pierce = false, splash = 0f, folds = false, toll = 0f, piece = true
             )
         }
     }

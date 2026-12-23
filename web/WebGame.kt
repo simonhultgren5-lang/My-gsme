@@ -36,13 +36,16 @@ object Game {
     fun retry() { s = ArenaEngine.retryZone(s) }
     fun accept(name: String) { s = ArenaEngine.acceptQuest(s, ActOneQuest.valueOf(name)) }
     fun handIn(name: String) { s = ArenaEngine.handInQuest(s, ActOneQuest.valueOf(name)) }
+    /** One step back in from the gate. */
+    fun hop() { if (s.village) s = s.copy(player = s.player.copy(y = Village.START_Y)) }
     /** Back in the village, rested. */
-    fun rest() { s = ArenaState.initial(s.toLoadout()).copy(levelUps = s.levelUps, pickups = s.pickups) }
+    fun rest() { s = ArenaEngine.enterVillage(s) }
     fun save(): String = InventoryRepository.encodeLoadout(s.toLoadout())
     fun step(dt: Double, mx: Double, my: Double) { s = ArenaEngine.step(s, dt.toFloat(), mx.toFloat(), my.toFloat()) }
     fun cast(name: String) { SkillGemId.entries.firstOrNull { it.name == name }?.let { s = ArenaEngine.castSkill(s, it) } }
     fun dash(mx: Double, my: Double) { s = ArenaEngine.triggerDash(s, mx.toFloat(), my.toFloat()) }
     fun treeTake(id: String) { s = ArenaEngine.takePassive(s, id) }
+    fun treeClear() { if (s.village || s.actRun == null) s = ArenaEngine.setPassives(s, emptySet()) }
     fun treeBack(id: String) { s = ArenaEngine.giveBackPassive(s, id) }
     fun quench() { s = ArenaEngine.triggerQuench(s) }
     fun skill(name: String) { s = ArenaEngine.toggleSkillGem(s, SkillGemId.valueOf(name)) }
@@ -85,7 +88,7 @@ object Game {
         return obj(
             "rooms" to m.rooms.js { rect(it.rect, it.kind.name) },
             "halls" to m.halls.js { rect(it, null) },
-            "pillars" to m.pillars.js { obj("x" to it.x, "y" to it.y, "r" to it.r) }
+            "pillars" to (if (s.village) emptyList() else m.pillars).js { obj("x" to it.x, "y" to it.y, "r" to it.r) }
         )
     }
 
@@ -95,7 +98,7 @@ object Game {
         return obj(
             "phase" to s.phase.name, "t" to s.elapsedSeconds, "wave" to s.wave, "waves" to s.maxWaves, "shake" to s.shakeMagnitude,
             "banner" to (if (s.activeBannerTimer > 0f) s.activeBannerText else null), "waveBanner" to s.waveBannerTimer,
-            "zone" to s.actRun?.zone?.name, "firing" to (s.actRun?.firing?.step ?: 0), "goal" to s.actRun?.zone?.goalText, "bossWave" to false,
+            "zone" to (if (s.village) "ASHFORD" else s.actRun?.zone?.name), "firing" to (s.actRun?.firing?.step ?: 0), "goal" to s.actRun?.zone?.goalText, "bossWave" to false,
             "room" to (s.map?.roomAt(p.x, p.y) ?: -1), "cleared" to s.clearedRooms.toTypedArray(),
             "target" to s.map?.let { m -> m.fightRooms.firstOrNull { it !in s.clearedRooms }?.let { obj("x" to m.rooms[it].rect.cx, "y" to m.rooms[it].rect.cy, "room" to it) } },
             "chests" to s.chests.js { obj("x" to it.x, "y" to it.y, "open" to it.opened) },
@@ -152,7 +155,7 @@ object Game {
                     "gem" to it.gem?.name?.lowercase(), "n" to it.shards, "beam" to it.beam, "pair" to it.pair, "r" to it.rarity.ordinal, "age" to it.age)
             },
             "near" to LootRules.beamInReach(s)?.item?.id, "levelUps" to s.levelUps, "pickups" to s.pickups,
-            "texts" to s.floatingTexts.js { obj("x" to it.x, "y" to it.y, "s" to it.text, "crit" to it.isCrit, "heal" to it.isHeal, "loot" to (if (it.isLoot) it.lootRarity?.ordinal else null), "k" to it.life / it.maxLife) },
+            "texts" to s.floatingTexts.js { obj("x" to it.x, "y" to it.y, "s" to it.text, "st" to it.style, "crit" to it.isCrit, "heal" to it.isHeal, "loot" to (if (it.isLoot) it.lootRarity?.ordinal else null), "k" to it.life / it.maxLife) },
             "parts" to s.particles.js { obj("x" to it.x, "y" to it.y, "k" to it.life / it.maxLife, "z" to it.sizeDp, "c" to it.colorKey.name) }
         )
     }
@@ -192,9 +195,11 @@ object Game {
             },
             "dash" to obj("title" to "Dash", "heats" to heats { SkillHeat.dash.getValue(it) }),
             "tree" to obj(
-                "points" to PassiveTree.points(lv, s.passives),
+                "points" to PassiveTree.points(lv, s.passives), "used" to s.passives.size, "max" to PassiveTree.MAX_POINTS, "w" to PassiveTree.WIDTH, "h" to PassiveTree.HEIGHT,
+                "arms" to TreeArm.entries.filter { it != TreeArm.NONE }.js { obj("id" to it.name, "title" to it.title) },
+                "builds" to PassiveTree.builds.js { b -> obj("name" to b.name, "play" to b.play, "skills" to b.skills, "gear" to b.gear, "ids" to b.ids.toTypedArray()) },
                 "nodes" to PassiveTree.nodes.js { n ->
-                    obj("id" to n.id, "title" to n.title, "text" to n.text, "x" to n.x, "y" to n.y, "size" to n.size.name, "on" to (n.id == PassiveTree.START || n.id in s.passives),
+                    obj("id" to n.id, "title" to n.title, "text" to n.text, "x" to n.x, "y" to n.y, "size" to n.size.name, "arm" to n.arm.name, "on" to (n.id == PassiveTree.START || n.id in s.passives),
                         "can" to PassiveTree.canTake(lv, s.passives, n.id), "back" to PassiveTree.canGiveBack(s.passives, n.id))
                 },
                 "links" to PassiveTree.links.js { arrayOf(it.first, it.second).asDynamic() }

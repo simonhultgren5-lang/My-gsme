@@ -1,0 +1,423 @@
+Emberforge — The Five Arms
+
+I’ve designed an 89-node passive tree, including eight distinct endgame builds and an interactive planner where you can try them.
+
+Downloads
+
+- Interactive passive tree — open in browser
+- Complete package for Claude
+- Big nodes and keystones — JSON
+- All 89 nodes, positions, connections and builds — JSON
+- Complete design document
+
+Source check: I read the linked files except SkillHeat.kt, which returned 404. I checked the actual combat implementation in HeatRules.kt, GemModels.kt, ArenaEngine.kt and FiringRules.kt instead.
+
+All eight proposed builds have been checked for connected paths, valid supports, equipment slots and exactly 35 points. Combat balance still needs playtesting.
+
+
+---
+
+1. Tree structure
+
+BLOWS
+                     /       \
+                    /         \
+           SPEED                FIRE
+         AND HORDES           AND BOLTS
+                \      |      /
+                 \   EMBER   /
+                  \   / \   /
+                   \ /   \ /
+              ENDURANCE — QUENCH
+
+Arm	Small	Big	Keystones
+
+Blows	12	4	2
+Fire and Bolts	12	4	2
+Quench	12	4	2
+Endurance	12	4	1
+Speed and hordes	12	4	1
+Free centre		1	
+Total	60	21	8
+
+
+Rules
+
+- Ember is free.
+- Every other node costs 1 point.
+- Maximum 35 points.
+- Only one keystone can be active.
+- Each arm branches twice.
+- Five outer connections let players enter neighbouring arms.
+- Refunds follow the existing connectivity rule.
+- Keep the existing heat colours, fold limit, kill streak and cooldowns.
+
+The small nodes use existing TreeGain attributes. Damage, attack speed, life, armour, spell damage, burn, movement, cooling, Quench and heat generation are already supported.
+
+The current engine allows up to 99 passive points through levelling. Claude should cap this at 35 for the new tree.
+
+
+---
+
+2. Twenty big nodes
+
+[
+  {
+    "id": "bare_anvil",
+    "name": "Bare Anvil",
+    "arm": "Blows",
+    "text": "Cleave gains 6 extra heat when it hits exactly 1 enemy."
+  },
+  {
+    "id": "hooked_heel",
+    "name": "Hooked Heel",
+    "arm": "Blows",
+    "text": "When Cleave hits at least 3 enemies, it reverses its knockback and pulls them toward you."
+  },
+  {
+    "id": "twice_turned",
+    "name": "Twice Turned",
+    "arm": "Blows",
+    "text": "A white Cleave that hits exactly 1 enemy adds 1 extra fold."
+  },
+  {
+    "id": "back_teeth",
+    "name": "Back Teeth",
+    "arm": "Blows",
+    "text": "At white heat, Cleave deals 50% more damage to enemies within half its reach."
+  },
+  {
+    "id": "spark_toll",
+    "name": "Spark Toll",
+    "arm": "Fire and Bolts",
+    "text": "The first enemy hit by the centre Bolt of each cast gives 8 heat."
+  },
+  {
+    "id": "dry_kindling",
+    "name": "Dry Kindling",
+    "arm": "Fire and Bolts",
+    "text": "Flame Wave gives 10 extra heat if it hits at least 1 enemy already burning."
+  },
+  {
+    "id": "copper_tips",
+    "name": "Copper Tips",
+    "arm": "Fire and Bolts",
+    "text": "At orange or white heat, each Bolt deals 35% more damage to the first enemy it hits."
+  },
+  {
+    "id": "wide_flue",
+    "name": "Wide Flue",
+    "arm": "Fire and Bolts",
+    "text": "At orange or white heat, Flame Wave covers a 180-degree arc."
+  },
+  {
+    "id": "quick_dip",
+    "name": "Quick Dip",
+    "arm": "Quench",
+    "text": "Red Quench resets both Cleave and Bolt cooldowns to 0 seconds."
+  },
+  {
+    "id": "heat_rebate",
+    "name": "Heat Rebate",
+    "arm": "Quench",
+    "text": "Orange Quench leaves 15 heat if it breaks at least 1 shell."
+  },
+  {
+    "id": "empty_ladle",
+    "name": "Empty Ladle",
+    "arm": "Quench",
+    "text": "White Quench reaches 35% farther when it spends 0 folds."
+  },
+  {
+    "id": "crack_line",
+    "name": "Crack Line",
+    "arm": "Quench",
+    "text": "Orange Quench deals 60% more damage to enemies whose shells it breaks."
+  },
+  {
+    "id": "braced_boots",
+    "name": "Braced Boots",
+    "arm": "Endurance",
+    "text": "Take 15% less damage while dash is unavailable."
+  },
+  {
+    "id": "low_apron",
+    "name": "Low Apron",
+    "arm": "Endurance",
+    "text": "Below 50% life, enemy spells steal 0 heat."
+  },
+  {
+    "id": "last_crease",
+    "name": "Last Crease",
+    "arm": "Endurance",
+    "text": "A heavy hit leaves you 1 fold if you held at least 3."
+  },
+  {
+    "id": "steam_jacket",
+    "name": "Steam Jacket",
+    "arm": "Endurance",
+    "text": "An automatic white burst that hits an enemy restores 6% of maximum life."
+  },
+  {
+    "id": "market_feet",
+    "name": "Market Feet",
+    "arm": "Speed and hordes",
+    "text": "Move 20% faster at 5 or more kills in a row."
+  },
+  {
+    "id": "hot_crossing",
+    "name": "Hot Crossing",
+    "arm": "Speed and hordes",
+    "text": "Dashing through a warning or hostile shot grants 12 heat once per dash."
+  },
+  {
+    "id": "open_road",
+    "name": "Open Road",
+    "arm": "Speed and hordes",
+    "text": "Reaching 5, 10 or 15 kills in a row makes dash ready immediately."
+  },
+  {
+    "id": "bell_runner",
+    "name": "Bell Runner",
+    "arm": "Speed and hordes",
+    "text": "At 8 or more kills in a row, Cleave and Flame Wave gain 30% more reach."
+  }
+]
+
+3. Eight keystones
+
+[
+  {
+    "id": "one_good_nail",
+    "name": "One Good Nail",
+    "arm": "Blows",
+    "text": "White Quench deals 100% more damage if it hits 1 enemy but deals 75% less if it hits more."
+  },
+  {
+    "id": "mill_of_blades",
+    "name": "Mill of Blades",
+    "arm": "Blows",
+    "text": "Cleave swings through 360 degrees for 60% more damage but loses 35% of its reach."
+  },
+  {
+    "id": "scatter_rivets",
+    "name": "Scatter Rivets",
+    "arm": "Fire and Bolts",
+    "text": "Bolt fires 2 extra projectiles but every projectile stops at the first enemy."
+  },
+  {
+    "id": "slow_roast",
+    "name": "Slow Roast",
+    "arm": "Fire and Bolts",
+    "text": "Flame Wave inflicts 3 times its normal burn but deals 0 direct damage."
+  },
+  {
+    "id": "shallow_bucket",
+    "name": "Shallow Bucket",
+    "arm": "Quench",
+    "text": "A manual red Quench leaves 18 heat but you can hold 0 folds."
+  },
+  {
+    "id": "undertow_trough",
+    "name": "Undertow Trough",
+    "arm": "Quench",
+    "text": "Orange Quench pulls enemies inward and deals 100% more damage but white Quench deals 0 damage."
+  },
+  {
+    "id": "shut_the_valve",
+    "name": "Shut the Valve",
+    "arm": "Endurance",
+    "text": "Automatic white bursts deal 120% more damage but you cannot Quench by hand."
+  },
+  {
+    "id": "running_the_kiln",
+    "name": "Running the Kiln",
+    "arm": "Speed and hordes",
+    "text": "At 5 or more kills in a row your skills deal 100% more damage but below 5 they deal 30% less."
+  }
+]
+
+
+---
+
+4. Eight complete builds
+
+Every build spends 13 + 13 + 8 + 1 = 35 points.
+
+The codes below match the interactive planner. B1 means the first big node in Blows, F2 means the second in Fire and Bolts, and so on.
+
+Build 1 — The Last Nail
+
+Boss killer
+
+- Arms: Blows 13, Endurance 13, Speed 8.
+- Big nodes: B123, E123, S12.
+- Keystone: One Good Nail.
+- Skill: Cleave.
+- Supports: Swift, Force, Chill.
+- Traits: Cold Bite, Flint Step, Boil Over, Far Quench.
+
+Thumbs: Clear the smaller enemies first. Approach the boss from the side. Hold Cleave until white, land three more swings and release Quench while the boss is alone.
+
+Weakness: Crowded rooms. One nearby imp can ruin your biggest hit.
+
+Build 2 — Inside the Wheel
+
+Close-range horde fighter
+
+- Arms: Blows 13, Speed 13, Endurance 8.
+- Big nodes: B124, S124, E14.
+- Keystone: Mill of Blades.
+- Skill: Cleave.
+- Supports: Widen, Swift, Kindle.
+- Traits: Sledge Rhythm, Flint Step, Held Breath, Three Strikes.
+
+Thumbs: Dash straight into the pack. Hold Cleave while moving through enemies. Keep them close and release white Quench before a heavy attack lands.
+
+Weakness: Ranged enemies and dangerous ground attacks.
+
+Build 3 — Five Hot Nails
+
+Close-range spell shooter
+
+- Arms: Fire and Bolts 13, Speed 13, Quench 8.
+- Big nodes: F123, S123, Q13.
+- Keystone: Scatter Rivets.
+- Bolt: Split, Force, Swift.
+- Flame Wave: Chill, Widen.
+- Traits: Flint Step, Boil Over, Far Quench.
+
+Thumbs: Walk sideways while holding Bolt. Slow approaching enemies with Flame Wave. At orange heat, step close to a large enemy so several of the five projectiles hit it. Dash backwards and Quench.
+
+Weakness: Dense formations block the projectiles.
+
+Build 4 — The Long Bake
+
+Burn damage and movement
+
+- Arms: Fire and Bolts 13, Endurance 13, Speed 8.
+- Big nodes: F124, E124, S12.
+- Keystone: Slow Roast.
+- Flame Wave: Kindle, Widen, Force.
+- Bolt: Swift, Chill.
+- Traits: Flint Step, Boil Over, Far Quench.
+
+Thumbs: Gather enemies by running in a half circle. Slow the leaders, fire one wide Flame Wave and keep moving. Refresh the burn with a stronger wave.
+
+Weakness: Enemies remain dangerous while they burn.
+
+Build 5 — Three Quick Dips
+
+Rapid Quench fighter
+
+- Arms: Quench 13, Speed 13, Blows 8.
+- Big nodes: Q123, S123, B12.
+- Keystone: Shallow Bucket.
+- Cleave: Swift, Force, Widen.
+- Bolt: Chill.
+- Traits: Cold Bite, Last Coal, Boil Over, Three Strikes.
+
+Thumbs: Cleave, red Quench, Cleave, red Quench. Dash between packs. After three red releases, move into the largest group for the promoted white Quench.
+
+Weakness: Cannot build folds. Requires frequent button presses.
+
+Build 6 — The Shell Yard
+
+Orange heat specialist
+
+- Arms: Quench 13, Fire and Bolts 13, Blows 8.
+- Big nodes: Q124, F124, B12.
+- Keystone: Undertow Trough.
+- Cleave: Force, Widen.
+- Bolt: Swift, Chill.
+- Flame Wave: Kindle, Echo.
+- Traits: Sledge Rhythm, Last Coal, Boil Over, Far Quench.
+
+Thumbs: Use Bolt to gather attention. Land a heavy Cleave. Stop attacking at orange. Quench the armoured enemy, pull the pack together and send Flame Wave through it.
+
+Weakness: Accidentally reaching white wastes the damage opportunity.
+
+Build 7 — The Walking Kiln
+
+Automatic explosions
+
+- Arms: Endurance 13, Blows 13, Speed 8.
+- Big nodes: E134, B134, S12.
+- Keystone: Shut the Valve.
+- Skill: Cleave.
+- Supports: Swift, Widen, Force.
+- Traits: Sledge Rhythm, Flint Step, Boil Over, Far Quench.
+
+Thumbs: Hold Cleave until white. Build folds, then move toward the next group. Face its centre as white heat expires and the automatic explosion goes off.
+
+The right thumb mainly handles dash.
+
+Weakness: You cannot release the explosion early. Bad positioning wastes it.
+
+Build 8 — The Fifth Body
+
+High-speed kill streak fighter
+
+- Arms: Speed 13, Blows 13, Fire and Bolts 8.
+- Big nodes: S134, B124, F24.
+- Keystone: Running the Kiln.
+- Flame Wave: Widen, Kindle, Chill.
+- Cleave: Swift, Force, Echo.
+- Traits: Cold Bite, Flint Step, Held Breath, Three Strikes.
+
+Thumbs: Find the weakest pack first. Open with Flame Wave. At five kills, dash into the next group and hold Cleave. Use the dash resets at ten and fifteen kills to keep moving.
+
+Weakness: Bosses without smaller enemies and long gaps between packs.
+
+
+---
+
+5. Which build is probably too strong?
+
+Three Quick Dips
+
+This is the first build I would balance-test.
+
+The existing heat rules make the interaction particularly strong.
+
+Action	Heat
+
+Red Quench with Shallow Bucket	18
+One ordinary Cleave	+8
+Total	26
+Red threshold	25
+
+
+That means one successful blow can already prepare another red Quench.
+
+On top of that:
+
+- Cold Bite guarantees a critical hit.
+- Quick Dip resets Cleave.
+- Red Quench resets dash.
+- Three Strikes promotes every fourth release to white.
+- Empty Ladle increases that white explosion's radius.
+
+The existing 0.6-second Quench cooldown still applies, but this combination could dominate crowded rooms.
+
+My first balance adjustment would be reducing Shallow Bucket from 18 retained heat to 10. A player could still earn the one-hit interaction through other passives and equipment.
+
+I would also test Five Hot Nails against large bosses, since several projectiles may hit the same target.
+
+
+---
+
+Important rules for Claude
+
+- Echo must never generate additional heat or folds.
+- Automatic bursts must never trigger another burst.
+- Three Strikes uses the resolved Quench colour.
+- Brittle Steel overrides Last Crease.
+- Slow Roast calculates burn before removing direct damage.
+- Burns continue using the existing strongest-burn rule.
+- Every build uses the existing seven support gems and eight verified item traits.
+- No new meters or timers.
+
+The most important result is that every colour now has a reason to exist at the end of the game. A player can deliberately build around red, orange, white or automatic bursts.
+
+TASK 8 ANSWER

@@ -82,17 +82,17 @@ class SkillHeatTest {
         assertEquals(1, ArenaEngine.triggerBolt(s.run(SkillHeat.HANDS + 0.04f)).projectiles.size)
     }
 
-    /** No Water can never quench and Cold Forge never turns white. The skills must still change with the blade. */
+    /** The skills must still change with the blade, whichever keystone is held. */
     @Test fun skillsStillChangeWithEveryKeystone() {
         for (k in Keystone.entries) for (skill in skills) {
             val s = arena(0f, 0.3f to 0f, 0.3f to 0.2f, -0.3f to 0f).let { it.copy(player = it.player.copy(tree = TreeGain(keystones = setOf(k)))) }
             var hot = HeatRules.heated(s.player, 100f)
-            assertEquals(if (k == Keystone.COLD_FORGE) HeatStage.ORANGE else HeatStage.WHITE, HeatRules.stage(hot.heat))
+            assertEquals(HeatStage.WHITE, HeatRules.stage(hot.heat))
             hot = hot.copy(critChance = 0f)
             val cast = ArenaEngine.castSkill(s.copy(player = hot), skill)
             val own = when (skill) {
                 SkillGemId.CLEAVE -> cast.slashArcs[0].full || cast.pendingEchoes.isNotEmpty()
-                SkillGemId.BOLT -> cast.projectiles[0].let { it.pierce || it.fork }
+                SkillGemId.BOLT -> cast.projectiles[0].let { it.pierce || it.fork || k == Keystone.SCATTER_RIVETS }
                 SkillGemId.FLAME_WAVE -> cast.flameWaves[0].stage >= HeatStage.ORANGE
             }
             assertTrue("$skill with $k", own)

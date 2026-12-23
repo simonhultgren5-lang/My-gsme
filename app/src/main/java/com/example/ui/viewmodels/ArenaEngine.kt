@@ -1,14 +1,16 @@
 package com.example.ui.viewmodels
 
 import com.example.core.CombatSfx
-import com.example.data.models.PassiveTree
 import com.example.data.models.ActOneResult
 import com.example.data.models.Firing
 import com.example.data.models.FiringFlaw
 import com.example.data.models.FiringPrize
 import com.example.data.models.FiringRules
 import com.example.data.models.HordeRules
+import com.example.data.models.PassiveTree
+import com.example.data.models.TreeRules
 import com.example.data.models.MobRank
+import com.example.data.models.Village
 import com.example.data.models.ActMap
 import com.example.data.models.ActOneQuest
 import com.example.data.models.ActOneRules
@@ -234,12 +236,13 @@ object ArenaEngine {
         var nextId = state.nextId
         val stage = SkillHeat.stage(p, mods, echo)
         val move = SkillHeat.move(SkillGemId.FLAME_WAVE, stage)
-        val range = GemRules.FLAME_WAVE_RANGE * mods.areaMult * if (stage == HeatStage.ORANGE) SkillHeat.TONGUE_REACH else 1f
-        val half = if (stage == HeatStage.ORANGE) SkillHeat.TONGUE_ANGLE else GemRules.FLAME_WAVE_HALF_ANGLE
+        val range = GemRules.FLAME_WAVE_RANGE * mods.areaMult * TreeRules.reach(state) * if (stage == HeatStage.ORANGE) SkillHeat.TONGUE_REACH else 1f
+        val half = TreeRules.waveAngle(p, stage, if (stage == HeatStage.ORANGE) SkillHeat.TONGUE_ANGLE else GemRules.FLAME_WAVE_HALF_ANGLE)
         val target = aimTarget(state)
             ?.takeIf { hypot(it.x - p.x, it.y - p.y) < range * 1.5f }
         val angle = if (target != null) atan2(target.y - p.y, target.x - p.x) else atan2(p.facingY, p.facingX)
-        val power = mods.more * (echo?.power ?: 1f)
+        val power = mods.more * (echo?.power ?: 1f) * TreeRules.dealt(state)
+        val roasts = TreeRules.roasts(p)
         val texts = state.floatingTexts.toMutableList()
         val particles = state.particles.toMutableList()
         var hits = 0
@@ -267,21 +270,22 @@ object ArenaEngine {
                 more = power * (share + pop) * e.shellMult(),
                 critMult = if (crit) p.critMultiplier else 1f
             )
-            texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, if (crit) "CRIT $dmg!" else "$dmg", crit))
+            if (!roasts) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, if (crit) "CRIT $dmg!" else "$dmg", crit, style = stage.ordinal))
             val d = dist.coerceAtLeast(0.01f)
             val thrown = stage == HeatStage.RED && !MobRules.standsFirm(e)
             val push = if (thrown) SkillHeat.WAVE_PUSH else 0.5f
-            e.copy(hp = e.hp - dmg, hitFlash = 0.16f, knockVx = dx / d * push, knockVy = dy / d * push)
+            e.copy(hp = if (roasts) e.hp else e.hp - dmg, hitFlash = 0.16f, knockVx = dx / d * push, knockVy = dy / d * push)
                 .let { if (mods.crushes) it.crushed() else if (thrown) it.struck() else it }
-                .ignite(dmg, mods.burnFraction, mods.chill)
+                .ignite(dmg, mods.burnFraction * if (roasts) TreeRules.ROAST_BURN else 1f, mods.chill)
         }
+        val kindled = TreeRules.kindling(p, state.enemies.any { it.burnTimer > 0f && it.hp > 0f && reached(it) > 0f })
         repeat(12) {
             val a = angle + (Random.nextFloat() - 0.5f) * 2f * half
             particles.add(ArenaParticle(p.x, p.y, cos(a) * range * 2f, sin(a) * range * 2f, 0.4f, 0.4f, 4.5f, ParticleColor.EMBER))
         }
         val cd = (p.flameMaxCd * mods.cooldownMult / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.5f).let { if (mods.readies && enemies.any { e -> e.hp <= 0f }) GemRules.SWIFT_LEAST else it }
         val cast = state.copy(
-            player = (if (isEcho) p else SkillHeat.gained(SkillHeat.folded(SkillHeat.paid(p, move), move, hits), SkillHeat.waveHeat(hits), mods.coldCore)).copy(facingX = cos(angle), facingY = sin(angle), flameCd = if (isEcho) p.flameCd else cd),
+            player = (if (isEcho) p else SkillHeat.gained(SkillHeat.folded(SkillHeat.paid(p, move), move, hits), SkillHeat.waveHeat(hits) + kindled, mods.coldCore)).copy(facingX = cos(angle), facingY = sin(angle), flameCd = if (isEcho) p.flameCd else cd),
             enemies = enemies,
             floatingTexts = texts,
             particles = particles,
@@ -291,7 +295,7 @@ object ArenaEngine {
             ),
             hitStopRemaining = if (hits == 0) 0f else if (anyCrit) 0.04f else 0.02f,
             shakeMagnitude = if (hits > 0) maxOf(state.shakeMagnitude, 7f) else state.shakeMagnitude,
-            soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE, CombatSfx.BOSS_SLAM),
+            soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE, CombatSfx.FLAME_WAVE),
             nextId = nextId
         )
         return withEcho(cast, SkillGemId.FLAME_WAVE, mods, stage, isEcho)
@@ -341,6 +345,7 @@ object ArenaEngine {
         // A burst that a trait sets off when this step is done, with the heat and folds it uses
         var burstPower = if (HeatRules.whiteEnds(player, dt)) TraitRules.burstWhenWhiteEnds(player) else 0f
         val burstFrom = player
+        if (HeatRules.whiteEnds(player, dt)) TreeRules.jacket(player).let { if (it > 0f) player = player.copy(hp = (player.hp + it).coerceAtMost(player.maxHp)) }
         player = HeatRules.cooled(player, dt)
 
         // Move player
@@ -354,7 +359,7 @@ object ArenaEngine {
                 player = player.copy(facingX = nx, facingY = ny)
                 // A blow has weight: the feet slow down while it lands
                 val striking = player.cleaveCd > 0f && player.cleaveMaxCd - player.cleaveCd < STRIKE_SECONDS
-                val speedFactor = mag.coerceAtMost(1f) * player.moveSpeed * HordeRules.pace(if (state.comboTimer > 0f) state.comboCount else 0) * if (striking) STRIKE_PACE else 1f
+                val speedFactor = mag.coerceAtMost(1f) * player.moveSpeed * HordeRules.pace(TreeRules.row(state)) * TreeRules.pace(state) * if (striking) STRIKE_PACE else 1f
                 Pair(nx * speedFactor, ny * speedFactor)
             } else Pair(0f, 0f)
         }
@@ -570,7 +575,7 @@ object ArenaEngine {
                         hitIds.add(e.id)
                         if (!np.pierce || np.jumps > 0) stopped = e
                         val isCrit = player.bladestormTimer > 0f || Random.nextFloat() < player.critChance
-                        val dmg = DamageMath.hit(np.damage, more = e.shellMult(), critMult = if (isCrit) player.critMultiplier else 1f)
+                        val dmg = DamageMath.hit(np.damage, more = e.shellMult() * if (np.hitIds.isEmpty() && hitIds.size == 1) TreeRules.firstHit(player, np.stage) else 1f, critMult = if (isCrit) player.critMultiplier else 1f)
                         val chilled = if (hasFrostHeart) LootBalanceConfig.FROST_CHILL_DURATION else e.chillTimer
                         enemies[idx] = e.copy(
                             hp = e.hp - dmg,
@@ -579,7 +584,7 @@ object ArenaEngine {
                             knockVx = np.vx * 0.20f,
                             knockVy = np.vy * 0.20f
                         ).ignite(dmg, np.burnFraction, np.chill)
-                        texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.08f, if (isCrit) "$dmg!" else "$dmg", isCrit))
+                        texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.08f, if (isCrit) "$dmg!" else "$dmg", isCrit, style = np.stage.ordinal))
                         val sparkColor = if (hasFrostHeart) ParticleColor.FROST else ParticleColor.CYAN
                         repeat(4) {
                             val a = Random.nextFloat() * 2f * PI.toFloat()
@@ -620,10 +625,11 @@ object ArenaEngine {
                             val part = DamageMath.hit(np.damage, more = SkillHeat.SPLASH_POWER * o.shellMult())
                             if (np.heat > 0f && ++warmed <= SkillHeat.HITS_THAT_HEAT) player = SkillHeat.gained(player, np.heat, np.coldCore)
                             enemies[j] = o.copy(hp = o.hp - part, hitFlash = 0.14f).ignite(part, np.burnFraction, np.chill)
-                            texts.add(ArenaFloatingText(nextId++, o.x, o.y - 0.08f, "$part", false))
+                            texts.add(ArenaFloatingText(nextId++, o.x, o.y - 0.08f, "$part", false, style = np.stage.ordinal))
                             if (enemies[j].hp <= 0f) deadEnemyIds.add(o.id)
                         }
                         if (np.folds && hitIds.size == np.hitIds.size + 1) player = SkillHeat.folded(player, SkillHeat.move(SkillGemId.BOLT, HeatStage.WHITE), 1)
+                        if (hitIds.size == 1 && np.toll > 0f) player = SkillHeat.gained(player, np.toll, np.coldCore)
                         if (np.heat > 0f && hitIds.size <= SkillHeat.HITS_THAT_HEAT) player = SkillHeat.gained(player, np.heat, np.coldCore)
                     }
                 }
@@ -634,8 +640,8 @@ object ArenaEngine {
             } else {
                 if (hypot(np.x - player.x, np.y - player.y) <= 0.085f + np.radius) {
                     if (player.invulnTimer <= 0f) {
-                        val dmg = np.damage.roundToInt()
-                        player = player.copy(hp = (player.hp - dmg).coerceAtLeast(0f), hurtFlash = 0.22f, invulnTimer = 0.42f, heat = (player.heat - HeatRules.STOLEN_BY_SPELL).coerceAtLeast(0f))
+                        val dmg = (np.damage * TreeRules.takes(player)).roundToInt()
+                        player = player.copy(hp = (player.hp - dmg).coerceAtLeast(0f), hurtFlash = 0.22f, invulnTimer = 0.42f, heat = if (TreeRules.keepsHeat(player)) player.heat else (player.heat - HeatRules.STOLEN_BY_SPELL).coerceAtLeast(0f))
                         shake = maxOf(shake, 6f)
                         texts.add(ArenaFloatingText(nextId++, player.x, player.y - 0.1f, "-$dmg", isCrit = false))
                     }
@@ -657,6 +663,7 @@ object ArenaEngine {
             if (e.hp <= 0f || e.id in deadEnemyIds) {
                 kills++
                 comboCount++
+                if (TreeRules.rowReadiesDash(player, comboCount - 1, comboCount)) player = player.copy(dashCd = 0f)
                 comboTimer = HordeRules.ROW_SECONDS
                 if (white) fallen.add(e)
                 val comboMult = if (comboCount <= 1) 1f else (1f + (comboCount - 1) * 0.1f).coerceAtMost(2.5f)
@@ -738,7 +745,7 @@ object ArenaEngine {
         // Folds that go into a burst are used, not lost
         // A heavy blow shakes out every fold, any other takes one
         val foldsBefore = player.folds
-        if (wasHurt && player.folds > 0) player = player.copy(folds = if (mobs.heavyHit || burstPower > 0f || FiringFlaw.BRITTLE_STEEL in player.flaws) 0 else player.folds - 1, foldsLost = player.foldsLost + if (burstPower > 0f) 0 else 1)
+        if (wasHurt && player.folds > 0) player = player.copy(folds = if (burstPower > 0f) 0 else if (mobs.heavyHit || FiringFlaw.BRITTLE_STEEL in player.flaws) TreeRules.foldsAfterHeavy(player) else player.folds - 1, foldsLost = player.foldsLost + if (burstPower > 0f) 0 else 1)
 
         val wave2 = if (burstPower > 0f) 0f else TraitRules.bellows(player) * (foldsBefore - player.folds)
         if (wave2 > 0f) {
@@ -881,10 +888,10 @@ object ArenaEngine {
         if (!isEcho && (state.player.cleaveCd > 0f || SkillGemId.CLEAVE !in state.gems.skills)) return state
         val mods = state.gems.modsFor(SkillGemId.CLEAVE)
         val heat = SkillHeat.stage(state.player, mods, echo)
-        val around = heat == HeatStage.WHITE
+        val around = heat == HeatStage.WHITE || TreeRules.mill(state.player)
         val swing = TraitRules.swing(state.player)
-        val power = mods.more * HeatRules.swingPower(state.player, heat) * swing.more * (echo?.power ?: 1f)
-        val reach = state.player.cleaveRange * mods.areaMult * heat.swingReach
+        val power = mods.more * HeatRules.swingPower(state.player, heat) * swing.more * (echo?.power ?: 1f) * TreeRules.dealt(state) * TreeRules.cleavePower(state.player)
+        val reach = state.player.cleaveRange * mods.areaMult * heat.swingReach * TreeRules.reach(state) * TreeRules.cleaveReach(state.player)
         var nextId = state.nextId
         var p = state.player
 
@@ -934,7 +941,7 @@ object ArenaEngine {
                     val isCrit = p.bladestormTimer > 0f || (swing.alwaysCrits && !isEcho) || Random.nextFloat() < p.critChance
                     if (isCrit) anyCrit = true
                     val raw = rollAttackDamage(p, lowHpMult)
-                    val dmg = DamageMath.hit(raw, more = power * (if (front) 1f else GemRules.BACKDRAFT_POWER) * e.shellMult(), critMult = if (isCrit) p.critMultiplier else 1f)
+                    val dmg = DamageMath.hit(raw, more = power * (if (front) 1f else GemRules.BACKDRAFT_POWER) * e.shellMult() * TreeRules.close(p, heat, dist), critMult = if (isCrit) p.critMultiplier else 1f)
                     val kx = if (dist > 0.01f) dx / dist else aimX
                     val ky = if (dist > 0.01f) dy / dist else aimY
                     val push = when {
@@ -948,7 +955,7 @@ object ArenaEngine {
                         knockVx = kx * push,
                         knockVy = ky * push
                     ).let { if (mods.crushes) it.crushed() else if (swing.knocksBrutes && !isEcho) it.knocked() else it.struck() }.ignite(dmg, mods.burnFraction + heat.burn, mods.chill)
-                    texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, if (isCrit) "CRIT $dmg!" else "$dmg", isCrit))
+                    texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, if (isCrit) "CRIT $dmg!" else "$dmg", isCrit, style = heat.ordinal))
                     repeat(5) {
                         val a = eAngle + (Random.nextFloat() - 0.5f) * 1.1f
                         particles.add(ArenaParticle(e.x, e.y, cos(a) * 0.55f, sin(a) * 0.55f, 0.28f, 0.28f, 4f, if (isCrit) ParticleColor.GOLD else ParticleColor.EMBER))
@@ -995,11 +1002,18 @@ object ArenaEngine {
             again = isEcho
         ).let { arc -> if (mods.backdraft && !around) listOf(arc, arc.copy(id = nextId++, angleRad = aimAngle + PI.toFloat())) else listOf(arc) }
 
+        if (TreeRules.drags(p, hitCount)) for (i in enemies.indices) {
+            val e = enemies[i]
+            val d = hypot(e.x - p.x, e.y - p.y)
+            if (e.hitFlash < 0.16f || d <= SkillHeat.PULL_STOPS || MobRules.standsFirm(e)) continue
+            enemies[i] = e.copy(knockVx = (p.x - e.x) / d * TreeRules.HEEL_PULL, knockVy = (p.y - e.y) / d * TreeRules.HEEL_PULL)
+        }
+
         // Haste directly accelerates attack speed!
         val effectiveCd = (p.cleaveMaxCd * mods.cooldownMult * swing.cooldown / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.14f).let { if (mods.readies && enemies.any { e -> e.hp <= 0f }) minOf(it, GemRules.SWIFT_LEAST) else it }
 
         val cast = state.copy(
-            player = (if (isEcho) p else HeatRules.heated(HeatRules.folded(TraitRules.afterSwing(p, hitCount), hitCount), HeatRules.gain(hitCount) * swing.heat)).copy(facingX = aimX, facingY = aimY, cleaveCd = if (isEcho) p.cleaveCd else effectiveCd),
+            player = (if (isEcho) p else HeatRules.heated(TreeRules.afterCleave(HeatRules.folded(TraitRules.afterSwing(p, hitCount), hitCount), hitCount), HeatRules.gain(hitCount) * swing.heat)).copy(facingX = aimX, facingY = aimY, cleaveCd = if (isEcho) p.cleaveCd else effectiveCd),
             enemies = enemies,
             slashArcs = arcs,
             lightningArcs = lightnings,
@@ -1051,7 +1065,10 @@ object ArenaEngine {
         val stage = TraitRules.quenchStage(p)
         val radius = TraitRules.quenchRadius(p)
         val (cx, cy) = TraitRules.quenchCenter(p, state.enemies)
-        val push = if (stage == HeatStage.RED) 2.4f else 1.1f
+        val push = TreeRules.quenchPush(p, stage, if (stage == HeatStage.RED) 2.4f else 1.1f)
+        val caught = state.enemies.count { it.awake && it.hp > 0f && hypot(it.x - cx, it.y - cy) <= radius + it.type.radius }
+        val treePower = TreeRules.quenchPower(p, stage, caught) * TreeRules.dealt(state)
+        var cracked = false
         var nextId = state.nextId
         val texts = state.floatingTexts.toMutableList()
         val particles = state.particles.toMutableList()
@@ -1062,9 +1079,10 @@ object ArenaEngine {
             val dy = e.y - if (stage == HeatStage.RED) p.y else cy
             val dist = hypot(dx, dy).coerceAtLeast(0.01f)
             val cracks = e.shell && stage >= HeatStage.ORANGE
-            val shell = if (cracks) e.takes else e.shellMult()
-            val dmg = DamageMath.hit(rollAttackDamage(p, 1f), increased = p.quenchBonus, more = HeatRules.quenchPower(p) * power * shell)
-            texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, "$dmg!", true))
+            if (cracks) cracked = true
+            val shell = if (cracks) e.takes * TreeRules.crackPower(p, stage) else e.shellMult()
+            val dmg = DamageMath.hit(rollAttackDamage(p, 1f), increased = p.quenchBonus, more = HeatRules.quenchPower(p) * power * treePower * shell)
+            texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, "$dmg!", true, style = 4))
             if (cracks) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.2f, "CRACKED", true, life = 1.1f, maxLife = 1.1f))
             val hit = e.copy(hp = e.hp - dmg, hitFlash = 0.2f, knockVx = dx / dist * push, knockVy = dy / dist * push, shell = e.shell && !cracks)
             when {
@@ -1083,7 +1101,7 @@ object ArenaEngine {
         }
         return state.copy(
             pools = state.pools + listOfNotNull(TraitRules.pool(p, stage, cx, cy)),
-            player = TraitRules.afterQuench(p, stage, auto).copy(
+            player = TreeRules.afterQuench(TraitRules.afterQuench(p, stage, auto), stage, cracked, auto).copy(
                 // Red is the way out: it pushes everyone back and the dash is ready again
                 dashCd = if (HeatRules.readiesDash(p, stage)) 0f else p.dashCd,
                 heatIdle = 0f, whiteTimer = 0f, folds = 0, lastFolds = p.folds, quenchCd = HeatRules.QUENCH_COOLDOWN, quenches = p.quenches + 1, lastQuench = stage),
@@ -1103,14 +1121,15 @@ object ArenaEngine {
         val isEcho = echo != null
         if (!isEcho && (state.player.boltCd > 0f || SkillGemId.BOLT !in state.gems.skills)) return state
         val mods = state.gems.modsFor(SkillGemId.BOLT)
-        val power = mods.more * (echo?.power ?: 1f)
+        val power = mods.more * (echo?.power ?: 1f) * TreeRules.dealt(state)
+        val rivets = TreeRules.rivets(state.player)
         val stage = SkillHeat.stage(state.player, mods, echo)
         val move = SkillHeat.move(SkillGemId.BOLT, stage)
         var nextId = state.nextId
         var p = state.player
         val target = aimTarget(state)
         val baseAngle = if (target != null) atan2(target.y - p.y, target.x - p.x) else atan2(p.facingY, p.facingX)
-        val count = 1 + mods.extraProjectiles
+        val count = 1 + mods.extraProjectiles + if (rivets) TreeRules.RIVETS else 0
         val spreadStep = 0.22f
         val newBolts = (0 until count).map { idx ->
             val offset = (idx - (count - 1) / 2f) * spreadStep
@@ -1128,11 +1147,12 @@ object ArenaEngine {
                 life = 1.25f,
                 radius = 0.055f,
                 stage = stage,
-                pierce = stage == HeatStage.ORANGE,
+                pierce = stage == HeatStage.ORANGE && !rivets,
                 // With Split only the middle one breaks
-                fork = stage == HeatStage.WHITE && idx == count / 2,
-                jumps = mods.jumps,
-                comesBack = mods.comesBack,
+                fork = stage == HeatStage.WHITE && idx == count / 2 && !rivets,
+                jumps = if (rivets) 0 else mods.jumps,
+                comesBack = mods.comesBack && !rivets,
+                toll = if (!isEcho) TreeRules.toll(p) else 0f,
                 splash = if (stage == HeatStage.RED) SkillHeat.SPLASH else 0f,
                 heat = if (!isEcho && idx == count / 2) SkillHeat.HEAT_PER_HIT else 0f,
                 crushes = mods.crushes,
@@ -1357,6 +1377,14 @@ object ArenaEngine {
 
     fun startZone(state: ArenaState, zone: ActOneZone): ArenaState =
         ActOneRules.startZone(state.act, zone)?.let { enter(state, it) } ?: state
+
+    /** Home: rested, in the square of Ashford. */
+    fun enterVillage(state: ArenaState): ArenaState = ArenaState.initial(state.toLoadout()).let {
+        it.copy(
+            village = true, map = Village.map, levelUps = state.levelUps, pickups = state.pickups, nextId = 10_000L,
+            player = it.player.copy(x = Village.START_X, y = Village.START_Y, facingX = 0f, facingY = 1f)
+        )
+    }
 
     /** Lights the great forge with one of its three cards. */
     fun startFiring(state: ArenaState, card: Int): ArenaState {

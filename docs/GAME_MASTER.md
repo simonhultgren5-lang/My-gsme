@@ -45,6 +45,16 @@ This replaces older status notes further down.
 
 **Rule until the new plan is ready:** no new systems on top. Find out what to keep, rebuild or delete first.
 
+**Ashford, the Five Arms and the voice of the steel, 23 Dec 17:00** (newest)
+- **Ashford is a place to walk in** (owner 15:58). Map in `Village.kt`, everything that stands there and everybody who lives there in `web/village.js`, houses rendered by `tools/world/ashford.py`, people by `tools/sprites/folk.py`. Walk to Edric, Bram and Hilda and tap Talk. Five neighbours and Britta the dog have lines from Gemini that change with the story. Walking out through the gate opens the choice of zones. The house positions stand in both files, so change both.
+- **The passive tree is now the Five Arms** (owner 15:58, designed with ChatGPT, `docs/from_chatgpt/tree`): Blows, Fire and Bolts, Quench, Endurance, Speed and hordes. 88 nodes, two points for each level, at most 35, so nobody can have everything. 20 strong nodes each change one rule and 8 keystones change how one fights; only one keystone at a time. Rules in `TreeRules.kt`, one test for every node in `PassiveTreeTest.kt`. Old trees give all their points back.
+- "Ways to play": eight finished builds that can be followed node by node. The keystone comes first in each, after 11 points.
+- White heat now holds its full time, also while the hero only walks.
+- **Damage numbers show how hot the blow was**: bone, red, cracked orange, white gold, and steel with orange light for a quench.
+- **The steel can be heard** (ChatGPT's sound pack, `docs/from_chatgpt/steel_voice`, played from `web/sounds`): the swing rings higher the hotter the blade is, each new colour has a tone, white has its own, and there are three ticks before white is lost. The sounds made in code are kept as a reserve.
+- **Light means heat** (answer to the owner's question 16:42). Next visual step: light on the floor from the blade, living fires, enemies that glow before they strike, bodies that cool to ash, drifting air. No glow on buttons, common items or every hit.
+- Ordered from ChatGPT: 28 icons for the tree, `glow.js`. Ordered from Gemini: a song for the Burned Village, six small side quests.
+
 **New build, 23 Dec afternoon** (replaces what the list below says about the village, the hero and folds)
 - Pictures and lines from ChatGPT and music and other help from Gemini, brought by the owner, are in: title picture as start screen, the village as a moving picture where Edric, Bram and Hilda stand, talk screens with portraits, item and skill icons.
 - Names: the elder is Edric, the smith is Hilda, the merchant is Bram. Their line depends on what has happened (first meeting, visit, mine cleared, before and after the boss, after a death).

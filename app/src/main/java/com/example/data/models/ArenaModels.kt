@@ -174,6 +174,8 @@ data class ArenaProjectile(
     val radius: Float,
     val hitIds: Set<Long> = emptySet(),
     val burnFraction: Float = 0f,
+    /** Heat for the first enemy it hits. */
+    val toll: Float = 0f,
     val chill: Boolean = false,
     // How it flies on after a hit (ShotRules)
     val stage: HeatStage = HeatStage.COLD,
@@ -276,7 +278,9 @@ data class ArenaFloatingText(
     val isLegendaryProc: Boolean = false,
     val lootRarity: RarityTier? = null,
     val life: Float = 0.85f,
-    val maxLife: Float = 0.85f
+    val maxLife: Float = 0.85f,
+    /** 0 plain, 1 red, 2 orange, 3 white, 4 a quench. */
+    val style: Int = 0
 )
 
 data class ArenaParticle(
@@ -342,6 +346,8 @@ data class ArenaState(
     val stock: List<StockItem> = emptyList(),
     val firing: FiringProgress = FiringProgress(),
     val pools: List<HeroPool> = emptyList(),
+    /** True while the hero walks in Ashford. */
+    val village: Boolean = false,
     /** Those the hero has caught in this dash. */
     val dragged: Set<Long> = emptySet(),
     val levelUps: Int = 0,

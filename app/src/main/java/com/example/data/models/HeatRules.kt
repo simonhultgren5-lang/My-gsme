@@ -52,14 +52,15 @@ object HeatRules {
         if (hits <= 0) 0f else PER_SWING + (hits - 1).coerceAtMost(MAX_EXTRA_TARGETS) * PER_EXTRA_TARGET
 
     fun heated(p: ArenaPlayer, amount: Float): ArenaPlayer =
-        if (amount <= 0f) p else p.copy(heat = (p.heat + amount * (1f + p.tree.heat)).coerceAtMost(top(p)), heatIdle = 0f)
+        if (amount <= 0f) p else p.copy(heat = (p.heat + amount * (1f + p.tree.heat)).coerceAtMost(MAX), heatIdle = 0f)
 
     fun cooled(p: ArenaPlayer, dt: Float): ArenaPlayer {
         val idle = p.heatIdle + dt
         val white = if (stage(p.heat) == HeatStage.WHITE) p.whiteTimer + dt else 0f
         if (white > 0f && TraitRules.holdsWhite(p)) return p.copy(heatIdle = 0f, whiteTimer = 0f, quenchCd = (p.quenchCd - dt).coerceAtLeast(0f))
         if (white >= whiteSeconds(p)) return p.copy(heat = AFTER_OVERHEAT, heatIdle = 0f, whiteTimer = 0f, folds = 0)
-        val heat = if (idle > if (FiringFlaw.COLD_DRAUGHT in p.flaws) FiringRules.DRAUGHT_COOL_AFTER else COOL_AFTER) (p.heat - COOL_PER_SECOND * (1f - p.tree.slowCool) * dt).coerceAtLeast(0f) else p.heat
+        // White holds its full time, also when the hero only walks
+        val heat = if (white <= 0f && idle > if (FiringFlaw.COLD_DRAUGHT in p.flaws) FiringRules.DRAUGHT_COOL_AFTER else COOL_AFTER) (p.heat - COOL_PER_SECOND * (1f - p.tree.slowCool) * dt).coerceAtLeast(0f) else p.heat
         return p.copy(heat = heat, heatIdle = idle, whiteTimer = white, quenchCd = (p.quenchCd - dt).coerceAtLeast(0f))
     }
 
@@ -71,28 +72,17 @@ object HeatRules {
     fun whiteEnds(p: ArenaPlayer, dt: Float): Boolean =
         stage(p.heat) == HeatStage.WHITE && !TraitRules.holdsWhite(p) && p.whiteTimer + dt >= whiteSeconds(p)
 
-    fun maxFolds(p: ArenaPlayer): Int = MAX_FOLDS + p.tree.folds
+    fun maxFolds(p: ArenaPlayer): Int = if (Keystone.SHALLOW_BUCKET in p.tree) 0 else MAX_FOLDS + p.tree.folds
 
-    /** How long white heat holds. With No Water it never ends. */
-    fun whiteSeconds(p: ArenaPlayer): Float = if (Keystone.NO_WATER in p.tree.keystones) 1e9f else WHITE_SECONDS + p.tree.white
+    /** How long white heat holds. */
+    fun whiteSeconds(p: ArenaPlayer): Float = (if (TreeRules.valve(p)) TreeRules.VALVE_SECONDS else WHITE_SECONDS) + p.tree.white
 
-    /** Cold Forge stops the blade just short of white. */
-    private fun top(p: ArenaPlayer): Float = if (Keystone.COLD_FORGE in p.tree.keystones) HeatStage.WHITE.from - 1f else MAX
+    fun swingPower(p: ArenaPlayer, stage: HeatStage = stage(p.heat)): Float = stage.swingPower
 
-    fun swingPower(p: ArenaPlayer, stage: HeatStage = stage(p.heat)): Float {
-        return stage.swingPower * if (stage != HeatStage.COLD && Keystone.NO_WATER in p.tree.keystones) 1.6f else 1f
-    }
-
-    fun quenchPower(p: ArenaPlayer): Float {
-        val stage = TraitRules.quenchStage(p)
-        val fold = FOLD_POWER * if (Keystone.GLASS_EDGE in p.tree.keystones) 2f else 1f
-        val forge = if (stage == HeatStage.ORANGE && Keystone.COLD_FORGE in p.tree.keystones) 1.7f else 1f
-        return stage.quenchPower * forge * (1f + p.folds * fold)
-    }
+    fun quenchPower(p: ArenaPlayer): Float = TraitRules.quenchStage(p).quenchPower * (1f + p.folds * FOLD_POWER)
 
     /** Quenches that make the dash ready again. */
-    fun readiesDash(p: ArenaPlayer, stage: HeatStage): Boolean =
-        stage == HeatStage.RED || (stage == HeatStage.ORANGE && Keystone.COLD_FORGE in p.tree.keystones)
+    fun readiesDash(p: ArenaPlayer, stage: HeatStage): Boolean = stage == HeatStage.RED
 
-    fun canQuench(p: ArenaPlayer): Boolean = p.quenchCd <= 0f && Keystone.NO_WATER !in p.tree.keystones && stage(p.heat) != HeatStage.COLD
+    fun canQuench(p: ArenaPlayer): Boolean = p.quenchCd <= 0f && !TreeRules.valve(p) && stage(p.heat) != HeatStage.COLD
 }
