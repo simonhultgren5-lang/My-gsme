@@ -55,6 +55,22 @@ object Game {
     fun melt(id: String): Int = paid { ArenaEngine.meltItem(s, id) }
     fun meltAll(): Int = paid { ArenaEngine.meltSpareCopies(s) }
     fun lock(id: String) { s = ArenaEngine.toggleLock(s, id) }
+    fun buy(id: String): Boolean = changed { ArenaEngine.buyItem(s, id) }
+    fun sell(id: String): Int = paid { ArenaEngine.sellItem(s, id) }
+    fun strengthen(id: String, toStep: Int): Boolean = changed { ArenaEngine.strengthenItem(s, id, toStep) }
+    fun changeTrait(id: String, trait: String): Boolean = changed { TraitId.fromId(trait)?.let { ArenaEngine.changeTrait(s, id, it) } ?: s }
+    private fun changed(work: () -> ArenaState): Boolean { val before = s; s = work(); return s !== before }
+
+    /** What Hilda can do with one item of the hero, before and after. */
+    fun forge(id: String): dynamic {
+        val i = (s.equipped.values + s.backpack).firstOrNull { it.id == id } ?: return null
+        val lv = s.player.level
+        return obj(
+            "step" to i.quality, "maxStep" to ShopRules.MAX_STEP, "label" to ItemRules.label(i.slot), "now" to ItemRules.text(i, lv),
+            "next" to ShopRules.stepPrice(i)?.let { obj("step" to i.quality + 1, "value" to ItemRules.text(ShopRules.stronger(i), lv), "price" to it) },
+            "traits" to ShopRules.otherTraits(i).js { t -> val o: dynamic = trait(t, i.living); o.name = ShopRules.withTrait(i, t).name; o.price = ShopRules.TRAIT_PRICE; o }
+        )
+    }
     private fun paid(work: () -> ArenaState): Int { val before = s.shards; s = work(); return s.shards - before }
 
     /** The floor plan. It never changes during a visit, so the page asks for it once. */
@@ -187,8 +203,8 @@ object Game {
                     "reward" to listOfNotNull("${q.reward.shards} shards", "${q.reward.xp} experience").joinToString(", "))
             },
             "actDone" to s.act.isComplete,
-            // Closed for now. The services stay unlocked in the save.
-            "merchant" to false, "smith" to false,
+            "merchant" to ShopRules.merchantOpen(s.act), "smith" to ShopRules.forgeOpen(s.act), "sellFor" to ItemRules.MELT_SHARDS,
+            "stock" to s.stock.js { g -> val o: dynamic = item(g.item); o.price = g.price; o.special = g.special; o },
             "chest" to s.actReward?.shards,
             "worn" to EquipmentSlot.entries.toList().js { sl -> obj("slot" to sl.label, "item" to s.equipped[sl]?.let { item(it) }) },
             "bag" to s.backpack.js { item(it) },

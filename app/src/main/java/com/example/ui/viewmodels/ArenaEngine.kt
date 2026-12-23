@@ -31,10 +31,12 @@ import com.example.data.models.HeatStage
 import com.example.data.models.Item
 import com.example.data.models.ItemRules
 import com.example.data.models.LootRules
+import com.example.data.models.TraitId
 import com.example.data.models.TraitRules
 import com.example.data.models.withGear
 import com.example.data.models.PendingEcho
 import com.example.data.models.ShotRules
+import com.example.data.models.ShopRules
 import com.example.data.models.SkillGemId
 import com.example.data.models.SkillHeat
 import com.example.data.models.SkillMods
@@ -792,6 +794,7 @@ object ArenaEngine {
             phase = ArenaPhase.VICTORY,
             groundLoot = emptyList(),
             choice = LootRules.beams(state.groundLoot),
+            stock = ShopRules.stock(state.player.level, state.foundTraits, state.equipped),
             act = result?.progress ?: state.act,
             actRun = run,
             actReward = result?.reward,
@@ -1176,6 +1179,48 @@ object ArenaEngine {
     fun toggleLock(state: ArenaState, itemId: String): ArenaState {
         fun flip(i: Item) = if (i.id == itemId) i.copy(locked = !i.locked) else i
         return state.copy(backpack = state.backpack.map(::flip), equipped = state.equipped.mapValues { flip(it.value) })
+    }
+
+    // --- Bram and Hilda. Only in the village, and a call that does not fit what is there changes nothing. ---
+
+    private fun ArenaState.canPay(price: Int) = actRun == null && shards >= price
+
+    fun buyItem(state: ArenaState, itemId: String): ArenaState {
+        val goods = state.stock.firstOrNull { it.item.id == itemId } ?: return state
+        if (!ShopRules.merchantOpen(state.act) || !state.canPay(goods.price)) return state
+        return state.copy(
+            shards = state.shards - goods.price,
+            stock = state.stock - goods,
+            backpack = listOf(goods.item) + state.backpack,
+            foundTraits = state.foundTraits + setOfNotNull(goods.item.trait)
+        )
+    }
+
+    /** Bram pays what melting gives, so nobody has to carry things home for him. */
+    fun sellItem(state: ArenaState, itemId: String): ArenaState =
+        if (state.actRun == null && ShopRules.merchantOpen(state.act)) meltItem(state, itemId) else state
+
+    /** [toStep] is the step the player was shown, so a second tap does not pay for the one after it. */
+    fun strengthenItem(state: ArenaState, itemId: String, toStep: Int): ArenaState = atForge(state, itemId) { item ->
+        ShopRules.stepPrice(item)?.takeIf { toStep == item.quality + 1 }?.let { ShopRules.stronger(item) to it }
+    }
+
+    fun changeTrait(state: ArenaState, itemId: String, trait: TraitId): ArenaState = atForge(state, itemId) { item ->
+        if (trait in ShopRules.otherTraits(item)) ShopRules.withTrait(item, trait) to ShopRules.TRAIT_PRICE else null
+    }
+
+    /** [work] gives the new item and its price. The item keeps its place, worn or in the bag. */
+    private fun atForge(state: ArenaState, itemId: String, work: (Item) -> Pair<Item, Int>?): ArenaState {
+        val item = (state.equipped.values + state.backpack).firstOrNull { it.id == itemId } ?: return state
+        val (made, price) = work(item) ?: return state
+        if (!ShopRules.forgeOpen(state.act) || !state.canPay(price)) return state
+        fun swap(i: Item) = if (i.id == itemId) made else i
+        return state.copy(
+            shards = state.shards - price,
+            backpack = state.backpack.map(::swap),
+            equipped = state.equipped.mapValues { swap(it.value) },
+            foundTraits = state.foundTraits + setOfNotNull(made.trait)
+        ).regeared()
     }
 
     /** Takes one beam: from the floor when it is quiet, or from the end screen. The other one of the pair melts. */

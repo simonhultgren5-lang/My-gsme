@@ -1,9 +1,14 @@
 package com.example
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import com.example.data.models.*
 import org.junit.Assert.*
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class PassiveTreeTest {
     @Test fun everyNodeCanBeReached() {
         assertEquals(PassiveTree.nodes.size - 1, PassiveTree.clean(PassiveTree.nodes.map { it.id }.toSet()).size)

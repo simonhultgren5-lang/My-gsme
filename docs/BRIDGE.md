@@ -35,6 +35,11 @@
 | `melt(id)` | Returns the shards. 0 for a worn or locked item |
 | `lock(id)` | Turns the lock on or off, also on a worn item |
 | `meltAll()` | Melts spare copies and returns the shards. The best copy of each trait always stays, and so do locked and Plain items |
+| `buy(id)` | From `menu().stock`. True when it was bought. It goes to the bag |
+| `sell(id)` | Returns the shards, 0 for a worn or locked item. The same value as melting |
+| `forge(id)` | What Hilda can do with an item: `{step, maxStep, label, now, next: {step, value, price} or null, traits: [{id, title, text, icon, name, price}]}` |
+| `strengthen(id, step)` | `step` is `next.step`. Any other number does nothing, so a double tap pays once |
+| `changeTrait(id, trait)` | True when it was changed |
 | `zone(id)`, `retry()`, `rest()` | Start a zone, get back up in it, go to the village |
 | `start(save)`, `save()` | See below |
 
@@ -47,11 +52,14 @@ Removed: `boon`, `equip`, `equipBest`, `salvage`, `takeOff`, `shop`, `buy`, `for
 - `traits`: all eight, `{id, title, text, icon, slot, found}`.
 - `choice`: beams that were left when the zone ended. In the Forge Depths there can be two pairs, so group by `pair` and read `menu()` again after each `take`. What is still there when the next zone starts becomes 10 shards each.
 - `converted`: `{items, shards}` **the first time `menu()` is called** after an old save was loaded, then `null`.
-- `merchant` and `smith` are false. `boons` is empty and `costs` has nothing in it.
+- `merchant` is true when Ashford Fields is cleared, `smith` when the Old Mine is. The shop calls only work in the village.
+- `stock`: Bram's items, with `price` and `special` added. `sellFor`: what he pays for any item.
+- `boons` is empty and `costs` has nothing in it.
 
 ## Saves
 - `save()` writes `"v": 2`. A save without `v` is old: its items and masteries become shards when it is loaded.
 - Before that, `start` copies the old text to `emberforge_save_v1_backup` in the browser's storage. A save that cannot be read goes to `emberforge_save_unreadable`.
 - `ownedSupports` is a list of support ids. A save without it owns every support its level had opened.
 - Loose loot on the floor is saved as picked up, and beams as `choice`, so closing the page in a zone loses nothing.
+- `stock` is Bram's pack. It changes when a zone is cleared, never on loading. An older save without it gets goods that are the same each time it is loaded.
 - The bag has no size limit.

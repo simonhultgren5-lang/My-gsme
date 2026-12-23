@@ -45,13 +45,34 @@ This replaces older status notes further down.
 
 **Rule until the new plan is ready:** no new systems on top. Find out what to keep, rebuild or delete first.
 
+**New build, 23 Dec afternoon** (replaces what the list below says about the village, the hero and folds)
+- Pictures and lines from ChatGPT and music and other help from Gemini, brought by the owner, are in: title picture as start screen, the village as a moving picture where Edric, Bram and Hilda stand, talk screens with portraits, item and skill icons.
+- Names: the elder is Edric, the smith is Hilda, the merchant is Bram. Their line depends on what has happened (first meeting, visit, mine cleared, before and after the boss, after a death).
+- Fight screen after the ChatGPT mock-up: level shield, long life bar, round map, Quench as an anvil with fold marks, visible stick.
+- Hero drawn from three armours and three weapons, so what is worn is what is seen.
+- Walking: movement follows real time, floors are painted behind a loading card, sharpness drops by itself on slow phones. Pictures and music lie beside the page (`pics/`), which took the page itself from 15 MB to 1.5 MB.
+- Forge Warden: slam 1.1 s with a closing ring and a white edge the last 0.3 s, sweeps 0.75 then 0.65 s in orange, aftershock 0.75 s after the slam (0.55 late in the fight; ChatGPT proposed 0.45, which left too little time to step in).
+- **Fold rule: a normal hit takes one fold. A heavy blow (Warden slam and rush, brute charge) takes all.**
+- Music: village, fight, boss and mine each have a song (`web/music/`), with an off button in the village and in pause. A short `victory.mp3` is still wanted.
+- Zone pictures as loading screens, a full-screen entrance when the Forge Warden wakes, and dawn in Ashford when he is dead.
+- Sound effects are made in code from struck iron, steam and low thuds. The blade's pitch rises with heat and folds.
+- ChatGPT's mini game "The Last Bell" (parry a closing ring) was reviewed. Owner 14:58: do not put it in, take only what is useful. Taken: layered iron sound with rising pitch. Kept as an idea: a small reward for dodging at the last moment.
+- ChatGPT's 22 named items with icons are in `docs/from_chatgpt/items.json`: candidates for the next Living items, one at a time and balanced first.
+- Owner 14:32: the workers should work. Running on their own branches: shops, heat-changing skills, enemy looks, and a review of how the systems fit together.
+
+**Owner feedback, 23 Dec 15:13:** the game is getting better, but the hero looked like "a picture flying around on a picture": dancing, not standing on the floor.
+- Cause: the legs were driven by movement on the screen, and the camera follows him, so they froze while he moved. A blow on the move also showed standing legs.
+- **Rule: legs follow distance on the floor (`STRIDE` in web/figures.js, measured on each model), never the screen or the clock.** Striking on the move joins the striking trunk with running legs. Every figure throws its own shadow, feet raise dust and make a soft sound, starts and stops are eased, and trees fade when they cover the hero. New figures must be measured before they go in.
+- Hilda's forge and Bram's shop are open. Prices and income: docs/KNOWLEDGE.md 4c.
+- Act 2 from ChatGPT ("The Salt Stair": four zones, four enemies, the boss Old Hinge, Nell) is in `docs/from_chatgpt/ACT-2.md`. Not started. The owner also sent two pictures of a white coast and a giant in a diving suit; which of the two directions to use is his choice.
+
 **What he can open now** (version "Hordes and elites", 23 Dec 11:40)
 - Mob system: packs of up to about 16, ranks (normal, empowered pack, elite with a name and 1-3 powers, boss), 12 powers, own behaviour for each type, shieldbearer and mender, new Forge Warden with combo, slam, charge, ember rain and burning floor. Leaders always hide an item.
 - White Heat with folds and a job for each quench colour (red Breath, orange Crack, white Release).
 - Loot: four slots, eight traits that change heat, one glowing carrier per zone with two beams (keep one), about one hidden item per zone, one Living item the first time the Warden falls. Regular kills drop shard piles, and support gems are found as loot. Old items became shards; the old save is kept in the browser as emberforge_save_v1_backup.
 - Passive tree: one point per level, 28 nodes, three of them change a rule. Points can be given back in Ashford.
 - Four zones with their own rendered world. New screens, icons and fight layout.
-- Smith and merchant are closed until they are rebuilt. Bot: all of Act 1 in about 165-185 seconds without dying. 79 rule tests pass. Never tried on a real phone by us.
+- Hilda (after the Old Mine) makes items stronger and changes traits. Bram (after Ashford Fields) sells four things, new after each cleared zone, and buys loot. Prices and income: KNOWLEDGE.md 4c. On claude/shops, not merged yet. Bot: all of Act 1 in about 165-185 seconds without dying. 79 rule tests pass. Never tried on a real phone by us.
 
 **Next:** skills that change with heat, then smith and merchant, then a village you can see. Bot numbers for this version: a dodging bot clears the four zones in 60, 68, 78 and 86 seconds without dying; one that never dodges dies twice, only in the Forge Depths. 117 rule tests pass.
 
@@ -184,7 +205,7 @@ Check the license of every download; public code without a license is not free t
 - A keystone passive is big and has a drawback. Strong enemies should require defenses, not only damage.
 
 **Town and endgame**
-- Merchant sells basic gear and buys loot. Blacksmith upgrades +1 to +10; failure costs materials, never the item.
+- Merchant sells basic gear and buys loot. Blacksmith upgrades +1 to +10; failure costs materials, never the item. (Built 23 Dec: five steps and no failure, because Temper was far too strong. The owner may change this.)
 - Later: enchanter rerolls one stat at a rising price; gambler sells unidentified items; shared stash.
 - Legendaries begin in Act 2, rarely.
 - Rift maps tiers 1-20 with modifiers that raise difficulty and rewards, a boss every fifth tier, and bad-luck protection for legendaries.

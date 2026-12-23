@@ -21,6 +21,7 @@ $K/bin/kotlinc-js -nowarn -libraries $L -Xir-produce-klib-dir -ir-output-dir $W/
   $J/ui/viewmodels/ArenaEngine.kt web/shim/*.kt web/WebGame.kt $W/K.kt $W/S.kt
 $K/bin/kotlinc-js -nowarn -libraries $L -Xir-produce-js -Xir-dce -Xir-minimized-member-names -module-kind plain -main noCall \
   -Xinclude=$W/klib -ir-output-dir $W/js -ir-output-name game
+[ -n "$KEEP_JS" ] && cp $W/js/game.js "$KEEP_JS"
 python3 - $W/js/game.js "$OUT" <<'P'
 import sys,base64,glob,os
 js=open(sys.argv[1]).read().replace('</script','<\\/script')
@@ -33,13 +34,17 @@ def ship(f):
 inline=lambda f:'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()
 small={os.path.basename(f)[4:-5]:inline(f) for f in sorted(glob.glob('app/src/main/res/drawable-nodpi/gem_*.webp'))}
 small.update({os.path.basename(f)[:-5]:inline(f) for f in glob.glob('web/icons/*.webp')})
-small.update({os.path.basename(f)[:-5]:ship(f) for f in glob.glob('web/art/*.webp')+glob.glob('web/art/people/*.webp')})
+small.update({os.path.basename(f)[:-5]:ship(f) for f in glob.glob('web/art/*.webp')+glob.glob('web/art/people/*.webp')+glob.glob('web/art/scenes/*.webp')})
 icons=','.join('%s:"%s"'%kv for kv in sorted(small.items()))
 h=h.replace('/*CSS*/',open('web/ui.css').read()).replace('/*FX*/',open('web/fx.js').read()).replace('/*THREATS*/',open('web/threats.js').read()).replace('/*MENUS*/',open('web/menus.js').read())
 sheets=','.join('%s:{src:"%s",m:%s}'%(os.path.basename(f)[:-5],ship(f),open(f[:-5]+'.json').read()) for f in sorted(glob.glob('web/sprites/*.webp')))
 art=','.join('%s:{src:"%s",m:%s}'%(os.path.basename(f)[:-5],ship(f),open(f[:-5]+'.json').read() if os.path.exists(f[:-5]+'.json') else 'null') for f in sorted(glob.glob('web/world/*.webp')))
 h=h.replace('/*WORLD*/',open('web/world.js').read().replace('/*WORLDART*/',art))
 h=h.replace('/*FIGURES*/',open('web/figures.js').read().replace('/*SHEETS*/',sheets))
+songs=[]
+for f in sorted(glob.glob('web/music/*.mp3')):
+    d=open(f,'rb').read(); n=os.path.basename(f)[:-4]+'-'+hashlib.sha1(d).hexdigest()[:8]+'.mp3'; open(os.path.join(out,n),'wb').write(d); songs.append('%s:"pics/%s"'%(os.path.basename(f)[:-4],n))
+h=h.replace('/*SONGS*/',','.join(songs))
 h=h.replace('/*PROPS*/',open('web/props.js').read() if os.path.exists('web/props.js') else '').replace('/*ART*/',open('web/art.js').read()).replace('/*RULES*/',js).replace('/*ICONS*/',icons)
 open(sys.argv[2],'w').write(h); print(len(js),len(h))
 P

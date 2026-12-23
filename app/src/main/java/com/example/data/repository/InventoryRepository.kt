@@ -11,11 +11,14 @@ import com.example.data.models.ItemKind
 import com.example.data.models.ItemRules
 import com.example.data.models.PendingChoice
 import com.example.data.models.RarityTier
+import com.example.data.models.ShopRules
 import com.example.data.models.SkillGemId
+import com.example.data.models.StockItem
 import com.example.data.models.SupportGemId
 import com.example.data.models.TraitId
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.random.Random
 
 data class HeroLoadout(
     val backpack: List<Item> = emptyList(),
@@ -31,6 +34,7 @@ data class HeroLoadout(
     val passives: Set<String> = emptySet(),
     /** Beams that were not chosen when the hero left the zone. */
     val choice: List<PendingChoice> = emptyList(),
+    val stock: List<StockItem> = emptyList(),
     /** Set only right after an old save was read, so the game can tell the player. It is never saved. */
     val converted: Converted? = null
 )
@@ -99,6 +103,9 @@ class InventoryRepository(context: Context? = null) {
             root.put("choice", JSONArray().also { arr ->
                 loadout.choice.forEach { arr.put(encodeItem(it.item).put("pair", it.pair)) }
             })
+            root.put("stock", JSONArray().also { arr ->
+                loadout.stock.forEach { arr.put(encodeItem(it.item).put("special", it.special)) }
+            })
             root.put("found", nameArray(loadout.foundTraits.map { it.name }))
             root.put("tree", nameArray(loadout.passives.toList()))
             root.put("livingGiven", loadout.livingGiven)
@@ -116,6 +123,20 @@ class InventoryRepository(context: Context? = null) {
 
         fun decodeLoadout(raw: String): HeroLoadout {
             val root = JSONObject(raw)
+            return withStock(root, decodeHero(root), raw)
+        }
+
+        /** Saves from before the shop get a first stock. The seed is the save itself, so loading again shows the same goods. */
+        private fun withStock(root: JSONObject, hero: HeroLoadout, raw: String): HeroLoadout {
+            val saved = root.optJSONArray("stock")
+            return hero.copy(stock = when {
+                saved != null -> objects(saved).mapNotNull { obj -> decodeItem(obj)?.let { StockItem(it, obj.optBoolean("special", false)) } }
+                ShopRules.merchantOpen(hero.act) -> ShopRules.stock(hero.heroLevel, hero.foundTraits, hero.equipped, Random(raw.hashCode()))
+                else -> emptyList()
+            })
+        }
+
+        private fun decodeHero(root: JSONObject): HeroLoadout {
             val heroLevel = root.optInt("characterLevel", 1).coerceIn(1, 100)
             val shards = root.optInt("shards", 0).coerceAtLeast(0)
             val base = HeroLoadout(
@@ -248,7 +269,7 @@ class InventoryRepository(context: Context? = null) {
                 slot = slot,
                 kind = kind,
                 trait = trait,
-                quality = obj.optInt("quality", 0).coerceIn(0, ItemRules.MAX_QUALITY),
+                quality = obj.optInt("quality", 0).coerceIn(0, ShopRules.MAX_STEP),
                 look = obj.optInt("look", 1).coerceIn(1, 3),
                 locked = obj.optBoolean("locked", false)
             )
