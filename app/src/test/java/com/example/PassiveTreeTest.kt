@@ -170,6 +170,7 @@ class PassiveTreeTest {
     @Test fun shutTheValve() {
         val s = arena(95f, tree(TreeSkill.STEAM_JACKET, key = Keystone.SHUT_THE_VALVE), .3f to 0f).let { it.copy(player = it.player.copy(hp = it.player.maxHp / 2)) }
         assertFalse(HeatRules.canQuench(s.player))
+        assertEquals("Skills are free", 95f, ArenaEngine.triggerBolt(arena(95f, tree(key = Keystone.SHUT_THE_VALVE), .9f to 0f)).player.heat, .01f)
         assertEquals("Nothing yet", 0f, s.run(TreeRules.VALVE_SECONDS - .3f).lost(), 0f)
         val after = s.run(TreeRules.VALVE_SECONDS + .3f)
         ratio(after.lost(), ArenaEngine.triggerQuench(arena(95f, none, .3f to 0f)).lost(), TreeRules.VALVE_POWER)

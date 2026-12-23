@@ -119,7 +119,7 @@ object PassiveTree {
         TreeNode("e_s11", "Thick Skin", "7% more life", 349, 1045, TreeGain(life = 0.07f), arm = TreeArm.ENDURANCE),
         TreeNode("e_s12", "Slow Coals", "Your blade cools 10% slower", 291, 1068, TreeGain(slowCool = 0.1f), arm = TreeArm.ENDURANCE),
         TreeNode("steam_jacket", "Steam Jacket", "When white heat runs out by itself, you heal 8% of your life.", 227, 1089, TreeGain(skills = setOf(TreeSkill.STEAM_JACKET)), NodeSize.BIG, TreeArm.ENDURANCE),
-        TreeNode("shut_the_valve", "Shut the Valve", "White heat bursts by itself after 3 seconds and deals 120% more, but you cannot quench.", 132, 1171, TreeGain(keystones = setOf(Keystone.SHUT_THE_VALVE)), NodeSize.KEY, TreeArm.ENDURANCE),
+        TreeNode("shut_the_valve", "Shut the Valve", "White heat bursts by itself after 3 seconds and deals 120% more, and skills cost no heat. But you cannot quench.", 132, 1171, TreeGain(keystones = setOf(Keystone.SHUT_THE_VALVE)), NodeSize.KEY, TreeArm.ENDURANCE),
         TreeNode("s_s1", "Light Feet", "Move 5% faster", 596, 697, TreeGain(move = 0.05f), arm = TreeArm.SPEED),
         TreeNode("s_s2", "Quick Hands", "5% faster attacks", 544, 680, TreeGain(speed = 0.05f), arm = TreeArm.SPEED),
         TreeNode("s_s7", "Quick Hands", "5% faster attacks", 335, 612, TreeGain(speed = 0.05f), arm = TreeArm.SPEED),

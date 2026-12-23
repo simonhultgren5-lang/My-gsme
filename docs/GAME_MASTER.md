@@ -53,7 +53,12 @@ This replaces older status notes further down.
 - **Damage numbers show how hot the blow was**: bone, red, cracked orange, white gold, and steel with orange light for a quench.
 - **The steel can be heard** (ChatGPT's sound pack, `docs/from_chatgpt/steel_voice`, played from `web/sounds`): the swing rings higher the hotter the blade is, each new colour has a tone, white has its own, and there are three ticks before white is lost. The sounds made in code are kept as a reserve.
 - **Light means heat** (answer to the owner's question 16:42). Next visual step: light on the floor from the blade, living fires, enemies that glow before they strike, bodies that cool to ash, drifting air. No glow on buttons, common items or every hit.
-- Ordered from ChatGPT: 28 icons for the tree, `glow.js`. Ordered from Gemini: a song for the Burned Village, six small side quests.
+- **Light is in** (`web/glow.js`): the floor takes on the colour of the blade, fires throw sparks, an enemy lights up inside before it strikes, the dead glow and cool, fire jumps between enemies that burst at white heat. Gemini's effects for the keystones are in `web/powers.js` (mill, undertow, valve, nail, shell chips, fire trail). His thin rings round the hero were left out, because they looked like buttons.
+- Rule: light must never hide the fight. In a crowd fewer stars are drawn, and the hero is painted once more on top.
+- Shut the Valve: skills cost no heat, otherwise white was lost before it could burst.
+- An arrow points at the last enemy when it has slipped away. Before, a wounded mender could hide in the hall behind.
+- All 28 icons for the tree came from ChatGPT and are in (`web/icons`). Ordered from Gemini: a song for the Burned Village, six small side quests.
+- **Known: Act 1 is too easy.** A bot that never dodges clears it with 0 or 1 deaths, and the great forge gave one death in 12 steps. Waiting for the owner's own feeling before the enemies are made harder.
 
 **New build, 23 Dec afternoon** (replaces what the list below says about the village, the hero and folds)
 - Pictures and lines from ChatGPT and music and other help from Gemini, brought by the owner, are in: title picture as start screen, the village as a moving picture where Edric, Bram and Hilda stand, talk screens with portraits, item and skill icons.

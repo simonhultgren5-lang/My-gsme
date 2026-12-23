@@ -100,7 +100,7 @@ object SkillHeat {
 
     /** Paid at once, hit or miss. */
     fun paid(p: ArenaPlayer, move: HeatMove): ArenaPlayer =
-        if (move.cost <= 0f) p else p.copy(heat = (p.heat - move.cost).coerceAtLeast(0f), heatIdle = 0f)
+        if (move.cost <= 0f || TreeRules.valve(p)) p else p.copy(heat = (p.heat - move.cost).coerceAtLeast(0f), heatIdle = 0f)
 
     /** Afterglow: a quench made by hand repeats the last skill once. A repeat can never set off another. */
     fun afterglow(before: ArenaState, after: ArenaState): ArenaState {

@@ -1081,8 +1081,9 @@ object ArenaEngine {
             val cracks = e.shell && stage >= HeatStage.ORANGE
             if (cracks) cracked = true
             val shell = if (cracks) e.takes * TreeRules.crackPower(p, stage) else e.shellMult()
-            val dmg = DamageMath.hit(rollAttackDamage(p, 1f), increased = p.quenchBonus, more = HeatRules.quenchPower(p) * power * treePower * shell)
-            texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, "$dmg!", true, style = 4))
+            // With Undertow Trough a white quench only pushes
+            val dmg = if (treePower <= 0f) 0 else DamageMath.hit(rollAttackDamage(p, 1f), increased = p.quenchBonus, more = HeatRules.quenchPower(p) * power * treePower * shell)
+            if (dmg > 0) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, "$dmg!", true, style = 4))
             if (cracks) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.2f, "CRACKED", true, life = 1.1f, maxLife = 1.1f))
             val hit = e.copy(hp = e.hp - dmg, hitFlash = 0.2f, knockVx = dx / dist * push, knockVy = dy / dist * push, shell = e.shell && !cracks)
             when {

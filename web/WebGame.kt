@@ -102,7 +102,7 @@ object Game {
             "room" to (s.map?.roomAt(p.x, p.y) ?: -1), "cleared" to s.clearedRooms.toTypedArray(),
             "target" to s.map?.let { m -> m.fightRooms.firstOrNull { it !in s.clearedRooms }?.let { obj("x" to m.rooms[it].rect.cx, "y" to m.rooms[it].rect.cy, "room" to it) } },
             "chests" to s.chests.js { obj("x" to it.x, "y" to it.y, "open" to it.opened) },
-            "combo" to s.comboCount, "kills" to s.kills, "score" to s.score, "bag" to s.backpack.size,
+            "combo" to TreeRules.row(s), "key" to p.tree.keystones.firstOrNull()?.name, "kills" to s.kills, "score" to s.score, "bag" to s.backpack.size,
             "sfx" to s.soundEvent?.let { obj("id" to it.id.toString(), "name" to (it.combatSfx?.name ?: ("LOOT_" + it.rarity.name))) },
             "p" to obj(
                 "x" to p.x, "y" to p.y, "fx" to p.facingX, "fy" to p.facingY, "hp" to p.hp, "maxHp" to p.maxHp, "xp" to p.xp / p.xpToNext,
@@ -143,7 +143,7 @@ object Game {
             },
             "links" to s.links.js { obj("x1" to it.x1, "y1" to it.y1, "x2" to it.x2, "y2" to it.y2, "kind" to it.kind, "armed" to it.armed) },
             "shots" to s.projectiles.js { obj("x" to it.x, "y" to it.y, "vx" to it.vx, "vy" to it.vy, "mine" to it.fromPlayer, "st" to it.stage.ordinal, "piece" to it.piece, "back" to it.returning) },
-            "arcs" to s.slashArcs.js { obj("x" to it.x, "y" to it.y, "a" to it.angleRad, "r" to it.range, "k" to it.life / it.maxLife, "nova" to it.isNova, "c" to it.colorKey.name, "st" to it.stage.ordinal, "full" to it.full, "again" to it.again) },
+            "arcs" to s.slashArcs.js { obj("id" to it.id.toInt(), "x" to it.x, "y" to it.y, "a" to it.angleRad, "r" to it.range, "k" to it.life / it.maxLife, "nova" to it.isNova, "c" to it.colorKey.name, "st" to it.stage.ordinal, "full" to it.full, "again" to it.again) },
             "flames" to s.flameWaves.js { obj("x" to it.x, "y" to it.y, "a" to it.angleRad, "r" to it.range, "k" to 1f - it.life / it.maxLife,
                 "id" to it.id.toInt(), "st" to it.stage.ordinal, "h" to it.halfAngle, "pops" to it.pops.js { q -> obj("x" to q.first, "y" to q.second) }) },
             "bolts" to s.lightningArcs.js { obj("x1" to it.x1, "y1" to it.y1, "x2" to it.x2, "y2" to it.y2, "k" to it.life / it.maxLife) },
