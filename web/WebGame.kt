@@ -3,6 +3,7 @@
 package com.example.web
 
 import com.example.data.models.*
+import com.example.data.repository.Converted
 import com.example.data.repository.InventoryRepository
 import com.example.ui.viewmodels.ArenaEngine
 
@@ -131,6 +132,8 @@ object Game {
 
     fun menu(): dynamic {
         val lv = s.player.level
+        val news = converted
+        converted = null // told once
         return obj(
             "level" to lv, "shards" to s.shards, "slots" to GemRules.skillSlots(lv), "sockets" to GemRules.supportSockets(lv),
             "newGems" to GemRules.unlockedAt(lv).toTypedArray(),
@@ -160,9 +163,14 @@ object Game {
             "worn" to EquipmentSlot.entries.toList().js { sl -> obj("slot" to sl.label, "item" to s.equipped[sl]?.let { item(it) }) },
             "bag" to s.backpack.js { item(it) },
             "drops" to s.collectedLoot.js { item(it) },
-            "traits" to TraitId.entries.js { t -> trait(t, false).also { it.slot = t.slot.label; it.found = t in s.foundTraits } },
+            "traits" to TraitId.entries.js { t -> 
+                val o: dynamic = trait(t, false)
+                o.slot = t.slot.label
+                o.found = t in s.foundTraits
+                o
+            },
             "choice" to s.choice.js { item(it.item, it.pair) },
-            "converted" to converted?.let { obj("items" to it.items, "shards" to it.shards) }.also { converted = null }
+            "converted" to news?.let { obj("items" to it.items, "shards" to it.shards) }
         )
     }
 }

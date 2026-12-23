@@ -31,9 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BookmarkAdd
-import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Checkroom
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Replay
@@ -79,13 +77,11 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.core.ForgeSoundSynth
-import com.example.data.models.ArenaBoon
-import com.example.data.models.ArenaEnemyType
+import com.example.data.models.ActOneZone
 import com.example.data.models.ArenaPhase
 import com.example.data.models.ArenaState
 import com.example.data.models.GemRules
@@ -96,7 +92,6 @@ import com.example.data.models.ParticleColor
 import com.example.data.models.RarityTier
 import com.example.data.models.SkillGemId
 import com.example.data.models.VaultDraft
-import com.example.data.repository.GrindSimulatorEngine
 import com.example.data.repository.InventoryRepository
 import com.example.ui.components.ForgeCard
 import com.example.ui.components.ForgeTagPill
@@ -105,7 +100,6 @@ import com.example.ui.components.rarityColorFor
 import com.example.ui.theme.LocalForgeColors
 import com.example.ui.viewmodels.ArenaEngine
 import kotlinx.coroutines.launch
-import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -119,10 +113,12 @@ import kotlin.random.Random
  */
 private const val GROUND_CIRCLE = 1.41421f
 
+/** The first zone that is not cleared, or the last one again. */
+private fun enterNextZone(state: ArenaState): ArenaState =
+    ArenaEngine.startZone(state, ActOneZone.entries.firstOrNull { it !in state.act.clearedZones } ?: ActOneZone.entries.last())
+
 @Composable
 fun ArenaScreen(
-    playerLevel: Int,
-    magicFindPercent: Float,
     onExit: () -> Unit,
     onLogRunToVault: (VaultDraft) -> Unit
 ) {
@@ -131,11 +127,9 @@ fun ArenaScreen(
     val context = LocalContext.current
     val inventoryRepo = remember(context) { InventoryRepository(context.applicationContext) }
     var state by remember {
-        val savedLoadout = inventoryRepo.load()
-        mutableStateOf(ArenaState.initial(savedLoadout.heroLevel, magicFindPercent, savedLoadout))
+        mutableStateOf(enterNextZone(ArenaState.initial(inventoryRepo.load())))
     }
     var inventoryOpen by remember { mutableStateOf(false) }
-    var adminOpen by remember { mutableStateOf(false) }
     var gemsOpen by remember { mutableStateOf(false) }
     var joyX by remember { mutableFloatStateOf(0f) }
     var joyY by remember { mutableFloatStateOf(0f) }
@@ -193,13 +187,13 @@ fun ArenaScreen(
         }
     }
 
-    // Auto-save inventory, equipped gear, masteries, shards, and best score
-    LaunchedEffect(state.backpack, state.equipped, state.shards, state.lootItemLevel, state.mightLevel, state.arcanaLevel, state.fortuneLevel, state.bestScore, state.player.level, state.gems) {
+    // Auto-save items, shards, act progress and best score
+    LaunchedEffect(state.backpack, state.equipped, state.shards, state.choice, state.act, state.bestScore, state.player.level, state.gems) {
         inventoryRepo.save(state.toLoadout())
     }
 
-    // 60fps simulation loop (pauses cleanly while Bag/Admin sheets are open)
-    val paused = inventoryOpen || adminOpen || gemsOpen
+    // 60fps simulation loop (pauses cleanly while a sheet is open)
+    val paused = inventoryOpen || gemsOpen
     LaunchedEffect(state.phase, paused) {
         if (state.phase != ArenaPhase.PLAYING || paused) return@LaunchedEffect
         var prevNanos = 0L
@@ -271,8 +265,11 @@ fun ArenaScreen(
             val tileScaleX = minOf(w * 0.45f, h * 0.36f)
             val tileScaleY = tileScaleX * 0.56f
 
+            // The zones are larger than the screen, so the view follows the hero
+            val camX = state.player.x
+            val camY = state.player.y
             fun iso(wx: Float, wy: Float): Offset =
-                Offset(cx + (wx - wy) * tileScaleX, cy + (wx + wy) * tileScaleY)
+                Offset(cx + (wx - wy - camX + camY) * tileScaleX, cy + (wx + wy - camX - camY) * tileScaleY)
 
             // Dungeon-themed environment, beveled flagstones, rotating rune circle, & 4 animated corner braziers
             val dungeonAccent = Color(state.dungeon.accentHex)
@@ -400,15 +397,15 @@ fun ArenaScreen(
             // Ground Loot with tapered light pillars, shimmering sparks, gem relics & nameplates
             state.groundLoot.forEach { drop ->
                 val depth = drop.x + drop.y
-                val col = rarityPalette[drop.item.rarity] ?: rarityCommon
-                val isLeg = drop.item.rarity == RarityTier.MYTHIC
+                val col = rarityPalette[drop.item.kind.rarity] ?: rarityCommon
+                val isLeg = drop.item.living
                 renderItems.add(depth to {
                     val pos = iso(drop.x, drop.y)
                     drawArenaLootDrop(
                         pos = pos,
                         col = col,
                         gold = gold,
-                        rarity = drop.item.rarity,
+                        rarity = drop.item.kind.rarity,
                         age = drop.age
                     )
 
@@ -607,15 +604,6 @@ fun ArenaScreen(
                         Icon(Icons.Rounded.Checkroom, contentDescription = "Open Inventory & Equipment", tint = gold)
                     }
                     IconButton(
-                        onClick = { adminOpen = true },
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(surfaceColor.copy(alpha = 0.84f))
-                            .testTag("arena_admin_button")
-                    ) {
-                        Icon(Icons.Rounded.Build, contentDescription = "Open Admin Tools", tint = cyan)
-                    }
-                    IconButton(
                         onClick = { soundEnabled = !soundEnabled },
                         modifier = Modifier
                             .clip(CircleShape)
@@ -692,7 +680,7 @@ fun ArenaScreen(
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
                     Text(
-                        text = if (state.wave == state.maxWaves) "BOSS WAVE · FORGE WARDEN" else "WAVE ${state.wave} INCOMING",
+                        text = (state.actRun?.zone?.title ?: "").uppercase(),
                         style = MaterialTheme.typography.labelLarge,
                         color = if (state.wave == state.maxWaves) violet else amber,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
@@ -700,7 +688,7 @@ fun ArenaScreen(
                 }
             } else if (state.pickupBannerTimer > 0f && state.latestPickup != null) {
                 val drop = state.latestPickup!!
-                val c = rarityColorFor(drop.rarity)
+                val c = rarityColorFor(drop.kind.rarity)
                 Surface(
                     color = surfaceColor.copy(alpha = 0.9f),
                     shape = RoundedCornerShape(10.dp),
@@ -708,7 +696,7 @@ fun ArenaScreen(
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
                     Text(
-                        text = "Looted ${drop.rarity.label}: ${drop.name}",
+                        text = "Found ${drop.name}",
                         style = MaterialTheme.typography.labelSmall,
                         color = c,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -791,63 +779,10 @@ fun ArenaScreen(
             }
         }
 
-        // Level-Up Boon Selection Overlay
-        if (state.phase == ArenaPhase.LEVEL_UP) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.72f))
-                    .padding(20.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    modifier = Modifier.widthIn(max = 460.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    ForgeTagPill("LEVEL ${state.player.level} UNLOCKED", gold)
-                    val newGems = GemRules.unlockedAt(state.player.level)
-                    if (newGems.isNotEmpty()) {
-                        Text(
-                            text = "New gem: ${newGems.joinToString(" and ")}",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = cyan
-                        )
-                    }
-                    Text("Choose a Forge Boon", style = MaterialTheme.typography.headlineSmall)
-                    state.boonChoices.forEach { boon ->
-                        ForgeCard(
-                            borderColor = amber.copy(alpha = 0.6f),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.medium)
-                                .clickable {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    state = ArenaEngine.chooseBoon(state, boon)
-                                }
-                                .testTag("boon_${boon.name.lowercase()}")
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                ForgeTagPill(boon.shortTag, cyan)
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(boon.title, style = MaterialTheme.typography.titleMedium)
-                                    Text(boon.description, style = MaterialTheme.typography.bodySmall, color = forge.mutedText)
-                                }
-                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = amber)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         // Victory / Defeat Summary Overlay
         if (state.phase == ArenaPhase.VICTORY || state.phase == ArenaPhase.DEFEAT) {
             val isWin = state.phase == ArenaPhase.VICTORY
-            val best = state.bestDrop
+            val best = state.collectedLoot.maxByOrNull { it.kind }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -864,13 +799,13 @@ fun ArenaScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        ForgeTagPill(if (isWin) "ARENA CLEARED" else "FORGE FALLEN", if (isWin) gold else danger)
+                        ForgeTagPill(if (isWin) "ZONE CLEARED" else "DEFEATED", if (isWin) gold else danger)
                         IconButton(onClick = onExit) {
                             Icon(Icons.Rounded.Close, contentDescription = "Close arena summary")
                         }
                     }
                     Text(
-                        text = if (isWin) "Forge Warden Defeated!" else "Try Again, Forger",
+                        text = if (isWin) "${state.actRun?.zone?.title} cleared" else "You fell",
                         style = MaterialTheme.typography.headlineSmall
                     )
                     Spacer(Modifier.height(6.dp))
@@ -881,7 +816,7 @@ fun ArenaScreen(
                     )
                     if (best != null) {
                         Spacer(Modifier.height(10.dp))
-                        val bc = rarityColorFor(best.rarity)
+                        val bc = rarityColorFor(best.kind.rarity)
                         Surface(
                             color = bc.copy(alpha = 0.12f),
                             shape = RoundedCornerShape(10.dp),
@@ -894,9 +829,9 @@ fun ArenaScreen(
                             ) {
                                 ItemArtBadge(item = best, size = 56.dp)
                                 Column {
-                                    Text("BEST DROP · ${best.rarity.label.uppercase()} (iLvl ${best.itemLevel})", style = MaterialTheme.typography.labelSmall, color = bc)
+                                    Text("BEST FIND", style = MaterialTheme.typography.labelSmall, color = bc)
                                     Text(best.name, style = MaterialTheme.typography.titleMedium, color = bc)
-                                    Text("${best.slot} · Chase ${best.chaseScore}/100", style = MaterialTheme.typography.bodySmall, color = forge.mutedText)
+                                    Text(best.slot.label, style = MaterialTheme.typography.bodySmall, color = forge.mutedText)
                                 }
                             }
                         }
@@ -911,12 +846,10 @@ fun ArenaScreen(
                                 val body = buildString {
                                     appendLine("Outcome: ${if (isWin) "Victory (Wave ${state.wave}/${state.maxWaves})" else "Defeat (Wave ${state.wave}/${state.maxWaves})"}")
                                     appendLine("Score: ${state.score}  |  Kills: ${state.kills}  |  Time: ${state.elapsedSeconds.roundToInt()}s")
-                                    appendLine("Configured iLvl: ${state.lootItemLevel}  |  Magic Find: +${state.magicFindPercent.roundToInt()}%")
                                     appendLine("Total Drops Looted: ${state.collectedLoot.size}")
                                     if (best != null) {
                                         appendLine()
-                                        appendLine("Best Drop: ${best.name} (${best.rarity.label} ${best.slot}, Chase ${best.chaseScore}/100)")
-                                        best.affixes.forEach { appendLine("• [${it.tierLabel}] ${it.statText}") }
+                                        appendLine("Best find: ${best.name}")
                                     }
                                 }.trim()
                                 onLogRunToVault(
@@ -924,7 +857,7 @@ fun ArenaScreen(
                                         title = "Arena Run: ${if (isWin) "Victory" else "Wave ${state.wave}"} · ${state.score} pts",
                                         phase = KnowledgePhase.ENDGAME,
                                         category = KnowledgeCategory.COMBAT,
-                                        promptText = "Playable 2.5D Arena run telemetry (Lv ${state.lootItemLevel})",
+                                        promptText = "Playable 2.5D Arena run telemetry (Lv ${state.player.level})",
                                         content = body,
                                         inspirationTags = listOf("Arena Run", if (isWin) "Victory" else "Playtest", "2.5D"),
                                         sourceType = KnowledgeSource.MANUAL
@@ -942,7 +875,7 @@ fun ArenaScreen(
                         }
 
                         Button(
-                            onClick = { state = ArenaState.initial(state.lootItemLevel, state.magicFindPercent, state.toLoadout(), state.dungeon) },
+                            onClick = { state = if (isWin) enterNextZone(state) else ArenaEngine.retryZone(state) },
                             colors = ButtonDefaults.buttonColors(containerColor = amber, contentColor = MaterialTheme.colorScheme.onPrimary),
                             modifier = Modifier
                                 .weight(1f)
@@ -958,44 +891,14 @@ fun ArenaScreen(
             }
         }
 
-        // Inventory, Equipment & Forge Crafting Sheet
         if (inventoryOpen) {
             ArenaInventorySheet(
                 state = state,
                 onDismiss = { inventoryOpen = false },
-                onEquip = { itemId -> state = ArenaEngine.equipItem(state, itemId) },
-                onUnequip = { slot -> state = ArenaEngine.unequipSlot(state, slot) },
-                onSalvage = { itemId -> state = ArenaEngine.salvageItem(state, itemId) },
-                onEquipBest = { state = ArenaEngine.equipBestGear(state) },
-                onReforge = { itemId -> state = ArenaEngine.reforgeItem(state, itemId) },
-                onTemper = { itemId -> state = ArenaEngine.temperItem(state, itemId) },
-                onUpgradeRarity = { itemId -> state = ArenaEngine.upgradeItemRarity(state, itemId) },
-                onCraftSlot = { slot -> state = ArenaEngine.craftItemForSlot(state, slot) },
-                onUpgradeMastery = { kind -> state = ArenaEngine.upgradeMastery(state, kind) },
-                onLogItemToVault = { item ->
-                    inventoryOpen = false
-                    val body = buildString {
-                        appendLine("Slot: ${item.slot}  |  Rarity: ${item.rarity.label}  |  iLvl: ${item.itemLevel}  |  Power: ${item.itemPower}")
-                        appendLine("Primary: ${item.baseStat}")
-                        if (!item.stats.isEmpty()) {
-                            appendLine("Attributes: STR +${item.stats.strength}, INT +${item.stats.intelligence}, DEX +${item.stats.dexterity}, VIT +${item.stats.vitality}, HASTE +${item.stats.haste}")
-                        }
-                        if (!item.legendaryEffectName.isNullOrBlank()) {
-                            appendLine("Legendary Effect (${item.legendaryEffectName}): ${item.legendaryEffectDesc.orEmpty()}")
-                        }
-                    }.trim()
-                    onLogRunToVault(
-                        VaultDraft(
-                            title = "${item.rarity.label}: ${item.name}",
-                            phase = KnowledgePhase.ENDGAME,
-                            category = KnowledgeCategory.LOOT,
-                            promptText = "Equipped/looted item snapshot from Emberforge Arena",
-                            content = body,
-                            inspirationTags = listOf(item.rarity.label, item.slot, "Loot"),
-                            sourceType = KnowledgeSource.MANUAL
-                        )
-                    )
-                }
+                onTake = { id -> state = ArenaEngine.takeItem(state, id) },
+                onWear = { id -> state = ArenaEngine.wearItem(state, id) },
+                onMelt = { id -> state = ArenaEngine.meltItem(state, id) },
+                onLock = { id -> state = ArenaEngine.toggleLock(state, id) }
             )
         }
 
@@ -1007,29 +910,6 @@ fun ArenaScreen(
                 onDismiss = { gemsOpen = false },
                 onToggleSkill = { skill -> state = ArenaEngine.toggleSkillGem(state, skill) },
                 onToggleSupport = { skill, support -> state = ArenaEngine.toggleSupportGem(state, skill, support) }
-            )
-        }
-
-        // Admin Item Browser & Test Sheet
-        if (adminOpen) {
-            ArenaAdminSheet(
-                state = state,
-                onDismiss = { adminOpen = false },
-                onGrantLegendary = { legId, equipNow ->
-                    val rolled = GrindSimulatorEngine.rollLegendary(legId, state.lootItemLevel)
-                    state = ArenaEngine.grantItem(state, rolled, autoEquip = equipNow)
-                },
-                onRollCustomItem = { rarity, slot ->
-                    val rolled = GrindSimulatorEngine.rollSpecific(rarity, slot, state.lootItemLevel)
-                    state = ArenaEngine.grantItem(state, rolled, autoEquip = false)
-                },
-                onLootLevelChange = { lvl -> state = ArenaEngine.setLootLevel(state, lvl) },
-                onMagicFindChange = { mf -> state = ArenaEngine.setMagicFind(state, mf) },
-                onSelectDungeon = { d -> state = ArenaEngine.switchDungeon(state, d) },
-                onTriggerBladestorm = { state = ArenaEngine.triggerBladestormNow(state) },
-                onSpawnLootShower = { state = ArenaEngine.spawnLootShower(state, 5) },
-                onSpawnBoss = { state = ArenaEngine.spawnBossNow(state) },
-                onClearBag = { state = ArenaEngine.clearBackpack(state) }
             )
         }
     }

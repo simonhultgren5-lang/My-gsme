@@ -152,9 +152,9 @@ object LootBalanceConfig {
     const val WEAPON_SPREAD = 0.18f
 
     /** The hero's own part of the damage, health and speed. Everything else comes from the four items. */
-    fun heroDamage(level: Int): Float = 16f + 3.2f * (level - 1)
-    fun heroSpell(level: Int): Float = 38f + 4.8f * (level - 1)
-    fun heroHealth(level: Int): Float = 166f + 16f * (level - 1)
+    fun heroDamage(level: Int): Float = 17.5f + 4f * (level - 1)
+    fun heroSpell(level: Int): Float = 40f + 5.4f * (level - 1)
+    fun heroHealth(level: Int): Float = 174f + 18f * (level - 1)
     const val HERO_SPEED = 1.144f
     const val CRIT_CHANCE = 0.15f
     const val CRIT_MULT = 1.8f
@@ -216,8 +216,8 @@ object LootBalanceConfig {
         )
     }
 
-    /** What a Plain weapon does at this level. The crit chance is the same at every level, so it cancels out. */
-    private fun expectedHit(level: Int): Float = 20.5f * weaponLevelScale(level) + heroDamage(level)
+    /** The hit that enemy health is measured against. The hero grows slightly faster than this. */
+    private fun expectedHit(level: Int): Float = 20.5f * weaponLevelScale(level) + 16f + 3.2f * (level - 1)
 
     /** Enemy health follows the hero's expected hit, with extra toughness early. */
     fun enemyHpScale(level: Int): Float {

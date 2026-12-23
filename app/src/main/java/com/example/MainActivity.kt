@@ -200,8 +200,6 @@ private fun EmberforgeAppRoot() {
 
     if (inArena) {
         ArenaScreen(
-            playerLevel = grindState.playerLevel,
-            magicFindPercent = grindState.magicFindPercent,
             onExit = { inArena = false },
             onLogRunToVault = { draft ->
                 inArena = false
