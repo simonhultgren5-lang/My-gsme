@@ -11,7 +11,7 @@ BURNED_VILLAGE:{s:'village',base:'cobble',side:'ruin',out:'ruin',dark:.85,air:'#
 FORGE_DEPTHS:{s:'forge',base:'slab',side:'slab',out:'lava',dark:.8,air:'#4a4054',lamp:['#ffa04e',1.22],fire:[.72,-1.02],ash:['#ff9a3c',1],fog:'#8a4a2c',fogK:.07,walls:[0,1,0,2,3,0],hall:[0,2],far:['o0','o1','o2','o3'],n:4,seams:1}};
 const GLOW={wy1:{FORGE_DEPTHS:['#ffa04a',.95,.25,.2]},wy3:{OLD_MINE:['#5cb4ff',.6,.25,.18]}};const AFAR={BURNED_VILLAGE:{o1:[.7,.1],o3:[.5,.05]},FORGE_DEPTHS:{o0:[.7,.1],o2:[.8,.45]}};GLOW.wx1=GLOW.wy1;GLOW.wx3=GLOW.wy3;
 const pic={},cv2=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
-let Zn=null,sheet=null,M=null,far=[],bits=[],motes=[],outTile=null,seed=1;
+let Zn=null,sheet=null,M=null,far=[],bits=[],motes=[],outTile=null,seed=1,rest=0;
 const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647},rr=(a,b)=>a+rnd()*(b-a),any=a=>a[Math.floor(rnd()*a.length)];
 const need=n=>{if(pic[n])return pic[n];const i=new Image();pic[n]=i;i.onload=()=>{i.ok=1};i.src=ART[n].src;return i};
 const ground=k=>'g_'+k;
@@ -73,6 +73,7 @@ if(!outTile||outTile.s!==S*dpr){const i=pic[ground(Zn.out)];outTile=cv2(Math.rou
 const w=outTile.width/dpr,h=outTile.height/dpr,x0=px(((sx(0,0)-w/2)%w+w)%w-w),y0=px(((sy(0,0)-h/2)%h+h)%h-h);for(let y=y0;y<sh;y+=h)if(y+h>0)for(let x=x0;x<sw;x+=w)if(x+w>0)g.drawImage(outTile,x,y,w,h);
 const q=S/RS;for(const o of far){const X=sx(o.x,o.y),Y=sy(o.x,o.y),m=M[o.n];if(seen(X,Y,m,q)){g.globalAlpha=.9;stamp(g,pic[sheet],m,X,Y,q)}}g.globalAlpha=1;
 const all=LV.halls.concat(LV.rooms).filter(onScreen),e=.05;for(const r of all)poly('#0b0a0e',sx(r.x0-e,r.y0-e),sy(r.x0-e,r.y0-e),sx(r.x1+e,r.y0-e),sy(r.x1+e,r.y0-e),sx(r.x1+e,r.y1+e),sy(r.x1+e,r.y1+e),sx(r.x0-e,r.y1+e),sy(r.x0-e,r.y1+e));// footing, so nothing shines through under the walls
+if(all.every(r=>r.c)){const n=LV.rooms.concat(LV.halls).filter(r=>!r.c).sort((a,b)=>Math.hypot(a.x0-V.p.x,a.y0-V.p.y)-Math.hypot(b.x0-V.p.x,b.y0-V.p.y))[0];if(n&&++rest%20===0)n.c=paint(n)}// the next room is painted before it is seen
 for(const r of all.reverse()){r.c=r.c||paint(r);const k=Math.min(2,dpr);g.drawImage(r.c,px(sx(r.x0,r.y1)),px(sy(r.x0,r.y0)),r.c.width/k,r.c.height/k)}}
 /** A wall steps back when somebody is behind it. */
 const hides=(b,e)=>{const d=b.wall==='y'?b.y-e.y:b.x-e.x,k=b.wall==='y'?e.x+d-b.x:e.y+d-b.y;return d>-.01&&d<.5&&k>-.12&&k<b.L+.12};
