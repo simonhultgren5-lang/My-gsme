@@ -45,13 +45,14 @@ This replaces older status notes further down.
 
 **Rule until the new plan is ready:** no new systems on top. Find out what to keep, rebuild or delete first.
 
-**What he can open now** (Emberforge in the browser, version "White Heat", 23 Dec 10:10)
-- White Heat: blows heat the weapon (red 25, orange 60, white 90 of 100). Quench spends it in a burst; white is by far the best per heat but is lost after 5 seconds. Swings interrupt imps and warlocks. Brutes have a slag shell that an orange quench cracks. Hot blades draw imps in. Spells steal heat.
-- Hero, imp, brute, warlock and Forge Warden are sprites rendered from CC0 3D models (tools/sprites). Bodies stay on the floor.
-- Four zones with maps as before. Loot, smith, merchant and menus are still the old ones.
+**What he can open now** (version "Loot, tree and new world", 23 Dec 11:20)
+- White Heat with folds and a job for each quench colour (red Breath, orange Crack, white Release).
+- Loot: four slots, eight traits that change heat, one glowing carrier per zone with two beams (keep one), about one hidden item per zone, one Living item the first time the Warden falls. Regular kills drop shard piles, and support gems are found as loot. Old items became shards; the old save is kept in the browser as emberforge_save_v1_backup.
+- Passive tree: one point per level, 28 nodes, three of them change a rule. Points can be given back in Ashford.
+- Four zones with their own rendered world. New screens, icons and fight layout.
+- Smith and merchant are closed until they are rebuilt. Bot: all of Act 1 in about 165-185 seconds without dying. 79 rule tests pass. Never tried on a real phone by us.
 
-- **Step 1 of the plan is in (10:25):** each blow landed at white is a "fold" (+20% on the next quench, max 5); being hit loses them. Red quench (Breath) pushes back and readies the dash, orange (Crack) breaks shells, white (Release) is the big burst. New button places: Cleave in the corner, Quench above, Dash to the left, Bolt and Flame further up.
-- Bot times for all of Act 1, two runs each: build folds and time it 159 and 169 s, quench at once at white 169 and 171, never quench 197 and 200, quench at every chance 207 and 211. Folding beats quenching at once by only about 4%, which is within the noise.
+**Next:** the mob system on claude/w-combat (packs, ranks, 12 powers, behaviours, shieldbearer, mender, new Warden). Then skills that change with heat, then smith and merchant.
 
 **Owner rule, 23 Dec 10:25: the core gameplay must be like Path of Exile.** What that means here (our reading, White Heat stays as our own twist, never copy names or art):
 - Big packs that are cleared fast, with a few dangerous enemies in between.

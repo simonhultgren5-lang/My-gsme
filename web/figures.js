@@ -30,7 +30,7 @@ if(p.storm>0){act='attack';k=.45;o={};dd=((Math.round(p.spin/(TAU/8))%8)+8)%8}
 else if(p.dash>0){act='roll';k=1-p.dash/.18;o={}}
 else if(H.atk>0){act='attack';k=.16+(1-H.atk/H.dur)*.7;o={}}
 else if(H.moving){act='run';k=H.walk/TAU*.62}}
-if(!figure('hero',act,dd,k,X,Y,{...o,flash,bright:.5}))return false;
+if(!figure('hero',act,dd,k,X,Y,{...o,flash,bright:.3}))return false;
 const b=SHEETS.blade;if(b&&b.heat&&st>0){const F=b.m.acts[act][dd].length;g.globalCompositeOperation=st>2?'source-over':'lighter';g.globalAlpha=st===1?.75:1;figure('blade',act,dd,k,X,Y,{...o,img:b.heat[st]});if(st>1){g.globalCompositeOperation='lighter';g.globalAlpha=.45+.2*Math.sin(T*20);figure('blade',act,dd,k,X,Y,{...o,img:b.heat[2],size:1.05})}g.globalAlpha=1;g.globalCompositeOperation='source-over'}return true}
 
 // ---------- White Heat ----------

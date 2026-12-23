@@ -2,8 +2,8 @@
 S = '/home/claude/models/'
 METAL = dict(rough=.35, metal=.85)
 CAST = {
- 'hero': dict(src='hooded_adventurer.glb', colors={'Metal': ('b4bfce', METAL), 'Metal_Dark': ('6a7484', METAL), 'Brown2': ('7a3020', {}), 'Brown': ('5a3a24', {}), 'DarkBrown': ('2a1a12', {}), 'LightBrown': ('4a3222', {}),
-    'Black': ('34343e', {}), 'Skin': ('8a6248', {}), 'Gold': ('b07a2c', METAL), 'White': ('9c9486', {})}, grip='X', zoom=2.0,
+ 'hero': dict(src='hooded_adventurer.glb', colors={'Metal': ('b4bfce', METAL), 'Metal_Dark': ('6a7484', METAL), 'Brown2': ('8a2a18', {}), 'Brown': ('6a4022', {}), 'DarkBrown': ('3a2214', {}), 'LightBrown': ('5a3a20', {}),
+    'Black': ('2c1f17', {}), 'Skin': ('9a6c4c', {}), 'Gold': ('b07a2c', METAL), 'White': ('9c9486', {})}, grip='X', zoom=2.0,
     acts={'idle': ('Idle_Sword', 6), 'run': ('Run', 8), 'attack': ('Sword_Slash', 10), 'roll': ('Roll', 6), 'hit': ('HitRecieve', 3), 'death': ('Death', 8)}),
  # A cinder: burnt outside, embers in the cracks.
  'imp': dict(src='demon.glb', zoom=2.0, hide=['Trident'], halo=True, colors={'Demon_Main': ('2a1512', dict(rough=.8, cracks=('ff4a08', 1.6, 4.5, .028))), 'Black': ('14100f', dict(rough=.6)), 'Eye_White': ('1a0800', dict(glow=('ff5a08', 2.2))), 'Eye_Black': ('ffd070', dict(glow=('ffc040', 4)))},
