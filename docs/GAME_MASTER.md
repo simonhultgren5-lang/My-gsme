@@ -60,6 +60,8 @@ This replaces older status notes further down.
   - One glowing enemy in each zone drops two beams, take one. About one hidden item in each zone. One kill in four drops a pile of shards. Support gems are loot: 1-2 in each zone, Kindle always first.
   - The Warden gives one Living item the first time. Old items become 6 shards (15 for Rare or better) and old masteries are paid back.
   - Gone: item stats, blank items, item power, magic find, masteries, boons that vanish, the free arena, the item level. Merchant and smith are closed. The five legendaries stay in the code for Act 2, and no item gives them now.
+  - Bot numbers for all of Act 1, 10 runs each (8 for the old version): old version 163 s, new version 167 s when taking loot, no deaths in either. Quench at every chance 202 s, never 198 s. Each trait with good play 158-163 s, against 165 s without one. Shards 863 (656 before, because item rewards became shards).
+  - The Android app was changed without being built, because this machine cannot build it. Only GitHub can tell if it is green. tools/play-act1.js calls functions that are gone; use tools/loot-bot.js.
   - The door between page and rules is described in docs/BRIDGE.md. tools/loot-bot.js plays the act through it.
 
 **Paused:** loot, combat and icon workers were stopped 10:00 when the owner asked for research on loot, skills and UI. Build those after the report. World visuals are being made on claude/w-world.
