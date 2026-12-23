@@ -1,7 +1,7 @@
 // Figures drawn from 3D models (tools/sprites). Eight directions: 0 faces the viewer, then turning towards screen right.
 const SHEETS={/*SHEETS*/},FOOT=.42*Math.cos(34.06*Math.PI/180),UP=Math.cos(34.06*Math.PI/180);
 // how tall each figure stands on the screen, and how much room it has in its cell
-const TALLNESS={hero:[78,2],imp:[46,2],brute:[80,2],warlock:[62,1.75],warden:[124,2.5],shield:[58,2.6],mender:[58,2.6]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden',SHIELDBEARER:'shield',MENDER:'mender'};
+const TALLNESS={hero:[78,2],imp:[46,2.3],brute:[80,2],warlock:[62,2.3],warden:[124,2.5],shield:[58,2.9],mender:[58,2.9]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden',SHIELDBEARER:'shield',MENDER:'mender'};
 const HEATCOL=['#c9d2e0','#ff5a24','#ff9a2e','#fff1cf'];
 /** Pictures are fetched when they are first needed. */
 function fetchSheet(n){const s=SHEETS[n];if(!s||s.asked)return s;s.asked=1;const i=new Image();i.onerror=()=>{s.asked=0};i.onload=async()=>{s.img=i;try{s.img=await createImageBitmap(i)}catch{}const paint=(c,a)=>{const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const q=k.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=c;q.fillRect(0,0,k.width,k.height);return k};
@@ -46,8 +46,9 @@ const p=V.p,tx=sx(p.x,p.y)-X,ty=(sy(p.x,p.y)-Y)/K;if(m.d==null)m.d=Math.floor(R(
 const o={shade:1,flash:e.flash>.1,size:(e.size||1)*(e.type==='BOSS'&&e.rage?1.08:1),img:e.type==='BRUTE'&&!e.shell?SHEETS.brute&&SHEETS.brute.open:null},loop={...o,loop:1};
 if(e.type==='WARLOCK')Y-=6*Z+Math.sin(T*2.4+e.x*5)*2.5*Z;
 if(e.stun>0){m.st=Math.min(.99,(m.st||0)+.09);return figure(n,'hit',m.d,e.stun>.35?.5+.3*Math.sin(T*18):m.st,X+(e.stun>.35?Math.sin(T*34)*1.2:0),Y,o)}m.st=0;
-if(e.tel>0)return figure(n,'attack',m.d,(1-e.tel/e.telMax)*.5,X,Y,o);
-if(e.run)return figure(n,'attack',m.d,.55,X,Y,o);if(m.slam>0)return figure(n,'attack',m.d,.5+(1-m.slam/.3)*.49,X,Y,o);
+// the Warden lifts his hammer high for everything but the sweep and the charge, and it stays in the floor after a slam
+if(e.tel>0)m.act=n==='warden'&&e.move!=='COMBO'&&e.move!=='RUSH'?'slam':'attack';const act=m.act||'attack';if(e.tel>0)return figure(n,act,m.d,(1-e.tel/e.telMax)*.5,X,Y,o);
+if(e.run)return figure(n,'attack',m.d,.55,X,Y,o);if(m.slam>0)return figure(n,act,m.d,.5+(1-m.slam/.3)*.49,X,Y,o);if(act==='slam'&&e.move==='SLAM'&&e.rest>.25)return figure(n,act,m.d,.99,X,Y,o);
 if(e.type==='WARLOCK'&&!e.sleep&&!e.move){if(e.cd<.45)return figure(n,'attack',m.d,(1-e.cd/.45)*.5,X,Y,o);if(e.cd>1.9)return figure(n,'attack',m.d,.5+(2.2-e.cd)/.3*.49,X,Y,o)}
 return m.go>.4?figure(n,'run',m.d,m.walk/(42*(STRIDE[n]||.25)*(e.size||1)),X,Y,loop):figure(n,'idle',m.d,T*.8+m.d*.3,X,Y,loop)}
 /** The body falls and stays on the floor for a while. */

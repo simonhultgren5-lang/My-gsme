@@ -18,8 +18,10 @@ One task at a time, top to bottom. The rules are in .claude/agents/graphics-arti
   - Done: gem icons, dark sweep, seconds left and a flash when ready.
 - [x] 6. Forge Warden: armor, molten core, hammer
   - Done: the hammer rises with telegraphTimer; enraged he turns ember red with a white-hot core.
+  - 23 Dec: new Warden in the browser, a walking furnace with a great hammer; slam (haft white) and sweep have their own poses.
 - [x] 7. Imp, brute and warlock silhouettes that differ at a glance
   - Done: crouching horned imp, wide obsidian brute, floating hooded warlock with a staff.
+  - 23 Dec: all enemies rebuilt for the browser in tools/sprites/foes.py, each with its own colour and outline; shieldbearer and mender too.
 - [ ] 8. Hero gear that visibly changes with rarity
 
 ## Later

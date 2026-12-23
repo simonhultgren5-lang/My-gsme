@@ -68,6 +68,9 @@ Rules: ShopRules.kt. Prices are our own guesses [O] and have only been tested by
 - World pictures: a ground picture of 4 x 2.24 map units repeats both ways under our camera, so one 1000x560 render covers any room. Light is multiplied over the picture from a quarter-size canvas: cold and faint everywhere, warm at the lamps. All four zones cost 1.2 MB [own test, 23 Dec 2026].
 - A wall fades when somebody stands behind it, and the hero is drawn a second time as light, so he is never lost [own test, 23 Dec 2026].
 - Molten cracks in the forge floor are thin, orange and near the walls. Red circles on the ground still only mean danger.
+- Enemies are read by mass and colour, not by detail: thin glowing cracks on a black body vanish at phone size, one solid colour and one big shape do not. One colour each: imp orange, brute pale stone and yellow, warlock violet, shieldbearer green bronze, mender green light, Warden dark iron and copper [own test, 23 Dec 2026].
+- A two-handed weapon is placed first and the arms follow it (foes.py), so each blow gets a silhouette of its own. Poses set by hand must be reset before every frame [own test, 23 Dec 2026].
+- WebP transparency costs as much as colour in large sheets: alpha quality 40 made the Warden and brute sheets about 40% smaller, with no edge damage seen in the phone-size pictures [own test, 23 Dec 2026].
 - Nothing is sacred. Remove what does not make the game better.
 
 ## 7. Mobs

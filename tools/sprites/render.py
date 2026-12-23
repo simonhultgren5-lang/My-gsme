@@ -10,7 +10,7 @@ for o in sc.objects:
     if o.type == 'MESH' and (o.name.startswith('Icosphere') or any(h in o.name for h in C.get('hide', []))): o.hide_render = True
 if C.get('halo'):
     import bmesh
-    o = next(o for o in sc.objects if o.type == 'MESH' and not o.hide_render); bm = bmesh.new(); bm.from_mesh(o.data); left = set(bm.verts); parts = []
+    o = next(o for o in sc.objects if o.type == 'MESH' and not o.hide_render); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-4 * max(o.data.vertices[0].co.length, 1e-3)); left = set(bm.verts); parts = []
     while left:
         todo = [left.pop()]; part = []
         while todo:
@@ -19,11 +19,8 @@ if C.get('halo'):
                 q = e.other_vert(v)
                 if q in left: left.remove(q); todo.append(q)
         parts.append(part)
-    def ring(p):
-        lo = [min(v.co[i] for v in p) for i in range(3)]; hi = [max(v.co[i] for v in p) for i in range(3)]; d = [h - l for h, l in zip(hi, lo)]; t = d.index(min(d)); u, w = [i for i in range(3) if i != t]
-        if d[t] > .4 * max(d) or min(d[u], d[w]) < .7 * max(d) or len(p) < 12: return False
-        return min(math.hypot(v.co[u] - (lo[u] + hi[u]) / 2, v.co[w] - (lo[w] + hi[w]) / 2) for v in p) > .3 * max(d)
-    bad = [p for p in parts if ring(p)]; print('PART', [len(p) for p in bad]); bmesh.ops.delete(bm, geom=[v for p in bad for v in p], context='VERTS'); bm.to_mesh(o.data)
+    # the ring over the head is the one loose part with this many corners
+    bad = [p for p in parts if len(p) == C['halo']]; print('PART', [len(p) for p in bad]); bmesh.ops.delete(bm, geom=[v for p in bad for v in p], context='VERTS'); bm.to_mesh(o.data)
 # things held in a hand: the model's own hand bones carry them
 for bone, f, hexa in C.get('hold', []):
     old = set(sc.objects); bpy.ops.import_scene.gltf(filepath=MODELS + f)
@@ -72,7 +69,10 @@ for m in bpy.data.materials:
     if 'glow' in q: b.inputs['Emission Color'].default_value = lin(q['glow'][0]); b.inputs['Emission Strength'].default_value = q['glow'][1]
 if arm.animation_data is None: arm.animation_data_create()
 for t in list(arm.animation_data.nla_tracks): arm.animation_data.nla_tracks.remove(t)
+START = {pb.name: pb.matrix_basis.copy() for pb in arm.pose.bones}
 def pose(clip, x):
+    if 'foe' in C:  # poses set by hand must not leak into the next frame
+        for pb in arm.pose.bones: pb.matrix_basis = START[pb.name]
     a = next((x for x in bpy.data.actions if x.name.lower().split('|')[-1].startswith(clip.lower()) and x.name.lower().split('|')[-1].split('_characterarmature')[0].split('.')[0] == clip.lower()), None) or next(x for x in bpy.data.actions if clip.lower() in x.name.lower())
     arm.animation_data.action = a; arm.animation_data.action_slot = a.slots[0]; f0, f1 = a.frame_range; f = f0 + (f1 - f0) * x; sc.frame_set(int(f), subframe=f - int(f))
     for pb in arm.pose.bones:
@@ -115,6 +115,8 @@ def seat():
     if X.determinant() < 0: cols[T] = -cols[T]; X = Matrix(cols).transposed()
     g = (lo + hi) / 2; g[L] = hi[L] - .1 * dm[L] if flip else lo[L] + .1 * dm[L]; sw.matrix_world = Matrix.Translation(M @ Vector((0, pb.length * .5, 0))) @ (X * (1.05 / dm[L])).to_4x4() @ Matrix.Translation(-g); bpy.context.view_layer.update()
 gear_step = None
+if 'foe' in C:
+    import foes; gear_step = foes.build(bpy, sc, arm, C, lin, piv)
 if 'gear' in C:
     import gear; gear_step = gear.build(bpy, sc, arm, C, lin, piv)
 if os.environ.get('BLADE'):
@@ -124,16 +126,17 @@ if os.environ.get('BLADE'):
         if o.type == 'MESH':
             if o.name == 'Sword': o.data.materials.clear(); o.data.materials.append(m)
             else: o.is_holdout = True
+PICK = os.environ.get('PICK'); PICK = PICK and PICK.split(',')  # only these frames, for a look: act:direction:frame,...
 t0 = time.time(); n = 0
 for act, (clip, nf) in C['acts'].items():
-    if preview and act not in ('idle', 'run', 'attack'): continue
+    if preview and not PICK and act not in ('idle', 'run', 'attack'): continue
     if os.environ.get('ONLY') and act not in os.environ['ONLY'].split(','): continue
     nd = 8 if act in ('hit', 'death') else C.get('dirs', 8)
     for d in range(nd):
-        if preview and d not in (0, 1, 6): continue
+        if preview and not PICK and d not in (0, 1, 6): continue
         piv.rotation_euler[2] = math.tau * d / nd
         for f in range(nf):
-            if preview and f != nf // 2: continue
+            if f'{act}:{d}:{f}' not in PICK if PICK else preview and f != nf // 2: continue
             pose(clip, f / (nf - 1 if act in ('attack', 'death', 'roll', 'hit') else nf))
             if C.get('grip'): seat()
             if C.get('hammer'): seat_hammer()
