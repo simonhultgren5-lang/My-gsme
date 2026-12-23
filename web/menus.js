@@ -1,0 +1,48 @@
+// ---------- menus ----------
+let kind=null,inVillage=true,picked=null;
+function h(t,a,...c){const e=document.createElement(t);for(const k in a||{}){if(k==='on')e.onclick=a[k];else if(k==='off')e.disabled=a[k];else if(k==='cls')e.className=a[k];else e.setAttribute(k,a[k])}for(const x of c.flat(3))if(x!=null&&x!==false)e.append(x);return e}
+const txt=(s,c)=>h('span',{cls:c||''},s),pic=(k,alt)=>ICON[k]?h('img',{src:ICON[k],alt:alt||'',draggable:'false'}):null;
+const KINDS={PLAIN:'Plain',MARKED:'Marked',LIVING:'Living'};
+function open(k){if(k==='village')inVillage=true;kind=k;picked=null;menu.replaceChildren();peek(null);for(const i in held)delete held[i];joy.id=null;joy.dx=joy.dy=0;render()}
+function leave(){if(inVillage){open('village');save()}else close()}
+function close(){inVillage=false;kind=null;menu.className='';menu.replaceChildren();save()}
+const money=n=>h('span',{cls:'money'},pic('shard','Shards'),n);
+const top=(t,s,right)=>h('div',{cls:'top'},h('div',{cls:'grow'},h('h1',{},t),s?h('p',{},s):null),right);
+const back=()=>h('button',{on:leave},inVillage?'Back':'Close');
+const screen=(a,b,c)=>h('div',{cls:'screen'},a,h('div',{cls:'body'},b),c?h('div',{cls:'foot'},c):h('span'));
+/** A picture in its frame. The frame's shape says the kind. */
+function frame(i,o={}){const e=h(o.on?'button':'div',{cls:'it '+(i?i.kind:'none')+(o.sel?' sel':''),...(o.on?{on:o.on,'aria-label':i?i.name:o.empty}:{})},i?(pic(i.icon,i.name)||i.name):o.empty||'',i&&o.badge&&i.found?h('b',{cls:'new'},'New'):i&&o.badge&&i.num.delta>0?h('i',{cls:'up'},'▲'):null);return e}
+const numLine=i=>h('div',{cls:'num'},i.num.value+' '+i.num.label.toLowerCase(),i.num.delta?h('small',{cls:i.num.delta>0?'up':'down'},(i.num.delta>0?'▲ ':'▼ ')+Math.abs(i.num.delta)):null);
+const traitLine=(t,k,old)=>t?h('div',{cls:'trait '+k+(old?' old':'')},pic(t.icon),h('div',{},h('b',{},(old?'Now: ':'')+t.title),txt(t.text))):null;
+const wornIn=(m,slot)=>(m.worn.find(w=>w.slot===slot)||{}).item;
+/** Everything about one item, next to what is worn. */
+function facts(i,m){const w=wornIn(m,i.slot);return[h('div',{cls:'row'},frame(i),h('div',{cls:'grow'},h('h2',{},i.name),txt(`${KINDS[i.kind]} ${i.slot.toLowerCase()}`,'kind '+i.kind),numLine(i))),traitLine(i.trait,i.kind),w&&w.id!==i.id?traitLine(w.trait,w.kind,true)||h('p',{},'You wear one without a trait.'):null]}
+const peekBox=document.getElementById('peek');let peekId=null;
+/** Standing at a beam: the card shows what lies there. */
+function peek(id){if(id===peekId)return;peekId=id;if(!id){peekBox.className='';peekBox.replaceChildren();return}const i=G.lootItem(id);if(!i)return;peekBox.replaceChildren(h('div',{cls:'card'},facts(i,G.menu()),h('div',{cls:'row'},h('p',{cls:'grow'},'The other one melts into 10 shards.'),h('button',{cls:'main',on:()=>takeIt(i)},'Take'))));peekBox.className='on'}
+function takeIt(i){G.take(i.id);sfx(i.kind==='LIVING'?'LOOT_MYTHIC':'LOOT_RARE');fresh();save();if(kind)render();else peek(null)}
+let heroCv;
+function doll(){heroCv=heroCv||h('canvas',{width:240,height:352});const q=heroCv.getContext('2d'),s=SHEETS.hero;q.clearRect(0,0,240,352);const l=q.createRadialGradient(120,190,10,120,190,150);l.addColorStop(0,'#5a3416');l.addColorStop(1,'#0000');q.fillStyle=l;q.fillRect(0,0,240,352);if(s&&s.img){const f=s.m.acts.idle[1][Math.floor(T*5)%s.m.acts.idle[1].length],k=2.35;q.fillStyle='#0008';q.beginPath();q.ellipse(120,310,62,18,0,0,TAU);q.fill();if(f){const x=120+(f[4]-s.m.cell/2)*k,y=310+(f[5]-s.m.cell*(.5+FOOT/2))*k;q.drawImage(s.img,f[0],f[1],f[2],f[3],x,y,f[2]*k,f[3]*k);q.globalCompositeOperation='lighter';q.globalAlpha=.55;q.drawImage(s.img,f[0],f[1],f[2],f[3],x,y,f[2]*k,f[3]*k);q.globalAlpha=1;q.globalCompositeOperation='source-over'}}return heroCv}
+function bagScreen(m){const slot=n=>{const i=wornIn(m,n);return frame(i,{empty:n,sel:picked&&i&&picked===i.id,on:()=>{if(i){picked=i.id;render()}}})},all=[...m.bag,...m.worn.map(w=>w.item).filter(Boolean)],i=all.find(q=>q.id===picked),worn=i&&!m.bag.includes(i);
+const cells=[...m.bag.map(q=>frame(q,{badge:1,sel:q.id===picked,on:()=>{picked=q.id;render()}}))];while(cells.length<12)cells.push(h('div',{cls:'it none'}));
+return[screen(top('Bag',`${m.bag.length} of 12 places used`,[money(m.shards),back()]),[h('div',{cls:'doll'},h('div',{},slot('Weapon'),slot('Gloves')),doll(),h('div',{},slot('Cuirass'),slot('Amulet'))),h('div',{cls:'grid'},cells),m.bag.length?null:h('p',{},'Kill the glowing enemy in a zone. It always drops two items.')],[h('button',{on:()=>open('gems')},'Skills',V.gemDot?h('i',{cls:'dot'}):null),h('button',{off:!m.bag.length,on:()=>{const n=G.meltAll();sfx('BOSS_SLAM');save();render()}},'Melt doubles')]),
+i?h('div',{cls:'shade'}):null,i?h('div',{cls:'sheet'},facts(i,m),h('div',{cls:'row'},worn?h('p',{cls:'grow'},'You are wearing this.'):[h('button',{on:()=>{G.melt(i.id);sfx('BOSS_SLAM');picked=null;save();render()},off:i.locked},'Melt'),h('button',{on:()=>{G.lock(i.id);save();render()}},i.locked?'Unlock':'Lock'),h('button',{cls:'main grow',on:()=>{G.wear(i.id);sfx('LOOT_MAGIC');picked=null;save();render()}},'Wear')])):null]}
+function skillScreen(m){const on=m.skills.filter(s=>s.on).length;return screen(top('Skills',`${on} of ${m.slots} in use. `+(m.sockets?`${m.sockets} support${m.sockets>1?'s':''} per skill.`:'Supports open at level 2.'),back()),m.skills.map(s=>{const locked=s.lvl>m.level,used=s.supports.filter(u=>u.on).length;
+return h('div',{cls:'card'+(s.on?' on':'')},h('div',{cls:'row'},h('div',{cls:'it '+(s.on?'MARKED':'')},pic(s.id.toLowerCase())),h('div',{cls:'grow'},h('h2',{},s.title),h('p',{},s.text)),locked?txt('Level '+s.lvl,'kind'):h('button',{off:s.on?on<2:on>=m.slots,on:()=>{G.skill(s.id);save();render()}},s.on?'Remove':'Use')),
+s.on?s.supports.filter(u=>u.lvl<=m.level+2).map(u=>{const lock=u.lvl>m.level,no=lock||(!u.on&&used>=m.sockets);return h('button',{cls:'sup'+(u.on?' on':''),off:no,on:()=>{G.support(s.id,u.id);save();render()}},pic(u.id.toLowerCase()),h('span',{style:'flex:1'},h('b',{},u.title),h('small',{},u.text)),h('i',{},lock?'Level '+u.lvl:u.on?'In use':u.owner?'In '+u.owner:no?'No socket':'Add'))}):null)}))}
+function villageScreen(m){const next=m.zones.find(q=>q.open&&!q.done),go=q=>{G.zone(q.id);runNo++;fresh();save();close()};
+return screen(top('Ashford',m.actDone&&!m.quests.length?'Act 1 is complete. The village is safe.':m.hint,money(m.shards)),[
+m.converted?h('div',{cls:'card on'},h('h2',{},'Your old gear was melted'),h('p',{},`${m.converted.items} old items became ${m.converted.shards} shards. A copy of your old save is kept. New items change how your blade's heat works.`)):null,
+m.quests.map(q=>h('div',{cls:'card'+(q.ready?' on':'')},h('div',{cls:'row'},pic('elder'),h('div',{cls:'grow'},h('h2',{},q.title),h('p',{},q.giver))),h('p',{},q.text),h('p',{},'Reward: '+q.reward),q.ready?h('button',{cls:'main',on:()=>{G.handIn(q.id);sfx('LEVEL_UP');save();render()}},'Hand in'):q.taken?txt('Accepted','kind MARKED'):h('button',{cls:'main',on:()=>{G.accept(q.id);save();render()}},'Accept'))),
+h('h2',{},'The road'),m.zones.map(q=>h('button',{cls:'zone'+(q===next?' next':''),off:!q.open,on:()=>go(q)},pic(q.id.toLowerCase())||h('span'),h('span',{},h('b',{},q.title),h('p',{},q.open?q.goal:'Clear the zone before it first.')),txt(q.done?'Cleared':`Level ${q.from}-${q.to}`,'kind'))),
+h('div',{cls:'places'},h('button',{off:!m.smith},pic('smith'),'Smith'),h('button',{off:!m.merchant},pic('merchant'),'Merchant')),h('p',{},'The smith and the merchant are building their new stalls. They open again soon.')],
+[h('button',{on:()=>open('bag')},'Bag'),h('button',{on:()=>open('gems')},'Skills',V.gemDot?h('i',{cls:'dot'}):null),next?h('button',{cls:'main',on:()=>go(next)},'Go'):null])}
+function endScreen(m){const win=V.phase==='VICTORY',z=m.zones.find(q=>q.id===V.zone),left=win?m.choice:[],home=()=>{G.rest();fresh();save();open('village')};
+return h('div',{cls:'box center'},h('h1',{},win?(z?z.title+' cleared':'Cleared'):'You fell'),h('p',{},(win?'':'What you killed stays dead. ')+`${V.kills} kills in ${Math.round(V.t)} seconds`),win&&m.chest?h('p',{},'The last chest held ',money(m.chest)):null,
+left.length?[h('h2',{},'Choose one'),h('div',{cls:'pair'},left.map(i=>h('div',{cls:'card'},frame(i),h('h3',{},i.name),txt(`${KINDS[i.kind]} ${i.slot.toLowerCase()}`,'kind '+i.kind),numLine(i),i.trait?h('p',{},h('b',{},i.trait.title+'. '),i.trait.text):null,h('button',{cls:'main',on:()=>takeIt(i)},'Take')))),h('p',{},'The other melts into 10 shards.')]:null,
+!left.length&&m.drops&&m.drops.length?[h('h2',{},'You carried home'),h('div',{cls:'grid',style:'width:100%'},m.drops.slice(0,4).map(i=>frame(i)))]:null,
+h('div',{cls:'row',style:'width:100%'},win?null:h('button',{cls:'main grow',on:()=>{G.retry();fresh();save();close()}},'Get back up'),h('button',{cls:'grow'+(win&&!left.length?' main':''),off:left.length>0,on:home},'To Ashford')))}
+function render(){const m=G.menu(),b=menu.querySelector('.body'),at=b?b.scrollTop:0;menu.className='on'+(kind==='end'||kind==='pause'?' mid':'');
+const p=kind==='bag'?bagScreen(m):kind==='gems'?skillScreen(m):kind==='village'?villageScreen(m):kind==='end'?endScreen(m):
+h('div',{cls:'box'},h('h1',{},'Paused'),h('button',{cls:'main',on:close},'Keep fighting'),h('button',{on:()=>open('bag')},'Bag'),h('button',{on:()=>open('gems')},'Skills',V.gemDot?h('i',{cls:'dot'}):null),h('p',{},'If you leave now you keep your level, items and shards. The zone starts over next time.'),h('button',{on:()=>{G.rest();fresh();save();open('village')}},'Leave to Ashford'));
+menu.replaceChildren(...[p].flat().filter(Boolean));const n=menu.querySelector('.body');if(n)n.scrollTop=at}
