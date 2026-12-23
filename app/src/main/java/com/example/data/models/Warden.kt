@@ -56,7 +56,7 @@ object Warden {
 
     private fun swing(e: ArenaEnemy, a: Float, n: Int): ArenaEnemy {
         val (half, reach, _) = blows[n]
-        return MobAttacks.begin(e, MobMove.COMBO, a, reach, wind = if (n == 0) 0.9f else 0.8f).copy(telWide = half, mind = e.mind.copy(combo = n))
+        return MobAttacks.begin(e, MobMove.COMBO, a, reach, wind = if (n == 0) 0.75f else 0.65f).copy(telWide = half, mind = e.mind.copy(combo = n))
     }
 
     private fun rain(e: ArenaEnemy, a: Float) = MobAttacks.begin(e, MobMove.RAIN, a).copy(mind = e.mind.copy(moveCd = 13f, lastMove = MobMove.RAIN))
@@ -93,9 +93,9 @@ object Warden {
                 t.play(CombatSfx.BOSS_SLAM)
                 t.ring(e.x, e.y, e.telLen)
                 t.sparks(e.x, e.y, 14)
-                if (t.distance(e) <= e.telLen) t.hurt(e.damage * MobMove.SLAM.power)
-                // Late in the fight the floor answers further out: stay near the stuck hammer
-                if (e.mind.phase >= 2) t.danger(HazardKind.SHOCK, TelShape.RING, e.x, e.y, 0.80f, 0.9f, e.damage * 0.8f, w = 0.34f)
+                if (t.distance(e) <= e.telLen * MobMove.EDGE) t.hurt(e.damage * MobMove.SLAM.power, heavy = true)
+                // The floor answers further out: step in to the stuck hammer, or stay well away
+                t.danger(HazardKind.SHOCK, TelShape.RING, e.x, e.y, 0.80f, if (e.mind.phase >= 2) MobMove.AFTERSHOCK_LATE else MobMove.AFTERSHOCK, e.damage * 0.6f, w = 0.34f)
                 return e.copy(attackCd = 2.4f)
             }
             MobMove.FLOOR -> {

@@ -32,7 +32,7 @@ object HeatRules {
     /** White heat holds this long. Then the edge goes soft and most of the heat is lost. */
     const val WHITE_SECONDS = 5f
     const val AFTER_OVERHEAT = 30f
-    /** Every blow landed at white folds the steel: the next quench is this much stronger. A hit on the hero loses the folds. */
+    /** Every blow landed at white folds the steel: the next quench is this much stronger. A heavy blow on the hero shakes out all folds, any other hit takes one. */
     const val FOLD_POWER = 0.20f
     const val MAX_FOLDS = 5
     const val QUENCH_COOLDOWN = 0.6f

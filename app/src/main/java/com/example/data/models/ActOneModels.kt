@@ -139,7 +139,7 @@ enum class ActOneQuest(
 ) {
     IMPS_IN_THE_FIELDS(
         title = "Imps in the Fields",
-        giver = "Elder Maren",
+        giver = "Elder Edric",
         text = "Imps are burning our fields. Drive them out, so the merchant dares to come back.",
         zone = ActOneZone.ASHFORD_FIELDS,
         reward = ActReward(shards = 20, xp = 60),
@@ -147,22 +147,22 @@ enum class ActOneQuest(
     ),
     THE_MISSING_SMITH(
         title = "The Missing Smith",
-        giver = "Elder Maren",
-        text = "Our blacksmith went into the old mine and never came back. Bring Brannoc home.",
+        giver = "Elder Edric",
+        text = "Our blacksmith went into the old mine and never came back. Bring Hilda home.",
         zone = ActOneZone.OLD_MINE,
         reward = ActReward(shards = 40, xp = 150),
         unlocks = VillageService.FORGE
     ),
     ASHES_OF_HOME(
         title = "Ashes of Home",
-        giver = "Brannoc the Smith",
+        giver = "Hilda the Smith",
         text = "Warlocks burned the village where I was born. Silence them, and my savings are yours.",
         zone = ActOneZone.BURNED_VILLAGE,
         reward = ActReward(shards = 80, xp = 320)
     ),
     THE_FORGE_WARDEN(
         title = "The Forge Warden",
-        giver = "Brannoc the Smith",
+        giver = "Hilda the Smith",
         text = "The imps crawl out of the great forge below. Slay the Warden that keeps it burning.",
         zone = ActOneZone.FORGE_DEPTHS,
         reward = ActReward(shards = 100, xp = 250)

@@ -146,7 +146,7 @@ object MobAttacks {
         val (x, y) = t.walk(e.x, e.y, wantX, wantY, MobFeet.body(e) * 0.7f)
         val p = t.player
         if (hypot(p.x - x, p.y - y) < 0.09f + MobFeet.body(e) && Shapes.holds(TelShape.LANE, e.telX, e.telY, e.telA, e.telLen, e.telWide, p.x, p.y)) {
-            t.hurt(e.damage * e.move.power, MobPower.HEAT_THIEF in e.powers)
+            t.hurt(e.damage * e.move.power, MobPower.HEAT_THIEF in e.powers, heavy = e.move.heavy)
         }
         val next = e.copy(x = x, y = y, moveTimer = e.moveTimer - dt)
         if (hypot(x - wantX, y - wantY) > v * 0.5f) return crash(t, next)

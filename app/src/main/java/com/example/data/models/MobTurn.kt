@@ -30,6 +30,7 @@ class MobTurn(
     var track = state.heroTrack
     var attackers = 0
     var hitStop = 0f
+    var heavyHit = false
     var banner: String? = null
     var sound: ArenaSoundEvent? = null
 
@@ -55,14 +56,15 @@ class MobTurn(
     fun sees(x: Float, y: Float, tx: Float, ty: Float): Boolean = map?.nav?.clear(x, y, tx, ty) ?: true
 
     /** A blow on the hero. Returns false when it did not land. */
-    fun hurt(amount: Float, thief: Boolean = false): Boolean {
+    fun hurt(amount: Float, thief: Boolean = false, heavy: Boolean = false): Boolean {
         if (player.invulnTimer > 0f) return false
         val dmg = amount.roundToInt().coerceAtLeast(1)
         val heat = if (thief) (player.heat - MobRules.THIEF_STEALS).coerceAtLeast(0f) else player.heat
         texts.add(ArenaFloatingText(nextId++, player.x, player.y - 0.1f, "-$dmg", isCrit = false))
         if (heat < player.heat) texts.add(ArenaFloatingText(nextId++, player.x, player.y - 0.2f, "Heat stolen", isCrit = false))
         player = player.copy(hp = (player.hp - dmg).coerceAtLeast(0f), hurtFlash = 0.22f, invulnTimer = 0.45f, heat = heat)
-        shake = maxOf(shake, 8f)
+        shake = maxOf(shake, if (heavy) 12f else 8f)
+        if (heavy) heavyHit = true
         return true
     }
 

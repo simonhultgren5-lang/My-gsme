@@ -25,12 +25,19 @@ python3 - $W/js/game.js "$OUT" <<'P'
 import sys,base64,glob,os
 js=open(sys.argv[1]).read().replace('</script','<\\/script')
 h=open('web/index.html').read()
-icons=','.join('%s:"data:image/webp;base64,%s"'%(os.path.basename(f)[4:-5],base64.b64encode(open(f,'rb').read()).decode()) for f in sorted(glob.glob('app/src/main/res/drawable-nodpi/gem_*.webp')))
-more=','.join('%s:"data:image/webp;base64,%s"'%(os.path.basename(f)[:-5],base64.b64encode(open(f,'rb').read()).decode()) for f in sorted(glob.glob('web/icons/*.webp')))
-if more: icons+=','+more
+import hashlib,shutil
+out=os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])),'pics'); shutil.rmtree(out,ignore_errors=True); os.makedirs(out)
+def ship(f):
+    # big pictures lie beside the page and are fetched when needed; the name changes with the content
+    b=open(f,'rb').read(); n=os.path.basename(f)[:-5]+'-'+hashlib.sha1(b).hexdigest()[:8]+'.webp'; open(os.path.join(out,n),'wb').write(b); return 'pics/'+n
+inline=lambda f:'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()
+small={os.path.basename(f)[4:-5]:inline(f) for f in sorted(glob.glob('app/src/main/res/drawable-nodpi/gem_*.webp'))}
+small.update({os.path.basename(f)[:-5]:inline(f) for f in glob.glob('web/icons/*.webp')})
+small.update({os.path.basename(f)[:-5]:ship(f) for f in glob.glob('web/art/*.webp')+glob.glob('web/art/people/*.webp')})
+icons=','.join('%s:"%s"'%kv for kv in sorted(small.items()))
 h=h.replace('/*CSS*/',open('web/ui.css').read()).replace('/*FX*/',open('web/fx.js').read()).replace('/*THREATS*/',open('web/threats.js').read()).replace('/*MENUS*/',open('web/menus.js').read())
-sheets=','.join('%s:{src:"data:image/webp;base64,%s",m:%s}'%(os.path.basename(f)[:-5],base64.b64encode(open(f,'rb').read()).decode(),open(f[:-5]+'.json').read()) for f in sorted(glob.glob('web/sprites/*.webp')))
-art=','.join('%s:{src:"data:image/webp;base64,%s",m:%s}'%(os.path.basename(f)[:-5],base64.b64encode(open(f,'rb').read()).decode(),open(f[:-5]+'.json').read() if os.path.exists(f[:-5]+'.json') else 'null') for f in sorted(glob.glob('web/world/*.webp')))
+sheets=','.join('%s:{src:"%s",m:%s}'%(os.path.basename(f)[:-5],ship(f),open(f[:-5]+'.json').read()) for f in sorted(glob.glob('web/sprites/*.webp')))
+art=','.join('%s:{src:"%s",m:%s}'%(os.path.basename(f)[:-5],ship(f),open(f[:-5]+'.json').read() if os.path.exists(f[:-5]+'.json') else 'null') for f in sorted(glob.glob('web/world/*.webp')))
 h=h.replace('/*WORLD*/',open('web/world.js').read().replace('/*WORLDART*/',art))
 h=h.replace('/*FIGURES*/',open('web/figures.js').read().replace('/*SHEETS*/',sheets))
 h=h.replace('/*PROPS*/',open('web/props.js').read() if os.path.exists('web/props.js') else '').replace('/*ART*/',open('web/art.js').read()).replace('/*RULES*/',js).replace('/*ICONS*/',icons)

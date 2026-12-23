@@ -4,7 +4,7 @@
 First version, 22 December 2026. The data and rules are in `data/models/ActOneModels.kt`, the tests in `ActOneTest.kt`. **Nothing is connected to the game yet.**
 
 ## The path
-1. Speak with Elder Maren in Ashford. She gives the first quest.
+1. Speak with Elder Edric in Ashford. She gives the first quest.
 2. Clear the zone and open the chest at the end.
 3. Go back and hand in the quest. Something new opens or you get a weapon.
 4. Take the next quest and go to the next zone.
@@ -18,7 +18,7 @@ A zone opens when the one before it is cleared. A quest is not needed to enter, 
 | Burned Village | 7-8 | Abyssal Crypt | Silence the warlocks | Warlocks: shoot from far away | Magic chest armor, 35 shards | 320 XP, 40 shards, Magic weapon |
 | Forge Depths | 9-10 | Molten Foundry | Slay the Forge Warden | Everything mixed, then the boss | Magic amulet, 60 shards | 250 XP, 100 shards |
 
-The quests are Imps in the Fields, The Missing Smith, Ashes of Home and The Forge Warden. Elder Maren gives the first two, Brannoc the Smith the last two. No ring is given; the player finds or crafts it.
+The quests are Imps in the Fields, The Missing Smith, Ashes of Home and The Forge Warden. Elder Edric gives the first two, Hilda the Smith the last two. No ring is given; the player finds or crafts it.
 
 ## Enemy mix per wave
 **Out of date since 23 Dec:** the packs now have roles, two new kinds and about twice as many bodies. The real lists are in ActOneModels.kt.
@@ -67,8 +67,8 @@ One time through, with quests handed in, gives the first level of each zone on a
 Section 5 of GAME_MASTER.md puts Flame Wave in the mine and Dash in the burned village. This plan uses the coder's levels, and Dash is already there from the start.
 
 ## The village screen must have
-- Elder Maren, with a clear mark when she has a quest or a reward.
-- Brannoc, seen only after the Old Mine is cleared. He gives quests at once; his forge opens when The Missing Smith is handed in.
+- Elder Edric, with a clear mark when she has a quest or a reward.
+- Hilda, seen only after the Old Mine is cleared. He gives quests at once; his forge opens when The Missing Smith is handed in.
 - The merchant, closed until the first quest is handed in. **Buying and selling do not exist yet.**
 - The way out: the four zones with level range, a lock on closed zones and a tick on cleared ones.
 - One line with what to do next (`ActOneRules.nextStep(...).hint`).
@@ -98,13 +98,13 @@ Section 5 of GAME_MASTER.md puts Flame Wave in the mine and Dash in the burned v
 **ArenaScreen.kt and ArenaVisuals.kt**
 - Start from the village, show the goal and "wave 3 of 12", and go back to the village after a clear.
 - After a death, offer "Try again" with `ActOneRules.retry(run)`. At the Warden it restarts only the boss wave.
-- Later: a cage with Brannoc in the last mine wave, a chest at the end, and own looks for fields and mine.
+- Later: a cage with Hilda in the last mine wave, a chest at the end, and own looks for fields and mine.
 
 ## Steps to connect it
 1. Save and load XP and act progress. Test with an old save.
 2. Let the engine play one zone from the data. Test it without a screen.
 3. Open Ashford Fields from a simple button, with chest and "Zone cleared". **Play it on the phone and measure the time.**
-4. Simple village: Elder Maren, zone list, next step line, quest box.
+4. Simple village: Elder Edric, zone list, next step line, quest box.
 5. Old Mine and the rescue. The forge opens with the crafting that already exists.
 6. Burned Village, then Forge Depths with the stronger Warden.
 7. Merchant: sell loot and buy simple gear.

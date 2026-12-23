@@ -594,7 +594,8 @@ object ArenaEngine {
         val wasHurt = player.hurtFlash > state.player.hurtFlash
         if (wasHurt) burstPower = maxOf(burstPower, TraitRules.burstWhenHit(burstFrom))
         // Folds that go into a burst are used, not lost
-        if (wasHurt && player.folds > 0) player = player.copy(folds = 0, foldsLost = player.foldsLost + if (burstPower > 0f) 0 else 1)
+        // A heavy blow shakes out every fold, any other takes one
+        if (wasHurt && player.folds > 0) player = player.copy(folds = if (mobs.heavyHit || burstPower > 0f) 0 else player.folds - 1, foldsLost = player.foldsLost + if (burstPower > 0f) 0 else 1)
 
         val next = state.copy(
             player = player,

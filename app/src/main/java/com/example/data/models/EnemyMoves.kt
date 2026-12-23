@@ -28,17 +28,25 @@ enum class MobMove(
     MEND(null, 1.80f, 0.90f, 0f, 0f, 0.30f),
     ASH_STEP(TelShape.CIRCLE, 0.95f, 0.20f, 0f, 1.2f, 0.70f),
     // The Forge Warden
-    COMBO(TelShape.CONE, 0.85f, 0.42f, 0.90f, 0.75f, 0.90f),
-    SLAM(TelShape.CIRCLE, 1.20f, 0.46f, 0f, 1.25f, 1.80f),
+    COMBO(TelShape.CONE, 0.70f, 0.42f, 0.90f, 0.75f, 0.90f),
+    SLAM(TelShape.CIRCLE, 1.10f, 0.46f, 0f, 1.25f, 1.80f),
     RUSH(TelShape.LANE, 1.00f, 2.40f, 0.130f, 1.15f, 0.80f),
     RAIN(null, 2.40f, 0f, 0f, 0.7f, 0.60f),
     FLOOR(null, 1.00f, 0f, 0f, 0.4f, 0.40f);
+
+    /** A heavy blow shakes every fold out of the blade. Any other blow takes one. */
+    val heavy: Boolean get() = this == SLAM || this == RUSH || this == CHARGE
 
     /** Moves that carry the enemy along its lane. */
     val travels: Boolean get() = this == LEAP || this == CHARGE || this == RUSH
     val speed: Float get() = when (this) { LEAP -> 2.4f; CHARGE -> 1.9f; RUSH -> 2.1f; else -> 0f }
 
     companion object {
+        /** The slam forgives the outermost edge of its ring. */
+        const val EDGE = 0.93f
+        /** The wave that rolls out after the slam comes this soon. */
+        const val AFTERSHOCK = 0.75f
+        const val AFTERSHOCK_LATE = 0.55f
         /** Down for this long after running into a wall (brute) or a pillar (Warden). */
         const val WALL_STUN = 1.5f
         const val PILLAR_STUN = 2.4f
