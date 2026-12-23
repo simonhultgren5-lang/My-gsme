@@ -2,16 +2,16 @@
 S = '/home/claude/models/'
 METAL = dict(rough=.35, metal=.85)
 CAST = {
- 'hero': dict(src='hooded_adventurer.glb', colors={'Metal': ('b4bfce', METAL), 'Metal_Dark': ('6a7484', METAL), 'Brown2': ('8a2a18', {}), 'Brown': ('6a4022', {}), 'DarkBrown': ('3a2214', {}), 'LightBrown': ('5a3a20', {}),
-    'Black': ('2c1f17', {}), 'Skin': ('9a6c4c', {}), 'Gold': ('b07a2c', METAL), 'White': ('9c9486', {})}, grip='X', zoom=2.0,
-    acts={'idle': ('Idle_Sword', 6), 'run': ('Run', 8), 'attack': ('Sword_Slash', 10), 'roll': ('Roll', 6), 'hit': ('HitRecieve', 3), 'death': ('Death', 8)}),
+ 'hero': dict(src='hooded_adventurer.glb', colors={'Metal': ('d4deec', METAL), 'Metal_Dark': ('96a2b6', METAL), 'Brown2': ('5a3420', {}), 'Brown': ('5a3420', {}), 'DarkBrown': ('b02416', {}), 'LightBrown': ('3a2a20', {}),
+    'Black': ('8c1a12', {}), 'Skin': ('9a6c4c', {}), 'Gold': ('d49a3a', METAL), 'White': ('d8cdb8', {})}, grip='X', zoom=2.0, dirs=16,
+    acts={'idle': ('Idle_Sword', 8), 'run': ('Run', 16), 'attack': ('Sword_Slash', 12), 'roll': ('Roll', 8), 'hit': ('HitRecieve', 3), 'death': ('Death', 8)}),
  # A cinder: burnt outside, embers in the cracks.
  'imp': dict(src='demon.glb', zoom=2.0, hide=['Trident'], halo=True, colors={'Demon_Main': ('2a1512', dict(rough=.8, cracks=('ff4a08', 1.6, 4.5, .028))), 'Black': ('14100f', dict(rough=.6)), 'Eye_White': ('1a0800', dict(glow=('ff5a08', 2.2))), 'Eye_Black': ('ffd070', dict(glow=('ffc040', 4)))},
-    acts={'idle': ('Idle', 6), 'run': ('Run', 8), 'attack': ('Punch', 10), 'hit': ('HitReact', 3), 'death': ('Death', 8)}),
+    acts={'idle': ('Idle', 6), 'run': ('Run', 14), 'attack': ('Punch', 10), 'hit': ('HitReact', 3), 'death': ('Death', 8)}),
  # Cold slag: grey stone with hardly any fire left in it.
  'brute': dict(src='orc_brute.glb', zoom=2.0, colors={'Orc_Main': ('4b4c50', dict(rough=.85, cracks=('0a0b10', 0, 5, .045))), 'Orc_Secondary': ('2c2c30', dict(rough=.9)), 'Orc_Mouth': ('100c0c', {}), 'Tongue': ('241414', {}), 'Belt': ('33231a', {}), 'Eye_White': ('8c8474', dict(rough=.5)),
     'Eye_Black': ('ff7a20', dict(glow=('ff6a10', 5))), 'Gold': ('5a4a30', METAL), 'Orc_Hair': ('101012', {}), 'Wood': ('2b1d16', {})},
-    acts={'idle': ('Idle', 6), 'run': ('Walk', 8), 'attack': ('Weapon', 10), 'hit': ('HitReact', 3), 'death': ('Death', 8)}),
+    acts={'idle': ('Idle', 6), 'run': ('Walk', 14), 'attack': ('Weapon', 10), 'hit': ('HitReact', 3), 'death': ('Death', 8)}),
  'warlock': dict(src='ghost_skull.glb', colors={'Ghost_Main': ('17111f', dict(rough=.9, cracks=('7a2aee', 1.1, 3.2, .022))), 'Ghost_Secondary': ('a3937a', dict(rough=.8, cracks=('1a1210', 0, 5, .03)))},
     acts={'idle': ('Flying_Idle', 6), 'run': ('Fast_Flying', 6), 'attack': ('Punch', 10), 'hit': ('HitReact', 3), 'death': ('Death', 8)}),
  # The Forge Warden: black plate over a body of molten iron.

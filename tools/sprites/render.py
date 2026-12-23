@@ -124,9 +124,10 @@ if os.environ.get('BLADE'):
 t0 = time.time(); n = 0
 for act, (clip, nf) in C['acts'].items():
     if preview and act not in ('idle', 'run', 'attack'): continue
-    for d in range(8):
+    nd = 8 if act in ('hit', 'death') else C.get('dirs', 8)
+    for d in range(nd):
         if preview and d not in (0, 1, 6): continue
-        piv.rotation_euler[2] = math.tau * d / 8
+        piv.rotation_euler[2] = math.tau * d / nd
         for f in range(nf):
             if preview and f != nf // 2: continue
             pose(clip, f / (nf - 1 if act in ('attack', 'death', 'roll', 'hit') else nf))

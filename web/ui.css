@@ -47,6 +47,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .node img{width:30px;height:30px;object-fit:contain;opacity:.4;filter:grayscale(1)}.node.can img{opacity:.9;filter:none}.node.on img{opacity:1;filter:drop-shadow(0 1px 2px #000)}.node.BIG img{width:36px;height:36px}.node.KEY img{width:40px;height:40px}
 .node:active{transform:translate(-50%,-50%) scale(.94)}.node.BIG{width:58px;height:58px;border-radius:8px;transform:translate(-50%,-50%) rotate(45deg)}.node.BIG>*{transform:rotate(-45deg)}.node.KEY{width:66px;height:66px;border-style:double;border-width:5px}
 .node.can{border-color:#d9b36c;color:#ebe3d4}.node.on{border-color:#ffab58;background:radial-gradient(circle,#ff9a3c,#8a3508);color:#1a0d04}.node.sel{outline:3px solid #fff;outline-offset:3px}
+.road>img{width:112px;height:112px}.load{width:100%;height:8px;background:#000;border:1px solid var(--edge)}.load i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c4430c,#ffb04a)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:9px;background:#ffc07a;margin-left:8px}
 #peek{position:fixed;left:50%;transform:translateX(-50%);top:calc(118px + env(safe-area-inset-top));width:min(366px,calc(100% - 24px));display:none}#peek.on{display:block;animation:drop .16s ease-out}#peek .card{border-color:var(--gold);background:#0d0e10f2}@keyframes drop{from{opacity:0;margin-top:-16px}}
 @media (prefers-reduced-motion:reduce){.sheet,#peek.on{animation:none}}

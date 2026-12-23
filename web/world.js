@@ -5,15 +5,15 @@ const WORLD=(()=>{const ART={/*WORLDART*/},RS=300,TW=4,TH=2.24;
 // base: ground in the middle of a room, side: ground that creeps in from the edges, out: beyond the walls (and how dark)
 // air: the faint cold light everywhere; lamp: color and reach of the lights; ash: what drifts in the air
 const ZONES={
-ASHFORD_FIELDS:{s:'field',base:'path',side:'field',out:'field',dark:.62,air:'#4d5a80',lamp:['#ffb066',1.18],fire:[.74,-1.2],ash:['#b9b4ae',.5],fog:'#8fa0c0',fogK:.10,walls:[0,1,0,2,1,0],hall:[2,1],far:['o0','o1','o2','o3','p1','o0'],n:4},
-OLD_MINE:{s:'mine',base:'mine',side:'mine',out:'rock',dark:.95,air:'#40506f',lamp:['#ffc27a',1.12],ash:['#8d97a6',.3],fog:'#6f86a8',fogK:.10,walls:[0,1,0,2,3,1],hall:[1,0],far:['o0','o1'],n:4,rails:1},
-BURNED_VILLAGE:{s:'village',base:'cobble',side:'ruin',out:'ruin',dark:.85,air:'#544e66',lamp:['#ff9c58',1.15],fire:[.85,-.22],ash:['#ffa050',.8],fog:'#8a7f88',fogK:.12,walls:[0,1,2,0,1,2],hall:[2,0],far:['o0','o1','o2','o3','o1'],n:4},
-FORGE_DEPTHS:{s:'forge',base:'slab',side:'slab',out:'lava',dark:.8,air:'#4a4054',lamp:['#ffa04e',1.22],fire:[.72,-1.02],ash:['#ff9a3c',1],fog:'#8a4a2c',fogK:.07,walls:[0,1,0,2,3,0],hall:[0,2],far:['o0','o1','o2','o3'],n:4,seams:1}};
+ASHFORD_FIELDS:{s:'field',base:'path',side:'field',out:'field',dark:.62,air:'#62739f',lamp:['#ffb066',1.18],fire:[.74,-1.2],ash:['#b9b4ae',.5],fog:'#8fa0c0',fogK:.10,walls:[0,1,0,2,1,0],hall:[2,1],far:['o0','o1','o2','o3','p1','o0'],n:4},
+OLD_MINE:{s:'mine',base:'mine',side:'mine',out:'rock',dark:.95,air:'#52698f',lamp:['#ffc27a',1.12],ash:['#8d97a6',.3],fog:'#6f86a8',fogK:.10,walls:[0,1,0,2,3,1],hall:[1,0],far:['o0','o1'],n:4,rails:1},
+BURNED_VILLAGE:{s:'village',base:'cobble',side:'ruin',out:'ruin',dark:.85,air:'#6c6284',lamp:['#ff9c58',1.15],fire:[.85,-.22],ash:['#ffa050',.8],fog:'#8a7f88',fogK:.12,walls:[0,1,2,0,1,2],hall:[2,0],far:['o0','o1','o2','o3','o1'],n:4},
+FORGE_DEPTHS:{s:'forge',base:'slab',side:'slab',out:'lava',dark:.8,air:'#64506a',lamp:['#ffa04e',1.22],fire:[.72,-1.02],ash:['#ff9a3c',1],fog:'#8a4a2c',fogK:.07,walls:[0,1,0,2,3,0],hall:[0,2],far:['o0','o1','o2','o3'],n:4,seams:1}};
 const GLOW={wy1:{FORGE_DEPTHS:['#ffa04a',.95,.25,.2]},wy3:{OLD_MINE:['#5cb4ff',.6,.25,.18]}};const AFAR={BURNED_VILLAGE:{o1:[.7,.1],o3:[.5,.05]},FORGE_DEPTHS:{o0:[.7,.1],o2:[.8,.45]}};GLOW.wx1=GLOW.wy1;GLOW.wx3=GLOW.wy3;
 const pic={},cv2=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
 let Zn=null,sheet=null,M=null,far=[],bits=[],motes=[],outTile=null,seed=1,rest=0;
 const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647},rr=(a,b)=>a+rnd()*(b-a),any=a=>a[Math.floor(rnd()*a.length)];
-const need=n=>{if(pic[n])return pic[n];const i=new Image();pic[n]=i;i.onload=()=>{i.ok=1};i.src=ART[n].src;return i};
+const need=n=>{if(pic[n])return pic[n];const i=new Image();pic[n]=i;i.onload=async()=>{try{const b=await createImageBitmap(i);b.ok=1;if(pic[n]===i)pic[n]=b}catch{i.ok=1}};i.src=ART[n].src;return i};
 const ground=k=>'g_'+k;
 /** Soft round light, painted once per color. */
 const lamps={};const lampOf=c=>{let q=lamps[c];if(!q){q=lamps[c]=cv2(128,128);const f=q.getContext('2d'),r=f.createRadialGradient(64,64,0,64,64,64);for(const[p,a]of[[0,1],[.18,.86],[.4,.46],[.65,.16],[.85,.04],[1,0]])r.addColorStop(p,c+Math.round(a*255).toString(16).padStart(2,'0'));f.fillStyle=r;f.fillRect(0,0,128,128)}return q};
@@ -66,6 +66,8 @@ if(r.kind){for(let i=0;i<w*h*1.3;i++)lay(rnd()<.35?'b'+(rnd()<.5?0:1):'r'+(rnd()
 f.setTransform(q,q*K,-q,q*K,(r.y1-r.y0)*q,0);const shade=(x,y,W2,H2,gx,gy)=>{const e=f.createLinearGradient(0,0,gx,gy);e.addColorStop(0,'#0009');e.addColorStop(.35,'#0005');e.addColorStop(1,'#0000');f.fillStyle=e;f.fillRect(x,y,W2,H2)};
 if(r.kind){for(const[a,b]of r.wy?[[0,r.wy[0]-r.x0],[r.wy[1]-r.x0,w]]:[[0,w]])shade(a,0,b-a,.17,0,.17);for(const[a,b]of r.wx?[[0,r.wx[0]-r.y0],[r.wx[1]-r.y0,h]]:[[0,h]])shade(0,a,.17,b-a,.17,0)}else h>w?shade(0,.14,.12,h-.28,.12,0):shade(.14,0,w-.28,.12,0,.12);
 f.restore();f.setTransform(q,q*K,-q,q*K,(r.y1-r.y0)*q,0);return c}
+/** Paints one more floor and tells how many are left. Runs behind the loading card, so walking never waits for it. */
+function prepare(){if(!ready())return LV&&Zn&&M?99:0;if(!LV.mine){LV.mine=1;for(const r of LV.rooms.concat(LV.halls))r.c=null}const n=LV.rooms.concat(LV.halls).filter(r=>!r.c);if(n.length)n[0].c=paint(n[0]);return Math.max(0,n.length-1)}
 /** Everything that lies flat or stands behind the rooms. */
 function under(){if(!LV.mine){LV.mine=1;for(const r of LV.rooms.concat(LV.halls))r.c=null}// floors painted the old way while loading
 const px=v=>Math.round(v*dpr)/dpr;// whole points: no resampling, and no seams
@@ -73,7 +75,7 @@ if(!outTile||outTile.s!==S*dpr){const i=pic[ground(Zn.out)];outTile=cv2(Math.rou
 const w=outTile.width/dpr,h=outTile.height/dpr,x0=px(((sx(0,0)-w/2)%w+w)%w-w),y0=px(((sy(0,0)-h/2)%h+h)%h-h);for(let y=y0;y<sh;y+=h)if(y+h>0)for(let x=x0;x<sw;x+=w)if(x+w>0)g.drawImage(outTile,x,y,w,h);
 const q=S/RS;for(const o of far){const X=sx(o.x,o.y),Y=sy(o.x,o.y),m=M[o.n];if(seen(X,Y,m,q)){g.globalAlpha=.9;stamp(g,pic[sheet],m,X,Y,q)}}g.globalAlpha=1;
 const all=LV.halls.concat(LV.rooms).filter(onScreen),e=.05;for(const r of all)poly('#0b0a0e',sx(r.x0-e,r.y0-e),sy(r.x0-e,r.y0-e),sx(r.x1+e,r.y0-e),sy(r.x1+e,r.y0-e),sx(r.x1+e,r.y1+e),sy(r.x1+e,r.y1+e),sx(r.x0-e,r.y1+e),sy(r.x0-e,r.y1+e));// footing, so nothing shines through under the walls
-if(all.every(r=>r.c)){const n=LV.rooms.concat(LV.halls).filter(r=>!r.c).sort((a,b)=>Math.hypot(a.x0-V.p.x,a.y0-V.p.y)-Math.hypot(b.x0-V.p.x,b.y0-V.p.y))[0];if(n&&++rest%20===0)n.c=paint(n)}// the next room is painted before it is seen
+if(all.every(r=>r.c)){const n=!LV.painted&&LV.rooms.concat(LV.halls).filter(r=>!r.c).sort((a,b)=>Math.hypot(a.x0-V.p.x,a.y0-V.p.y)-Math.hypot(b.x0-V.p.x,b.y0-V.p.y))[0];if(n&&++rest%20===0)n.c=paint(n)}// the next room is painted before it is seen
 for(const r of all.reverse()){r.c=r.c||paint(r);const k=Math.min(2,dpr);g.drawImage(r.c,px(sx(r.x0,r.y1)),px(sy(r.x0,r.y0)),r.c.width/k,r.c.height/k)}}
 /** A wall steps back when somebody is behind it. */
 const hides=(b,e)=>{const d=b.wall==='y'?b.y-e.y:b.x-e.x,k=b.wall==='y'?e.x+d-b.x:e.y+d-b.y;return d>-.01&&d<.5&&k>-.12&&k<b.L+.12};
@@ -97,9 +99,9 @@ for(const c of v.chests)if(!c.open)L('#ffd890',sx(c.x,c.y),sy(c.x,c.y),S*.6,.9);
 // the hero carries the best light, and whoever is awake is never lost in the dark
 const X=sx(p.x,p.y),Y=sy(p.x,p.y);L('#ffdfb8',X,Y-14,S*(1.75+.03*Math.sin(T*7)+.02*Math.sin(T*17)),1);L('#fff4e6',X,Y-24*Z,S*.4,1,1.2);
 for(const e of v.enemies){if(!e.sleep)L('#d8d4e0',sx(e.x,e.y),sy(e.x,e.y)-20*Z,S*.42,.5,1);if(e.tel>0)L('#ffffff',sx(e.x,e.y),sy(e.x,e.y),S*e.telR*2.4,1)}
-for(const l of v.loot)L('#fff0d0',sx(l.x,l.y),sy(l.x,l.y),S*.45,.9);for(const w of v.flames)L('#ffb060',sx(w.x,w.y),sy(w.x,w.y),S*1.5,1);if(quenched)L('#ffd9a8',sx(quenched.x,quenched.y),sy(quenched.x,quenched.y),S*(1.6+quenched.st*.5),1);
+for(const l of v.loot)L('#fff0d0',sx(l.x,l.y),sy(l.x,l.y),S*.45,.9);for(const w of v.flames)L('#ffb060',sx(w.x,w.y),sy(w.x,w.y),S*1.5,1);FX.lights(L);if(quenched)L('#ffd9a8',sx(quenched.x,quenched.y),sy(quenched.x,quenched.y),S*(1.6+quenched.st*.5),1);
 d.globalAlpha=1;d.globalCompositeOperation='source-over';d.fillStyle=edgeDark;d.fillRect(0,0,W,H);g.globalCompositeOperation='multiply';g.drawImage(lm,0,0,sw,sh);g.globalCompositeOperation='lighter';for(const[x,y,f]of halo){const r=S*.5*f;g.globalAlpha=.34;g.drawImage(lampOf('#c8641e'),x-r,y-r,r*2,r*2)}if(api.hero){g.globalAlpha=.42;g.drawImage(...api.hero);api.hero=null}// the hero stands out from any ground
 g.globalAlpha=1;g.globalCompositeOperation='source-over';drawSteam();air()}
 /** Ash or sparks in the air. */
 function air(){const wrap=(v,m)=>((v%m)+m)%m;const[c,k]=Zn.ash,hot=c[1]==='f';g.fillStyle=c;if(hot)g.globalCompositeOperation='lighter';for(const m of motes){const s=m[2],x=wrap(m[0]*sw+Math.sin(T*.7*s+m[3])*22-camX*s+T*9*s,sw),y=wrap(m[1]*sh+(hot?-1:1)*T*(hot?34:15)*s-camY*s,sh),w=(hot?1.5:1.9)*s;g.globalAlpha=k*(.35+.3*Math.sin(T*(hot?5:1)*s+m[3]))*s;g.fillRect(x,y,w,w)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
-const api={plan,ready,under,items,light,hero:null};return api})();
+const api={prepare,plan,ready,under,items,light,hero:null};return api})();

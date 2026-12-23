@@ -1,10 +1,14 @@
 """Trims the frames and packs them into one sheet: pack.py <frames dir> <out name> [size as a share]"""
 import sys, glob, os, json
-from PIL import Image
+from PIL import Image, ImageFilter
 src, out = sys.argv[1:3]; k = float(sys.argv[3]) if len(sys.argv) > 3 else 1; it = []
 for f in sorted(glob.glob(src + '/*.png')):
     im = Image.open(f).convert('RGBA')
     if k != 1: im = im.resize((round(im.width * k),) * 2, Image.LANCZOS)
+    if 'blade' not in out:
+        # a dark edge, so every figure stands out from any ground
+        al = im.getchannel('A'); wide = al.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.6)).point(lambda v: min(235, int(v * 1.15)))
+        edge = Image.new('RGBA', im.size, (10, 6, 6, 0)); edge.putalpha(wide); edge.alpha_composite(im); im = edge
     b = im.getchannel('A').point(lambda v: 255 if v > 6 else 0).getbbox()
     if b: it.append((os.path.basename(f)[:-4], im.crop(b), b, im.width))
 it.sort(key=lambda t: -t[1].height); W = 2048; x = y = h = 0; pos = {}; cell = it[0][3]
@@ -15,6 +19,9 @@ sh = Image.new('RGBA', (W, y + h))
 for n, i, _, _ in it: sh.paste(i, pos[n][:2])
 sh.save(out + '.webp', quality=84, method=6); acts = {}
 names = [os.path.basename(f)[:-4] for f in glob.glob(src + '/*.png')]
-for n in sorted(names): a, d, f = n.rsplit('_', 2); acts.setdefault(a, [[] for _ in range(8)])[int(d)].append(pos.get(n))  # null: nothing to see in that frame
+for n in sorted(names, key=lambda n: (n.rsplit('_', 2)[0], int(n.rsplit('_', 2)[1]), int(n.rsplit('_', 2)[2]))):
+    a, d, f = n.rsplit('_', 2); L = acts.setdefault(a, [])
+    while len(L) <= int(d): L.append([])
+    L[int(d)].append(pos.get(n))  # null: nothing to see in that frame
 json.dump({'cell': cell, 'acts': acts}, open(out + '.json', 'w'), separators=(',', ':'))
 print(os.path.basename(out), len(it), 'frames', sh.size, os.path.getsize(out + '.webp') // 1024, 'KB')
