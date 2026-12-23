@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GLOW — Dark Fantasy Action RPG VFX</title>
+  <style>
+    :root {
+      --bg: #0c0b0e;
+      --panel: rgba(16, 14, 18, 0.88);
+      --border: rgba(255, 160, 90, 0.18);
+      --text: #e6dfd5;
+      --muted: #9a9085;
+      --accent: #ff8c3a;
+      --accent-red: #d94a38;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      background: #070608;
+    }
+
+    #stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+      background: #0f0e12;
+    }
+
+    canvas#game {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* HUD Telemetry */
+    #hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .pill {
+      background: rgba(12, 10, 14, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 11px;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      backdrop-filter: blur(4px);
+    }
+
+    .pill strong {
+      color: #ffb266;
+      font-weight: 700;
+    }
+
+    /* Compact Portrait Control Drawer */
+    #controls {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 11px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .slider-label span:last-child {
+      color: var(--text);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 18px;
+      background: transparent;
+      margin: 0;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff2e0;
+      margin-top: -5px;
+      box-shadow: 0 0 8px rgba(255, 140, 58, 0.7);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .zone-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 5px;
+      align-items: center;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    button.active {
+      background: rgba(255, 140, 58, 0.24);
+      border-color: var(--accent);
+      color: #ffd7b0;
+    }
+
+    button.btn-hot {
+      background: linear-gradient(180deg, rgba(255, 130, 45, 0.36), rgba(200, 60, 20, 0.28));
+      border-color: rgba(255, 150, 70, 0.55);
+      color: #ffe3c2;
+      padding: 8px 6px;
+    }
+
+    button.btn-cold {
+      background: linear-gradient(180deg, rgba(160, 55, 45, 0.32), rgba(90, 25, 25, 0.3));
+      border-color: rgba(217, 74, 56, 0.45);
+      color: #f0c9c4;
+      padding: 8px 6px;
+    }
+
+    .q-wrap {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 2px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .q-wrap button {
+      padding: 5px 8px;
+      border-radius: 6px;
+      border-color: transparent;
+      font-size: 10px;
+      min-width: 26px;
+    }
+
+    .q-wrap button.active {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .hint {
+      font-size: 9.5px;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 0.02em;
+      margin-top: -2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="stage-wrap">
+      <canvas id="game"></canvas>
+
+      <div id="hud">
+        <div class="pill" id="perf-pill">
+          GLOW: <strong id="ms-val">0.00</strong> ms &nbsp;|&nbsp; Q<span id="q-val">2</span>
+        </div>
+        <div class="pill" id="count-pill">
+          E:<strong id="ec-val">18</strong> F:<strong id="fc-val">10</strong> D:<strong id="dc-val">0</strong>
+        </div>
+      </div>
+
+      <div id="controls">
+        <div class="sliders">
+          <div class="slider-group">
+            <div class="slider-label"><span>Heat</span><span id="lbl-heat">2</span></div>
+            <input id="sl-heat" type="range" min="0" max="3" step="1" value="2">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Folds</span><span id="lbl-folds">2</span></div>
+            <input id="sl-folds" type="range" min="0" max="5" step="1" value="2">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Enemies</span><span id="lbl-enemies">18</span></div>
+            <input id="sl-enemies" type="range" min="0" max="40" step="1" value="18">
+          </div>
+        </div>
+
+        <div class="zone-row" id="zone-btns">
+          <button data-zone="fields">Fields</button>
+          <button data-zone="mine">Mine</button>
+          <button data-zone="village">Village</button>
+          <button data-zone="depths">Depths</button>
+          <button data-zone="ashford" class="active">Ashford</button>
+        </div>
+
+        <div class="action-row">
+          <button class="btn-hot" id="btn-kill-hot">Kill Enemy (Hot)</button>
+          <button class="btn-cold" id="btn-kill-cold">Kill Enemy (Cold)</button>
+          <div class="q-wrap" id="q-btns" title="Quality 0-2">
+            <button data-q="0">Q0</button>
+            <button data-q="1">Q1</button>
+            <button data-q="2" class="active">Q2</button>
+          </div>
+        </div>
+
+        <div class="hint">Tap any enemy on the floor to slay it (hot if blade stage &gt; 0)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- GLOW VFX LIBRARY (Self-contained, zero external dependencies)          -->
+  <!-- ====================================================================== -->
+  <script id="glow">
+  (function (root) {
+    'use strict';
+
+    // Limits & Object Pool capacities for < 3ms mobile budget
+    var MAX_BODIES = 64;
+    var MAX_PARTICLES = 640;
+    var TWO_PI = Math.PI * 2;
+
+    // ------------------------------------------------------------------------
+    // Pre-baked offscreen sprite atlas (painted ONCE at init)
+    // Zero gradients, zero shadowBlur, zero ctx.filter during frames.
+    // ------------------------------------------------------------------------
+    function makeCanvas(w, h) {
+      var c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      return c;
+    }
+
+    function bakeRadial(size, stops) {
+      var c = makeCanvas(size, size);
+      var ctx = c.getContext('2d');
+      var r = size * 0.5;
+      var grad = ctx.createRadialGradient(r, r, 0, r, r, r);
+      for (var i = 0; i < stops.length; i++) {
+        grad.addColorStop(stops[i][0], stops[i][1]);
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      return c;
+    }
+
+    function bakeRing(size, rgb, alpha, lineW, dash) {
+      var c = makeCanvas(size, size);
+      var ctx = c.getContext('2d');
+      var r = size * 0.5;
+      ctx.translate(r, r);
+      if (dash) ctx.setLineDash(dash);
+      // Soft outer halo stroke
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.72, 0, TWO_PI);
+      ctx.strokeStyle = 'rgba(' + rgb + ',' + (alpha * 0.35) + ')';
+      ctx.lineWidth = lineW * 2.8;
+      ctx.stroke();
+      // Crisp inner ring
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.72, 0, TWO_PI);
+      ctx.strokeStyle = 'rgba(' + rgb + ',' + alpha + ')';
+      ctx.lineWidth = lineW;
+      ctx.stroke();
+      return c;
+    }
+
+    function bakeStreak(w, h, rgb) {
+      var c = makeCanvas(w, h);
+      var ctx = c.getContext('2d');
+      var g = ctx.createLinearGradient(0, h * 0.5, w, h * 0.5);
+      g.addColorStop(0.0, 'rgba(' + rgb + ',0)');
+      g.addColorStop(0.55, 'rgba(' + rgb + ',0.95)');
+      g.addColorStop(0.85, 'rgba(255,248,225,1)');
+      g.addColorStop(1.0, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(w * 0.5, h * 0.5, w * 0.48, h * 0.36, 0, 0, TWO_PI);
+      ctx.fill();
+      return c;
+    }
+
+    function bakeFlame(w, h, coreRgb, outerRgb) {
+      var c = makeCanvas(w, h);
+      var ctx = c.getContext('2d');
+      // Outer tongue
+      var g1 = ctx.createRadialGradient(w * 0.5, h * 0.72, 2, w * 0.5, h * 0.55, h * 0.48);
+      g1.addColorStop(0.0, 'rgba(' + outerRgb + ',0.95)');
+      g1.addColorStop(0.55, 'rgba(' + outerRgb + ',0.45)');
+      g1.addColorStop(1.0, 'rgba(' + outerRgb + ',0)');
+      ctx.fillStyle = g1;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5, h * 0.04);
+      ctx.quadraticCurveTo(w * 0.96, h * 0.56, w * 0.5, h * 0.96);
+      ctx.quadraticCurveTo(w * 0.04, h * 0.56, w * 0.5, h * 0.04);
+      ctx.fill();
+      // Inner hot core
+      var g2 = ctx.createRadialGradient(w * 0.5, h * 0.76, 1, w * 0.5, h * 0.66, h * 0.28);
+      g2.addColorStop(0.0, 'rgba(' + coreRgb + ',1)');
+      g2.addColorStop(0.65, 'rgba(' + coreRgb + ',0.5)');
+      g2.addColorStop(1.0, 'rgba(' + coreRgb + ',0)');
+      ctx.fillStyle = g2;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5, h * 0.34);
+      ctx.quadraticCurveTo(w * 0.78, h * 0.68, w * 0.5, h * 0.92);
+      ctx.quadraticCurveTo(w * 0.22, h * 0.68, w * 0.5, h * 0.34);
+      ctx.fill();
+      return c;
+    }
+
+    function bakeCrack(size, rgb) {
+      var c = makeCanvas(size, size);
+      var ctx = c.getContext('2d');
+      var cx = size * 0.5;
+      var cy = size * 0.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      var paths = [
+        [[0.50, 0.14], [0.46, 0.34], [0.54, 0.52], [0.47, 0.74], [0.52, 0.90]],
+        [[0.46, 0.34], [0.28, 0.40], [0.16, 0.30]],
+        [[0.54, 0.52], [0.74, 0.46], [0.88, 0.56]],
+        [[0.47, 0.74], [0.30, 0.78], [0.22, 0.88]],
+        [[0.54, 0.52], [0.68, 0.68]]
+      ];
+
+      // Glow pass
+      ctx.strokeStyle = 'rgba(' + rgb + ',0.45)';
+      ctx.lineWidth = 4.5;
+      for (var i = 0; i < paths.length; i++) {
+        var p = paths[i];
+        ctx.beginPath();
+        ctx.moveTo(p[0][0] * size, p[0][1] * size);
+        for (var j = 1; j < p.length; j++) ctx.lineTo(p[j][0] * size, p[j][1] * size);
+        ctx.stroke();
+      }
+      // Hot filament core
+      ctx.strokeStyle = 'rgba(255,244,210,0.95)';
+      ctx.lineWidth = 1.6;
+      for (var i = 0; i < paths.length; i++) {
+        var p = paths[i];
+        ctx.beginPath();
+        ctx.moveTo(p[0][0] * size, p[0][1] * size);
+        for (var j = 1; j < p.length; j++) ctx.lineTo(p[j][0] * size, p[j][1] * size);
+        ctx.stroke();
+      }
+      return c;
+    }
+
+    function bakeArc(size, rgb) {
+      var c = makeCanvas(size, size);
+      var ctx = c.getContext('2d');
+      var r = size * 0.5;
+      ctx.translate(r, r);
+      ctx.lineCap = 'round';
+      // Two opposing crisp arcs
+      for (var a = 0; a < 2; a++) {
+        var start = a * Math.PI - 0.55;
+        var end = a * Math.PI + 0.55;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.82, start, end);
+        ctx.strokeStyle = 'rgba(' + rgb + ',0.85)';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+      }
+      return c;
+    }
+
+    function bakeAssets() {
+      return {
+        // Non-filled rings for red/orange/white floor heat (no solid red floor danger zone!)
+        ringRed: bakeRing(128, '255,70,45', 0.9, 3.0, [14, 8]),
+        ringOrange: bakeRing(128, '255,145,50', 0.92, 3.2, null),
+        ringWhite: bakeRing(128, '255,235,205', 0.95, 2.8, [22, 6]),
+        arcOrange: bakeArc(128, '255,170,70'),
+        arcWhite: bakeArc(128, '255,245,220'),
+
+        // Subtle warm light pools (kept hollow/soft, never opaque red danger circles)
+        haloRed: bakeRadial(96, [
+          [0.0, 'rgba(255,80,40,0)'],
+          [0.52, 'rgba(255,75,40,0.16)'],
+          [0.72, 'rgba(255,95,45,0.22)'],
+          [1.0, 'rgba(255,60,30,0)']
+        ]),
+        haloOrange: bakeRadial(96, [
+          [0.0, 'rgba(255,165,65,0.26)'],
+          [0.55, 'rgba(255,130,45,0.18)'],
+          [1.0, 'rgba(255,100,25,0)']
+        ]),
+        haloWhite: bakeRadial(96, [
+          [0.0, 'rgba(255,242,215,0.34)'],
+          [0.50, 'rgba(255,195,120,0.20)'],
+          [1.0, 'rgba(255,140,60,0)']
+        ]),
+
+        // Fire elements
+        flameMain: bakeFlame(48, 72, '255,245,200', '255,120,30'),
+        flameHot: bakeFlame(40, 64, '255,255,235', '255,165,50'),
+        flameCore: bakeRadial(48, [
+          [0.0, 'rgba(255,245,210,0.85)'],
+          [0.4, 'rgba(255,145,45,0.45)'],
+          [1.0, 'rgba(255,80,15,0)']
+        ]),
+
+        // Sparks & streaks
+        sparkOrange: bakeStreak(44, 10, '255,155,55'),
+        sparkWhite: bakeStreak(48, 10, '255,240,200'),
+        sparkRed: bakeStreak(38, 10, '255,75,45'),
+
+        // Enemy telegraph cracks
+        crackOrange: bakeCrack(84, '255,135,45'),
+        crackWhite: bakeCrack(84, '255,235,195'),
+
+        // Soft ash/smoke puffs & ambient specks
+        ashGrey: bakeRadial(24, [
+          [0.0, 'rgba(185,178,170,0.85)'],
+          [0.5, 'rgba(110,104,98,0.45)'],
+          [1.0, 'rgba(60,56,54,0)']
+        ]),
+        smokeSoft: bakeRadial(64, [
+          [0.0, 'rgba(160,155,165,0.28)'],
+          [0.55, 'rgba(110,105,115,0.14)'],
+          [1.0, 'rgba(60,55,65,0)']
+        ]),
+        mistCool: bakeRadial(64, [
+          [0.0, 'rgba(130,175,185,0.22)'],
+          [0.55, 'rgba(90,130,145,0.10)'],
+          [1.0, 'rgba(50,80,95,0)']
+        ]),
+        emberDot: bakeRadial(16, [
+          [0.0, 'rgba(255,235,190,1)'],
+          [0.45, 'rgba(255,130,45,0.65)'],
+          [1.0, 'rgba(255,70,20,0)']
+        ]),
+        moteGreen: bakeRadial(16, [
+          [0.0, 'rgba(215,245,165,0.95)'],
+          [0.5, 'rgba(145,195,95,0.35)'],
+          [1.0, 'rgba(90,140,60,0)']
+        ])
+      };
+    }
+
+    var S = bakeAssets();
+
+    // Fast deterministic hash for stateless time-driven animation
+    function hash(n) {
+      var x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+      return x - Math.floor(x);
+    }
+
+    // ------------------------------------------------------------------------
+    // Fixed-size pools for dying bodies & ash/spark particles
+    // ------------------------------------------------------------------------
+    var bodies = new Array(MAX_BODIES);
+    var bodyCount = 0;
+    for (var i = 0; i < MAX_BODIES; i++) {
+      bodies[i] = { active: false, x: 0, y: 0, z: 1, age: 0, life: 1, hot: false, seed: 0 };
+    }
+
+    var parts = new Array(MAX_PARTICLES);
+    var partHead = 0;
+    for (var i = 0; i < MAX_PARTICLES; i++) {
+      parts[i] = {
+        active: false, x: 0, y: 0, vx: 0, vy: 0,
+        age: 0, life: 1, size: 1, kind: 0, rot: 0
+      };
+    }
+
+    function spawnPart(x, y, vx, vy, life, size, kind) {
+      var p = parts[partHead];
+      partHead = (partHead + 1) % MAX_PARTICLES;
+      p.active = true;
+      p.x = x;
+      p.y = y;
+      p.vx = vx;
+      p.vy = vy;
+      p.age = 0;
+      p.life = life;
+      p.size = size;
+      p.kind = kind; // 0=ash, 1=ember, 2=streakOrange, 3=streakWhite, 4=streakRed
+      p.rot = Math.atan2(vy, vx);
+    }
+
+    // ------------------------------------------------------------------------
+    // Zone configurations for GLOW.air
+    // ------------------------------------------------------------------------
+    var ZONES = {
+      fields:  { count: 26, smoke: 6,  vx: 14,  vy: -6,  pKind: 'mote',  sKind: 'mist',  alpha: 0.55 },
+      mine:    { count: 24, smoke: 10, vx: 6,   vy: -16, pKind: 'ember', sKind: 'smoke', alpha: 0.65 },
+      village: { count: 28, smoke: 9,  vx: 18,  vy: -12, pKind: 'ash',   sKind: 'smoke', alpha: 0.60 },
+      depths:  { count: 22, smoke: 11, vx: -9,  vy: -11, pKind: 'mist',  sKind: 'mist',  alpha: 0.70 },
+      ashford: { count: 38, smoke: 12, vx: 24,  vy: -22, pKind: 'ember', sKind: 'smoke', alpha: 0.80 }
+    };
+
+    // ------------------------------------------------------------------------
+    // Public GLOW API
+    // ------------------------------------------------------------------------
+    var GLOW = {
+      quality: 2, // 0 = low, 1 = medium, 2 = high
+
+      /**
+       * 1. GLOW.blade(g, x, y, z, stage, folds, t)
+       * Warm light on the floor around the hero representing blade heat.
+       * stage: 0 cold (nothing), 1 red (ring only, no filled red), 2 orange, 3 white (trembles).
+       * folds: 0-5 slightly intensifies radius and crispness.
+       */
+      blade: function (g, x, y, z, stage, folds, t) {
+        if (stage <= 0) return;
+        var st = stage > 3 ? 3 : stage;
+        var f = folds < 0 ? 0 : (folds > 5 ? 5 : folds);
+        var q = GLOW.quality;
+
+        var foldBoost = 1 + f * 0.065;
+        var pulse = 1 + Math.sin(t * (2.6 + st * 1.4)) * (0.04 + st * 0.015);
+        var jx = 0, jy = 0;
+
+        // Tremble/shiver at stage 3 (white heat)
+        if (st === 3) {
+          var amp = (1.6 + f * 0.35) * z;
+          jx = (Math.sin(t * 53.0) + Math.cos(t * 37.0)) * 0.5 * amp;
+          jy = (Math.cos(t * 47.0) + Math.sin(t * 61.0)) * 0.5 * amp * 0.55;
+        }
+
+        var rBase = (34 + st * 11) * z * foldBoost * pulse;
+        var ry = rBase * 0.52; // top-down/angled perspective ellipse
+
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+        g.translate(x + jx, y + jy);
+
+        // Stage 1: red dashed ring + hollow halo (NO solid filled red on floor)
+        if (st === 1) {
+          g.globalAlpha = 0.42 + f * 0.05;
+          g.drawImage(S.haloRed, -rBase, -ry, rBase * 2, ry * 2);
+          g.globalAlpha = 0.65 + f * 0.06;
+          g.drawImage(S.ringRed, -rBase * 1.04, -ry * 1.04, rBase * 2.08, ry * 2.08);
+        } else if (st === 2) {
+          g.globalAlpha = 0.45 + f * 0.05;
+          g.drawImage(S.haloOrange, -rBase, -ry, rBase * 2, ry * 2);
+          g.globalAlpha = 0.72 + f * 0.05;
+          g.drawImage(S.ringOrange, -rBase, -ry, rBase * 2, ry * 2);
+          if (q >= 1) {
+            g.save();
+            g.scale(1, 0.52);
+            g.rotate(t * 1.15);
+            g.globalAlpha = 0.55 + f * 0.06;
+            g.drawImage(S.arcOrange, -rBase * 1.16, -rBase * 1.16, rBase * 2.32, rBase * 2.32);
+            g.restore();
+          }
+        } else {
+          // Stage 3: white-hot core ring + trembling counter-rotating arcs
+          g.globalAlpha = 0.52 + f * 0.05;
+          g.drawImage(S.haloWhite, -rBase * 1.08, -ry * 1.08, rBase * 2.16, ry * 2.16);
+          g.globalAlpha = 0.85 + f * 0.03;
+          g.drawImage(S.ringWhite, -rBase, -ry, rBase * 2, ry * 2);
+          if (q >= 1) {
+            g.save();
+            g.scale(1, 0.52);
+            g.rotate(t * 2.2);
+            g.globalAlpha = 0.72;
+            g.drawImage(S.arcWhite, -rBase * 1.18, -rBase * 1.18, rBase * 2.36, rBase * 2.36);
+            g.rotate(-t * 3.8);
+            g.globalAlpha = 0.48;
+            g.drawImage(S.arcOrange, -rBase * 0.88, -rBase * 0.88, rBase * 1.76, rBase * 1.76);
+            g.restore();
+          }
+        }
+
+        // Orbiting/rising heat streaks for extra sharpness
+        var streakCount = q === 0 ? 0 : (q === 1 ? st : st + 1 + (f >= 3 ? 1 : 0));
+        if (streakCount > 0) {
+          for (var i = 0; i < streakCount; i++) {
+            var ph = (t * (1.2 + st * 0.3) + i * (1 / streakCount)) % 1;
+            var ang = i * 2.39996 + t * (0.9 + st * 0.45);
+            var sx = Math.cos(ang) * rBase * (0.72 + ph * 0.25);
+            var sy = Math.sin(ang) * ry * 0.72 - ph * (38 + st * 14) * z;
+            var sw = (14 + st * 4) * z;
+            var sh = 5.5 * z;
+            g.save();
+            g.translate(sx, sy);
+            g.rotate(-Math.PI * 0.5 + Math.sin(t * 6 + i) * 0.18);
+            g.globalAlpha = (1 - ph) * (0.55 + f * 0.05);
+            g.drawImage(st === 3 ? S.sparkWhite : (st === 2 ? S.sparkOrange : S.sparkRed), -sw * 0.5, -sh * 0.5, sw, sh);
+            g.restore();
+          }
+        }
+
+        g.restore();
+      },
+
+      /**
+       * 2. GLOW.fire(g, x, y, z, t, seed)
+       * Living fire: flickering floor pool, layered flame tongues, and rising sparks/streaks.
+       */
+      fire: function (g, x, y, z, t, seed) {
+        var q = GLOW.quality;
+        var s = seed || 0;
+        var flick = 0.88 + 0.12 * Math.sin(t * 11.3 + s * 3.1) + 0.07 * Math.cos(t * 19.7 + s * 5.7);
+        var sway = Math.sin(t * 6.2 + s * 2.4) * 3.5 * z;
+
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+
+        // Floor warm light pool
+        var pr = 46 * z * flick;
+        var py = pr * 0.5;
+        g.globalAlpha = 0.48 * flick;
+        g.drawImage(S.haloOrange, x - pr, y - py, pr * 2, py * 2);
+
+        // Main flame tongue
+        var fw = 30 * z * (0.94 + 0.08 * flick);
+        var fh = 50 * z * flick;
+        g.globalAlpha = 0.88;
+        g.drawImage(S.flameMain, x - fw * 0.5 + sway * 0.35, y - fh * 0.88, fw, fh);
+
+        // Secondary flickering tongue (medium/high quality)
+        if (q >= 1) {
+          var flick2 = 0.85 + 0.18 * Math.sin(t * 14.5 + s * 7.3);
+          var sw2 = 20 * z * flick2;
+          var sh2 = 38 * z * flick2;
+          var sx2 = Math.cos(t * 5.4 + s) * 5 * z;
+          g.globalAlpha = 0.78;
+          g.drawImage(S.flameHot, x - sw2 * 0.5 + sx2, y - sh2 * 0.92, sw2, sh2);
+        }
+
+        // Base hot core
+        var cr = 20 * z * flick;
+        g.globalAlpha = 0.75;
+        g.drawImage(S.flameCore, x - cr, y - cr * 1.15, cr * 2, cr * 1.6);
+
+        // Rising spark streaks driven purely by time t
+        var sparkCount = q === 0 ? 1 : (q === 1 ? 2 : 4);
+        for (var i = 0; i < sparkCount; i++) {
+          var spSeed = s * 13.7 + i * 4.9;
+          var ph = (t * (0.9 + hash(spSeed) * 0.7) + hash(spSeed + 1.3)) % 1;
+          var drift = Math.sin(t * 5.5 + spSeed) * (8 + ph * 10) * z;
+          var px = x + drift + (hash(spSeed + 2.1) - 0.5) * 14 * z;
+          var ppy = y - 10 * z - ph * 68 * z;
+          var sw = (10 + hash(spSeed + 3.7) * 8) * z;
+          var sh = 4.2 * z;
+          g.save();
+          g.translate(px, ppy);
+          g.rotate(-Math.PI * 0.5 + Math.cos(t * 5.5 + spSeed) * 0.35);
+          g.globalAlpha = (1 - ph) * 0.92;
+          g.drawImage(i === 0 ? S.sparkWhite : S.sparkOrange, -sw * 0.5, -sh * 0.5, sw, sh);
+          g.restore();
+        }
+
+        g.restore();
+      },
+
+      /**
+       * 3. GLOW.cracks(g, x, y, z, k, t)
+       * Inner glow / glowing fault-line cracks in an enemy about to strike.
+       * k goes 0 -> 1 until the blow lands.
+       */
+      cracks: function (g, x, y, z, k, t) {
+        if (k <= 0.01) return;
+        var kk = k > 1 ? 1 : k;
+        var q = GLOW.quality;
+        var pulse = 0.85 + 0.15 * Math.sin(t * (10 + kk * 18));
+        var sz = (48 + kk * 14) * z * pulse;
+        var cy = y - 34 * z; // center of torso for a 90px figure at z=1
+
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+
+        // Crisp glowing fault lines over the enemy torso
+        g.globalAlpha = Math.min(1, kk * 1.05) * pulse;
+        g.drawImage(kk > 0.72 ? S.crackWhite : S.crackOrange, x - sz * 0.5, cy - sz * 0.5, sz, sz);
+
+        // Subtle tension ring near peak telegraph (k > 0.55)
+        if (q >= 1 && kk > 0.55) {
+          var rk = (kk - 0.55) / 0.45;
+          var rr = (18 + (1 - rk) * 18) * z;
+          g.globalAlpha = rk * 0.65;
+          g.drawImage(S.ringOrange, x - rr, y - rr * 0.45, rr * 2, rr * 0.9);
+        }
+
+        g.restore();
+      },
+
+      /**
+       * 4a. GLOW.die(x, y, z, hot)
+       * Starts a death effect: flare -> cool from orange to dark red -> crumble into ash.
+       */
+      die: function (x, y, z, hot) {
+        // Find free slot or overwrite oldest
+        var slot = null;
+        var oldestAge = -1;
+        var oldest = bodies[0];
+        for (var i = 0; i < MAX_BODIES; i++) {
+          var b = bodies[i];
+          if (!b.active) { slot = b; break; }
+          if (b.age > oldestAge) { oldestAge = b.age; oldest = b; }
+        }
+        if (!slot) slot = oldest;
+
+        slot.active = true;
+        slot.x = x;
+        slot.y = y;
+        slot.z = z;
+        slot.age = 0;
+        slot.life = hot ? 1.55 : 1.15;
+        slot.hot = !!hot;
+        slot.seed = Math.random() * 1000;
+
+        // Spawn burst of sparks/streaks and ash
+        var q = GLOW.quality;
+        var mult = q === 0 ? 0.4 : (q === 1 ? 0.7 : 1.0);
+        var sparkN = Math.max(2, Math.round((hot ? 11 : 4) * mult));
+        var ashN = Math.max(3, Math.round((hot ? 9 : 6) * mult));
+
+        for (var i = 0; i < sparkN; i++) {
+          var ang = Math.random() * TWO_PI;
+          var spd = (hot ? 95 : 48) + Math.random() * (hot ? 145 : 65);
+          var vx = Math.cos(ang) * spd * z;
+          var vy = Math.sin(ang) * spd * 0.55 * z - (35 + Math.random() * 45) * z;
+          var kind = hot ? (i % 3 === 0 ? 3 : 2) : 4;
+          spawnPart(x, y - 28 * z, vx, vy, 0.35 + Math.random() * 0.35, (14 + Math.random() * 10) * z, kind);
+        }
+
+        for (var i = 0; i < ashN; i++) {
+          var vx = (Math.random() - 0.5) * 44 * z;
+          var vy = -(18 + Math.random() * 42) * z;
+          spawnPart(
+            x + (Math.random() - 0.5) * 18 * z,
+            y - (8 + Math.random() * 42) * z,
+            vx, vy,
+            0.75 + Math.random() * 0.85,
+            (8 + Math.random() * 10) * z,
+            hot && i % 3 === 0 ? 1 : 0
+          );
+        }
+      },
+
+      /**
+       * 4b. GLOW.step(g, dt)
+       * Advances and renders all active dying bodies and particles.
+       */
+      step: function (g, dt) {
+        var stepDt = dt > 0.05 ? 0.05 : (dt < 0 ? 0 : dt);
+        var activeBodies = 0;
+
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+
+        // Dying bodies: initial bright flare -> cooling orange -> dark red -> dissolve
+        for (var i = 0; i < MAX_BODIES; i++) {
+          var b = bodies[i];
+          if (!b.active) continue;
+          b.age += stepDt;
+          if (b.age >= b.life) { b.active = false; continue; }
+          activeBodies++;
+
+          var p = b.age / b.life;
+          var z = b.z;
+          var bx = b.x;
+          var by = b.y;
+
+          if (p < 0.28) {
+            // Flare burst
+            var fp = 1 - p / 0.28;
+            var fr = (b.hot ? 58 : 34) * z * (0.8 + (1 - fp) * 0.55);
+            g.globalAlpha = fp * (b.hot ? 0.95 : 0.62);
+            g.drawImage(b.hot ? S.haloWhite : S.haloOrange, bx - fr, by - 26 * z - fr * 0.6, fr * 2, fr * 1.2);
+            // Expanding shock ring for hot kill
+            if (b.hot && GLOW.quality >= 1) {
+              var rr = (22 + (1 - fp) * 52) * z;
+              g.globalAlpha = fp * 0.85;
+              g.drawImage(S.ringOrange, bx - rr, by - rr * 0.5, rr * 2, rr);
+            }
+          }
+
+          // Cooling ember core sliding down toward the floor as it falls apart
+          var cy = by - (1 - p) * 26 * z;
+          var cr = (18 + (1 - p) * 14) * z;
+          var alpha = (1 - p) * (b.hot ? 0.85 : 0.68);
+          if (p < 0.45) {
+            g.globalAlpha = alpha;
+            g.drawImage(b.hot ? S.haloOrange : S.crackOrange, bx - cr, cy - cr * 0.7, cr * 2, cr * 1.4);
+          } else {
+            // Dark red cooling ring
+            g.globalAlpha = alpha * 0.8;
+            g.drawImage(S.ringRed, bx - cr * 0.9, cy - cr * 0.45, cr * 1.8, cr * 0.9);
+          }
+        }
+
+        // Particles: sparks, streaks, embers, rising ash
+        for (var i = 0; i < MAX_PARTICLES; i++) {
+          var pt = parts[i];
+          if (!pt.active) continue;
+          pt.age += stepDt;
+          if (pt.age >= pt.life) { pt.active = false; continue; }
+
+          pt.x += pt.vx * stepDt;
+          pt.y += pt.vy * stepDt;
+          // Drag + gentle upward ash lift or spark gravity
+          if (pt.kind === 0) {
+            pt.vx *= 0.96;
+            pt.vy -= 12 * stepDt;
+          } else if (pt.kind === 1) {
+            pt.vx += Math.sin(pt.age * 11 + i) * 20 * stepDt;
+            pt.vy -= 8 * stepDt;
+          } else {
+            pt.vx *= 0.94;
+            pt.vy += 120 * stepDt;
+            pt.rot = Math.atan2(pt.vy, pt.vx);
+          }
+
+          var k = 1 - pt.age / pt.life;
+          g.globalAlpha = k * (pt.kind === 0 ? 0.55 : 0.92);
+
+          if (pt.kind === 0) {
+            var s = pt.size;
+            g.drawImage(S.ashGrey, pt.x - s * 0.5, pt.y - s * 0.5, s, s);
+          } else if (pt.kind === 1) {
+            var s = pt.size;
+            g.drawImage(S.emberDot, pt.x - s * 0.5, pt.y - s * 0.5, s, s);
+          } else {
+            var img = pt.kind === 3 ? S.sparkWhite : (pt.kind === 2 ? S.sparkOrange : S.sparkRed);
+            var sw = pt.size * 1.35;
+            var sh = pt.size * 0.34;
+            g.save();
+            g.translate(pt.x, pt.y);
+            g.rotate(pt.rot);
+            g.drawImage(img, -sw * 0.5, -sh * 0.5, sw, sh);
+            g.restore();
+          }
+        }
+
+        g.restore();
+        return activeBodies;
+      },
+
+      /**
+       * 5. GLOW.air(g, w, h, camX, camY, t, zone)
+       * Drifting ash, smoke, embers, or mist with parallax.
+       * zone: 'fields', 'mine', 'village', 'depths', 'ashford'
+       */
+      air: function (g, w, h, camX, camY, t, zone) {
+        var cfg = ZONES[zone] || ZONES.ashford;
+        var q = GLOW.quality;
+        var mult = q === 0 ? 0.35 : (q === 1 ? 0.65 : 1.0);
+
+        var pSprite = cfg.pKind === 'ember' ? S.emberDot : (cfg.pKind === 'mote' ? S.moteGreen : (cfg.pKind === 'mist' ? S.mistCool : S.ashGrey));
+        var sSprite = cfg.sKind === 'mist' ? S.mistCool : S.smokeSoft;
+
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+
+        // Layer 1: soft drifting smoke/mist banks with slow parallax
+        var smokeN = Math.round(cfg.smoke * mult);
+        for (var i = 0; i < smokeN; i++) {
+          var sd = i * 31.7 + 7.1;
+          var par = 0.25 + (i % 3) * 0.12;
+          var px = (hash(sd) * w + t * cfg.vx * (0.45 + (i % 2) * 0.2) - camX * par) % (w + 180);
+          var py = (hash(sd + 2.3) * h + t * cfg.vy * 0.35 - camY * par) % (h + 180);
+          if (px < -90) px += w + 180;
+          if (py < -90) py += h + 180;
+          var sz = 110 + hash(sd + 5.1) * 110;
+          g.globalAlpha = cfg.alpha * 0.35;
+          g.drawImage(sSprite, px - sz * 0.5, py - sz * 0.5, sz, sz);
+        }
+
+        // Layer 2: drifting ash, embers, or motes with foreground parallax
+        var pN = Math.round(cfg.count * mult);
+        for (var i = 0; i < pN; i++) {
+          var sd = i * 19.3 + 3.7;
+          var depth = 0.45 + hash(sd + 1.1) * 0.75;
+          var px = (hash(sd + 4.2) * w + t * cfg.vx * depth - camX * depth + Math.sin(t * 0.9 + sd) * 14) % (w + 40);
+          var py = (hash(sd + 8.6) * h + t * cfg.vy * depth - camY * depth) % (h + 40);
+          if (px < -20) px += w + 40;
+          if (py < -20) py += h + 40;
+          var sz = (cfg.pKind === 'mist' ? 18 : 6 + hash(sd + 9.4) * 7) * (0.7 + depth * 0.4);
+          g.globalAlpha = cfg.alpha * (0.42 + 0.38 * Math.sin(t * 2.2 + sd));
+          g.drawImage(pSprite, px - sz * 0.5, py - sz * 0.5, sz, sz);
+        }
+
+        g.restore();
+      }
+    };
+
+    root.GLOW = GLOW;
+  })(window);
+  </script>
+
+  <!-- ====================================================================== -->
+  <!-- DEMO APPLICATION (Portrait arena, silhouettes, UI, telemetry)          -->
+  <!-- ====================================================================== -->
+  <script>
+  (function () {
+    'use strict';
+
+    var canvas = document.getElementById('game');
+    var ctx = canvas.getContext('2d');
+    var wrap = document.getElementById('stage-wrap');
+
+    // UI references
+    var slHeat = document.getElementById('sl-heat');
+    var slFolds = document.getElementById('sl-folds');
+    var slEnemies = document.getElementById('sl-enemies');
+    var lblHeat = document.getElementById('lbl-heat');
+    var lblFolds = document.getElementById('lbl-folds');
+    var lblEnemies = document.getElementById('lbl-enemies');
+    var msVal = document.getElementById('ms-val');
+    var qVal = document.getElementById('q-val');
+    var ecVal = document.getElementById('ec-val');
+    var fcVal = document.getElementById('fc-val');
+    var dcVal = document.getElementById('dc-val');
+
+    // State
+    var W = 390, H = 740, dpr = 1;
+    var stage = 2;
+    var folds = 2;
+    var enemyTarget = 18;
+    var zone = 'ashford';
+    var floorCache = null;
+
+    var fires = [];
+    var enemies = [];
+    var maxEnemies = 40;
+
+    // Pre-seed 10 perimeter braziers/fires
+    function layoutEntities() {
+      fires = [];
+      var cx = W * 0.5;
+      var cy = H * 0.43;
+      var rx = W * 0.42;
+      var ry = H * 0.30;
+      for (var i = 0; i < 10; i++) {
+        var a = (i / 10) * Math.PI * 2 + 0.31;
+        fires.push({
+          x: cx + Math.cos(a) * rx,
+          y: cy + Math.sin(a) * ry,
+          z: 0.72 + (i % 2) * 0.14,
+          seed: i * 3.17
+        });
+      }
+
+      enemies = [];
+      for (var i = 0; i < maxEnemies; i++) {
+        var ring = i < 14 ? 0.48 : (i < 28 ? 0.72 : 0.90);
+        var ang = (i * 2.39996) + 0.5;
+        enemies.push({
+          x: cx + Math.cos(ang) * W * 0.36 * ring,
+          y: cy + Math.sin(ang) * H * 0.25 * ring,
+          z: 0.78 + ((i * 7) % 5) * 0.055,
+          phase: (i * 0.37) % 1,
+          speed: 0.28 + ((i * 11) % 7) * 0.045,
+          alive: i < enemyTarget,
+          respawnAt: 0
+        });
+      }
+    }
+
+    // Pre-bake dark stone floor with subtle mortar lines & grain
+    function bakeFloor(w, h) {
+      var c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      var g = c.getContext('2d');
+
+      // Base slate gradient
+      var bg = g.createRadialGradient(w * 0.5, h * 0.43, w * 0.06, w * 0.5, h * 0.43, Math.max(w, h) * 0.72);
+      bg.addColorStop(0.0, '#1e1c22');
+      bg.addColorStop(0.65, '#131116');
+      bg.addColorStop(1.0, '#0a090c');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, w, h);
+
+      // Perspective stone tiles
+      var tileW = 54;
+      var tileH = 32;
+      g.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+      g.lineWidth = 1.5;
+
+      for (var row = 0; row * tileH < h + tileH; row++) {
+        var y = row * tileH;
+        var offset = (row % 2) * (tileW * 0.5);
+        for (var col = -1; col * tileW < w + tileW; col++) {
+          var x = col * tileW + offset;
+          var shade = (Math.sin(row * 12.7 + col * 31.3) * 0.5 + 0.5);
+          if (shade > 0.35) {
+            g.fillStyle = 'rgba(255, 245, 230, ' + (0.015 + shade * 0.022) + ')';
+            g.fillRect(x + 2, y + 2, tileW - 4, tileH - 4);
+          }
+          g.strokeRect(x, y, tileW, tileH);
+        }
+      }
+
+      // Subtle arena circle etched in stone
+      g.strokeStyle = 'rgba(255, 210, 160, 0.045)';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.ellipse(w * 0.5, h * 0.43, w * 0.39, h * 0.27, 0, 0, Math.PI * 2);
+      g.stroke();
+
+      return c;
+    }
+
+    function resize() {
+      var rect = wrap.getBoundingClientRect();
+      W = Math.max(280, Math.floor(rect.width));
+      H = Math.max(400, Math.floor(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      floorCache = bakeFloor(W, H);
+      layoutEntities();
+    }
+
+    // Simple dark fantasy figure silhouettes
+    function drawHero(g, x, y, z) {
+      g.save();
+      g.translate(x, y);
+      g.scale(z, z);
+
+      // Ground contact shadow
+      g.fillStyle = 'rgba(0,0,0,0.55)';
+      g.beginPath();
+      g.ellipse(0, 0, 18, 8, 0, 0, Math.PI * 2);
+      g.fill();
+
+      // Cloak & torso
+      g.fillStyle = '#18161d';
+      g.beginPath();
+      g.moveTo(-16, -2);
+      g.lineTo(-11, -54);
+      g.lineTo(11, -54);
+      g.lineTo(16, -2);
+      g.closePath();
+      g.fill();
+
+      // Pauldrons
+      g.fillStyle = '#25222c';
+      g.beginPath();
+      g.ellipse(-12, -52, 8, 6, -0.3, 0, Math.PI * 2);
+      g.ellipse(12, -52, 8, 6, 0.3, 0, Math.PI * 2);
+      g.fill();
+
+      // Hooded helm
+      g.fillStyle = '#1e1b24';
+      g.beginPath();
+      g.arc(0, -68, 10, 0, Math.PI * 2);
+      g.fill();
+
+      // Greatsword silhouette (color shifts slightly with heat stage)
+      var bladeColors = ['#7c838f', '#b54632', '#ff8c3a', '#fff0d2'];
+      g.save();
+      g.translate(16, -38);
+      g.rotate(0.55);
+      g.fillStyle = '#2c2623';
+      g.fillRect(-7, -4, 14, 4);
+      g.fillStyle = bladeColors[stage] || bladeColors[0];
+      g.beginPath();
+      g.moveTo(-2.5, -4);
+      g.lineTo(-1.8, -56);
+      g.lineTo(0, -64);
+      g.lineTo(1.8, -56);
+      g.lineTo(2.5, -4);
+      g.closePath();
+      g.fill();
+      g.restore();
+
+      g.restore();
+    }
+
+    function drawEnemy(g, x, y, z) {
+      g.save();
+      g.translate(x, y);
+      g.scale(z, z);
+
+      // Contact shadow
+      g.fillStyle = 'rgba(0,0,0,0.48)';
+      g.beginPath();
+      g.ellipse(0, 0, 14, 6, 0, 0, Math.PI * 2);
+      g.fill();
+
+      // Silhouette body
+      g.fillStyle = '#1a171c';
+      g.beginPath();
+      g.moveTo(-12, -2);
+      g.lineTo(-10, -48);
+      g.lineTo(10, -48);
+      g.lineTo(12, -2);
+      g.closePath();
+      g.fill();
+
+      // Horned head
+      g.fillStyle = '#211c22';
+      g.beginPath();
+      g.arc(0, -58, 8.5, 0, Math.PI * 2);
+      g.fill();
+      g.beginPath();
+      g.moveTo(-6, -63); g.lineTo(-11, -74); g.lineTo(-2, -66);
+      g.moveTo(6, -63);  g.lineTo(11, -74);  g.lineTo(2, -66);
+      g.fill();
+
+      g.restore();
+    }
+
+    function drawBrazier(g, x, y, z) {
+      g.save();
+      g.translate(x, y);
+      g.scale(z, z);
+      g.fillStyle = '#0d0b0e';
+      g.beginPath();
+      g.ellipse(0, 0, 12, 6, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#2a2320';
+      g.fillRect(-10, -10, 20, 10);
+      g.fillStyle = '#161210';
+      g.fillRect(-12, -13, 24, 4);
+      g.restore();
+    }
+
+    function killRandomEnemy(hot) {
+      var alive = [];
+      for (var i = 0; i < enemyTarget; i++) {
+        if (enemies[i] && enemies[i].alive) alive.push(enemies[i]);
+      }
+      if (alive.length > 0) {
+        var e = alive[Math.floor(Math.random() * alive.length)];
+        e.alive = false;
+        e.respawnAt = lastT + 1.8;
+        GLOW.die(e.x, e.y, e.z, hot);
+      } else {
+        // Fallback burst in the arena
+        var ang = Math.random() * Math.PI * 2;
+        GLOW.die(W * 0.5 + Math.cos(ang) * W * 0.24, H * 0.43 + Math.sin(ang) * H * 0.16, 0.9, hot);
+      }
+    }
+
+    // Event Wiring
+    slHeat.addEventListener('input', function () {
+      stage = parseInt(this.value, 10);
+      lblHeat.textContent = stage;
+    });
+    slFolds.addEventListener('input', function () {
+      folds = parseInt(this.value, 10);
+      lblFolds.textContent = folds;
+    });
+    slEnemies.addEventListener('input', function () {
+      enemyTarget = parseInt(this.value, 10);
+      lblEnemies.textContent = enemyTarget;
+      for (var i = 0; i < maxEnemies; i++) {
+        enemies[i].alive = i < enemyTarget;
+      }
+      ecVal.textContent = enemyTarget;
+    });
+
+    document.getElementById('zone-btns').addEventListener('click', function (ev) {
+      var btn = ev.target.closest('button[data-zone]');
+      if (!btn) return;
+      zone = btn.getAttribute('data-zone');
+      var all = this.querySelectorAll('button');
+      for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+      btn.classList.add('active');
+    });
+
+    document.getElementById('q-btns').addEventListener('click', function (ev) {
+      var btn = ev.target.closest('button[data-q]');
+      if (!btn) return;
+      GLOW.quality = parseInt(btn.getAttribute('data-q'), 10);
+      qVal.textContent = GLOW.quality;
+      var all = this.querySelectorAll('button');
+      for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+      btn.classList.add('active');
+    });
+
+    document.getElementById('btn-kill-hot').addEventListener('click', function () {
+      killRandomEnemy(true);
+    });
+    document.getElementById('btn-kill-cold').addEventListener('click', function () {
+      killRandomEnemy(false);
+    });
+
+    canvas.addEventListener('pointerdown', function (ev) {
+      var r = canvas.getBoundingClientRect();
+      var px = ev.clientX - r.left;
+      var py = ev.clientY - r.top;
+      var hit = null;
+      var bestD = 38;
+      for (var i = 0; i < enemyTarget; i++) {
+        var e = enemies[i];
+        if (!e.alive) continue;
+        var dx = e.x - px;
+        var dy = (e.y - 26 * e.z) - py;
+        var d = Math.hypot(dx, dy);
+        if (d < bestD) { bestD = d; hit = e; }
+      }
+      if (hit) {
+        hit.alive = false;
+        hit.respawnAt = lastT + 1.8;
+        GLOW.die(hit.x, hit.y, hit.z, stage > 0);
+      } else {
+        GLOW.die(px, py + 12, 0.9, stage > 0);
+      }
+    });
+
+    window.addEventListener('resize', resize);
+
+    // Main loop
+    var lastTime = performance.now();
+    var lastT = 0;
+    var smoothMs = 0;
+    var hudTimer = 0;
+
+    function frame(now) {
+      var dt = Math.min(0.05, (now - lastTime) * 0.001);
+      lastTime = now;
+      var t = now * 0.001;
+      lastT = t;
+
+      // 1. Pre-baked dark stone floor
+      if (floorCache) ctx.drawImage(floorCache, 0, 0, W, H);
+
+      var cx = W * 0.5;
+      var cy = H * 0.43;
+
+      // Respawn slain enemies smoothly
+      var aliveCount = 0;
+      for (var i = 0; i < enemyTarget; i++) {
+        var e = enemies[i];
+        if (!e.alive && t >= e.respawnAt) e.alive = true;
+        if (e.alive) aliveCount++;
+      }
+
+      // Draw silhouettes first (kept clean and readable)
+      for (var i = 0; i < fires.length; i++) {
+        drawBrazier(ctx, fires[i].x, fires[i].y, fires[i].z);
+      }
+      for (var i = 0; i < enemyTarget; i++) {
+        var e = enemies[i];
+        if (e.alive) drawEnemy(ctx, e.x, e.y, e.z);
+      }
+      drawHero(ctx, cx, cy, 1.0);
+
+      // 2. Measure GLOW pass specifically
+      var t0 = performance.now();
+
+      // Floor blade heat around hero
+      GLOW.blade(ctx, cx, cy, 1.0, stage, folds, t);
+
+      // 10 living fires
+      for (var i = 0; i < fires.length; i++) {
+        var f = fires[i];
+        GLOW.fire(ctx, f.x, f.y - 6 * f.z, f.z, t, f.seed);
+      }
+
+      // Enemy attack telegraph cracks (k cycles 0 -> 1)
+      for (var i = 0; i < enemyTarget; i++) {
+        var e = enemies[i];
+        if (!e.alive) continue;
+        var k = (t * e.speed + e.phase) % 1;
+        if (k > 0.25) {
+          GLOW.cracks(ctx, e.x, e.y, e.z, (k - 0.25) / 0.75, t);
+        }
+      }
+
+      // Dying bodies & particle pool
+      var dyingCount = GLOW.step(ctx, dt);
+
+      // Atmospheric parallax particles
+      var camX = Math.sin(t * 0.22) * 40;
+      var camY = Math.cos(t * 0.17) * 24;
+      GLOW.air(ctx, W, H, camX, camY, t, zone);
+
+      var glowMs = performance.now() - t0;
+      smoothMs = smoothMs * 0.9 + glowMs * 0.1;
+
+      hudTimer += dt;
+      if (hudTimer >= 0.12) {
+        hudTimer = 0;
+        msVal.textContent = smoothMs.toFixed(2);
+        ecVal.textContent = aliveCount;
+        fcVal.textContent = fires.length;
+        dcVal.textContent = dyingCount;
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    resize();
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>

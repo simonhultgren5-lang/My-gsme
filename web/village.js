@@ -35,11 +35,11 @@ const wants=f=>f.who&&(!met.has(f.who)||hubMenu.quests.some(k=>k.giver.includes(
 function goHome(after){G.rest();runNo++;fresh();save();hubMenu=G.menu();bubble=null;nearest=null;FX.clear();for(const f of FOLK){f.px=f.x;f.py=f.y;f.leg=0;f.dir=null;f.wait=0}travel({id:'ASHFORD',title:'Ashford',goal:hubMenu.actDone&&!hubMenu.quests.length?forgeWords(hubMenu.firing):hubMenu.hint},after)}
 function hubSheets(){return FOLK.map(f=>fetchSheet(f.id)).every(s=>!s||s.img)}
 function hubStep(){if(T-hubAt>1||!hubMenu){hubMenu=G.menu();hubAt=T}const p=V.p;nearest=null;let best=.52;
-for(const f of FOLK){if(!lives(f))continue;const d=Math.hypot(f.px-p.x,f.py-p.y);if(d<best){best=d;nearest=f}
+for(const f of FOLK){if(!lives(f))continue;const d=Math.hypot(f.px-p.x,f.py-p.y),e=d-(f.who?.14:0);if(d<.52&&e<best){best=e;nearest=f}
 if(f.walk){f.moving=false;if(d<.34||bubble&&bubble.f===f){f.look=[p.x-f.px,p.y-f.py]}else if(f.wait>0)f.wait-=DT;else{const t=f.walk[f.leg||0],dx=t[0]-f.px,dy=t[1]-f.py,l=Math.hypot(dx,dy);if(l<.03){f.leg=((f.leg||0)+1)%f.walk.length;if(Math.random()<.45)f.wait=R(.8,2.6)}else{const s=Math.min(l,f.pace*DT);f.px+=dx/l*s;f.py+=dy/l*s;f.gait=(f.gait||0)+s;f.look=[dx,dy];f.moving=true}}}
 else f.look=d<.7?[p.x-f.px,p.y-f.py]:f.face}
 if(bubble&&(T>bubble.t||Math.hypot(bubble.f.px-p.x,bubble.f.py-p.y)>.75))bubble=null;
-if(p.y<-2.15&&!kind)hubExit()}
+if(p.y<-1.86&&Math.abs(p.x)<.42&&!kind)hubExit()}
 /** Out through the gate: the next zone, or the choice of all of them. One step back, so that closing does not open it again. */
 function hubExit(){open('road')}
 function hubAct(){const f=nearest;if(!f)return;if(f.who){who=f.who;atCounter=false;sfx('LOOT_COMMON');open('talk');return}bubble={f,s:TALK[f.id][chapter(hubMenu)],t:T+5};sfx('STEP')}
