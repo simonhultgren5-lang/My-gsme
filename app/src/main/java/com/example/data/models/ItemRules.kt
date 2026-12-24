@@ -3,7 +3,7 @@ package com.example.data.models
 import java.util.UUID
 import kotlin.math.roundToInt
 
-/** PLAIN is a number only. MARKED adds a trait. LIVING has the stronger trait, and only one can be worn. */
+/** PLAIN is a number only. MARKED adds a trait. LIVING has the stronger trait. Any number of them can be worn. */
 enum class ItemKind(val label: String, val rarity: RarityTier) {
     PLAIN("Plain", RarityTier.COMMON),
     MARKED("Marked", RarityTier.RARE),
@@ -77,9 +77,9 @@ object ItemRules {
         else -> "+${number(item, level)}%"
     }
 
-    /** What is worn after putting this on, and what comes off: the old item, and any other Living one. */
+    /** What is worn after putting this on, and what comes off. */
     fun wear(worn: Map<EquipmentSlot, Item>, item: Item): Pair<Map<EquipmentSlot, Item>, List<Item>> {
-        val off = worn.values.filter { it.slot == item.slot || (item.living && it.living) }
+        val off = worn.values.filter { it.slot == item.slot }
         return (worn.filterValues { it !in off } + (item.slot to item)) to off
     }
 

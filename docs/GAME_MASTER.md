@@ -47,6 +47,8 @@ This replaces older status notes further down.
 
 **Fixed rule (owner, 24 Dec 14:03):** whenever something new is added, the old systems (tree, shop, forge, bag, enemies) are changed so that everything fits together.
 
+**Owner, 25 Dec 00:15:** new abilities and passive gems never drop, the gear still lacks its grades (common, uncommon, rare, epic, legendary and unique), and only one Living item could be worn. The limit is gone. What the code showed: passive gems do not exist yet, abilities open by level and there are only three, and a zone stops giving support gems when the hero owns every one of its act. Grades, passive gems and gem copies come before The Rope Mile.
+
 **25 Dec: The Mirror Pans and the crusts of salt** (owner 24 Dec 23:43: "Kör").
 - **Crusts of salt** (`SaltRules.kt`, `SaltTest.kt`): lumps along the walls in both zones. Four cold blows open one, two red or orange, one white; an orange quench goes straight through. Striking one warms the blade. Inside: shards, an item, a support gem (never two in a zone), sweet water that heals a quarter of the life, or five shoats that were asleep. The ones with shoats breathe a little. The first always lies in the calm start room. A Panback that charges into one breaks it and falls.
 - **The Mirror Pans** (`ActOneZone.MIRROR_PANS`, level 11-14, 14 packs, quest Two Skies from Hilda). One room has only four Underwings in it and looks empty.

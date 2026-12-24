@@ -50,15 +50,16 @@ class LootSystemTest {
     }
 
     @Test
-    fun onlyOneLivingItemIsWornAndNothingIsLost() {
+    fun severalLivingItemsCanBeWornAndNothingIsLost() {
         val a = LootRules.roll(TraitId.COLD_BITE, ItemKind.LIVING)
         val b = LootRules.roll(TraitId.BOIL_OVER, ItemKind.LIVING)
-        var s = ArenaState.initial(hero()).copy(backpack = listOf(a, b))
+        val c = LootRules.roll(TraitId.COLD_BITE, ItemKind.LIVING)
+        var s = ArenaState.initial().copy(backpack = listOf(a, b, c), equipped = emptyMap())
         s = ArenaEngine.wearItem(ArenaEngine.wearItem(s, a.id), b.id)
-        assertEquals(listOf(b), s.equipped.values.filter { it.living })
-        assertTrue(a in s.backpack)
-        assertEquals("The plain weapon is still in the bag", 2, s.backpack.size)
-        assertEquals(mapOf(TraitId.BOIL_OVER to true), s.player.traits)
+        assertEquals(setOf(a.id, b.id), s.equipped.values.map { it.id }.toSet())
+        assertTrue("both are the strong ones", s.player.traits[TraitId.COLD_BITE] == true && s.player.traits[TraitId.BOIL_OVER] == true)
+        s = ArenaEngine.wearItem(s, c.id)
+        assertEquals("only the one in the same place comes off", listOf(a.id), s.backpack.map { it.id })
     }
 
     @Test
