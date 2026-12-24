@@ -10,7 +10,7 @@ import org.junit.Test
 /** Every skill does something else at every colour, and every support does what it says. */
 class SkillHeatTest {
     private val all = SupportGemId.entries.toSet()
-    private val skills = SkillGemId.entries.toList()
+    private val skills = SkillGemId.entries.filter { it.act == 0 }
 
     /** The hero stands at 0,0 and nobody else can move or hurt him. */
     private fun arena(heat: Float, vararg at: Pair<Float, Float>, supports: Map<SkillGemId, List<SupportGemId>> = emptyMap(), type: ArenaEnemyType = ArenaEnemyType.MENDER): ArenaState {

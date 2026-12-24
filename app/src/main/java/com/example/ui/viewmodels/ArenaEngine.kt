@@ -14,6 +14,9 @@ import com.example.data.models.Favour
 import com.example.data.models.FavourRules
 import com.example.data.models.PassiveGems
 import com.example.data.models.GemLoadout
+import com.example.data.models.AbilityRules
+import com.example.data.models.Hook
+import com.example.data.models.Shock
 import com.example.data.models.PassiveTree
 import com.example.data.models.TreeRules
 import com.example.data.models.MobRank
@@ -133,6 +136,8 @@ object ArenaEngine {
             pendingEchoes = echoes.filter { it.timer > 0f },
             player = state.player.copy(
                 flameCd = (state.player.flameCd - dt).coerceAtLeast(0f),
+                shockCd = (state.player.shockCd - dt).coerceAtLeast(0f),
+                hookCd = (state.player.hookCd - dt).coerceAtLeast(0f),
                 afterglowCd = (state.player.afterglowCd - dt).coerceAtLeast(0f),
                 chainCd = (state.player.chainCd - dt).coerceAtLeast(0f),
                 critHealCd = (state.player.critHealCd - dt).coerceAtLeast(0f),
@@ -140,7 +145,7 @@ object ArenaEngine {
             ),
             nextId = nextId
         )
-        next = dashThrough(next)
+        next = stepHooks(stepShocks(dashThrough(next), dt), dt)
         echoes.filter { it.timer <= 0f }.forEach { next = castSkill(next, it.skill, it) }
         return next
     }
@@ -149,6 +154,8 @@ object ArenaEngine {
         SkillGemId.CLEAVE -> triggerCleave(state, echo)
         SkillGemId.BOLT -> triggerBolt(state, echo)
         SkillGemId.FLAME_WAVE -> triggerFlameWave(state, echo)
+        SkillGemId.SHOCKWAVE -> triggerShockwave(state, echo)
+        SkillGemId.BRINEHOOK -> triggerBrinehook(state, echo)
     }
 
     private fun seen(map: ActMap?, x: Float, y: Float, tx: Float, ty: Float): Boolean {
@@ -183,7 +190,9 @@ object ArenaEngine {
                 p.copy(
                     cleaveCd = if (skill == SkillGemId.CLEAVE) p.cleaveCd else maxOf(p.cleaveCd, SkillHeat.HANDS),
                     boltCd = if (skill == SkillGemId.BOLT) p.boltCd else maxOf(p.boltCd, SkillHeat.HANDS),
-                    flameCd = if (skill == SkillGemId.FLAME_WAVE) p.flameCd else maxOf(p.flameCd, SkillHeat.HANDS)
+                    flameCd = if (skill == SkillGemId.FLAME_WAVE) p.flameCd else maxOf(p.flameCd, SkillHeat.HANDS),
+                    shockCd = if (skill == SkillGemId.SHOCKWAVE) p.shockCd else maxOf(p.shockCd, SkillHeat.HANDS),
+                    hookCd = if (skill == SkillGemId.BRINEHOOK) p.hookCd else maxOf(p.hookCd, SkillHeat.HANDS)
                 )
             }
         )
@@ -243,6 +252,145 @@ object ArenaEngine {
 
     fun toggleSupportGem(state: ArenaState, skill: SkillGemId, support: SupportGemId): ArenaState =
         state.copy(gems = GemRules.toggleSupport(state.gems, skill, support, state.player.level))
+
+    /** Where an ability in a straight line goes: at the nearest enemy within reach, or the way he looks. */
+    private fun lineAim(state: ArenaState, reach: Float): Float {
+        val p = state.player
+        val target = aimTarget(state)?.takeIf { hypot(it.x - p.x, it.y - p.y) < reach * 1.3f }
+        return if (target != null) atan2(target.y - p.y, target.x - p.x) else atan2(p.facingY, p.facingX)
+    }
+
+    private fun readyIn(max: Float, mods: SkillMods, p: ArenaPlayer, felled: Boolean): Float =
+        (max * mods.cooldownMult / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.5f).let { if (mods.readies && felled) GemRules.SWIFT_LEAST else it }
+
+    fun triggerShockwave(state: ArenaState, echo: PendingEcho? = null): ArenaState {
+        if (state.phase != ArenaPhase.PLAYING) return state
+        val isEcho = echo != null
+        val p = state.player
+        if (!isEcho && (p.shockCd > 0f || SkillGemId.SHOCKWAVE !in state.gems.skills)) return state
+        val mods = state.gems.modsFor(SkillGemId.SHOCKWAVE)
+        val stage = SkillHeat.stage(p, mods, echo)
+        val move = SkillHeat.move(SkillGemId.SHOCKWAVE, stage)
+        val length = AbilityRules.WAVE_LENGTH * mods.areaMult * TreeRules.reach(state)
+        val half = AbilityRules.WAVE_HALF * mods.areaMult
+        val angle = lineAim(state, length)
+        val power = mods.more * (echo?.power ?: 1f) * TreeRules.dealt(state)
+        var id = state.nextId
+        fun wave(a: Float, share: Float = 1f) = Shock(id++, p.x, p.y, a, AbilityRules.free(state.map, p.x, p.y, a, length), half, stage, power * share, warms = !isEcho)
+        val fan = if (stage == HeatStage.WHITE) listOf(0f, -AbilityRules.WAVE_FAN, AbilityRules.WAVE_FAN) else listOf(0f)
+        val waves = fan.map { wave(angle + it) } + if (mods.backdraft) listOf(wave(angle + PI.toFloat(), mods.backPower)) else emptyList()
+        // White steel folds and pays at once, like the other abilities, if anyone stands in the way
+        val inWay = state.enemies.count { e -> e.hp > 0f && !e.under && waves.any { touches(it, e, it.length) } }
+        val cast = state.copy(
+            player = (if (isEcho) p else SkillHeat.folded(SkillHeat.paid(p, move), move, inWay)).copy(facingX = cos(angle), facingY = sin(angle), shockCd = if (isEcho) p.shockCd else readyIn(p.shockMaxCd, mods, p, false)),
+            shocks = state.shocks + waves, shakeMagnitude = maxOf(state.shakeMagnitude, 8f), nextId = id
+        )
+        val salted = SaltRules.struck(cast, SaltRules.force(stage)) { c -> waves.any { w -> AbilityRules.along(w.x, w.y, w.angle, c.x, c.y).let { (a, b) -> a in 0f..(w.length + SaltRules.SIZE) && abs(b) <= w.half + SaltRules.SIZE } } }
+        return withEcho(salted, SkillGemId.SHOCKWAVE, mods, stage, isEcho)
+    }
+
+    private fun touches(w: Shock, e: ArenaEnemy, reach: Float): Boolean {
+        val (a, b) = AbilityRules.along(w.x, w.y, w.angle, e.x, e.y)
+        return a >= -e.type.radius && a <= reach + e.type.radius && abs(b) <= w.half + e.type.radius
+    }
+
+    private fun stepShocks(state: ArenaState, dt: Float): ArenaState {
+        if (state.shocks.isEmpty()) return state
+        val mods = state.gems.modsFor(SkillGemId.SHOCKWAVE)
+        var id = state.nextId
+        var p = state.player
+        val enemies = state.enemies.toMutableList()
+        val texts = state.floatingTexts.toMutableList()
+        var felled = false
+        var landed = 0
+        val shocks = state.shocks.mapNotNull { old ->
+            var w = old.copy(t = old.t + dt)
+            if (old.t < AbilityRules.WAVE_SECONDS) for (i in enemies.indices) {
+                val e = enemies[i]
+                // Three waves start in the same place: nobody is hit by more than one of them
+                if (e.hp <= 0f || e.under || e.id in w.hit || !touches(w, e, w.reach) || state.shocks.any { it.id != w.id && it.t == old.t && it.stage == HeatStage.WHITE && w.stage == HeatStage.WHITE && e.id in it.hit }) continue
+                if (old.stage == HeatStage.WHITE && hypot(e.x - w.x, e.y - w.y) < 0.35f && state.shocks.any { it.id < w.id && it.t == old.t && it.stage == HeatStage.WHITE && touches(it, e, w.reach) }) continue
+                w = w.copy(hit = w.hit + e.id)
+                landed++
+                val crit = Random.nextFloat() < p.critChance
+                val dmg = DamageMath.hit(rollAttackDamage(p, 1f) * AbilityRules.WAVE_HITS, more = w.power * e.shellMult(), critMult = if (crit) p.critMultiplier else 1f)
+                val (_, side) = AbilityRules.along(w.x, w.y, w.angle, e.x, e.y)
+                val thrown = w.stage == HeatStage.RED && !MobRules.standsFirm(e)
+                val s = if (side >= 0f) 1f else -1f
+                val kx = if (thrown) -sin(w.angle) * s * AbilityRules.WAVE_ASIDE else cos(w.angle) * 0.6f
+                val ky = if (thrown) cos(w.angle) * s * AbilityRules.WAVE_ASIDE else sin(w.angle) * 0.6f
+                enemies[i] = e.copy(hp = e.hp - dmg, hitFlash = 0.16f, knockVx = kx, knockVy = ky)
+                    .let { if (mods.crushes) it.crushed() else if (thrown) it.struck() else it }
+                    .ignite(dmg, mods.burnFraction + if (w.stage == HeatStage.ORANGE) AbilityRules.WAVE_BURN else 0f, mods.chillSeconds)
+                if (enemies[i].hp <= 0f) felled = true
+                texts.add(ArenaFloatingText(id++, e.x, e.y - 0.1f, if (crit) "CRIT $dmg!" else "$dmg", crit, style = w.stage.ordinal))
+                if (w.warms && w.hit.size <= SkillHeat.WAVE_HITS_THAT_HEAT) p = SkillHeat.gained(p, SkillHeat.HEAT_PER_HIT, mods.coldHeat)
+            }
+            w.takeIf { it.t < AbilityRules.WAVE_SECONDS }
+        }
+        if (mods.readies && felled) p = p.copy(shockCd = minOf(p.shockCd, GemRules.SWIFT_LEAST))
+        return state.copy(shocks = shocks, enemies = enemies, floatingTexts = texts, player = p, nextId = id, shakeMagnitude = if (landed > 0) maxOf(state.shakeMagnitude, 6f) else state.shakeMagnitude)
+    }
+
+    fun triggerBrinehook(state: ArenaState, echo: PendingEcho? = null): ArenaState {
+        if (state.phase != ArenaPhase.PLAYING) return state
+        val isEcho = echo != null
+        val p = state.player
+        if (!isEcho && (p.hookCd > 0f || SkillGemId.BRINEHOOK !in state.gems.skills)) return state
+        val mods = state.gems.modsFor(SkillGemId.BRINEHOOK)
+        val stage = SkillHeat.stage(p, mods, echo)
+        val move = SkillHeat.move(SkillGemId.BRINEHOOK, stage)
+        val far = AbilityRules.HOOK_LENGTH * TreeRules.reach(state) * if (stage == HeatStage.ORANGE) AbilityRules.HOOK_FURTHER else 1f
+        val angle = lineAim(state, far)
+        val length = AbilityRules.free(state.map, p.x, p.y, angle, far)
+        val power = mods.more * (echo?.power ?: 1f) * TreeRules.dealt(state)
+        var id = state.nextId
+        val texts = state.floatingTexts.toMutableList()
+        val caught = mutableSetOf<Long>()
+        val enemies = state.enemies.map { e ->
+            val (a, b) = AbilityRules.along(p.x, p.y, angle, e.x, e.y)
+            if (e.hp <= 0f || e.under || a < -e.type.radius || a > length + e.type.radius || abs(b) > AbilityRules.HOOK_HALF + e.type.radius) return@map e
+            caught += e.id
+            val crit = Random.nextFloat() < p.critChance
+            val dmg = DamageMath.hit(rollAttackDamage(p, 1f) * AbilityRules.HOOK_HITS, more = power * e.shellMult(), critMult = if (crit) p.critMultiplier else 1f)
+            texts.add(ArenaFloatingText(id++, e.x, e.y - 0.1f, if (crit) "CRIT $dmg!" else "$dmg", crit, style = stage.ordinal))
+            val d = hypot(e.x - p.x, e.y - p.y).coerceAtLeast(0.01f)
+            val firm = MobRules.standsFirm(e)
+            // A shove dies away by a tenth of a second's worth, so this carries it just as far as it should go
+            val v = if (firm) 0f else ((d - AbilityRules.HOOK_STOPS) * 10f).coerceAtLeast(0f)
+            e.copy(hp = e.hp - dmg, hitFlash = 0.16f, knockVx = (p.x - e.x) / d * v, knockVy = (p.y - e.y) / d * v)
+                .let { if (mods.crushes) it.crushed() else if (stage >= HeatStage.RED && !firm) it.struck() else it }
+                .ignite(dmg, mods.burnFraction + if (stage == HeatStage.ORANGE) AbilityRules.HOOK_BURN else 0f, mods.chillSeconds)
+        }
+        val hits = caught.size
+        val cast = state.copy(
+            player = (if (isEcho) p else SkillHeat.gained(SkillHeat.folded(SkillHeat.paid(p, move), move, hits), SkillHeat.waveHeat(hits), mods.coldHeat))
+                .copy(facingX = cos(angle), facingY = sin(angle), hookCd = if (isEcho) p.hookCd else readyIn(p.hookMaxCd, mods, p, enemies.any { it.hp <= 0f })),
+            enemies = enemies, floatingTexts = texts, hooks = state.hooks + Hook(id++, p.x, p.y, angle, length, stage, power, caught),
+            hitStopRemaining = if (hits > 0) 0.02f else 0f, shakeMagnitude = if (hits > 0) maxOf(state.shakeMagnitude, 5f) else state.shakeMagnitude, nextId = id
+        )
+        val salted = SaltRules.struck(cast, SaltRules.force(stage)) { c -> AbilityRules.along(p.x, p.y, angle, c.x, c.y).let { (a, b) -> a in 0f..(length + SaltRules.SIZE) && abs(b) <= AbilityRules.HOOK_HALF + SaltRules.SIZE } }
+        return withEcho(salted, SkillGemId.BRINEHOOK, mods, stage, isEcho)
+    }
+
+    private fun stepHooks(state: ArenaState, dt: Float): ArenaState {
+        if (state.hooks.isEmpty()) return state
+        val old = state.hooks.map { it.copy(t = it.t + dt) }
+        val home = old.filter { it.t >= AbilityRules.OUT + AbilityRules.HOME }
+        var s = state.copy(hooks = old - home.toSet())
+        val p = state.player
+        for (h in home.filter { it.stage == HeatStage.WHITE && it.caught.isNotEmpty() }) {
+            var id = s.nextId
+            val texts = s.floatingTexts.toMutableList()
+            s = s.copy(enemies = s.enemies.map { e ->
+                if (e.hp <= 0f || e.under || hypot(e.x - p.x, e.y - p.y) > AbilityRules.PILE_REACH + e.type.radius) return@map e
+                val dmg = DamageMath.hit(rollAttackDamage(p, 1f) * AbilityRules.PILE_POWER, more = h.power * e.shellMult())
+                texts.add(ArenaFloatingText(id++, e.x, e.y - 0.1f, "$dmg", false, style = 3))
+                e.copy(hp = e.hp - dmg, hitFlash = 0.2f)
+            }, floatingTexts = texts, nextId = id, shakeMagnitude = maxOf(s.shakeMagnitude, 9f))
+        }
+        return s
+    }
 
     fun triggerFlameWave(state: ArenaState, echo: PendingEcho? = null): ArenaState {
         if (state.phase != ArenaPhase.PLAYING) return state
@@ -736,6 +884,7 @@ object ArenaEngine {
                 if (pile > 0) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, shards = pile))
                 if (e.gem != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, gem = e.gem, gemKind = e.gemKind))
                 if (e.stone != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, stone = e.stone))
+                if (e.ability != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, ability = e.ability))
                 if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun) > 1))))
                 if (e.steel) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.find(LootRules.act(state.actRun), good = false)))
                 if (e.gem != null || e.surprise) soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE)
@@ -909,7 +1058,7 @@ object ArenaEngine {
     /** The last room is empty. Loose loot comes along, and beams wait on the end screen. */
     private fun finishZone(at: ArenaState): ArenaState {
         // Someone who ran past the enemy with the support gem still gets it
-        val missed = at.enemies.filter { it.gem != null }.map { ArenaGroundLoot(0L, 0f, 0f, gem = it.gem, gemKind = it.gemKind) } + at.enemies.mapNotNull { it.stone }.map { ArenaGroundLoot(0L, 0f, 0f, stone = it) }
+        val missed = at.enemies.filter { it.gem != null }.map { ArenaGroundLoot(0L, 0f, 0f, gem = it.gem, gemKind = it.gemKind) } + at.enemies.mapNotNull { it.stone }.map { ArenaGroundLoot(0L, 0f, 0f, stone = it) } + at.enemies.mapNotNull { it.ability }.map { ArenaGroundLoot(0L, 0f, 0f, ability = it) }
         val state = LootRules.pickUp(at, at.groundLoot.filter { !it.beam } + missed)
         val run = state.actRun?.let { it.copy(waveIndex = it.zone.waves.size, killed = emptyMap()) }
         val firing = run?.firing
@@ -1494,6 +1643,9 @@ object ArenaEngine {
         return state.copy(gems = state.gems.copy(passives = state.gems.passives - gem), shards = state.shards + PassiveGems.melt(gem.kind))
     }
 
+    /** Puts an ability in one of the four places on the body. */
+    fun seatSkill(state: ArenaState, skill: SkillGemId, place: Int): ArenaState = state.withGems(GemRules.seat(state.gems, skill, place, state.player.level))
+
     private fun ArenaState.withGems(g: GemLoadout): ArenaState = copy(gems = g, player = player.copy(gemStats = PassiveGems.stats(g))).regeared()
 
     /** Only from the bag, and never a locked item. */
@@ -1657,7 +1809,7 @@ object ArenaEngine {
             .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }
         return base.copy(
             player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f, flaws = firing?.flaws.orEmpty(), pressure = ActOneRules.pressure(zone, firing)),
-            enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned, act = LootRules.act(run), grades = base.gems.grades).let { if (firing != null) FiringRules.hide(it, firing, MobBrain.dice) else it },
+            enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned, act = LootRules.act(run), grades = base.gems.grades, ability = AbilityRules.drop(base.gems.abilities, LootRules.act(run), MobBrain.dice)).let { if (firing != null) FiringRules.hide(it, firing, MobBrain.dice) else it },
             actRun = run,
             map = map,
             chests = map.chests.map { ArenaChest(it.first, it.second) },

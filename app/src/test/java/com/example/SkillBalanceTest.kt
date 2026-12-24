@@ -31,7 +31,7 @@ class SkillBalanceTest {
         repeat(runs) { n ->
             val dice = Random(n)
             MobBrain.dice = Random(n + 100)
-            var s = ArenaState.initial(HeroLoadout(heroLevel = 12, gems = GemLoadout(skills, supports, SupportGemId.entries.toSet())))
+            var s = ArenaState.initial(HeroLoadout(heroLevel = 12, gems = GemLoadout(skills, supports, SupportGemId.entries.toSet(), abilities = AbilityRules.found.toSet())))
             s = s.copy(player = s.player.copy(x = 0f, y = 0.4f, heat = pin ?: 0f), enemies = foes(dice))
             var t = 0f
             while (s.enemies.isNotEmpty() && t < 90f) {
@@ -62,7 +62,7 @@ class SkillBalanceTest {
         val heats = listOf("cold" to 10f, "red" to 40f, "orange" to 75f, "white" to 95f)
         println("BALANCE one skill alone, seconds for a pack of 12")
         for (k in SkillGemId.entries) println("BALANCE $k " + heats.joinToString { (n, h) -> "$n %.1f".format(clear(listOf(k), emptyMap(), h, use = press(k))) })
-        val (bolt, flame) = SkillGemId.entries.drop(1).map { k ->
+        val (bolt, flame) = SkillGemId.entries.filter { it.act == 0 }.drop(1).map { k ->
             heats.map { (_, h) -> clear(listOf(SkillGemId.CLEAVE, k), emptyMap(), h, use = press(SkillGemId.CLEAVE, k)) }
                 .also { t -> println("BALANCE CLEAVE and $k " + heats.indices.joinToString { "${heats[it].first} %.1f".format(t[it]) }) }
         }
@@ -117,7 +117,7 @@ class SkillBalanceTest {
         repeat(runs) { n ->
             MobBrain.dice = Random(n)
             val act = ActOneProgress(clearedZones = ActOneZone.entries.toSet(), acceptedQuests = ActOneQuest.entries.toSet())
-            var s = ArenaEngine.startZone(ArenaState.initial(HeroLoadout(heroLevel = level, act = act, gems = GemLoadout(skills, supports, SupportGemId.entries.toSet()))), zone)
+            var s = ArenaEngine.startZone(ArenaState.initial(HeroLoadout(heroLevel = level, act = act, gems = GemLoadout(skills, supports, SupportGemId.entries.toSet(), abilities = AbilityRules.found.toSet()))), zone)
             val nav = MapNav(s.map!!)
             var t = 0f
             var fight = 0f
@@ -156,7 +156,7 @@ class SkillBalanceTest {
     @Test fun oneSkillCarriesAZone() {
         for (z in listOf(ActOneZone.entries[1], ActOneZone.entries[2])) {
             val times = SkillGemId.entries.associateWith { zone(listOf(it), zone = z, least = 3) } // One run differs by half with the rooms it gets
-            println("BALANCE zone $z alone: " + times.entries.joinToString { "${it.key} %.0f".format(it.value) } + ", all three %.0f".format(zone(SkillGemId.entries, zone = z)))
+            println("BALANCE zone $z alone: " + times.entries.joinToString { "${it.key} %.0f".format(it.value) } + ", all three %.0f".format(zone(SkillGemId.entries.filter { it.act == 0 }, zone = z)))
             assertTrue("$times", times.values.max() < times.values.min() * 1.6f)
         }
     }

@@ -15,7 +15,9 @@ enum class SkillGemId(
     val title: String,
     val description: String,
     val unlockLevel: Int,
-    val tags: Set<GemTag>
+    val tags: Set<GemTag>,
+    /** 0 is learnt by level. Others are found, from this act on. */
+    val act: Int = 0
 ) {
     CLEAVE(
         "Cleave", "Swing your weapon. Every blow that lands feeds the heat.",
@@ -28,6 +30,14 @@ enum class SkillGemId(
     FLAME_WAVE(
         "Flame Wave", "A wave of fire that leaves enemies burning. Each enemy it hits gives 8 heat.",
         3, setOf(GemTag.SPELL, GemTag.AREA, GemTag.FIRE)
+    ),
+    SHOCKWAVE(
+        "Shockwave", "Strike the ground. A wave of broken stone rolls out through everyone in its way.",
+        1, setOf(GemTag.ATTACK, GemTag.AREA), act = 2
+    ),
+    BRINEHOOK(
+        "Brinehook", "Throw a hook on a chain. It bites everyone in its way and drags light enemies to you.",
+        1, setOf(GemTag.ATTACK), act = 2
     )
 }
 
@@ -93,8 +103,12 @@ data class GemLoadout(
     val grades: Map<SupportGemId, ItemKind> = emptyMap(),
     val passives: List<PassiveGem> = emptyList(),
     /** Which passive gems lie where: the name of an ability, or DASH. */
-    val placed: Map<String, List<String>> = emptyMap()
+    val placed: Map<String, List<String>> = emptyMap(),
+    /** The abilities he has found. Those that come by level are not listed. */
+    val abilities: Set<SkillGemId> = emptySet()
 ) {
+    fun knows(skill: SkillGemId, level: Int): Boolean = if (skill.act > 0) skill in abilities else skill.unlockLevel <= level
+
     fun grade(support: SupportGemId): ItemKind = grades[support] ?: ItemKind.PLAIN
 
     /** A better copy takes the place of the old one, wherever it lies. */
@@ -193,7 +207,7 @@ object GemRules {
     /** Removes anything the hero may not use yet, so old or edited saves stay valid. */
     fun normalize(gems: GemLoadout, level: Int, formSockets: Int = 0): GemLoadout {
         val skills = gems.skills.distinct()
-            .filter { it.unlockLevel <= level }
+            .filter { gems.knows(it, level) }
             .take(skillSlots(level))
             .ifEmpty { listOf(SkillGemId.CLEAVE) }
         val used = mutableSetOf<SupportGemId>()
@@ -212,10 +226,28 @@ object GemRules {
 
     /** Puts a skill on the bar or takes it off. The last skill always stays. */
     fun toggleSkill(gems: GemLoadout, skill: SkillGemId, level: Int): GemLoadout = when {
-        skill.unlockLevel > level -> gems
+        !gems.knows(skill, level) -> gems
         skill in gems.skills -> if (gems.skills.size > 1) gems.copy(skills = gems.skills - skill) else gems
         gems.skills.size >= skillSlots(level) -> gems
-        else -> gems.copy(skills = gems.skills + skill)
+        else -> PassiveGems.clean(gems.copy(skills = gems.skills + skill), level)
+    }
+
+    /**
+     * Puts an ability in a place: 0 weapon, 1 gloves, 2 amulet, 3 cuirass. If it lies in another place the two change places.
+     * Otherwise the one that lay there goes, and leaves the gems that fit.
+     */
+    fun seat(gems: GemLoadout, skill: SkillGemId, place: Int, level: Int): GemLoadout {
+        if (!gems.knows(skill, level) || place !in 0 until skillSlots(level) || place > gems.skills.size) return gems
+        if (place == gems.skills.size) return if (skill in gems.skills) gems else toggleSkill(gems, skill, level)
+        val old = gems.skills[place]
+        if (old == skill) return gems
+        if (skill in gems.skills) return gems.copy(skills = gems.skills.map { if (it == old) skill else if (it == skill) old else it })
+        val kept = gems.supportsOf(old).filter { fits(skill, it) }
+        return PassiveGems.clean(gems.copy(
+            skills = gems.skills.map { if (it == old) skill else it },
+            supports = (gems.supports - old + (skill to kept)).filterValues { it.isNotEmpty() },
+            placed = (gems.placed - old.name + (skill.name to gems.placed[old.name].orEmpty())).filterValues { it.isNotEmpty() }
+        ), level)
     }
 
     /** Sockets or removes a support. There is one copy of each, so it moves from its old skill. */
@@ -235,7 +267,7 @@ object GemRules {
     }
 
     fun unlockedAt(level: Int): List<String> =
-        SkillGemId.entries.filter { it.unlockLevel == level && level > 1 }.map { it.title }
+        SkillGemId.entries.filter { it.act == 0 && it.unlockLevel == level && level > 1 }.map { it.title }
 
     /** What a save from before supports were loot had opened by its level. */
     fun ownedByLevel(level: Int): Set<SupportGemId> = SupportGemId.entries.filter { it.level <= level }.toSet()
@@ -243,12 +275,12 @@ object GemRules {
     /** True when an unlocked gem is lying unused and there is room for it. */
     fun hasSomethingToPlace(gems: GemLoadout, level: Int, formSockets: Int = 0): Boolean {
         val freeSkill = gems.skills.size < skillSlots(level) &&
-            SkillGemId.entries.any { it.unlockLevel <= level && it !in gems.skills }
+            SkillGemId.entries.any { gems.knows(it, level) && it !in gems.skills }
         val freeSupport = SupportGemId.entries.any { s ->
             s in gems.owned && !gems.inUse(s) &&
                 (gems.skills.any { fits(it, s) && PassiveGems.used(gems, it.name) < supportSockets(level) } || s in FORM_FITS && gems.formGems.size < formSockets)
         }
-        return freeSkill || freeSupport || PassiveGems.loose(gems).any { g -> (gems.skills.map { it.name } + "DASH").any { PassiveGems.fits(it, g.type) && PassiveGems.used(gems, it) < PassiveGems.sockets(it, level) } }
+        return freeSkill || freeSupport || PassiveGems.loose(gems).any { g -> PassiveGems.open(gems).any { PassiveGems.fits(it, g.type) && PassiveGems.used(gems, it) < PassiveGems.sockets(it, level) } }
     }
 }
 

@@ -73,6 +73,18 @@ object SkillHeat {
             HeatStage.RED to HeatMove("Throws light enemies back and stops their blows."),
             HeatStage.ORANGE to HeatMove("A narrow tongue that reaches half as far again.", 4f),
             HeatStage.WHITE to HeatMove("Enemies that already burn burst.", 20f, fold = true)
+        ),
+        SkillGemId.SHOCKWAVE to mapOf(
+            HeatStage.COLD to HeatMove("A straight wave of stone."),
+            HeatStage.RED to HeatMove("Throws light enemies aside and stops their blows."),
+            HeatStage.ORANGE to HeatMove("The cracks set everyone on fire.", 4f),
+            HeatStage.WHITE to HeatMove("Three waves at once.", 20f, fold = true)
+        ),
+        SkillGemId.BRINEHOOK to mapOf(
+            HeatStage.COLD to HeatMove("Drags light enemies to your feet."),
+            HeatStage.RED to HeatMove("Stops the blows of those it drags."),
+            HeatStage.ORANGE to HeatMove("Reaches a third further and sets them on fire.", 4f),
+            HeatStage.WHITE to HeatMove("The pile at your feet bursts when the hook is home.", 20f, fold = true)
         )
     )
 

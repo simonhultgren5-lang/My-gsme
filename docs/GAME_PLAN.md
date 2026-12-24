@@ -153,6 +153,7 @@ Hela listan: `docs/from_chatgpt/campaign_ideas.txt`. Min sortering:
 
 Grund: `docs/from_chatgpt/ACT-2.md`. Idéer: `docs/from_chatgpt/act2/ideas.txt`. Bilder i `docs/from_chatgpt/act2`, musik i `docs/from_gemini/music`. Mitt urval, Simon kan ändra:
 
+- **Klart 25 december:** sex grader, passiva gems, supports i grader, Shockwave och Brinehook som droppar. Ability-gems har inga grader än, legendary och unika gems hör till endgame.
 - **Läget 25 december:** The White Ford och The Mirror Pans går att spela, med saltskorpor, heta dammar, speglingar och alla fem vanliga fiender. Kvar: The Rope Mile, The Empty Sluice, Nell, stövlarna, Old Hinge och sist den hemliga bossen.
 - **Zoner:** The White Ford (dränkt äppelträdgård), The Mirror Pans, The Rope Mile, The Empty Sluice. Nells sluss är platsen att vila på.
 - **En ny sak per zon:** ford = salt som går sönder av tunga slag och visar gömda saker. Pans = turkosa dammar där Quench ger en ångsmäll, och spegelbilder som avslöjar Underwing. Rope Mile = gul duk visar den säkra vägen, och ibland har någon flyttat den. Sluice = vattnet stiger.

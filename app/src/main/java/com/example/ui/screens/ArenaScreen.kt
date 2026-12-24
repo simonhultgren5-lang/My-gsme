@@ -757,6 +757,8 @@ fun ArenaScreen(
                         SkillGemId.CLEAVE -> p.cleaveCd to p.cleaveMaxCd
                         SkillGemId.BOLT -> p.boltCd to p.boltMaxCd
                         SkillGemId.FLAME_WAVE -> p.flameCd to p.flameMaxCd
+                        SkillGemId.SHOCKWAVE -> p.shockCd to p.shockMaxCd
+                        SkillGemId.BRINEHOOK -> p.hookCd to p.hookMaxCd
                     }
                     SkillPadButton(
                         label = skill.shortLabel(),
@@ -764,7 +766,7 @@ fun ArenaScreen(
                         accent = when (skill) {
                             SkillGemId.CLEAVE -> amber
                             SkillGemId.BOLT -> cyan
-                            SkillGemId.FLAME_WAVE -> danger
+                            SkillGemId.FLAME_WAVE, SkillGemId.SHOCKWAVE, SkillGemId.BRINEHOOK -> danger
                         },
                         cooldownRemaining = left,
                         cooldownMax = max / p.attackSpeedMult.coerceAtLeast(1f),

@@ -90,7 +90,7 @@ object TreeRules {
             else -> 0f
         }
         val hot = if (left > p.heat) p.copy(heat = left) else p
-        return if (stage == HeatStage.RED && !auto && p has TreeSkill.QUICK_DIP) hot.copy(cleaveCd = 0f, boltCd = 0f, flameCd = 0f) else hot
+        return if (stage == HeatStage.RED && !auto && p has TreeSkill.QUICK_DIP) hot.copy(cleaveCd = 0f, boltCd = 0f, flameCd = 0f, shockCd = 0f, hookCd = 0f) else hot
     }
 
     // --- White heat that runs out ---

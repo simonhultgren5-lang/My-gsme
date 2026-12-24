@@ -281,6 +281,7 @@ class InventoryRepository(context: Context? = null) {
             obj.put("supports", supports)
             obj.put("form", gems.form.name)
             obj.put("formGems", nameArray(gems.formGems.map { it.name }))
+            obj.put("abilities", nameArray(gems.abilities.map { it.name }))
             obj.put("grades", JSONObject().also { o -> gems.grades.forEach { (g, k) -> o.put(g.name, k.name) } })
             obj.put("passives", JSONArray().also { a -> gems.passives.forEach { a.put(JSONObject().put("id", it.id).put("type", it.type.name).put("kind", it.kind.name).put("roll", it.roll)) } })
             obj.put("placed", JSONObject().also { o -> gems.placed.forEach { (place, l) -> o.put(place, nameArray(l)) } })
@@ -303,6 +304,7 @@ class InventoryRepository(context: Context? = null) {
                 skills, supports,
                 form = QuenchForm.entries.firstOrNull { it.name == obj.optString("form", "") } ?: QuenchForm.PLAIN,
                 formGems = names(obj.optJSONArray("formGems")).mapNotNull { n -> SupportGemId.entries.firstOrNull { it.name == n } },
+                abilities = names(obj.optJSONArray("abilities")).mapNotNull { n -> SkillGemId.entries.firstOrNull { it.name == n && it.act > 0 } }.toSet(),
                 grades = SupportGemId.entries.mapNotNull { g -> kindOf(obj.optJSONObject("grades")?.optString(g.name, ""))?.let { g to it } }.toMap(),
                 passives = objects(obj.optJSONArray("passives")).mapNotNull { o ->
                     val type = PassiveId.entries.firstOrNull { it.name == o.optString("type", "") } ?: return@mapNotNull null

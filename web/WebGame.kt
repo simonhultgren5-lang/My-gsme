@@ -58,6 +58,8 @@ object Game {
         if (skill == "DASH") return
         s = if (skill == "QUENCH") ArenaEngine.toggleFormGem(s, gem) else ArenaEngine.toggleSupportGem(s, SkillGemId.valueOf(skill), gem)
     }
+    /** place: 0 weapon, 1 gloves, 2 amulet, 3 cuirass. */
+    fun seat(skill: String, place: Int) { s = ArenaEngine.seatSkill(s, SkillGemId.valueOf(skill), place) }
     fun form(name: String) { s = ArenaEngine.setForm(s, QuenchForm.valueOf(name)) }
 
     // --- Items. Every id is the item's own id, on the ground, in the bag and on the end screen. ---
@@ -154,8 +156,10 @@ object Game {
                     SkillGemId.CLEAVE -> p.cleaveCd to p.cleaveMaxCd * TraitRules.swing(p).cooldown
                     SkillGemId.BOLT -> p.boltCd to p.boltMaxCd
                     SkillGemId.FLAME_WAVE -> p.flameCd to p.flameMaxCd
+                    SkillGemId.SHOCKWAVE -> p.shockCd to p.shockMaxCd
+                    SkillGemId.BRINEHOOK -> p.hookCd to p.hookMaxCd
                 }
-                val cut = if (k == SkillGemId.CLEAVE) 1f else 1f - StatRules.cooldownCut(p.stats, s.gems.modsFor(k).cooled)
+                val cut = if (GemTag.SPELL !in k.tags) 1f else 1f - StatRules.cooldownCut(p.stats, s.gems.modsFor(k).cooled)
                 obj("id" to k.name, "cd" to left, "max" to max * s.gems.modsFor(k).cooldownMult * cut / p.attackSpeedMult)
             },
             "favours" to FavourRules.here(s).js { f -> obj("title" to f.title, "goal" to f.goal, "n" to (s.favour.counts[f] ?: 0), "need" to f.need) },
@@ -186,11 +190,15 @@ object Game {
                 "id" to it.id.toInt(), "st" to it.stage.ordinal, "h" to it.halfAngle, "pops" to it.pops.js { q -> obj("x" to q.first, "y" to q.second) }) },
             "bolts" to s.lightningArcs.js { obj("x1" to it.x1, "y1" to it.y1, "x2" to it.x2, "y2" to it.y2, "k" to it.life / it.maxLife) },
             "rifts" to s.voidRifts.js { obj("x" to it.x, "y" to it.y, "r" to it.radius, "k" to it.life / it.maxLife) },
+            "shocks" to s.shocks.js { obj("id" to it.id.toInt(), "x" to it.x, "y" to it.y, "a" to it.angle, "l" to it.length, "w" to it.half * 2f, "st" to it.stage.ordinal) },
+            "hooks" to s.hooks.js { q -> obj("id" to q.id.toInt(), "x" to q.x, "y" to q.y, "a" to q.angle, "l" to q.length, "st" to q.stage.ordinal, "n" to q.caught.size, "home" to (AbilityRules.OUT + AbilityRules.HOME - q.t),
+                "bites" to s.enemies.filter { it.id in q.caught }.js { e -> obj("x" to e.x, "y" to e.y) }) },
+            "known" to s.gems.abilities.size,
             "loot" to s.groundLoot.js {
                 val i = it.item
                 obj("id" to (i?.id ?: it.id.toString()), "x" to it.x, "y" to it.y, "name" to it.name,
-                    "kind" to (i?.kind?.name ?: if (it.gem != null || it.stone != null) "GEM" else "SHARDS"), "slot" to i?.slot?.label, "icon" to i?.icon,
-                    "gem" to (it.gem?.name?.lowercase() ?: it.stone?.icon), "grade" to (if (it.gem != null) it.gemKind.name else it.stone?.kind?.name), "n" to it.shards, "beam" to it.beam, "pair" to it.pair, "r" to it.rarity.ordinal, "age" to it.age)
+                    "kind" to (i?.kind?.name ?: if (it.gem != null || it.stone != null || it.ability != null) "GEM" else "SHARDS"), "slot" to i?.slot?.label, "icon" to i?.icon,
+                    "gem" to (it.gem?.name?.lowercase() ?: it.stone?.icon ?: it.ability?.name?.lowercase()), "ability" to (it.ability != null), "grade" to (if (it.ability != null) "UNIQUE" else if (it.gem != null) it.gemKind.name else it.stone?.kind?.name), "n" to it.shards, "beam" to it.beam, "pair" to it.pair, "r" to it.rarity.ordinal, "age" to it.age)
             },
             "near" to LootRules.beamInReach(s)?.item?.id, "levelUps" to s.levelUps, "pickups" to s.pickups,
             "texts" to s.floatingTexts.js { obj("x" to it.x, "y" to it.y, "s" to it.text, "st" to it.style, "crit" to it.isCrit, "heal" to it.isHeal, "loot" to (if (it.isLoot) it.lootRarity?.ordinal else null), "k" to it.life / it.maxLife) },
@@ -250,17 +258,21 @@ object Game {
             SkillGemId.CLEAVE -> (p.weaponMinDamage + p.weaponMaxDamage) / 2f + p.heroDamage
             SkillGemId.BOLT -> p.spellPower * GemRules.BOLT_SPELL_MULT
             SkillGemId.FLAME_WAVE -> p.spellPower * GemRules.FLAME_WAVE_SPELL_MULT
+            SkillGemId.SHOCKWAVE -> ((p.weaponMinDamage + p.weaponMaxDamage) / 2f + p.heroDamage) * AbilityRules.WAVE_HITS
+            SkillGemId.BRINEHOOK -> ((p.weaponMinDamage + p.weaponMaxDamage) / 2f + p.heroDamage) * AbilityRules.HOOK_HITS
         }
         return (base * s.gems.modsFor(k).more).toInt()
     }
 
     private fun ready(k: SkillGemId): String {
         val p = s.player
-        val cut = if (k == SkillGemId.CLEAVE) 1f else 1f - StatRules.cooldownCut(p.stats, s.gems.modsFor(k).cooled)
+        val cut = if (GemTag.SPELL !in k.tags) 1f else 1f - StatRules.cooldownCut(p.stats, s.gems.modsFor(k).cooled)
         val base = when (k) {
             SkillGemId.CLEAVE -> p.cleaveMaxCd
             SkillGemId.BOLT -> p.boltMaxCd
             SkillGemId.FLAME_WAVE -> p.flameMaxCd
+            SkillGemId.SHOCKWAVE -> p.shockMaxCd
+            SkillGemId.BRINEHOOK -> p.hookMaxCd
         }
         return (base * s.gems.modsFor(k).cooldownMult * cut / p.attackSpeedMult.coerceAtLeast(1f)).asDynamic().toFixed(2) as String
     }
@@ -277,7 +289,8 @@ object Game {
             "level" to lv, "shards" to s.shards, "stats" to stats(), "life" to s.player.maxHp.toInt(), "slots" to GemRules.skillSlots(lv), "sockets" to GemRules.supportSockets(lv),
             "newGems" to GemRules.unlockedAt(lv).toTypedArray(),
             "boons" to emptyArray<dynamic>(), "costs" to obj(),
-            "skills" to SkillGemId.entries.js { k ->
+            "bar" to s.gems.skills.map { it.name }.toTypedArray(),
+            "skills" to SkillGemId.entries.filter { it.act == 0 || it in s.gems.abilities }.js { k ->
                 obj(
                     "id" to k.name, "title" to k.title, "text" to k.description, "hit" to hit(k), "ready" to ready(k), "heats" to heats { SkillHeat.move(k, it) }, "lvl" to k.unlockLevel, "on" to (k in s.gems.skills),
                     "tags" to k.tags.map { it.label }.toTypedArray(),

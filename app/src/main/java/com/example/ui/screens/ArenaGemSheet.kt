@@ -53,7 +53,7 @@ import com.example.ui.theme.LocalForgeColors
 internal fun SkillGemId.iconRes(): Int = when (this) {
     SkillGemId.CLEAVE -> R.drawable.gem_cleave
     SkillGemId.BOLT -> R.drawable.gem_bolt
-    SkillGemId.FLAME_WAVE -> R.drawable.gem_flame_wave
+    SkillGemId.FLAME_WAVE, SkillGemId.SHOCKWAVE, SkillGemId.BRINEHOOK -> R.drawable.gem_flame_wave
 }
 
 @DrawableRes
@@ -76,6 +76,8 @@ internal fun SkillGemId.shortLabel(): String = when (this) {
     SkillGemId.CLEAVE -> "Cleave"
     SkillGemId.BOLT -> "Bolt"
     SkillGemId.FLAME_WAVE -> "Flame"
+    SkillGemId.SHOCKWAVE -> "Shock"
+    SkillGemId.BRINEHOOK -> "Hook"
 }
 
 /** Opens the gem menu. A gold dot means there is a gem waiting to be placed. */

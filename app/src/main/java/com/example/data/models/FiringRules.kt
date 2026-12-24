@@ -109,7 +109,7 @@ object FiringRules {
     /** Two more finds, on ordinary enemies that carry nothing yet. */
     fun hide(enemies: List<ArenaEnemy>, f: Firing, dice: Random = Random): List<ArenaEnemy> {
         if (f.prize != FiringPrize.HIDDEN) return enemies
-        val extra = enemies.filter { !it.carrier && !it.surprise && it.gem == null && it.stone == null && it.type != ArenaEnemyType.BOSS }.shuffled(dice).take(2).map { it.id }
+        val extra = enemies.filter { !it.carrier && !it.surprise && it.gem == null && it.stone == null && it.ability == null && it.type != ArenaEnemyType.BOSS }.shuffled(dice).take(2).map { it.id }
         return enemies.map { if (it.id in extra) it.copy(surprise = true) else it }
     }
 

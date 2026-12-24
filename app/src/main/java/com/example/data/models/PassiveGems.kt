@@ -44,6 +44,9 @@ object PassiveGems {
 
     fun sockets(place: String, level: Int): Int = if (place != "DASH") GemRules.supportSockets(level) else if (level >= 12) 2 else if (level >= 4) 1 else 0
 
+    /** The places there are now. Dash lies in the cuirass until a fourth ability takes it. */
+    fun open(g: GemLoadout): List<String> = g.skills.map { it.name } + if (g.skills.size < GemRules.MAX_SKILL_SLOTS) listOf("DASH") else emptyList()
+
     fun melt(kind: ItemKind): Int = kind.melt / 2 + 1
 
     /** Legendary and unique gems belong to the endgame and are not built yet. */
@@ -71,7 +74,7 @@ object PassiveGems {
         val gem = g.passives.firstOrNull { it.id == id } ?: return g
         val here = g.placed[place].orEmpty()
         if (id in here) return g.copy(placed = g.placed + (place to here - id))
-        if (!fits(place, gem.type) || used(g, place) >= sockets(place, level)) return g
+        if (place !in open(g) || !fits(place, gem.type) || used(g, place) >= sockets(place, level)) return g
         val moved = g.placed.mapValues { it.value - id }
         return g.copy(placed = moved + (place to moved[place].orEmpty() + id))
     }
@@ -87,9 +90,14 @@ object PassiveGems {
     }
 
     /** Only places that exist, with gems that fit and room beside the supports. */
-    fun clean(g: GemLoadout, level: Int): GemLoadout {
+    fun clean(start: GemLoadout, level: Int): GemLoadout {
+        // A fourth ability in the cuirass takes over what lay with Dash
+        val fourth = start.skills.getOrNull(GemRules.MAX_SKILL_SLOTS - 1)?.name
+        val g = if (fourth == null || start.placed["DASH"].isNullOrEmpty()) start
+            else start.copy(placed = start.placed - "DASH" + (fourth to start.placed[fourth].orEmpty() + start.placed["DASH"].orEmpty()))
+        val here = open(g)
         val seen = mutableSetOf<String>()
-        val placed = PLACES.associateWith { place ->
+        val placed = PLACES.filter { it in here }.associateWith { place ->
             val room = sockets(place, level) - used(g.copy(placed = emptyMap()), place)
             g.placed[place].orEmpty().filter { id -> g.passives.any { it.id == id && fits(place, it.type) } && seen.add(id) }.take(room.coerceAtLeast(0))
         }.filterValues { it.isNotEmpty() }

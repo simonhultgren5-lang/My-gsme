@@ -14,7 +14,7 @@ class PassiveTreeTest {
     private fun tree(vararg s: TreeSkill, key: Keystone? = null) = TreeGain(skills = s.toSet(), keystones = setOfNotNull(key))
 
     private fun arena(heat: Float, tree: TreeGain, vararg at: Pair<Float, Float>, type: ArenaEnemyType = ArenaEnemyType.MENDER, row: Int = 0): ArenaState {
-        val s = ArenaState.initial(HeroLoadout(heroLevel = 12, gems = GemLoadout(SkillGemId.entries.toList(), emptyMap(), emptySet())))
+        val s = ArenaState.initial(HeroLoadout(heroLevel = 12, gems = GemLoadout(SkillGemId.entries.filter { it.act == 0 }, emptyMap(), emptySet())))
         return s.copy(
             player = s.player.copy(x = 0f, y = 0f, facingX = 1f, facingY = 0f, heat = heat, critChance = 0f, tree = tree, weaponMinDamage = 100, weaponMaxDamage = 100),
             enemies = at.mapIndexed { i, (x, y) -> ArenaEnemy(i + 1L, type, x, y, 90_000f, 90_000f, 0f, 0f, attackCd = 99f) },

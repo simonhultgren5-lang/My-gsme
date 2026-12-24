@@ -11,7 +11,7 @@ import kotlin.random.Random
 class PassiveGemTest {
     private fun gem(id: String, type: PassiveId, kind: ItemKind = ItemKind.MARKED, roll: Int = type.range(kind).last) = PassiveGem(id, type, kind, roll)
     private fun state(level: Int = 12, vararg g: PassiveGem, owned: Set<SupportGemId> = emptySet()) =
-        ArenaState.initial(HeroLoadout(heroLevel = level, gems = GemLoadout(SkillGemId.entries.toList(), owned = owned, passives = g.toList())))
+        ArenaState.initial(HeroLoadout(heroLevel = level, gems = GemLoadout(SkillGemId.entries.filter { it.act == 0 }, owned = owned, passives = g.toList())))
 
     @Test fun aPlacedGemGivesItsStatAndTakingItOutTakesItBack() {
         val s = state(12, gem("a", PassiveId.STAMINA), gem("b", PassiveId.STRENGTH))

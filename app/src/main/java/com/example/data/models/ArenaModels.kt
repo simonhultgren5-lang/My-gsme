@@ -86,6 +86,10 @@ data class ArenaPlayer(
     val boltMaxCd: Float = 0.55f,
     val flameCd: Float = 0f,
     val flameMaxCd: Float = 1.0f,
+    val shockCd: Float = 0f,
+    val shockMaxCd: Float = 1.3f,
+    val hookCd: Float = 0f,
+    val hookMaxCd: Float = 1.2f,
     val chainCd: Float = 0f,
     val critHealCd: Float = 0f,
     val bladestormCd: Float = 0f,
@@ -161,6 +165,8 @@ data class ArenaEnemy(
     val gemKind: ItemKind = ItemKind.PLAIN,
     /** A passive gem it carries. */
     val stone: PassiveGem? = null,
+    /** An ability he has not found before. */
+    val ability: SkillGemId? = null,
     // Rank and powers (MobRules). lootWeight: how much it should drop, 1 for an ordinary enemy
     val rank: MobRank = if (type == ArenaEnemyType.BOSS) MobRank.BOSS else MobRank.NORMAL,
     val title: String? = null,
@@ -298,13 +304,14 @@ data class ArenaGroundLoot(
     val gem: SupportGemId? = null,
     val gemKind: ItemKind = ItemKind.PLAIN,
     val stone: PassiveGem? = null,
+    val ability: SkillGemId? = null,
     val shards: Int = 0,
     val age: Float = 0f,
     val pair: Int = 0
 ) {
     val beam: Boolean get() = pair > 0
-    val name: String get() = item?.name ?: gem?.title ?: stone?.name ?: "$shards shards"
-    val rarity: RarityTier get() = item?.kind?.rarity ?: stone?.kind?.rarity ?: if (gem != null) gemKind.rarity else RarityTier.COMMON
+    val name: String get() = item?.name ?: gem?.title ?: stone?.name ?: ability?.title ?: "$shards shards"
+    val rarity: RarityTier get() = item?.kind?.rarity ?: stone?.kind?.rarity ?: if (ability != null) RarityTier.MYTHIC else if (gem != null) gemKind.rarity else RarityTier.COMMON
 }
 
 data class ArenaFloatingText(
@@ -398,6 +405,8 @@ data class ArenaState(
     val village: Boolean = false,
     /** Those the hero has caught in this dash. */
     val dragged: Set<Long> = emptySet(),
+    val shocks: List<Shock> = emptyList(),
+    val hooks: List<Hook> = emptyList(),
     val levelUps: Int = 0,
     val pickups: Int = 0,
     val shards: Int = 25,

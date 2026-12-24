@@ -140,7 +140,8 @@ object LootRules {
         owned: Set<SupportGemId>,
         random: Random = Random,
         act: Int = 1,
-        grades: Map<SupportGemId, ItemKind> = emptyMap()
+        grades: Map<SupportGemId, ItemKind> = emptyMap(),
+        ability: SkillGemId? = null
     ): List<ArenaEnemy> {
         val middle = map.fightRooms.drop(1).dropLast(1)
         // Leaders carry a hidden item instead, so the beams come from someone else
@@ -158,7 +159,9 @@ object LootRules {
         val steel = if (found.isEmpty()) emptySet() else rest.drop(2).take(STEEL).map { it.id }.toSet()
         // Passive gems too, from the second zone on
         val stones = if (found.isEmpty()) emptyMap() else rest.drop(2 + STEEL).take(if (random.nextFloat() < PassiveGems.EXTRA_CHANCE) 3 else 2).associate { it.id to PassiveGems.roll(act, random) }
-        return enemies.map { it.copy(carrier = it.id == carrier.id, steel = it.id in steel, surprise = if (leaders.isNotEmpty()) it.id in leaders else it in surprises, gem = gems[it.id]?.first, gemKind = gems[it.id]?.second ?: ItemKind.PLAIN, stone = stones[it.id]) }
+        // A new ability lies with someone in the first half of the zone, so there is time to try it
+        val herald = if (ability == null) null else (rest.filter { it.id !in stones && it.id !in steel && it.room in 1..middle[middle.size / 2] }.ifEmpty { rest }).random(random).id
+        return enemies.map { it.copy(ability = ability.takeIf { _ -> it.id == herald }, carrier = it.id == carrier.id, steel = it.id in steel, surprise = if (leaders.isNotEmpty()) it.id in leaders else it in surprises, gem = gems[it.id]?.first, gemKind = gems[it.id]?.second ?: ItemKind.PLAIN, stone = stones[it.id]) }
     }
 
     fun beams(ground: List<ArenaGroundLoot>): List<PendingChoice> =
@@ -170,13 +173,15 @@ object LootRules {
         val items = drops.mapNotNull { it.item }
         val (bag, vault) = VaultRules.settle(items + s.backpack, s.vault)
         val (pouch, melted) = PassiveGems.add(drops.fold(s.gems) { g, d -> if (d.gem != null) g.found(d.gem, d.gemKind) else g }, drops.mapNotNull { it.stone })
+        // It goes straight into a free place
+        val learnt = drops.mapNotNull { it.ability }.fold(pouch) { g, a -> GemRules.toggleSkill(g.copy(abilities = g.abilities + a), a, s.player.level).let { n -> if (a in g.skills) g else n } }
         return s.copy(
             groundLoot = s.groundLoot - drops.toSet(),
             backpack = bag,
             vault = vault,
             collectedLoot = s.collectedLoot + items,
             foundTraits = s.foundTraits + items.mapNotNull { it.trait },
-            gems = pouch,
+            gems = learnt,
             shards = s.shards + drops.sumOf { it.shards } + melted,
             pickups = s.pickups + drops.size
         )
