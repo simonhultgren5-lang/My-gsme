@@ -222,12 +222,14 @@ class LootSystemTest {
             var owned = emptySet<SupportGemId>()
             var zones = 0
             while (owned.size < SupportGemId.entries.size) {
-                val gems = LootRules.zoneGems(owned, r)
+                // Act 1 first, then the later acts one after another
+                val act = (1..4).first { a -> SupportGemId.entries.any { it.act <= a && it !in owned } }
+                val gems = LootRules.zoneGems(owned, r, act)
                 assertTrue(gems.size in 1..2 && gems.none { it in owned } && gems.distinct() == gems)
                 if (zones++ == 0) assertTrue(SupportGemId.KINDLE in gems)
                 owned = owned + gems
             }
-            assertTrue(LootRules.zoneGems(owned, r).isEmpty())
+            assertTrue(LootRules.zoneGems(owned, r, 4).isEmpty())
         }
         // Also for someone who runs past the enemy that has it
         val s = zone()

@@ -4,13 +4,13 @@ import kotlin.math.pow
 import kotlin.random.Random
 
 /** What is wrong with the fire this time. Each one changes how the hero has to fight, never only the numbers. */
-enum class FiringFlaw(val title: String, val text: String) {
+enum class FiringFlaw(val title: String, val text: String, /** The first step that can have it. */ val from: Int = 1) {
     SLAG_CRUST("Slag Crust", "One pack in three wears a hard shell. Orange cracks it."),
     BRITTLE_STEEL("Brittle Steel", "Any hit shakes out every fold."),
-    COLD_DRAUGHT("Cold Draught", "Your blade cools almost at once. Keep striking."),
+    COLD_DRAUGHT("Cold Draught", "Your blade cools almost at once. Keep striking.", 9),
     FULL_KILN("Full Kiln", "Many more imps."),
-    HUNGRY_DARK("Hungry Dark", "Two packs feed on white heat. Any quench cracks them open."),
-    TWO_CROWNS("Two Crowns", "One more leader walks here.")
+    HUNGRY_DARK("Hungry Dark", "Two packs feed on white heat. Any quench cracks them open.", 5),
+    TWO_CROWNS("Two Crowns", "One more leader walks here.", 9)
 }
 
 /** What the fire gives on top of the shards. */
@@ -59,7 +59,7 @@ object FiringRules {
         val seen = mutableSetOf<Set<FiringFlaw>>()
         return zones.mapIndexed { i, zone ->
             var flaws: Set<FiringFlaw>
-            do flaws = FiringFlaw.entries.shuffled(random).take(flawCount(step)).toSet() while (!fair(flaws) || flaws in seen)
+            do flaws = FiringFlaw.entries.filter { it.from <= step }.shuffled(random).take(flawCount(step)).toSet() while (!fair(flaws) || flaws in seen)
             seen += flaws
             Firing(step, zone, flaws, prizes[i])
         }
@@ -114,6 +114,6 @@ object FiringRules {
     }
 
     /** Living steel at the end: two different ones, new traits first. */
-    fun livingPair(found: Set<TraitId>, dice: Random = Random): List<PendingChoice> =
-        LootRules.pair(found, living = true, random = dice, deep = true, tier = 2).map { PendingChoice(StatRules.filled(it.copy(kind = ItemKind.LIVING, quality = maxOf(it.quality, 2)), 2, dice), PRIZE_PAIR) }
+    fun livingPair(found: Set<TraitId>, step: Int, dice: Random = Random): List<PendingChoice> =
+        LootRules.pair(found, living = true, random = dice, act = LootRules.act(step), tier = 2).map { PendingChoice(StatRules.filled(it.copy(kind = ItemKind.LIVING, quality = maxOf(it.quality, 2)), 2, dice), PRIZE_PAIR) }
 }

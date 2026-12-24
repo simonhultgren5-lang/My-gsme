@@ -8,8 +8,8 @@ import kotlin.random.Random
  * A roll is a whole number of [step]s. [ranges] holds the lowest and highest roll for each tier.
  */
 enum class StatId(val title: String, val text: String, val percent: Boolean, val step: Float, val ranges: List<IntRange>) {
-    STRENGTH("Strength", "Cleave and Quench deal 0.5% more for each point.", false, 1f, listOf(3..8, 5..12, 9..20)),
-    FOCUS("Focus", "Bolt and Flame Wave deal 0.4% more for each point, and are ready sooner.", false, 1f, listOf(3..8, 5..12, 9..20)),
+    STRENGTH("Strength", "Cleave deals 0.5% more for each point. Quench uses this or Focus, whichever is higher.", false, 1f, listOf(3..8, 5..12, 9..20)),
+    FOCUS("Focus", "Bolt and Flame Wave deal 0.4% more for each point, and are ready sooner. Quench uses this or Strength, whichever is higher.", false, 1f, listOf(3..8, 5..12, 9..20)),
     STAMINA("Stamina", "0.5% more life for each point.", false, 1f, listOf(3..8, 5..12, 9..20)),
     RESISTANCE("Resistance", "Blows hurt less. Dangerous places take some of it away.", true, 0.001f, listOf(20..60, 40..90, 80..160)),
     LEECH("Life leech", "Life back each second while your blows land.", true, 0.0001f, listOf(10..20, 10..30, 10..50)),
@@ -60,6 +60,8 @@ object StatRules {
     const val PER_STRENGTH = 0.005f
     const val PER_FOCUS = 0.004f
     const val PER_STAMINA = 0.005f
+    /** More Strength or Focus than this does nothing more. */
+    const val MAX_POWER = 160f
     const val MAX_CRIT = 0.5f
     const val MAX_HEAT = 0.6f
     const val MAX_RESISTANCE = 0.6f
@@ -118,8 +120,12 @@ object StatRules {
         HeroStats(t.strength.toFloat(), t.focus.toFloat(), t.stamina.toFloat(), t.resistance, crit = t.crit, heat = t.heat)
 
     // --- What they do ---
-    fun blows(s: HeroStats): Float = 1f + s.strength * PER_STRENGTH
-    fun spells(s: HeroStats): Float = 1f + s.focus * PER_FOCUS
+    fun blows(s: HeroStats): Float = 1f + s.strength.coerceAtMost(MAX_POWER) * PER_STRENGTH
+    fun spells(s: HeroStats): Float = 1f + s.focus.coerceAtMost(MAX_POWER) * PER_FOCUS
+    /** The quench asks both and takes the stronger, so a hero of fire and bolts has a real one too. */
+    fun quench(s: HeroStats): Float = 1f + maxOf(s.strength, s.focus).coerceAtMost(MAX_POWER) * PER_STRENGTH
+    /** What the quench gains over a blow, which already carries the Strength. */
+    fun quenchEdge(s: HeroStats): Float = quench(s) / blows(s)
     fun life(s: HeroStats): Float = 1f + s.stamina * PER_STAMINA
     fun crit(base: Float, s: HeroStats): Float = (base + s.crit).coerceAtMost(MAX_CRIT)
     fun heat(s: HeroStats): Float = 1f + s.heat.coerceAtMost(MAX_HEAT)

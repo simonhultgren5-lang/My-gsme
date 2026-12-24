@@ -39,6 +39,8 @@ Bestämt av Simon 24 december: endgame-känslan får inte komma i akt 1. Allt ny
 
 **Sprid ut det som finns (Simon 24 december 15:34).** Det som ligger i akt 1 i dag behöver inte stanna där. Supports, egenskaper, trädets noder och annat flyttas ut över akt 2, akt 3 och endgame, så att man inte kan vara så bra redan i akt 1. **Inget ändras än**, det görs när systemen byggs om. Den som redan har en sak i sin sparfil får behålla den.
 
+**De fem valen är bestämda (Simon 24 december 21:11):** formen på Quench får egna hål, ett i akt 2 och två från akt 3. Quench räknar med den högsta av Strength och Focus. Fienderna i maps får 4–5 % mer liv per nivå och blir fler. Texterna i `docs/from_chatgpt/gems/gems.json` gäller för Backdraft, Afterglow och Cold Core. Running the Kiln och One Good Nail ger 1,6 gånger skada, Strength-taket är 160.
+
 ### Hur bra varje nivå är
 
 100 är en common på samma level.
@@ -135,6 +137,17 @@ Varje rad slumpas, och du ser alltid spannet: **"Crit chance 7 % (1–10)"**. En
 - Tills akt 2 och 3 finns låses formerna upp i stora smedjan, så att de går att prova.
 
 **Effekter:** `docs/from_gemini/quench_forms_demo.html` (körd och granskad 24 december). Tiderna, rörelsen och den fasta mängden gnistor används. Pålarna, sprickan och städet är bara streck och ersätts av egna 3D-modeller. De ska också ritas i rätt ordning med fienderna, inte ovanpå alla.
+
+## Kampanjidéer från ChatGPT (förslag 24 december, inte bestämt)
+
+Hela listan: `docs/from_chatgpt/campaign_ideas.txt`. Min sortering:
+
+- **Bäst: The Forge Within.** Ugnen i hjälten lever, och Forge Warden var en gång en smed som han. Efter varje boss väljer man: Consume, Temper eller Return. Blir den röda tråden genom akterna. Sista bossen är det man själv kunde ha blivit.
+- **Overforge:** vit med fem veck, och ändå fortsätta slå. Mer kraft, men livet rinner bort tills man släpper. Passar White Heat helt. Endgame eller akt 3.
+- **Living Armour:** rustningen spricker upp och glöder mer ju varmare vapnet är. Hör ihop med lavavingarna.
+- **Bossar:** The Hollow Smith (tar spelarens egna abilities), The Ash King (stjäl värme) och Mother of Cinders (bon som måste slås sönder) är bäst. Akt 2 och 3.
+- **The Last Ember** som unik, inte för alla. **Boss Remnants** som currency från bossar. **Byn i tre steg** finns redan i planen.
+- **Tas inte med:** Bone Chapel (byta i trädet är gratis), blå och violetta rarity-effekter om de skymmer striden, oidentifierat gear.
 
 ## Byggen som växer i lager
 

@@ -41,19 +41,26 @@ object LootRules {
         look = if (trait == TraitId.SLEDGE_RHYTHM) 3 else 1 + random.nextInt(if (trait.slot == EquipmentSlot.WEAPON) 2 else 3)
     ), tier, random)
 
+    /**
+     * How far the hero has come: 1 is Act 1, 4 is the endgame. Acts 2 and 3 are not built yet, so the great forge stands in for them,
+     * and what belongs there is found on its steps.
+     */
+    fun act(firing: Firing?): Int = if (firing == null) 1 else act(firing.step)
+    fun act(step: Int): Int = if (step <= 0) 1 else if (step < 5) 2 else if (step < 9) 3 else 4
+
     /** The great forge gives better stats than the act, and later acts will come in between. */
     fun tier(forge: Boolean): Int = if (forge) 2 else 1
 
     /** Two different traits. The first one is new to the hero as long as there are new ones. */
-    fun pair(found: Set<TraitId>, living: Boolean = false, random: Random = Random, deep: Boolean = false, tier: Int = 1): List<Item> {
+    fun pair(found: Set<TraitId>, living: Boolean = false, random: Random = Random, act: Int = 1, tier: Int = 1): List<Item> {
         if (found.isEmpty() && !living) return FIRST_PAIR.map { roll(it, random = random, tier = tier) }
-        val pool = TraitId.pool(deep)
+        val pool = TraitId.pool(act)
         val first = (pool - found).ifEmpty { pool }.random(random)
         val second = (pool - first).random(random)
         return listOf(roll(first, if (living) ItemKind.LIVING else ItemKind.MARKED, random, tier), roll(second, random = random, tier = tier))
     }
 
-    fun surprise(random: Random = Random, deep: Boolean = false, tier: Int = 1): Item = roll(TraitId.pool(deep).random(random), random = random, tier = tier)
+    fun surprise(random: Random = Random, act: Int = 1, tier: Int = 1): Item = roll(TraitId.pool(act).random(random), random = random, tier = tier)
 
     /** Stronger enemies drop more. Enemies that a power called in drop nothing. */
     fun pile(e: ArenaEnemy, random: Random = Random): Int = when {
@@ -64,8 +71,8 @@ object LootRules {
     }
 
     /** One or two supports the hero lacks. Kindle is always the first, and the others come roughly in order. */
-    fun zoneGems(owned: Set<SupportGemId>, random: Random = Random): List<SupportGemId> {
-        val missing = (SupportGemId.entries - owned).sortedBy { it.level }
+    fun zoneGems(owned: Set<SupportGemId>, random: Random = Random, act: Int = 1): List<SupportGemId> {
+        val missing = (SupportGemId.entries.filter { it.act <= act } - owned).sortedWith(compareBy({ it.act }, { it.level }))
         val next = missing.take(1).filter { it == SupportGemId.KINDLE } + missing.filter { it != SupportGemId.KINDLE }.take(3).shuffled(random)
         return next.take(if (random.nextFloat() < SECOND_GEM_CHANCE) 2 else 1)
     }
@@ -76,7 +83,8 @@ object LootRules {
         map: ActMap,
         found: Set<TraitId>,
         owned: Set<SupportGemId>,
-        random: Random = Random
+        random: Random = Random,
+        act: Int = 1
     ): List<ArenaEnemy> {
         val middle = map.fightRooms.drop(1).dropLast(1)
         // Leaders carry a hidden item instead, so the beams come from someone else
@@ -84,7 +92,7 @@ object LootRules {
         val room = middle[middle.size / 3 + random.nextInt(maxOf(1, middle.size / 3))]
         val carrier = normal.filter { it.room == room }.random(random)
         val others = (normal - carrier).shuffled(random)
-        val gems = others.filter { it.room != map.fightRooms.first() }.zip(zoneGems(owned, random)).associate { (e, gem) -> e.id to gem }
+        val gems = others.filter { it.room != map.fightRooms.first() }.zip(zoneGems(owned, random, act)).associate { (e, gem) -> e.id to gem }
         val rest = others.filter { it.id !in gems }
         // Nothing may come before the very first choice, so then the hidden item is further in
         val surprises = if (found.isEmpty()) rest.filter { it.room > carrier.room }.take(1)

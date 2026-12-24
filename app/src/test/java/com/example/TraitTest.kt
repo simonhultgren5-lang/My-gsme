@@ -33,9 +33,9 @@ class TraitTest {
         copy(hitStopRemaining = 0f, enemies = enemies.map { it.copy(telegraphTimer = 0.01f, telegraphRadius = 0.5f, staggerTimer = 0f) }), 0.02f, 0f, 0f
     )
 
-    @Test fun textsAreShortAndEverySlotHasTwoRivals() {
+    @Test fun textsAreShortAndEverySlotHasThreeRivals() {
         TraitId.entries.forEach { assertTrue(it.name, it.text.length <= 80 && it.livingText.length <= 80 && it.text != it.livingText) }
-        assertEquals(EquipmentSlot.entries.associateWith { 2 }, TraitId.common.groupingBy { it.slot }.eachCount())
+        assertEquals(EquipmentSlot.entries.associateWith { 3 }, TraitId.entries.groupingBy { it.slot }.eachCount())
     }
 
     @Test fun coldBiteCritsOnceAfterAQuench() {

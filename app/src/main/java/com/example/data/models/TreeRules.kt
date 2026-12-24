@@ -22,7 +22,7 @@ object TreeRules {
     const val CROSSING_HEAT = 12f
     const val BELL_REACH = 1.3f
 
-    const val NAIL_ALONE = 2f
+    const val NAIL_ALONE = 1.6f
     const val NAIL_MORE_THAN_ONE = 0.25f
     const val MILL_POWER = 1.6f
     const val MILL_REACH = 0.65f
@@ -33,7 +33,7 @@ object TreeRules {
     const val TROUGH_PULL = -2.2f
     const val VALVE_SECONDS = 3f
     const val VALVE_POWER = 2.2f
-    const val KILN_RUNNING = 2f
+    const val KILN_RUNNING = 1.6f
     const val KILN_STILL = 0.7f
 
     private infix fun ArenaPlayer.has(s: TreeSkill) = s in tree

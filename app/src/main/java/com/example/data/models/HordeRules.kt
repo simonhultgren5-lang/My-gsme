@@ -21,6 +21,9 @@ object HordeRules {
     const val BURST_REACH = 0.26f
     const val BURST_SHARE = 0.6f
 
+    /** A burst that was lit by another is weaker, and the third lights nothing more. */
+    val BURST_FADES = listOf(1f, 0.75f, 0.5f)
+
     /** Every tenth kill in a row makes the feet faster, until the row breaks. */
     const val RUSH_KILLS = 10
     const val RUSH_STEP = 0.07f
@@ -49,11 +52,16 @@ object HordeRules {
     fun bursts(p: ArenaPlayer): Boolean =
         (if (TraitRules.burstsAtOrange(p)) HeatStage.ORANGE else HeatStage.WHITE).let { from -> HeatRules.stage(p.heat) >= from || (p.lastQuench >= from && p.quenchCd > 0f) }
 
-    /** Those that stand beside the fallen are hurt. Whoever dies of it bursts in the next step, so it runs through the pack like fire. */
+    /** Those that stand beside the fallen are hurt. Whoever dies of it bursts in the next step, so it runs through the pack like fire, but a little weaker each time. */
     fun chain(alive: List<ArenaEnemy>, fallen: List<ArenaEnemy>, reach: Float = BURST_REACH): List<ArenaEnemy> = if (fallen.isEmpty()) alive else alive.map { e ->
         var hurt = 0f
-        for (f in fallen) if (e.awake && f.room == e.room && hypot(f.x - e.x, f.y - e.y) <= reach) hurt += f.maxHp * BURST_SHARE
-        if (hurt <= 0f) e else e.copy(hp = e.hp - hurt * (if (e.shell) HeatRules.SHELL_TAKES else 1f) * e.takes, hitFlash = 0.14f)
+        var lit = 0
+        for (f in fallen) if (e.awake && f.fuse < BURST_FADES.size && f.room == e.room && hypot(f.x - e.x, f.y - e.y) <= reach) {
+            hurt += f.maxHp * BURST_SHARE * BURST_FADES[f.fuse]
+            lit = maxOf(lit, f.fuse + 1)
+        }
+        val left = e.hp - hurt * (if (e.shell) HeatRules.SHELL_TAKES else 1f) * e.takes
+        if (hurt <= 0f) e else e.copy(hp = left, hitFlash = 0.14f, fuse = if (left <= 0f) lit else 0)
     }
 
     fun rush(row: Int): Int = (row / RUSH_KILLS).coerceAtMost(RUSH_MAX)

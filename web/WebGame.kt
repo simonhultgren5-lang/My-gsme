@@ -78,7 +78,7 @@ object Game {
         return obj(
             "step" to i.quality, "maxStep" to ShopRules.MAX_STEP, "label" to ItemRules.label(i.slot), "now" to ItemRules.text(i, lv),
             "next" to ShopRules.stepPrice(i)?.let { obj("step" to i.quality + 1, "value" to ItemRules.text(ShopRules.stronger(i), lv), "price" to it) },
-            "traits" to ShopRules.otherTraits(i).js { t -> val o: dynamic = trait(t, i.living); o.name = ShopRules.withTrait(i, t).name; o.price = ShopRules.TRAIT_PRICE; o.found = t in s.foundTraits; o }
+            "traits" to ShopRules.otherTraits(i).filter { it in s.foundTraits || it.act <= LootRules.act(s.firing.done) }.js { t -> val o: dynamic = trait(t, i.living); o.name = ShopRules.withTrait(i, t).name; o.price = ShopRules.TRAIT_PRICE; o.found = t in s.foundTraits; o }
         )
     }
     /** What changes on the hero if he wears this: what it means, not only what it says. */
@@ -90,7 +90,7 @@ object Game {
         fun spell(p: ArenaPlayer) = p.spellPower * (1f + p.critChance * (p.critMultiplier - 1f))
         fun row(title: String, a: Float, b: Float): dynamic = obj("title" to title, "pct" to (if (a <= 0f) 0f else (b / a - 1f) * 100f))
         return arrayOf(
-            row("Blows", blow(now), blow(then)), row("Spells", spell(now), spell(then)), row("Quench", blow(now) * (1f + now.quenchBonus), blow(then) * (1f + then.quenchBonus)),
+            row("Blows", blow(now), blow(then)), row("Spells", spell(now), spell(then)), row("Quench", blow(now) * StatRules.quenchEdge(now.stats) * (1f + now.quenchBonus), blow(then) * StatRules.quenchEdge(then.stats) * (1f + then.quenchBonus)),
             row("Speed", now.attackSpeedMult, then.attackSpeedMult), row("Life", now.maxHp, then.maxHp),
             // How much he can take: less from each blow means more of it
             row("Toughness", 1f / (1f - StatRules.shield(now)), 1f / (1f - StatRules.shield(then))),
@@ -210,7 +210,7 @@ object Game {
         fun pc(v: Float, digits: Int = 0) = "${v.asDynamic().toFixed(digits)}%"
         return StatId.entries.toList().js { q ->
             val now = when (q) {
-                StatId.STRENGTH -> "Cleave and Quench deal ${pc((StatRules.blows(p.stats) - 1f) * 100f)} more."
+                StatId.STRENGTH -> "Cleave deals ${pc((StatRules.blows(p.stats) - 1f) * 100f)} more, Quench ${pc((StatRules.quench(p.stats) - 1f) * 100f)}."
                 StatId.FOCUS -> "Bolt and Flame Wave deal ${pc((StatRules.spells(p.stats) - 1f) * 100f)} more and are ready ${pc(StatRules.cooldownCut(p.stats) * 100f)} sooner."
                 StatId.STAMINA -> "${pc((StatRules.life(p.stats) - 1f) * 100f)} more life, ${p.maxHp.toInt()} in all."
                 StatId.RESISTANCE -> if (p.pressure > 0f) "This place takes away ${pc(p.pressure * 100f, 1)}. You take ${pc((1f - StatRules.shield(p)) * 100f)} of each blow." else "You take ${pc((1f - StatRules.shield(p)) * 100f)} of each blow."
@@ -270,11 +270,11 @@ object Game {
             },
             "dash" to obj("title" to "Dash", "heats" to heats { SkillHeat.dash.getValue(it) }),
             "tree" to obj(
-                "points" to PassiveTree.points(lv, s.passives, FavourRules.points(s.act)), "used" to s.passives.size, "max" to PassiveTree.MAX_POINTS, "keyLevel" to PassiveTree.KEY_LEVEL, "w" to PassiveTree.WIDTH, "h" to PassiveTree.HEIGHT,
+                "points" to PassiveTree.points(lv, s.passives, FavourRules.points(s.act)), "used" to s.passives.size, "max" to PassiveTree.MAX_POINTS, "w" to PassiveTree.WIDTH, "h" to PassiveTree.HEIGHT,
                 "arms" to TreeArm.entries.filter { it != TreeArm.NONE }.js { obj("id" to it.name, "title" to it.title) },
                 "builds" to PassiveTree.builds.js { b -> obj("name" to b.name, "play" to b.play, "skills" to b.skills, "gear" to b.gear, "ids" to b.ids.toTypedArray()) },
                 "nodes" to PassiveTree.nodes.js { n ->
-                    obj("id" to n.id, "title" to n.title, "text" to n.text, "x" to n.x, "y" to n.y, "size" to n.size.name, "arm" to n.arm.name, "on" to (n.id == PassiveTree.START || n.id in s.passives),
+                    obj("id" to n.id, "title" to n.title, "text" to n.text, "x" to n.x, "y" to n.y, "size" to n.size.name, "opens" to PassiveTree.opensAt(n), "arm" to n.arm.name, "on" to (n.id == PassiveTree.START || n.id in s.passives),
                         "can" to PassiveTree.canTake(lv, s.passives, n.id, FavourRules.points(s.act)), "back" to PassiveTree.canGiveBack(s.passives, n.id))
                 },
                 "links" to PassiveTree.links.js { arrayOf(it.first, it.second).asDynamic() }

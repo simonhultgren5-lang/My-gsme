@@ -36,19 +36,21 @@ enum class SupportGemId(
     val title: String,
     val description: String,
     val level: Int,
-    val requiredTag: GemTag?
+    val requiredTag: GemTag?,
+    /** The act where it starts to drop. 4 is the endgame. */
+    val act: Int = 1
 ) {
     KINDLE("Kindle", "Hits set enemies on fire for 60% of the damage over 3 seconds.", 2, null),
     SPLIT("Split", "Fires 2 more projectiles. Each deals 25% less damage.", 3, GemTag.PROJECTILE),
-    ECHO("Echo", "The skill repeats once by itself for 45% of the damage.", 4, null),
+    ECHO("Echo", "The skill repeats once by itself for 45% of the damage.", 4, null, act = 3),
     WIDEN("Widen", "35% larger area.", 5, GemTag.AREA),
-    CHAIN("Chain", "Jumps to 2 more enemies. Each jump deals 40% less damage.", 4, GemTag.PROJECTILE),
-    BACKDRAFT("Backdraft", "Also strikes behind you for 60% of the damage.", 5, GemTag.AREA),
-    HOMEWARD("Homeward", "Flies back to you and hits again for 60% of the damage.", 6, GemTag.PROJECTILE),
-    AFTERGLOW("Afterglow", "Your quench repeats this skill for 45% of the damage, if you used it last.", 7, null),
-    COLD_CORE("Cold Core", "Always acts as if your blade is cold. Gives 50% more heat, but never white.", 8, GemTag.SPELL),
-    FORCE("Force", "Its hits stop the blow of every enemy but the Warden. 30% longer cooldown.", 7, null),
-    SWIFT("Swift", "A kill makes the skill ready at once. Otherwise 25% longer cooldown.", 8, null),
+    CHAIN("Chain", "Jumps to 2 more enemies. Each jump deals 40% less damage.", 4, GemTag.PROJECTILE, act = 2),
+    BACKDRAFT("Backdraft", "Also strikes behind you for 60% of the damage.", 5, GemTag.AREA, act = 2),
+    HOMEWARD("Homeward", "Flies back to you and hits again for 60% of the damage.", 6, GemTag.PROJECTILE, act = 3),
+    AFTERGLOW("Afterglow", "Your quench repeats this skill for 45% of the damage, if you used it last.", 7, null, act = 4),
+    COLD_CORE("Cold Core", "Always acts as if your blade is cold. Gives 50% more heat, but never white.", 8, GemTag.SPELL, act = 4),
+    FORCE("Force", "Its hits stop the blow of every enemy but the Warden. 30% longer cooldown.", 7, null, act = 2),
+    SWIFT("Swift", "A kill makes the skill ready at once. Otherwise 25% longer cooldown.", 8, null, act = 3),
     CHILL("Chill", "Hits slow enemies for 2 seconds.", 9, null)
 }
 

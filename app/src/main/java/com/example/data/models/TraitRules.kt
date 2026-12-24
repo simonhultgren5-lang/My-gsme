@@ -2,8 +2,8 @@ package com.example.data.models
 
 import kotlin.math.hypot
 
-/** One changed rule of heat. The name is the id in the save file and the icon key, so do not rename. */
-enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String, val livingText: String, val deep: Boolean = false) {
+/** One changed rule of heat. The name is the id in the save file and the icon key, so do not rename. [act] is where it starts to drop; 4 is the endgame. */
+enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String, val livingText: String, val act: Int = 1) {
     COLD_BITE(
         "Cold Bite", EquipmentSlot.WEAPON,
         "Your first blow after a quench always crits.",
@@ -12,7 +12,7 @@ enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String,
     SLEDGE_RHYTHM(
         "Sledge Rhythm", EquipmentSlot.WEAPON,
         "You swing half as often. Each blow is huge and gives triple heat.",
-        "You swing half as often. Blows give triple heat and knock brutes down."
+        "You swing half as often. Blows give triple heat and knock brutes down.", act = 2
     ),
     FLINT_STEP(
         "Flint Step", EquipmentSlot.GLOVES,
@@ -22,7 +22,7 @@ enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String,
     LAST_COAL(
         "Last Coal", EquipmentSlot.GLOVES,
         "Below half health, your blows give double heat.",
-        "Below half health, your blows give triple heat."
+        "Below half health, your blows give triple heat.", act = 2
     ),
     BOIL_OVER(
         "Boil Over", EquipmentSlot.CUIRASS,
@@ -32,12 +32,12 @@ enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String,
     HELD_BREATH(
         "Held Breath", EquipmentSlot.CUIRASS,
         "White heat lasts until you are hit. Then it bursts at half power.",
-        "White heat lasts until you are hit. Then it bursts at full power."
+        "White heat lasts until you are hit. Then it bursts at full power.", act = 3
     ),
     FAR_QUENCH(
         "Far Quench", EquipmentSlot.AMULET,
         "Your quench lands where you aim, not around you.",
-        "Your quench lands where you aim and reaches a third further."
+        "Your quench lands where you aim and reaches a third further.", act = 2
     ),
     THREE_STRIKES(
         "Three Strikes", EquipmentSlot.AMULET,
@@ -45,34 +45,34 @@ enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String,
         "After two red quenches, the next quench counts as white."
     ),
 
-    // Only the great forge gives these. They are made for hordes.
+    // Made for hordes.
     SLAG_EDGE(
         "Slag Edge", EquipmentSlot.WEAPON,
         "An orange or white quench leaves a pool of fire behind.",
-        "An orange or white quench leaves a wide pool of fire behind.", deep = true
+        "An orange or white quench leaves a wide pool of fire behind.", act = 4
     ),
     TONGS_GRIP(
         "Tongs Grip", EquipmentSlot.GLOVES,
         "Your dash drags light enemies along.",
-        "Your dash drags light enemies along and gives 5 heat for each.", deep = true
+        "Your dash drags light enemies along and gives 5 heat for each.", act = 3
     ),
     BELLOWS_PLATE(
         "Bellows Plate", EquipmentSlot.CUIRASS,
         "Folds you lose to a hit burst out as a wave.",
-        "Folds you lose to a hit burst out as a wave twice as strong.", deep = true
+        "Folds you lose to a hit burst out as a wave twice as strong.", act = 3
     ),
     RUNNING_FIRE(
         "Running Fire", EquipmentSlot.AMULET,
         "Enemies killed at orange heat burst too, not only at white.",
-        "Enemies killed at orange heat burst too, and every burst reaches further.", deep = true
+        "Enemies killed at orange heat burst too, and every burst reaches further.", act = 4
     );
 
     fun describe(living: Boolean): String = if (living) livingText else text
 
     companion object {
-        /** What ordinary zones and Bram's pack can hold. */
-        val common: List<TraitId> get() = entries.filter { !it.deep }
-        fun pool(deep: Boolean): List<TraitId> = if (deep) entries else common
+        /** What Act 1 and Bram's pack can hold: one for each place on the body. */
+        val common: List<TraitId> get() = pool(1)
+        fun pool(act: Int): List<TraitId> = entries.filter { it.act <= act }
         fun fromId(raw: String?): TraitId? = entries.firstOrNull { it.name == raw }
     }
 }

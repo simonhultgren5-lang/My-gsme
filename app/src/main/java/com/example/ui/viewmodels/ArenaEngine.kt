@@ -695,7 +695,7 @@ object ArenaEngine {
                     if (living) livingGiven = true
                     val spots = LootRules.beamSpots(e.x, e.y) { x, y -> state.walk(e.x, e.y, x, y) }
                     val fine = state.actRun?.firing?.prize == FiringPrize.FINE_STEEL
-                    LootRules.pair(state.foundTraits, living, deep = state.actRun?.firing != null, tier = LootRules.tier(state.actRun?.firing != null)).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
+                    LootRules.pair(state.foundTraits, living, act = LootRules.act(state.actRun?.firing), tier = LootRules.tier(state.actRun?.firing != null)).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
                         loot.add(ArenaGroundLoot(nextId++, at.first, at.second, item = item, pair = pair))
                     }
                     soundEvent = ArenaSoundEvent(nextId++, if (living) RarityTier.MYTHIC else RarityTier.UNIQUE)
@@ -703,7 +703,7 @@ object ArenaEngine {
                 val pile = LootRules.pile(e)
                 if (pile > 0) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, shards = pile))
                 if (e.gem != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, gem = e.gem))
-                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(deep = state.actRun?.firing != null, tier = LootRules.tier(state.actRun?.firing != null))))
+                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(act = LootRules.act(state.actRun?.firing), tier = LootRules.tier(state.actRun?.firing != null))))
                 if (e.gem != null || e.surprise) soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE)
             } else {
                 survivingEnemies.add(e)
@@ -877,7 +877,7 @@ object ArenaEngine {
         return state.copy(
             phase = ArenaPhase.VICTORY,
             groundLoot = emptyList(),
-            choice = LootRules.beams(state.groundLoot) + if (firing?.prize == FiringPrize.LIVING) FiringRules.livingPair(state.foundTraits) else emptyList(),
+            choice = LootRules.beams(state.groundLoot) + if (firing?.prize == FiringPrize.LIVING) FiringRules.livingPair(state.foundTraits, firing.step) else emptyList(),
             firing = if (firing != null) FiringRules.won(state.firing, firing) else FiringRules.ready(state.firing, act),
             stock = ShopRules.stock(state.player.level, state.foundTraits, state.equipped),
             act = act,
@@ -1091,7 +1091,7 @@ object ArenaEngine {
             if (cracks) cracked = true
             val shell = if (cracks) e.takes * TreeRules.crackPower(p, stage) else e.shellMult()
             // With Undertow Trough a white quench only pushes
-            val dmg = if (treePower <= 0f) 0 else DamageMath.hit(rollAttackDamage(p, 1f), increased = p.quenchBonus, more = HeatRules.quenchPower(p) * power * treePower * shell, critMult = if (crit) p.critMultiplier else 1f)
+            val dmg = if (treePower <= 0f) 0 else DamageMath.hit(rollAttackDamage(p, 1f), increased = p.quenchBonus, more = StatRules.quenchEdge(p.stats) * HeatRules.quenchPower(p) * power * treePower * shell, critMult = if (crit) p.critMultiplier else 1f)
             if (dmg > 0) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, if (crit) "CRIT $dmg!" else "$dmg!", true, style = 4))
             if (cracks) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.2f, "CRACKED", true, life = 1.1f, maxLife = 1.1f))
             val hit = e.copy(hp = e.hp - dmg, hitFlash = 0.2f, knockVx = dx / dist * push, knockVy = dy / dist * push, shell = e.shell && !cracks)
@@ -1436,7 +1436,7 @@ object ArenaEngine {
             .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }
         return base.copy(
             player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f, flaws = firing?.flaws.orEmpty(), pressure = ActOneRules.pressure(zone, firing)),
-            enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned).let { if (firing != null) FiringRules.hide(it, firing, MobBrain.dice) else it },
+            enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned, act = LootRules.act(firing)).let { if (firing != null) FiringRules.hide(it, firing, MobBrain.dice) else it },
             actRun = run,
             map = map,
             chests = map.chests.map { ArenaChest(it.first, it.second) },

@@ -146,6 +146,8 @@ data class ArenaEnemy(
     val lootWeight: Float = rank.loot,
     /** Experience for the kill, as a share. The extra bodies of a horde are worth less. */
     val worth: Float = 1f,
+    /** Killed by a burst: how many bursts came before it. */
+    val fuse: Int = 0,
     /** How much of a hit gets through right now: wards, shields and openings. */
     val takes: Float = 1f,
     // The move it is making (EnemyMoves). telegraphTimer is the warning, moveTimer the travel, restTimer the opening after

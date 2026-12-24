@@ -42,7 +42,9 @@ class ShopTest {
             val star = stock.single { it.special }
             assertEquals(ItemRules.MAX_QUALITY, star.item.quality)
             if (found.size < TraitId.common.size) assertFalse(star.item.trait in found)
-            assertTrue(stock.none { it.item.living || it.item.trait in worn.values.map { w -> w.trait } })
+            assertTrue(stock.none { it.item.living })
+            // Another trait than the one he wears, when there is one
+            assertTrue(stock.filter { !it.special && it.item.trait in worn.values.map { w -> w.trait } }.all { g -> TraitId.common.count { it.slot == g.item.slot } == 1 })
             assertTrue(stock.filter { !it.special }.all { it.item.quality in (if (level < 6) 0..1 else 1..2) && it.price < star.price })
         }
     }

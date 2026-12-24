@@ -14,7 +14,9 @@ class HordeTest {
     }
 
     @Test fun aKillAtWhiteRunsThroughThePack() {
-        assertEquals("Only the one far away is left", setOf(9L), run(95f).enemies.map { it.id }.toSet())
+        val left = run(95f).enemies.map { it.id }.toSet()
+        assertTrue("The one beside the fallen goes along", 1L !in left && 2L !in left)
+        assertTrue("It fades before it has eaten the whole line", left.size in 2..5 && 9L in left)
         assertEquals("Not without white heat", 6, run(50f).enemies.size)
     }
 
@@ -39,11 +41,11 @@ class HordeTest {
 
     @Test fun deepTraitsOnlyComeFromTheForge() {
         repeat(200) { n -> val r = kotlin.random.Random(n)
-            assertTrue((LootRules.pair(setOf(TraitId.COLD_BITE), random = r) + LootRules.surprise(r)).none { it.trait!!.deep })
-            assertTrue(ShopRules.stock(10, TraitId.common.toSet(), emptyMap(), r).none { it.item.trait!!.deep })
+            assertTrue((LootRules.pair(setOf(TraitId.COLD_BITE), random = r) + LootRules.surprise(r)).all { it.trait!!.act == 1 })
+            assertTrue(ShopRules.stock(10, TraitId.common.toSet(), emptyMap(), r).all { it.item.trait!!.act == 1 })
         }
-        assertTrue(LootRules.pair(TraitId.common.toSet(), deep = true)[0].trait!!.deep)
-        assertEquals(EquipmentSlot.entries.toSet(), TraitId.entries.filter { it.deep }.map { it.slot }.toSet())
+        assertTrue(LootRules.pair(TraitId.common.toSet(), act = 4)[0].trait!!.act > 1)
+        assertEquals(EquipmentSlot.entries.toSet(), TraitId.entries.filter { it.act > 1 }.map { it.slot }.toSet())
     }
 
     @Test fun slagEdgeLeavesFireAtOrange() {
