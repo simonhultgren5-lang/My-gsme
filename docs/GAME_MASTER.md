@@ -57,6 +57,8 @@ This replaces older status notes further down.
    - **Gemini wrote the fixes: `docs/from_gemini/smooth_modules.txt`** (read, not run). Fit before use: `V` is a snapshot, so after `G.quench()` compare `quenches` against the last value seen, not in the same call; in our game `grow` is a factor, `late` is a time, `star` is tested with `!== undefined` and `k` is strength; call `emitter()` once before the loop, never in its condition, and give each emitter its own rest.
 4. HUD after `docs/from_chatgpt/ui_arena_demo.html`: portrait, thin heat bar, riveted buttons, the worn weapon on Cleave.
    - **All six enemies are drawn from the front, left side and back:** `docs/from_chatgpt/foes`. Build them the way `smith.py` builds the hero. The Warden's back view has a cut through his right hand (x 1280-1290): paint that hand from the front view. The brute and the warlock are dark: check them on a dark floor.
+   - **HUD code from Gemini: `docs/from_gemini/hud_demo.html`** (read, not run; everything in `window.HUD`). To fit: the time left at white (`V.p.white`) is not shown and must be; the stick wants pixels, ours gives -1 to 1; `face_1..3` do not exist yet, cut them from the hero pictures.
+   - **19 enemy sounds: `docs/from_chatgpt/sounds`** (measured: right length, even peaks, no silence first; not listened to, not in the game). Missing: `mender_heal`, `warden_death`, six `drop_*`, `pickup_shard`, `gem_in`, `gem_out`, `item_on`, `craft_strike`.
 5. Five decisions from the owner on `docs/research/builds_som_binder_ihop.md`.
 
 **The casting: gear, abilities and gems on one screen, 24 Dec 15:20** (newest)

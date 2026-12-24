@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Emberforge — HUD Drawing Functions Test</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#0a090b;color:#e6dccb;font-family:Georgia,serif;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:10px 0 24px;gap:10px}
+  #stageWrap{background:#121015;border:1px solid #3d3129;box-shadow:0 8px 30px rgba(0,0,0,.85);overflow:hidden;position:relative;flex-shrink:0}
+  canvas{display:block;touch-action:none}
+  #controls{width:100%;max-width:430px;padding:10px 12px;background:#171419;border:1px solid #3a2e26;border-radius:6px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+  .row{display:flex;align-items:center;gap:8px}
+  .row label{min-width:68px;color:#cbbba4}
+  .row input[type=range]{flex:1;accent-color:#d9842b}
+  .row span{min-width:40px;text-align:right;font-variant-numeric:tabular-nums;color:#f0dec2}
+  .btns{display:flex;gap:6px;flex-wrap:wrap}
+  button{flex:1;min-width:68px;padding:8px 6px;font-family:Georgia,serif;font-size:12px;font-weight:bold;border-radius:4px;border:1px solid #594638;background:#241e1b;color:#eadcc7;cursor:pointer}
+  button.active{border-color:#ff9e2c;background:#3a2414;color:#fff2d6}
+  button:active{transform:scale(.96)}
+</style>
+</head>
+<body>
+
+<div id="stageWrap">
+  <canvas id="c"></canvas>
+</div>
+
+<div id="controls">
+  <div class="row">
+    <label for="sHp">Life</label>
+    <input id="sHp" type="range" min="0" max="100" value="78">
+    <span id="vHp">78%</span>
+  </div>
+  <div class="row">
+    <label for="sHeat">Heat</label>
+    <input id="sHeat" type="range" min="0" max="100" value="94">
+    <span id="vHeat">94</span>
+  </div>
+  <div class="btns">
+    <button id="bFolds">Folds: 3</button>
+    <button id="bCd">Trigger CD</button>
+    <button id="bBoss">Boss: ON</button>
+  </div>
+  <div class="btns">
+    <button class="wBtn" data-w="360">360 px</button>
+    <button class="wBtn active" data-w="390">390 px</button>
+    <button class="wBtn" data-w="430">430 px</button>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// MOCKED GAME GLOBALS (For this test page only — do not paste into your game)
+// ============================================================================
+var canvas = document.getElementById("c");
+var g = canvas.getContext("2d");
+var sw = 390, sh = 720, T = 0, DT = 1 / 60;
+var pics = {}; // Missing images are gracefully handled by window.HUD
+var V = {
+  p: {
+    hp: 390, maxHp: 500, level: 12, xp: 0.64,
+    heat: 94, stage: 3, folds: 3, white: 0.82,
+    body: 2, arms: 2
+  }
+};
+
+
+// ============================================================================
+// window.HUD — DROP-IN DRAWING FUNCTIONS (Canvas 2D, no libraries, cached)
+// ============================================================================
+(function(){
+  "use strict";
+
+  var HEAT_COLORS = ["#6b625c", "#c9382b", "#f0851e", "#fff0c4"];
+  var HEAT_NAMES  = ["COLD", "RED", "ORANGE", "WHITE"];
+  var HEAT_GLOW   = ["rgba(110,100,92,0)", "rgba(210,55,40,0.42)", "rgba(245,135,30,0.52)", "rgba(255,220,145,0.68)"];
+
+  // Static offscreen caches (rebuilt only if DPR changes)
+  var _cache = {
+    dpr: 0,
+    btns: new Map(),     // key: Math.round(r) -> offscreen iron/gold/rivet plate
+    quenchBase: new Map(),
+    hpBar: null,
+    xpBar: null,
+    bossBar: null,
+    stickBase: null
+  };
+
+  function makeOff(w, h, dpr) {
+    var cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.ceil(w * dpr));
+    cv.height = Math.max(1, Math.ceil(h * dpr));
+    var cx = cv.getContext("2d");
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { cv: cv, cx: cx, w: w, h: h };
+  }
+
+  function ensureDpr() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (_cache.dpr !== dpr) {
+      _cache.dpr = dpr;
+      _cache.btns.clear();
+      _cache.quenchBase.clear();
+      _cache.hpBar = null;
+      _cache.xpBar = null;
+      _cache.bossBar = null;
+      _cache.stickBase = null;
+    }
+    return dpr;
+  }
+
+  function getHpBarSprite(dpr) {
+    if (_cache.hpBar) return _cache.hpBar;
+    var o = makeOff(160, 20, dpr);
+    var gr = o.cx.createLinearGradient(0, 0, 0, 20);
+    gr.addColorStop(0.0, "#e04a3b");
+    gr.addColorStop(0.42, "#b5261e");
+    gr.addColorStop(1.0, "#5e110d");
+    o.cx.fillStyle = gr;
+    o.cx.fillRect(0, 0, 160, 20);
+    _cache.hpBar = o;
+    return o;
+  }
+
+  function getBossBarSprite(dpr) {
+    if (_cache.bossBar) return _cache.bossBar;
+    var o = makeOff(200, 18, dpr);
+    var gr = o.cx.createLinearGradient(0, 0, 0, 18);
+    gr.addColorStop(0.0, "#ff6842");
+    gr.addColorStop(0.45, "#b8231a");
+    gr.addColorStop(1.0, "#4f0c0a");
+    o.cx.fillStyle = gr;
+    o.cx.fillRect(0, 0, 200, 18);
+    _cache.bossBar = o;
+    return o;
+  }
+
+  function getXpBarSprite(dpr) {
+    if (_cache.xpBar) return _cache.xpBar;
+    var o = makeOff(160, 6, dpr);
+    var gr = o.cx.createLinearGradient(0, 0, 160, 0);
+    gr.addColorStop(0.0, "#8f6a28");
+    gr.addColorStop(0.6, "#d9a948");
+    gr.addColorStop(1.0, "#ffe494");
+    o.cx.fillStyle = gr;
+    o.cx.fillRect(0, 0, 160, 6);
+    _cache.xpBar = o;
+    return o;
+  }
+
+  function getButtonPlate(r, isQuench, dpr) {
+    var map = isQuench ? _cache.quenchBase : _cache.btns;
+    var key = Math.round(r);
+    var cached = map.get(key);
+    if (cached) return cached;
+
+    var pad = 6;
+    var size = (key + pad) * 2;
+    var o = makeOff(size, size, dpr);
+    var cx = o.cx;
+    var mid = size * 0.5;
+
+    // Outer drop shadow ring (baked once)
+    cx.fillStyle = "rgba(0,0,0,0.58)";
+    cx.beginPath();
+    cx.arc(mid, mid + 2, key + 2, 0, Math.PI * 2);
+    cx.fill();
+
+    // Dark forged iron body
+    var iron = cx.createRadialGradient(mid, mid - key * 0.3, key * 0.1, mid, mid, key);
+    iron.addColorStop(0.0, isQuench ? "#3d2c28" : "#342d2d");
+    iron.addColorStop(0.75, "#1b1718");
+    iron.addColorStop(1.0, "#100d0e");
+    cx.fillStyle = iron;
+    cx.beginPath();
+    cx.arc(mid, mid, key, 0, Math.PI * 2);
+    cx.fill();
+
+    // Gold forged rim
+    var rim = cx.createLinearGradient(mid - key, mid - key, mid + key, mid + key);
+    rim.addColorStop(0.0, "#e6c37a");
+    rim.addColorStop(0.45, "#9c7432");
+    rim.addColorStop(1.0, "#593e18");
+    cx.strokeStyle = rim;
+    cx.lineWidth = isQuench ? 3.5 : 2.6;
+    cx.beginPath();
+    cx.arc(mid, mid, key - 1.5, 0, Math.PI * 2);
+    cx.stroke();
+
+    // Inner bevel line
+    cx.strokeStyle = "rgba(0,0,0,0.65)";
+    cx.lineWidth = 1.5;
+    cx.beginPath();
+    cx.arc(mid, mid, key - (isQuench ? 5.5 : 4.2), 0, Math.PI * 2);
+    cx.stroke();
+
+    // Four forged rivets
+    var rivetR = isQuench ? 2.4 : 2.0;
+    var dist = key - (isQuench ? 6 : 5);
+    for (var i = 0; i < 4; i++) {
+      var a = Math.PI * 0.25 + i * Math.PI * 0.5;
+      var rx = mid + Math.cos(a) * dist;
+      var ry = mid + Math.sin(a) * dist;
+      cx.fillStyle = "#d9b468";
+      cx.beginPath();
+      cx.arc(rx, ry, rivetR, 0, Math.PI * 2);
+      cx.fill();
+      cx.fillStyle = "#3a2810";
+      cx.beginPath();
+      cx.arc(rx + 0.5, ry + 0.5, rivetR * 0.45, 0, Math.PI * 2);
+      cx.fill();
+    }
+
+    map.set(key, o);
+    return o;
+  }
+
+  function getStickBase(dpr) {
+    if (_cache.stickBase) return _cache.stickBase;
+    var r = 52;
+    var pad = 10;
+    var size = (r + pad) * 2;
+    var o = makeOff(size, size, dpr);
+    var cx = o.cx;
+    var mid = size * 0.5;
+
+    cx.fillStyle = "rgba(12,10,12,0.52)";
+    cx.beginPath();
+    cx.arc(mid, mid, r, 0, Math.PI * 2);
+    cx.fill();
+
+    cx.strokeStyle = "rgba(196,158,92,0.52)";
+    cx.lineWidth = 2;
+    cx.beginPath();
+    cx.arc(mid, mid, r - 1, 0, Math.PI * 2);
+    cx.stroke();
+
+    // Four small directional diamonds
+    for (var i = 0; i < 4; i++) {
+      var a = i * Math.PI * 0.5;
+      var dx = mid + Math.cos(a) * (r - 9);
+      var dy = mid + Math.sin(a) * (r - 9);
+      cx.save();
+      cx.translate(dx, dy);
+      cx.rotate(Math.PI * 0.25);
+      cx.fillStyle = "rgba(222,186,112,0.68)";
+      cx.fillRect(-3.5, -3.5, 7, 7);
+      cx.restore();
+    }
+
+    _cache.stickBase = o;
+    return o;
+  }
+
+  function drawDiamond(ctx, x, y, size, fill, stroke) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.PI * 0.25);
+    var half = size * 0.5;
+    if (fill) { ctx.fillStyle = fill; ctx.fillRect(-half, -half, size, size); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.strokeRect(-half, -half, size, size); }
+    ctx.restore();
+  }
+
+  function slantRect(ctx, x, y, w, h, slant) {
+    ctx.beginPath();
+    ctx.moveTo(x + slant, y);
+    ctx.lineTo(x + w + slant, y);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.closePath();
+  }
+
+  // 1. drawTop(place, count)
+  function drawTop(place, count) {
+    var dpr = ensureDpr();
+    var p = V.p;
+    var hpFrac = p.maxHp > 0 ? Math.max(0, Math.min(1, p.hp / p.maxHp)) : 0;
+    var heat = Math.max(0, Math.min(100, p.heat || 0));
+    var stage = p.stage | 0;
+    var folds = Math.max(0, Math.min(5, p.folds | 0));
+    var padX = 10;
+    var pr = 26; // portrait radius
+    var px = padX + pr;
+    var py = 12 + pr;
+
+    g.save();
+
+    // Portrait frame (cached dark iron button plate)
+    var plate = getButtonPlate(pr, false, dpr);
+    g.drawImage(plate.cv, px - plate.w * 0.5, py - plate.h * 0.5, plate.w, plate.h);
+
+    // Portrait image (face_1..face_3), safely skipped if missing
+    var faceKey = "face_" + Math.max(1, Math.min(3, p.body || 1));
+    var faceImg = (typeof pics !== "undefined" && pics) ? pics[faceKey] : null;
+    if (faceImg && faceImg.complete !== false && faceImg.width) {
+      g.save();
+      g.beginPath();
+      g.arc(px, py, pr - 5, 0, Math.PI * 2);
+      g.clip();
+      g.drawImage(faceImg, px - pr + 5, py - pr + 5, (pr - 5) * 2, (pr - 5) * 2);
+      g.restore();
+    } else {
+      g.fillStyle = "#5c4a3e";
+      g.beginPath();
+      g.arc(px, py - 3, 9, 0, Math.PI * 2);
+      g.fill();
+      g.beginPath();
+      g.arc(px, py + 14, 13, Math.PI, 0);
+      g.fill();
+    }
+
+    // Level plate on bottom of portrait
+    var lvW = 28, lvH = 16;
+    var lvX = px - lvW * 0.5, lvY = py + pr - 11;
+    g.fillStyle = "#191311";
+    g.strokeStyle = "#d9b468";
+    g.lineWidth = 1.6;
+    g.fillRect(lvX, lvY, lvW, lvH);
+    g.strokeRect(lvX, lvY, lvW, lvH);
+    g.fillStyle = "#f4e6cc";
+    g.font = "bold 12px Georgia, serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(String(p.level || 1), px, lvY + lvH * 0.5 + 0.5);
+
+    // Slanted Life Bar
+    var bx = px + pr + 8;
+    var bw = Math.min(184, sw - bx - 14);
+    var by = 14;
+    var bh = 20;
+    var slant = 8;
+
+    g.fillStyle = "#120e0f";
+    slantRect(g, bx, by, bw, bh, slant);
+    g.fill();
+
+    if (hpFrac > 0) {
+      g.save();
+      slantRect(g, bx + 1, by + 1, bw - 2, bh - 2, slant - 0.5);
+      g.clip();
+      var hpSp = getHpBarSprite(dpr);
+      g.drawImage(hpSp.cv, bx, by, (bw + slant) * hpFrac, bh);
+      g.restore();
+    }
+
+    g.strokeStyle = "#b58e46";
+    g.lineWidth = 1.6;
+    slantRect(g, bx, by, bw, bh, slant);
+    g.stroke();
+
+    // Life numbers (>= 12 px)
+    g.fillStyle = "#fff4e6";
+    g.font = "bold 12px Georgia, serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(Math.ceil(p.hp) + " / " + Math.ceil(p.maxHp), bx + bw * 0.5 + 4, by + bh * 0.5 + 0.5);
+
+    // Thin Heat Bar under life bar with marks at 25, 60, 90
+    var hby = by + bh + 6;
+    var hbh = 8;
+    var hbw = bw - 6;
+    g.fillStyle = "#141012";
+    g.fillRect(bx, hby, hbw, hbh);
+    g.fillStyle = HEAT_COLORS[Math.max(0, Math.min(3, stage))];
+    g.fillRect(bx, hby, hbw * (heat / 100), hbh);
+
+    g.strokeStyle = "#6e5633";
+    g.lineWidth = 1.2;
+    g.strokeRect(bx, hby, hbw, hbh);
+
+    // Marks at 25, 60, 90
+    var marks = [25, 60, 90];
+    g.fillStyle = "#e8d6b8";
+    for (var mi = 0; mi < marks.length; mi++) {
+      var mx = bx + hbw * (marks[mi] / 100);
+      g.fillRect(mx - 1, hby - 1, 2, hbh + 2);
+    }
+
+    // Heat name + 5 fold diamonds on row beneath heat bar
+    var rowY = hby + hbh + 13;
+    g.fillStyle = HEAT_COLORS[Math.max(0, Math.min(3, stage))];
+    g.font = "bold 12px Georgia, serif";
+    g.textAlign = "left";
+    g.textBaseline = "middle";
+    g.fillText(HEAT_NAMES[Math.max(0, Math.min(3, stage))], bx, rowY);
+
+    var dStartX = bx + 66;
+    for (var fi = 0; fi < 5; fi++) {
+      var fx = dStartX + fi * 15;
+      var on = fi < folds;
+      drawDiamond(g, fx, rowY, 8.5, on ? "#ffe9b0" : "#1d1717", on ? "#ff9e2c" : "#6a543e");
+    }
+
+    // Place name centered near top (within top 110px budget)
+    if (place) {
+      var pyPlace = 88;
+      g.font = "bold 12px Georgia, serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      var label = count !== undefined ? place + "  (" + count + ")" : place;
+      g.fillStyle = "rgba(0,0,0,0.6)";
+      g.fillText(label, sw * 0.5 + 1, pyPlace + 1);
+      g.fillStyle = "#d9c9b0";
+      g.fillText(label, sw * 0.5, pyPlace);
+    }
+
+    // Thin experience line at the very bottom of the screen
+    var xp = Math.max(0, Math.min(1, p.xp || 0));
+    var xpH = 4;
+    var xpY = sh - xpH;
+    g.fillStyle = "#0b090a";
+    g.fillRect(0, xpY, sw, xpH);
+    if (xp > 0) {
+      var xpSp = getXpBarSprite(dpr);
+      g.drawImage(xpSp.cv, 0, xpY, sw * xp, xpH);
+    }
+
+    g.restore();
+  }
+
+  // 2. drawRoundButton({x,y,r,icon,label,cd,max,count,dot,down})
+  function drawRoundButton(opts) {
+    var dpr = ensureDpr();
+    var x = opts.x, y = opts.y, r = opts.r || 28;
+    var sink = opts.down ? 2.5 : 0;
+    var by = y + sink;
+
+    g.save();
+    var plate = getButtonPlate(r, false, dpr);
+    g.drawImage(plate.cv, x - plate.w * 0.5, by - plate.h * 0.5, plate.w, plate.h);
+
+    // Icon image if present
+    var img = (opts.icon && typeof pics !== "undefined" && pics) ? pics[opts.icon] : null;
+    if (img && img.complete !== false && img.width) {
+      var ir = r * 0.68;
+      g.drawImage(img, x - ir, by - ir, ir * 2, ir * 2);
+    }
+
+    // Cooldown dark sweep + seconds
+    var cd = opts.cd || 0;
+    var max = opts.max || 1;
+    if (cd > 0) {
+      var frac = Math.min(1, cd / max);
+      g.save();
+      g.fillStyle = "rgba(8,6,8,0.72)";
+      g.beginPath();
+      g.moveTo(x, by);
+      g.arc(x, by, r - 3, -Math.PI * 0.5, -Math.PI * 0.5 + frac * Math.PI * 2, false);
+      g.closePath();
+      g.fill();
+
+      g.fillStyle = "#fff1dc";
+      g.font = "bold 14px Georgia, serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(cd >= 10 ? String(Math.ceil(cd)) : cd.toFixed(1), x, by);
+      g.restore();
+    }
+
+    // Label below button (>= 12 px)
+    if (opts.label) {
+      g.font = "bold 12px Georgia, serif";
+      g.textAlign = "center";
+      g.textBaseline = "top";
+      g.fillStyle = "rgba(0,0,0,0.7)";
+      g.fillText(opts.label, x + 1, by + r + 5);
+      g.fillStyle = "#e6d6bc";
+      g.fillText(opts.label, x, by + r + 4);
+    }
+
+    // Small count badge
+    if (opts.count !== undefined && opts.count > 0) {
+      var cx = x + r * 0.68, cy = by + r * 0.62;
+      g.fillStyle = "#191311";
+      g.strokeStyle = "#d9b468";
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.arc(cx, cy, 10, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+      g.fillStyle = "#fff2db";
+      g.font = "bold 12px Georgia, serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(String(opts.count), cx, cy + 0.5);
+    }
+
+    // Notification dot
+    if (opts.dot) {
+      g.fillStyle = "#ff4e3a";
+      g.beginPath();
+      g.arc(x + r * 0.72, by - r * 0.68, 5, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    g.restore();
+  }
+
+  // 3. drawQuenchButton({x,y,r,icon})
+  function drawQuenchButton(opts) {
+    var dpr = ensureDpr();
+    var p = V.p;
+    var x = opts.x, y = opts.y, r = opts.r || 38;
+    var stage = Math.max(0, Math.min(3, p.stage | 0));
+    var folds = Math.max(0, Math.min(5, p.folds | 0));
+    var heatFrac = Math.max(0, Math.min(1, (p.heat || 0) / 100));
+    var pulse = stage === 3 ? (0.5 + 0.5 * Math.sin(T * 7.5)) : 0;
+
+    g.save();
+
+    // Outer heat glow ring (orange glows, white pulses)
+    if (stage >= 1) {
+      var ringR = r + 6 + pulse * 4;
+      g.strokeStyle = HEAT_GLOW[stage];
+      g.lineWidth = stage === 3 ? 6 + pulse * 3 : (stage === 2 ? 5 : 3);
+      g.beginPath();
+      g.arc(x, y, ringR, 0, Math.PI * 2);
+      g.stroke();
+    }
+
+    // Cached larger forged plate
+    var plate = getButtonPlate(r, true, dpr);
+    g.drawImage(plate.cv, x - plate.w * 0.5, y - plate.h * 0.5, plate.w, plate.h);
+
+    // Active heat progress arc around button
+    if (heatFrac > 0) {
+      g.strokeStyle = HEAT_COLORS[stage];
+      g.lineWidth = 4;
+      g.lineCap = "round";
+      g.beginPath();
+      g.arc(x, y, r + 3.5, -Math.PI * 0.5, -Math.PI * 0.5 + heatFrac * Math.PI * 2, false);
+      g.stroke();
+    }
+
+    // Icon (falls back gracefully if missing)
+    var img = (opts.icon && typeof pics !== "undefined" && pics) ? pics[opts.icon] : null;
+    if (img && img.complete !== false && img.width) {
+      var ir = r * 0.62;
+      g.drawImage(img, x - ir, y - ir, ir * 2, ir * 2);
+    }
+
+    // Label
+    g.font = "bold 12px Georgia, serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = stage === 0 ? "#91867b" : HEAT_COLORS[stage];
+    g.fillText("QUENCH", x, y + r + 14);
+
+    // 5 fold marks standing above the quench button
+    var fy = y - r - 14;
+    for (var i = 0; i < 5; i++) {
+      var fx = x + (i - 2) * 15;
+      var on = i < folds;
+      drawDiamond(g, fx, fy, 9, on ? "#fff0c4" : "#1c1616", on ? "#ff9e2c" : "#6e5638");
+    }
+
+    g.restore();
+  }
+
+  // 4. drawStick({x,y,dx,dy,on})
+  function drawStick(opts) {
+    var dpr = ensureDpr();
+    var x = opts.x, y = opts.y;
+    var dx = opts.dx || 0, dy = opts.dy || 0;
+    var on = !!opts.on;
+
+    g.save();
+    g.globalAlpha = on ? 1.0 : 0.72;
+    var base = getStickBase(dpr);
+    g.drawImage(base.cv, x - base.w * 0.5, y - base.h * 0.5, base.w, base.h);
+
+    // Thumb knob
+    var knobR = 20;
+    var maxMove = 32;
+    var mag = Math.hypot(dx, dy);
+    var kx = x + (mag > maxMove ? (dx / mag) * maxMove : dx);
+    var ky = y + (mag > maxMove ? (dy / mag) * maxMove : dy);
+
+    g.fillStyle = "rgba(0,0,0,0.45)";
+    g.beginPath();
+    g.arc(kx, ky + 2, knobR, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = on ? "#382c26" : "#252020";
+    g.strokeStyle = on ? "#e6c37a" : "#8f7140";
+    g.lineWidth = 2.2;
+    g.beginPath();
+    g.arc(kx, ky, knobR, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+
+    g.restore();
+  }
+
+  // 5. drawBossBar(name, hp, rage)
+  function drawBossBar(name, hp, rage) {
+    var dpr = ensureDpr();
+    var frac = Math.max(0, Math.min(1, hp || 0));
+    var bw = Math.min(280, sw - 48);
+    var bh = 16;
+    var bx = (sw - bw) * 0.5;
+    var by = 112;
+
+    g.save();
+
+    // Boss name (>= 12 px)
+    g.font = "bold 13px Georgia, serif";
+    g.textAlign = "center";
+    g.textBaseline = "bottom";
+    g.fillStyle = "rgba(0,0,0,0.75)";
+    g.fillText(name || "BOSS", sw * 0.5 + 1, by - 3);
+    g.fillStyle = rage ? "#ff9d66" : "#f0dfc4";
+    g.fillText(name || "BOSS", sw * 0.5, by - 4);
+
+    // Bar background
+    g.fillStyle = "#120d0e";
+    g.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
+
+    if (frac > 0) {
+      var sp = getBossBarSprite(dpr);
+      g.drawImage(sp.cv, bx, by, bw * frac, bh);
+    }
+
+    // Gold/crimson border
+    g.strokeStyle = rage ? "#ff5b2e" : "#b88f42";
+    g.lineWidth = 2;
+    g.strokeRect(bx - 1, by - 1, bw + 2, bh + 2);
+
+    g.restore();
+  }
+
+  window.HUD = {
+    drawTop: drawTop,
+    drawRoundButton: drawRoundButton,
+    drawQuenchButton: drawQuenchButton,
+    drawStick: drawStick,
+    drawBossBar: drawBossBar
+  };
+})();
+
+
+// ============================================================================
+// TEST PAGE HARNESS (width switcher, sliders, cooldown & fold buttons)
+// ============================================================================
+(function(){
+  "use strict";
+
+  var showBoss = true;
+  var cdBolt = 0, cdBoltMax = 4.0;
+  var cdWave = 0, cdWaveMax = 6.0;
+  var cdDash = 0, cdDashMax = 2.0;
+
+  function setWidth(w) {
+    sw = w;
+    sh = 720;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.style.width = sw + "px";
+    canvas.style.height = sh + "px";
+    canvas.width = Math.round(sw * dpr);
+    canvas.height = Math.round(sh * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var wrap = document.getElementById("stageWrap");
+    wrap.style.width = sw + "px";
+    wrap.style.height = sh + "px";
+  }
+
+  function syncHeatStage() {
+    var h = V.p.heat;
+    if (h >= 90) V.p.stage = 3;
+    else if (h >= 60) V.p.stage = 2;
+    else if (h >= 25) V.p.stage = 1;
+    else V.p.stage = 0;
+  }
+
+  // Controls
+  var sHp = document.getElementById("sHp");
+  var vHp = document.getElementById("vHp");
+  sHp.addEventListener("input", function() {
+    var pct = parseInt(sHp.value, 10);
+    V.p.hp = Math.round((pct / 100) * V.p.maxHp);
+    vHp.textContent = pct + "%";
+  });
+
+  var sHeat = document.getElementById("sHeat");
+  var vHeat = document.getElementById("vHeat");
+  sHeat.addEventListener("input", function() {
+    V.p.heat = parseInt(sHeat.value, 10);
+    vHeat.textContent = V.p.heat;
+    syncHeatStage();
+  });
+
+  document.getElementById("bFolds").addEventListener("click", function(e) {
+    V.p.folds = (V.p.folds + 1) % 6;
+    e.currentTarget.textContent = "Folds: " + V.p.folds;
+  });
+
+  document.getElementById("bCd").addEventListener("click", function() {
+    cdBolt = cdBoltMax;
+    cdWave = cdWaveMax;
+    cdDash = cdDashMax;
+  });
+
+  document.getElementById("bBoss").addEventListener("click", function(e) {
+    showBoss = !showBoss;
+    e.currentTarget.textContent = "Boss: " + (showBoss ? "ON" : "OFF");
+  });
+
+  var wBtns = document.querySelectorAll(".wBtn");
+  for (var i = 0; i < wBtns.length; i++) {
+    wBtns[i].addEventListener("click", function(ev) {
+      for (var j = 0; j < wBtns.length; j++) wBtns[j].classList.remove("active");
+      ev.currentTarget.classList.add("active");
+      setWidth(parseInt(ev.currentTarget.getAttribute("data-w"), 10));
+    });
+  }
+
+  setWidth(390);
+  syncHeatStage();
+
+  var last = performance.now();
+  function frame(now) {
+    DT = Math.min(0.05, (now - last) * 0.001);
+    last = now;
+    T += DT;
+
+    if (cdBolt > 0) cdBolt = Math.max(0, cdBolt - DT);
+    if (cdWave > 0) cdWave = Math.max(0, cdWave - DT);
+    if (cdDash > 0) cdDash = Math.max(0, cdDash - DT);
+
+    // Dark stone arena background (center stays clean/empty)
+    g.fillStyle = "#161419";
+    g.fillRect(0, 0, sw, sh);
+
+    g.strokeStyle = "rgba(255,215,175,0.04)";
+    g.lineWidth = 1;
+    for (var gy = 140; gy < sh - 160; gy += 44) {
+      g.beginPath(); g.moveTo(0, gy); g.lineTo(sw, gy); g.stroke();
+    }
+
+    // Subtle label showing center stays empty
+    g.fillStyle = "rgba(220,205,185,0.12)";
+    g.font = "12px Georgia, serif";
+    g.textAlign = "center";
+    g.fillText("Fight Area (Clear)", sw * 0.5, sh * 0.48);
+
+    // HUD calls
+    window.HUD.drawTop("Old Mine", 14);
+    if (showBoss) {
+      window.HUD.drawBossBar("THE FORGE WARDEN", 0.62, V.p.stage === 3);
+    }
+
+    var botY = sh - 86;
+    window.HUD.drawStick({ x: 74, y: botY - 12, dx: Math.sin(T * 1.4) * 14, dy: Math.cos(T * 1.4) * 8, on: true });
+
+    var qx = sw - 64, qy = botY - 8;
+    window.HUD.drawQuenchButton({ x: qx, y: qy, r: 36, icon: "quench_plain" });
+
+    window.HUD.drawRoundButton({ x: qx - 86, y: qy + 8, r: 26, icon: "weapon_1", label: "Cleave", cd: 0, max: 1, down: false });
+    window.HUD.drawRoundButton({ x: qx - 74, y: qy - 62, r: 24, icon: "bolt", label: "Bolt", cd: cdBolt, max: cdBoltMax, down: false });
+    window.HUD.drawRoundButton({ x: qx - 8, y: qy - 84, r: 24, icon: "flame_wave", label: "Wave", cd: cdWave, max: cdWaveMax, down: false });
+    window.HUD.drawRoundButton({ x: qx - 146, y: qy - 16, r: 24, icon: "dash", label: "Dash", cd: cdDash, max: cdDashMax, down: false });
+
+    // Bag button (top right corner)
+    window.HUD.drawRoundButton({ x: sw - 32, y: 162, r: 20, icon: "bag", count: 4, dot: true, down: false });
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
