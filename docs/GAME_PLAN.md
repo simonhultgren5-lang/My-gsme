@@ -134,6 +134,8 @@ Varje rad slumpas, och du ser alltid spannet: **"Crit chance 7 % (1–10)"**. En
 - **Måste stämma med:** Far Quench, Boil Over, Held Breath, Undertow Trough, Shut the Valve och One Good Nail.
 - Tills akt 2 och 3 finns låses formerna upp i stora smedjan, så att de går att prova.
 
+**Effekter:** `docs/from_gemini/quench_forms_demo.html` (körd och granskad 24 december). Tiderna, rörelsen och den fasta mängden gnistor används. Pålarna, sprickan och städet är bara streck och ersätts av egna 3D-modeller. De ska också ritas i rätt ordning med fienderna, inte ovanpå alla.
+
 ## Byggen som växer i lager
 
 Ett bygge ska inte vara klart från början. **Varje del låser upp nästa.**
