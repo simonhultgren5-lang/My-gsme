@@ -149,6 +149,24 @@ Hela listan: `docs/from_chatgpt/campaign_ideas.txt`. Min sortering:
 - **The Last Ember** som unik, inte för alla. **Boss Remnants** som currency från bossar. **Byn i tre steg** finns redan i planen.
 - **Tas inte med:** Bone Chapel (byta i trädet är gratis), blå och violetta rarity-effekter om de skymmer striden, oidentifierat gear.
 
+## Akt 2: The Salt Stair (vald grund 24 december)
+
+Grund: `docs/from_chatgpt/ACT-2.md`. Idéer: `docs/from_chatgpt/act2/ideas.txt`. Bilder i `docs/from_chatgpt/act2`, musik i `docs/from_gemini/music`. Mitt urval, Simon kan ändra:
+
+- **Zoner:** The White Ford (dränkt äppelträdgård), The Mirror Pans, The Rope Mile, The Empty Sluice. Nells sluss är platsen att vila på.
+- **En ny sak per zon:** ford = salt som går sönder av tunga slag och visar gömda saker. Pans = turkosa dammar där Quench ger en ångsmäll, och spegelbilder som avslöjar Underwing. Rope Mile = gul duk visar den säkra vägen, och ibland har någon flyttat den. Sluice = vattnet stiger.
+- **Fiender:** Tugmussel (Dash bryter repet), Panback (rusar in i väggen och tappar saltet), Underwing (syns först som spegelbild), Needlewife (strupen sväller före skottet).
+- **Old Hinge i tre faser:** porten står (100–70 %), vattnet stiger och Tugmussels kommer (70–35 %), porten brister och svagheten syns (35–0 %).
+- **Slutet:** vattnet rinner bort. Under terrasserna går hundratals glödande kedjor ner i mörkret. Nell: "Well. That explains why the water was warm." Det leder till akt 3.
+- **Hemlig boss:** The Man Beneath the Water, spegelbilden som slutar följa dig. Byggs sist, efter Old Hinge.
+- **Effekter:** ånga om stövlarna, regn som fräser mot vitt stål, vattenringar, salt som splittras.
+- **Senare:** Brinehook, Steamstep och Iron Tide som abilities (akt 3), de sex unika föremålen (endgame), Salt Tempering slås ihop med currency.
+- **Tas inte med:** regn som kyler bladet (värmen är spelets hjärta och ska inte tas av vädret), broar som rasar, åtta platser i stället för fyra, och rustning som växer när man står still.
+
+## Akt 3: The Hanging Furnace (förslag)
+
+Ett helt underjordiskt rike av järn, upphängt i kedjor över ett hav av smält metall. Kommer direkt ur slutet på akt 2, och passar The Forge Within och The Hollow Smith.
+
 ## Byggen som växer i lager
 
 Ett bygge ska inte vara klart från början. **Varje del låser upp nästa.**
