@@ -348,6 +348,7 @@ data class ArenaState(
     val particles: List<ArenaParticle> = emptyList(),
     val collectedLoot: List<Item> = emptyList(),
     val backpack: List<Item> = emptyList(),
+    val vault: List<List<Item>> = emptyList(),
     val equipped: Map<EquipmentSlot, Item> = emptyMap(),
     /** Traits the hero has owned, whether the Warden has given his Living item, and beams left when a zone ended. */
     val foundTraits: Set<TraitId> = emptySet(),
@@ -392,6 +393,7 @@ data class ArenaState(
 
     private fun asLoadout(): HeroLoadout = HeroLoadout(
         backpack = backpack,
+        vault = vault,
         equipped = equipped,
         heroLevel = player.level,
         shards = shards,
@@ -425,7 +427,8 @@ data class ArenaState(
             ).withGear(loadout.equipped)
             return ArenaState(
                 player = player.copy(hp = player.maxHp),
-                backpack = loadout.backpack,
+                backpack = VaultRules.settle(loadout.backpack, loadout.vault).first,
+                vault = VaultRules.settle(loadout.backpack, loadout.vault).second,
                 equipped = loadout.equipped,
                 foundTraits = loadout.foundTraits,
                 livingGiven = loadout.livingGiven,

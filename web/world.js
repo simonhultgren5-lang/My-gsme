@@ -105,4 +105,4 @@ d.globalAlpha=1;d.globalCompositeOperation='source-over';d.fillStyle=edgeDark;d.
 g.globalAlpha=1;g.globalCompositeOperation='source-over';drawSteam();air()}
 /** Ash or sparks in the air. */
 function air(){const wrap=(v,m)=>((v%m)+m)%m;const[c,k]=Zn.ash,hot=c[1]==='f';g.fillStyle=c;if(hot)g.globalCompositeOperation='lighter';for(const m of motes){const s=m[2],x=wrap(m[0]*sw+Math.sin(T*.7*s+m[3])*22-camX*s+T*9*s,sw),y=wrap(m[1]*sh+(hot?-1:1)*T*(hot?34:15)*s-camY*s,sh),w=(hot?1.5:1.9)*s;g.globalAlpha=k*(.35+.3*Math.sin(T*(hot?5:1)*s+m[3]))*s;g.fillRect(x,y,w,w)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
-const api={prepare,plan,ready,under,items,light,hero:null};return api})();
+const chest=(x,y,open)=>{const m=ART.chest.m[open?'open':'closed'];stamp(g,pic.chest,m,sx(x,y),sy(x,y),S/RS*1.35)};const api={chest,prepare,plan,ready,under,items,light,hero:null};return api})();

@@ -25,7 +25,8 @@ object Village {
             block(-1.55f, 0.55f, 0.72f, 0.94f) + block(1.05f, -1.5f, 0.72f, 0.4f) +
             listOf(
                 MapPillar(0.05f, 0.1f, 0.24f), MapPillar(-0.95f, 0.42f, 0.1f), MapPillar(1.35f, 1.2f, 0.17f), MapPillar(0.35f, 1.66f, 0.2f),
-                MapPillar(0.62f, 1.66f, 0.2f), MapPillar(1.72f, 0.62f, 0.18f), MapPillar(-1.68f, -0.62f, 0.14f), MapPillar(-1.5f, 1.5f, 0.16f)
+                MapPillar(0.62f, 1.66f, 0.2f), MapPillar(1.72f, 0.62f, 0.18f), MapPillar(-1.68f, -0.62f, 0.14f), MapPillar(-1.5f, 1.5f, 0.16f),
+                MapPillar(-0.4f, -1.2f, 0.13f)
             ),
         spawns = emptyList(),
         chests = emptyList()

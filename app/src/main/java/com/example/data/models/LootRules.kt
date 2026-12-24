@@ -108,9 +108,11 @@ object LootRules {
     fun pickUp(s: ArenaState, drops: List<ArenaGroundLoot>): ArenaState {
         if (drops.isEmpty()) return s
         val items = drops.mapNotNull { it.item }
+        val (bag, vault) = VaultRules.settle(items + s.backpack, s.vault)
         return s.copy(
             groundLoot = s.groundLoot - drops.toSet(),
-            backpack = items + s.backpack,
+            backpack = bag,
+            vault = vault,
             collectedLoot = s.collectedLoot + items,
             foundTraits = s.foundTraits + items.mapNotNull { it.trait },
             gems = s.gems.copy(owned = s.gems.owned + drops.mapNotNull { it.gem }),

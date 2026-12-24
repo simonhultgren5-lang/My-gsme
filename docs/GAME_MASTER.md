@@ -47,6 +47,8 @@ This replaces older status notes further down.
 
 **Fixed rule (owner, 24 Dec 14:03):** whenever something new is added, the old systems (tree, shop, forge, bag, enemies) are changed so that everything fits together.
 
+**24 Dec 22:50: the vault** (`VaultRules.kt`, `VaultTest.kt`, `vaultScreen` in `web/menus.js`). A chest by the gate in Ashford. Four shelves with 40 places. Tap, or press and slide, also onto another shelf. Sort, Store all, wear straight from the shelf. The bag holds 40; what does not fit goes home to the vault by itself, nothing is lost. The place of the chest stands in both `Village.kt` and `web/village.js`. ChatGPT's own chest and vault house (`places/vault_sheet.webp`) are not modelled yet, the zone chest stands in.
+
 **24 Dec 22:35: the smith's page** (after ChatGPT's screens, `docs/from_chatgpt/ui/{character,vault}.webp`): he stands in his real armour (`web/art/him_1..3`) with his four items round him, stats below with what each one does. Iron corners and empty places in the bag. Nine icons for boots, helmets and rings are cut and wait in `docs/from_chatgpt/gear_new`. The vault picture is the goal for the vault: 4 tabs with 40 places above, the bag below, drag or tap to move.
 
 **24 Dec 22:15: one look for every screen** (owner 22:03: "Vi behöver bättre ui"). The last block in `web/ui.css` decides: hammered iron, bronze edges, embers, one frame for items. Cinzel lies inside the page (`web/fonts`, OFL), because the page could not fetch it before. Gear, Stats and Tree share one row of tabs (`heroNav`). The road shows pictures of the places. People fill the screen and speak from a plate. New screens must use these, never the plain blue-grey.

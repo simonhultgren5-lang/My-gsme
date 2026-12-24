@@ -23,7 +23,7 @@ Array.from({length:m.quench.sockets},(_,n)=>{const u=gemsOf(m.quench)[n];return 
 const cellI=q=>h('div',{cls:'cell','data-item':q.id},frame(q,{badge:1})),cellG=u=>h('div',{cls:'cell','data-gem':u.id},stone(u.id));
 const list=want?loose.filter(u=>u.fits.includes(want)).map(cellG):shelf==='gear'?m.bag.map(cellI):shelf==='gems'?loose.map(cellG):[...m.bag.map(cellI),...loose.map(cellG)];
 const none=want?'You have no loose gem that fits here.':shelf==='gems'?'Every gem you own is in use. Enemies in the zones drop more.':'Kill the glowing enemy in a zone. It always drops two items.';
-return[h('div',{cls:'screen cast'+(tall?' tall':'')},h('div',{cls:'top'},h('h1',{cls:'grow'},'Gear'),money(m.shards)),stage,
+return[h('div',{cls:'screen cast'+(tall?' tall':'')},h('div',{cls:'top'},h('h1',{cls:'grow'},'Gear'),h('span',{cls:'count'},m.bag.length+'/'+m.bagMax),money(m.shards)),stage,
 h('div',{cls:'shelf'},want?h('div',{cls:'fit'},h('b',{cls:'grow'},'Fits '+want.title),h('button',{on:()=>{fitFor=null;render()}},'Show all')):h('div',{cls:'tabs'},[['all','All'],['gear','Items'],['gems','Gems']].map(([k,t])=>h('button',{cls:shelf===k?'on':'',on:()=>{shelf=k;render()}},t)),m.spares?h('button',{cls:'melt',on:()=>{G.meltAll();sfx('BOSS_SLAM');save();render()}},'Melt '+m.spares+(m.spares>1?' doubles':' double')):null,h('button',{cls:'more','aria-label':tall?'Show the links':'Bigger bag',on:()=>{tall=!tall;render()}},tall?'▼':'▲')),
 h('div',{cls:'body'},list.length?h('div',{cls:'grid'},list,want?null:Array.from({length:Math.max(0,Math.max(15,Math.ceil(list.length/5)*5)-list.length)},()=>h('div',{cls:'hollow'}))):h('p',{},none))),heroNav(m)),
 i||gemOn?h('button',{cls:'shade','aria-label':'Close',on:shutCard}):null,

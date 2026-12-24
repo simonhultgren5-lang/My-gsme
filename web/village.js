@@ -12,6 +12,7 @@ const inHub=()=>!!V&&V.zone==='ASHFORD';
 const FOLK=[
 {id:'hilda',who:'smith',name:'Hilda',x:-.93,y:.66,face:[.5,.9]},
 {id:'bram',who:'merchant',name:'Bram',x:1.05,y:-1.12,face:[-.2,1]},
+{id:'vault',chest:1,name:'Vault',x:-.4,y:-1.2},
 {id:'edric',who:'elder',name:'Edric',x:.42,y:.22,face:[.1,1]},
 {id:'maren',name:'Maren',x:1.12,y:1.05,face:[.9,.5]},
 {id:'toby',name:'Toby',size:.66,x:.2,y:.6,walk:[[.45,.55],[.75,-.05],[.45,-.35],[-.2,-.25],[-.35,.15],[-.1,.55]],pace:.42},
@@ -35,27 +36,27 @@ const favourOf=(f,m=hubMenu)=>(m.favours||[]).find(q=>q.giver===f.name);
 const wants=f=>f.who?(!met.has(f.who)||hubMenu.quests.some(k=>k.giver.includes(f.name)&&(k.ready||!k.taken))):(q=>!!q&&(q.state==='OPEN'||q.state==='MET'))(favourOf(f));
 /** Home. The first time the pictures are fetched behind the painting of the village. */
 function goHome(after){G.rest();runNo++;fresh();save();hubMenu=G.menu();bubble=null;nearest=null;FX.clear();for(const f of FOLK){f.px=f.x;f.py=f.y;f.leg=0;f.dir=null;f.wait=0}travel({id:'ASHFORD',title:'Ashford',goal:hubMenu.actDone&&!hubMenu.quests.length?forgeWords(hubMenu.firing):hubMenu.hint},after)}
-function hubSheets(){return FOLK.map(f=>fetchSheet(f.id)).every(s=>!s||s.img)}
+function hubSheets(){return FOLK.filter(f=>!f.chest).map(f=>fetchSheet(f.id)).every(s=>!s||s.img)}
 function hubStep(){if(T-hubAt>1||!hubMenu){hubMenu=G.menu();hubAt=T}const p=V.p;nearest=null;let best=.52;
-for(const f of FOLK){if(!lives(f))continue;const d=Math.hypot(f.px-p.x,f.py-p.y),e=d-(f.who?.14:0);if(d<.52&&e<best){best=e;nearest=f}
+for(const f of FOLK){if(!lives(f))continue;const d=Math.hypot(f.px-p.x,f.py-p.y),e=d-(f.who?.14:0);if(d<(f.chest?.42:.52)&&e<best){best=e;nearest=f}
 if(f.walk){f.moving=false;if(d<.34||bubble&&bubble.f===f){f.look=[p.x-f.px,p.y-f.py]}else if(f.wait>0)f.wait-=DT;else{const t=f.walk[f.leg||0],dx=t[0]-f.px,dy=t[1]-f.py,l=Math.hypot(dx,dy);if(l<.03){f.leg=((f.leg||0)+1)%f.walk.length;if(Math.random()<.45)f.wait=R(.8,2.6)}else{const s=Math.min(l,f.pace*DT);f.px+=dx/l*s;f.py+=dy/l*s;f.gait=(f.gait||0)+s;f.look=[dx,dy];f.moving=true}}}
 else f.look=d<.7?[p.x-f.px,p.y-f.py]:f.face}
 if(bubble&&(T>bubble.t||Math.hypot(bubble.f.px-p.x,bubble.f.py-p.y)>.75))bubble=null;
 if(p.y<-1.86&&Math.abs(p.x)<.42&&!kind)hubExit()}
 /** Out through the gate: the next zone, or the choice of all of them. One step back, so that closing does not open it again. */
 function hubExit(){open('road')}
-function hubAct(){const f=nearest;if(!f)return;if(f.who){who=f.who;atCounter=false;sfx('LOOT_COMMON');open('talk');return}const q=favourOf(f);if(q&&(q.state==='OPEN'||q.state==='MET')){who=f.id;thanked=null;sfx('LOOT_COMMON');open('favour');return}bubble={f,s:q&&q.state==='TAKEN'?`${q.goal}. In ${q.zone}.`:TALK[f.id][chapter(hubMenu)],t:T+5};sfx('STEP')}
-function folkItems(){return FOLK.filter(lives).map(f=>[f.px+f.py,()=>{const X=sx(f.px,f.py),Y=sy(f.px,f.py),l=f.look||f.face||[0,1];let a=Math.atan2(l[0]-l[1],l[0]+l[1])/(TAU/8);if(f.dir==null)f.dir=a;let q=a-f.dir;q-=Math.round(q/8)*8;f.dir+=q*(1-Math.exp(-7*DT));
+function hubAct(){const f=nearest;if(!f)return;if(f.chest){sfx('LOOT_COMMON');open('vault');return}if(f.who){who=f.who;atCounter=false;sfx('LOOT_COMMON');open('talk');return}const q=favourOf(f);if(q&&(q.state==='OPEN'||q.state==='MET')){who=f.id;thanked=null;sfx('LOOT_COMMON');open('favour');return}bubble={f,s:q&&q.state==='TAKEN'?`${q.goal}. In ${q.zone}.`:TALK[f.id][chapter(hubMenu)],t:T+5};sfx('STEP')}
+function folkItems(){return FOLK.filter(lives).map(f=>[f.px+f.py,()=>{if(f.chest)return WORLD.chest(f.px,f.py,kind==='vault');const X=sx(f.px,f.py),Y=sy(f.px,f.py),l=f.look||f.face||[0,1];let a=Math.atan2(l[0]-l[1],l[0]+l[1])/(TAU/8);if(f.dir==null)f.dir=a;let q=a-f.dir;q-=Math.round(q/8)*8;f.dir+=q*(1-Math.exp(-7*DT));
 blob(X,Y,(f.dog?20:17)*Z*(f.size||1),.95);figure(f.id,f.moving?'run':'idle',f.dir,f.moving?f.gait/((f.dog?.42:.40)*(f.size||1)):T*.42+f.x*3,X,Y,{loop:1,mix:f.moving?0:1,shade:1,size:f.size||1})}])}
 /** Names, marks and what they say. Drawn over everything. */
-function hubTalk(){for(const f of FOLK){if(!lives(f))continue;const X=sx(f.px,f.py),Y=sy(f.px,f.py)-(f.dog?34:88)*Z*(f.size||1),on=nearest===f;if(wants(f)){const b=Math.sin(T*3.4)*3;const r=f.who?11:8.5;ell(X,Y-22+b,r,r,'#1a0d04');ell(X,Y-22+b,r-1.5,r-1.5,f.who?'#ffab58':'#e8dcc0');g.textAlign='center';g.font=`900 ${f.who?15:12}px system-ui`;g.fillStyle='#1a0d04';g.fillText('!',X,Y-(f.who?17:18)+b)}
-if(on||f.who){g.textAlign='center';g.font=`700 ${on?15:13}px Cinzel,Georgia,serif`;g.lineWidth=3;g.strokeStyle='#05040a';g.strokeText(f.name,X,Y);g.fillStyle=on?'#ffe2b0':'#cbb994';g.fillText(f.name,X,Y)}}
+function hubTalk(){for(const f of FOLK){if(!lives(f))continue;const X=sx(f.px,f.py),Y=sy(f.px,f.py)-(f.chest?46:f.dog?34:88)*Z*(f.size||1),on=nearest===f;if(!f.chest&&wants(f)){const b=Math.sin(T*3.4)*3;const r=f.who?11:8.5;ell(X,Y-22+b,r,r,'#1a0d04');ell(X,Y-22+b,r-1.5,r-1.5,f.who?'#ffab58':'#e8dcc0');g.textAlign='center';g.font=`900 ${f.who?15:12}px system-ui`;g.fillStyle='#1a0d04';g.fillText('!',X,Y-(f.who?17:18)+b)}
+if(on||f.who||f.chest){g.textAlign='center';g.font=`700 ${on?15:13}px Cinzel,Georgia,serif`;g.lineWidth=3;g.strokeStyle='#05040a';g.strokeText(f.name,X,Y);g.fillStyle=on?'#ffe2b0':'#cbb994';g.fillText(f.name,X,Y)}}
 if(!hubMenu.actDone||hubMenu.firing.open){const X=sx(0,-2),Y=sy(0,-2)-118*Z;g.textAlign='center';g.font='700 14px Cinzel,Georgia,serif';g.lineWidth=3;g.strokeStyle='#05040a';g.strokeText('The road',X,Y);g.fillStyle='#ffd9a0';g.fillText('The road',X,Y)}
 if(bubble){const f=bubble.f,W=Math.min(250,sw-40);g.font='500 15px Georgia,serif';const words=bubble.s.split(' '),L=[''];for(const w of words){const t=(L[L.length-1]+' '+w).trim();if(g.measureText(t).width>W-26)L.push(w);else L[L.length-1]=t}
 const hh=L.length*20+18,X=clamp(sx(f.px,f.py),W/2+10,sw-W/2-10),Y=Math.max(TOP+80,sy(f.px,f.py)-(f.dog?62:112)*Z*(f.size||1)-hh);g.fillStyle='#120e0bee';g.strokeStyle='#a08657';g.lineWidth=1.5;g.beginPath();g.roundRect(X-W/2,Y,W,hh,5);g.fill();g.stroke();g.textAlign='center';g.fillStyle='#f0e4cd';L.forEach((l,i)=>g.fillText(l,X,Y+23+i*20))}}
 const STANDS={smith:'Hilda',merchant:'Bram',elder:'Edric'};
 function hubButtons(){const o=[{x:sw-86,y:TOP+126,r:19,f:()=>open('pause'),icon:'pause$',glyph:1},{x:sw-34,y:TOP+122,r:24,f:()=>open('bag'),icon:'bag',glyph:2,count:V.bag},{x:sw-34,y:TOP+182,r:23,f:()=>open('gems'),icon:'skills',glyph:2,dot:V.gemDot},{x:sw-34,y:TOP+240,r:23,f:()=>open('tree'),icon:'tree',glyph:2,dot:V.treeDot}];
-if(nearest)o.push({x:sw-74,y:sh-120,r:46,f:hubAct,icon:'talk$',glyph:nearest.dog?4:3,name:nearest.dog?'Pat':'Talk',talk:1});return o}
+if(nearest)o.push({x:sw-74,y:sh-120,r:46,f:hubAct,icon:'talk$',glyph:nearest.chest?2:nearest.dog?4:3,name:nearest.chest?'Open':nearest.dog?'Pat':'Talk',talk:1});return o}
 /** Shards under the map, and what to do next along the bottom. */
 function hubHud(){const m=hubMenu;g.textAlign='left';g.font='700 15px Cinzel,Georgia,serif';g.lineWidth=3;g.strokeStyle='#05040a';const s=String(m.shards),im=pics.shard;if(im&&im.width)g.drawImage(im,54,TOP+64,20,20);g.strokeText(s,78,TOP+80);g.fillStyle='#ffd27a';g.fillText(s,78,TOP+80);
 if(!nearest){const t=m.actDone&&!m.quests.length?'Ask Hilda about the great forge':m.hint;g.textAlign='center';g.font='600 15px system-ui';g.lineWidth=4;g.strokeText(t,sw/2,sh-34);g.fillStyle='#e9dcc4';g.fillText(t,sw/2,sh-34)}}

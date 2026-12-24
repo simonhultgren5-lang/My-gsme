@@ -36,6 +36,7 @@ import kotlin.random.Random
 
 data class HeroLoadout(
     val backpack: List<Item> = emptyList(),
+    val vault: List<List<Item>> = emptyList(),
     val equipped: Map<EquipmentSlot, Item> = emptyMap(),
     val heroLevel: Int = 1,
     val shards: Int = 0,
@@ -109,6 +110,7 @@ class InventoryRepository(context: Context? = null) {
             val bagArr = JSONArray()
             loadout.backpack.forEach { bagArr.put(encodeItem(it)) }
             root.put("backpack", bagArr)
+            root.put("vault", JSONArray().also { all -> loadout.vault.forEach { shelf -> all.put(JSONObject().put("items", JSONArray().also { l -> shelf.forEach { l.put(encodeItem(it)) } })) } })
 
             val eqObj = JSONObject()
             loadout.equipped.forEach { (slot, item) ->
@@ -192,6 +194,7 @@ class InventoryRepository(context: Context? = null) {
                 item?.let { it to obj }
             }
             val bag = items(root.optJSONArray("backpack")).map { it.first }
+            val vault = objects(root.optJSONArray("vault")).map { shelf -> items(shelf.optJSONArray("items")).map { it.first } }
             val choice = items(root.optJSONArray("choice")).map { (item, obj) -> PendingChoice(item, obj.optInt("pair", 1).coerceAtLeast(1)) }
             val eqObj = root.optJSONObject("equipped")
             val worn = EquipmentSlot.entries.mapNotNull { slot ->
@@ -202,10 +205,11 @@ class InventoryRepository(context: Context? = null) {
             }.toMap()
             return base.copy(
                 backpack = bag,
+                vault = vault,
                 equipped = armed(worn),
                 shards = shards + unreadable * ItemRules.MELT_SHARDS,
                 foundTraits = names(root.optJSONArray("found")).mapNotNull { TraitId.fromId(it) }.toSet() +
-                    (bag + worn.values).mapNotNull { it.trait },
+                    (bag + worn.values + vault.flatten()).mapNotNull { it.trait },
                 livingGiven = root.optBoolean("livingGiven", false),
                 choice = choice
             )

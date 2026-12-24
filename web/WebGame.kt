@@ -64,6 +64,12 @@ object Game {
     fun wear(id: String) { s = ArenaEngine.wearItem(s, id) }
     fun melt(id: String): Int = paid { ArenaEngine.meltItem(s, id) }
     fun meltAll(): Int = paid { ArenaEngine.meltSpareCopies(s) }
+    // --- The vault. It only opens in Ashford. ---
+    fun store(id: String, shelf: Int) { if (s.village) s = VaultRules.store(s, id, shelf) }
+    fun fetch(id: String) { if (s.village) s = VaultRules.fetch(s, id) }
+    fun shelve(id: String, shelf: Int) { if (s.village) s = VaultRules.move(s, id, shelf) }
+    fun storeAll(shelf: Int) { if (s.village) s = VaultRules.storeAll(s, shelf) }
+    fun sortShelf(shelf: Int) { if (s.village) s = VaultRules.sort(s, shelf) }
     fun lock(id: String) { s = ArenaEngine.toggleLock(s, id) }
     fun buy(id: String): Boolean = changed { ArenaEngine.buyItem(s, id) }
     fun sell(id: String): Int = paid { ArenaEngine.sellItem(s, id) }
@@ -87,7 +93,7 @@ object Game {
     }
     /** What changes on the hero if he wears this: what it means, not only what it says. */
     fun compare(id: String): dynamic {
-        val i = (s.groundLoot.mapNotNull { it.item } + s.choice.map { it.item } + s.backpack + s.stock.map { it.item }).firstOrNull { it.id == id } ?: return null
+        val i = (s.groundLoot.mapNotNull { it.item } + s.choice.map { it.item } + s.backpack + s.vault.flatten() + s.stock.map { it.item }).firstOrNull { it.id == id } ?: return null
         val now = s.player
         val then = now.withGear(ItemRules.wear(s.equipped, i).first)
         fun blow(p: ArenaPlayer) = ((p.weaponMinDamage + p.weaponMaxDamage) / 2f + p.heroDamage) * (1f + p.critChance * (p.critMultiplier - 1f))
@@ -313,7 +319,8 @@ object Game {
             "stock" to s.stock.js { g -> val o: dynamic = item(g.item); o.price = g.price; o.special = g.special; o },
             "chest" to s.actReward?.shards,
             "worn" to EquipmentSlot.entries.toList().js { sl -> obj("slot" to sl.label, "item" to s.equipped[sl]?.let { item(it) }) },
-            "bag" to s.backpack.js { item(it) },
+            "bag" to s.backpack.js { item(it) }, "bagMax" to VaultRules.BAG, "shelfMax" to VaultRules.PLACES,
+            "vault" to VaultRules.shelves(s.vault).js { l -> l.js { item(it) } },
             "drops" to s.collectedLoot.js { item(it) },
             "spares" to ItemRules.spareCopies(s.equipped.values, s.backpack).size,
             "traits" to TraitId.entries.js { t -> 
