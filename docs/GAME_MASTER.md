@@ -58,7 +58,7 @@ This replaces older status notes further down.
 4. HUD after `docs/from_chatgpt/ui_arena_demo.html`: portrait, thin heat bar, riveted buttons, the worn weapon on Cleave.
    - **All six enemies are drawn from the front, left side and back:** `docs/from_chatgpt/foes`. Build them the way `smith.py` builds the hero. The Warden's back view has a cut through his right hand (x 1280-1290): paint that hand from the front view. The brute and the warlock are dark: check them on a dark floor.
    - **HUD code from Gemini: `docs/from_gemini/hud_demo.html`** (read, not run; everything in `window.HUD`). To fit: the time left at white (`V.p.white`) is not shown and must be; the stick wants pixels, ours gives -1 to 1; `face_1..3` do not exist yet, cut them from the hero pictures.
-   - **28 enemy and loot sounds: `docs/from_chatgpt/sounds`** (measured, not listened to, not in the game). `drop_legendary` is weaker than the rest (-24 dB against -19): raise it about 4 dB. Missing: `mender_heal`, `warden_death`, `pickup_shard`, `item_on`.
+   - **All 32 enemy and loot sounds: `docs/from_chatgpt/sounds`** (measured, not listened to, not in the game). `drop_legendary` is weaker than the rest (-24 dB against -19): raise it about 4 dB. The pack is complete.
 5. Five decisions from the owner on `docs/research/builds_som_binder_ihop.md`.
 
 **The casting: gear, abilities and gems on one screen, 24 Dec 15:20** (newest)
