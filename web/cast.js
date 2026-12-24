@@ -24,7 +24,7 @@ h('div',{cls:'body'},list.length?h('div',{cls:'grid'},list):h('p',{},none)))),
 i||gemOn?h('button',{cls:'shade','aria-label':'Close',on:shutCard}):null,
 i?h('div',{cls:'sheet'},facts(i,m),h('div',{cls:'row acts'},h('button',{on:()=>{G.lock(i.id);save();render()}},i.locked?'Unlock':'Lock'),worn?h('button',{cls:'grow',on:shutCard},'Close'):[h('button',{on:()=>{G.melt(i.id);sfx('BOSS_SLAM');picked=null;save();render()},off:i.locked},'Melt'),h('button',{cls:'main grow',on:()=>wearIt(i.id)},'Wear')])):gemOn?h('div',{cls:'sheet'},gemCard(m,gems)):null]}
 const shutCard=()=>{picked=null;gemOn=null;showWorn=false;render()};
-function wearIt(id){G.wear(id);sfx('FORGE');picked=null;save();castShake=8;render()}
+function wearIt(id){G.wear(id);VOICES.say('item_on',1);picked=null;save();castShake=8;render()}
 /** Moves a gem to an ability. If every place is taken it changes places with the one that lies there. */
 function setGem(m,id,skill,n){const s=m.skills.find(s=>s.id===skill),on=gemsOf(s),old=on[n]||(on.length>=m.sockets?on[on.length-1]:null);if(on.some(u=>u.id===id))return false;if(old)G.support(skill,old.id);G.support(skill,id);popped=id;const now=gemsOf(G.menu().skills.find(s=>s.id===skill)),k=now.findIndex(u=>u.id===id);if(k<0)return false;const M=MOULDS.find(q=>q[1]===skill),p=spotsOf(M[2],M[3])[k+2];castFx.push({x:p[0],y:p[1],t:0});sfx('LOOT_MAGIC');if(now.length>=m.sockets)setTimeout(()=>{const c=spotsOf(M[2],M[3])[0];castFx.push({x:c[0],y:c[1],t:0,big:1});castShake=7;sfx('FORGE')},650);fitFor=null;save();return true}
 /** What an ability or a gem does, in few words and clear rows. */

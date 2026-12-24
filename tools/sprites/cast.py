@@ -6,8 +6,8 @@ HERO = dict(src='hooded_adventurer.glb', hide=['Sword'], zoom=2.0, dirs=16, heig
     acts={'idle': ('Idle_Sword', 6), 'run': ('Run', 24), 'attack': ('Sword_Slash', 12), 'roll': ('Roll', 7), 'hit': ('HitRecieve', 3), 'death': ('Death', 8)})
 CAST = {
  # The hero comes in three armours and carries one of three weapons. Body and weapon are drawn apart, so any pair works.
- **{f'hero_{n}': dict(HERO, smith=n) for n in (1, 2, 3)},
- **{f'weapon_{n}': dict(HERO, smith=1, gear=0, weapon=n) for n in (1, 2, 3)},
+ **{f'hero_{n}': dict(HERO, smith=n, acts={**HERO['acts'], 'legs': ('Run', 24), 'strike': ('Sword_Slash', 12)}) for n in (1, 2, 3)},
+ **{f'weapon_{n}': dict(HERO, smith=1, gear=0, weapon=n, acts={**HERO['acts'], 'strike': ('Sword_Slash', 12)}) for n in (1, 2, 3)},
  # A cinder: burnt outside, embers in the cracks.
  'imp': dict(src='demon.glb', foe='imp', zoom=2.3, hide=['Trident'], halo=64, colors={'Demon_Main': ('6b2614', dict(rough=.75, cracks=('ff6a10', 2.6, 4.2, .05))), 'Black': ('14100f', dict(rough=.6)), 'Eye_White': ('1a0800', dict(glow=('ff5a08', 2.2))), 'Eye_Black': ('ffd070', dict(glow=('ffc040', 4)))},
     acts={'idle': ('Idle', 6), 'run': ('Run', 14), 'attack': ('Punch', 10), 'hit': ('HitReact', 3), 'death': ('Death', 8)}),

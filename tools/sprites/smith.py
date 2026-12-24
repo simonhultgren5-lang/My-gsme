@@ -137,8 +137,8 @@ def build(bpy, sc, arm, C, lin, piv):
     loft('body', SPINE, SPINE_D, spine, front=SPINE[:8] + SPINE[10:], use_side=False, rows=30, seg=28, power=2.7)
     for s, m in (('R', lambda p: p), ('L', flip)):
         cov = s in covered; low = [(x, max(y, 372 if n == 3 else 352)) for x, y in ARM] if cov else ARM
-        loft('arm' + s, m(ARM), ARM_D, limb(s), front=m(low), side=[(SX + f, max(y, 378)) for y, f, b in ARM_D] + [(SX + b - 8, max(y, 378)) for y, f, b in reversed(ARM_D)], rows=28, seg=18, grow=1.02, mask=~cloth)
-        loft('fist' + s, m(FIST), FIST_D, only('hand' + s), rows=12, seg=14, power=2.5)
+        loft('arm' + s, m(ARM), ARM_D, limb(s), front=m(low), side=[(SX + f, max(y, 378)) for y, f, b in ARM_D] + [(SX + b - 8, max(y, 378)) for y, f, b in reversed(ARM_D)], rows=28, seg=18, grow=1.02, mask=~cloth, light=.8)
+        loft('fist' + s, m(FIST), FIST_D, only('hand' + s), rows=12, seg=14, power=2.5, light=.8)
         legf = m([(x, max(y, 772 if n == 3 else 704)) for x, y in LEG]); legs_ = [(SX + f, max(y, 772 if n == 3 else 715)) for y, f, b in LEG_D] + [(SX + b - 14, max(y, 772 if n == 3 else 715)) for y, f, b in reversed(LEG_D)]
         loft('leg' + s, m(LEG), LEG_D, leg(s), front=legf, side=legs_, rows=34, seg=18)
     h, hd = HEADS[n]; loft('head', h, hd, only('head'), rows=22, seg=22, power=2.4, grow=1.06)
@@ -207,6 +207,7 @@ def build(bpy, sc, arm, C, lin, piv):
         Q['ul' + s] = turn(at['ll' + s] - at['ul' + s], (q * .10, 0, -1)); Q['ll' + s] = turn(at['foot' + s] - at['ll' + s], (q * .03, 0, -1))
     hips0 = np.array(rest['Hips'].translation); feet0 = min(rest['Foot.L'].translation.z, rest['Foot.R'].translation.z); LEG_SHARE = .80; state = {}
     def move(act, t):
+        apart = act in ('legs', 'strike'); act = {'legs': 'run', 'strike': 'attack'}.get(act, act)  # legs that run under a body that strikes
         A = A0; pb = arm.pose.bones; pose = {k: A @ pb[b].matrix for k, b in BONES.items()}; root = np.array((A @ pb['Root'].matrix).translation) - ROOT;
         if os.environ.get('SAY'): print('ROOT', root, 'hips', np.array(pose['hips'].translation) - hips0 - root, 'turn', np.round(M3(A @ pb['Root'].matrix) @ M3(rest['Root']).T, 2).tolist())
         R = {k: M3(pose[k]) @ rest3[k].T @ Q[k] for k in BONES}
@@ -233,6 +234,7 @@ def build(bpy, sc, arm, C, lin, piv):
             new.append(out); low = min(low, out[:, 2].min())
             if p['o'].name.startswith('leg'): feet = min(feet, out[:, 2].min())
         air = max(0, min(pose['footL'].translation.z, pose['footR'].translation.z) - feet0 - root[2]) * .7; drop = low if act in ('roll', 'death') else feet - air; ground = np.array((0, 0, -drop))
+        if apart: ground = np.array((-T['hips'][0], -T['hips'][1], at['hips'][2] - .02 - T['hips'][2] if act == 'attack' else -drop))
         for p, out in zip(parts, new): p['o'].data.vertices.foreach_set('co', (out + ground).astype(np.float32).ravel()); p['o'].data.update()
         state['hand'] = piv.matrix_world @ Vector(T['handR'] + R['handR'] @ (world(np.array([[60, 552, -26]]))[0] - at['handR']) + ground)
     C['hand'] = state

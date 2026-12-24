@@ -141,12 +141,15 @@ if 'smith' in C and not PICK:
         for o, q in twins[-1]: q.parent = None; sc.collection.objects.link(q)
     for o in src: o.hide_render = True
     cam.ortho_scale = cell * G; r.resolution_x = r.resolution_y = size * G; t0 = time.time(); n = 0; tmp = os.path.join(out, 'all'); piv.rotation_euler[2] = 0
+    cy.use_denoising = False  # crisper at this size, and twice as fast
+    if os.environ.get('SAMPLES'): cy.samples = int(os.environ['SAMPLES'])
     for act, (clip, nf) in C['acts'].items():
+        if os.environ.get('ONLY') and act not in os.environ['ONLY'].split(','): continue
         nd = 8 if act in ('hit', 'death') else 16
         for d in range(16):
-            for o, q in twins[d]: q.hide_render = d >= nd
+            for o, q in twins[d]: q.hide_render = d >= nd or act == 'legs' and not o.name.startswith('leg') or act == 'strike' and o.name.startswith('leg')
         for f in range(nf):
-            pose(clip, f / (nf - 1 if act in ('attack', 'death', 'roll', 'hit') else nf)); gear_step(act, f / nf); bpy.context.view_layer.update()
+            pose(clip, f / (nf - 1 if act in ('attack', 'strike', 'death', 'roll', 'hit') else nf)); gear_step(act, f / nf); bpy.context.view_layer.update()
             for d in range(nd):
                 P = Matrix.Translation(((d % G - 1.5) * cell, (1.5 - d // G) * cell / math.sin(el), 0)) @ Matrix.Rotation(math.tau * d / nd, 4, 'Z')
                 for o, q in twins[d]: q.matrix_world = P @ o.matrix_world

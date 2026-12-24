@@ -1,5 +1,7 @@
 // Light, sparks and fire. Everything is a few ready-made glows drawn with "lighter", so hundreds cost little.
-const FX=(()=>{const P=[],LI=[],MARK=[],MAX=420;
+const FX=(()=>{const P=[],FREE=[],LI=[],MARK=[],MAX=240;let old=0;
+/** So many this picture, whatever the pace of the screen: rate for each second. */
+const owed={};function drip(k,rate){const n=(owed[k]||0)+rate*DT,i=Math.floor(n);owed[k]=n-i;return i}
 const glow=(c,core)=>{const k=document.createElement('canvas');k.width=k.height=64;const q=k.getContext('2d'),r=q.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,core);r.addColorStop(.18,c+'ff');r.addColorStop(.45,c+'66');r.addColorStop(1,c+'00');q.fillStyle=r;q.fillRect(0,0,64,64);return k};
 const G1={ember:glow('#ff7a1e','#fff0c0'),gold:glow('#ffc040','#ffffff'),white:glow('#ffe6b8','#ffffff'),red:glow('#ff3214','#ffd0a0'),blue:glow('#4ab4ff','#f0faff'),violet:glow('#a050ff','#f4e6ff'),green:glow('#40e0a0','#e6fff6')};
 const STAR=(()=>{const k=document.createElement('canvas');k.width=k.height=96;const q=k.getContext('2d');q.translate(48,48);for(const[n,l,w,a]of[[2,47,3.2,1],[2,30,2.4,.9]]){for(let i=0;i<n*2;i++){q.save();q.rotate(i*Math.PI/n/1+(l===30?Math.PI/4:0));const r=q.createLinearGradient(0,0,l,0);r.addColorStop(0,'rgba(255,255,255,'+a+')');r.addColorStop(.4,'rgba(255,214,140,'+a*.6+')');r.addColorStop(1,'rgba(255,120,40,0)');q.fillStyle=r;q.beginPath();q.moveTo(0,-w);q.lineTo(l,0);q.lineTo(0,w);q.fill();q.restore()}}return k})();
@@ -7,7 +9,7 @@ const STAR=(()=>{const k=document.createElement('canvas');k.width=k.height=96;co
 const RING=(()=>{const k=document.createElement('canvas');k.width=k.height=256;const q=k.getContext('2d'),r=q.createRadialGradient(128,128,60,128,128,127);r.addColorStop(0,'rgba(255,90,20,0)');r.addColorStop(.55,'rgba(255,110,30,.22)');r.addColorStop(.82,'rgba(255,190,90,.75)');r.addColorStop(.9,'rgba(255,250,225,1)');r.addColorStop(.95,'rgba(255,150,60,.5)');r.addColorStop(1,'rgba(255,60,10,0)');q.fillStyle=r;q.fillRect(0,0,256,256);return k})();
 const HOT=['blue','red','ember','white'];
 /** x,y on the floor, z above it in pixels. grav pulls down, drag slows. home: flies to the hero's blade. */
-function put(o){if(P.length>=MAX)P.shift();P.push({t:0,L:.5,z:16,vx:0,vy:0,vz:0,s:5,grav:0,drag:.9,c:'ember',...o})}
+function put(o){let q;if(P.length>=MAX){old=(old+1)%MAX;q=P[old]}else{q=FREE.pop()||{};P.push(q)}q.t=0;q.L=.5;q.z=16;q.vx=q.vy=q.vz=0;q.s=5;q.grav=0;q.drag=.9;q.c='ember';q.k=q.grow=q.star=q.ring=q.streak=q.flat=q.home=q.late=undefined;Object.assign(q,o)}
 function light(x,y,r,k,L,c='#ffb060'){if(LI.length<24)LI.push({x,y,r,k,L,t:0,c})}
 function burst(x,y,n,o={}){const a0=o.a,sp=o.sp||.9;for(let i=0;i<n;i++){const a=a0===undefined?R(0,TAU):a0+R(-.7,.7),v=R(.3,1)*sp;put({x,y,z:R(10,26),vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:R(20,o.up||120),grav:260,s:R(2.5,5.5),L:R(.3,.75),streak:1,...o.p})}}
 /** A hit: a star of light where the blade landed, sparks the way it went. */
@@ -23,13 +25,13 @@ if(v.zone===lastZone)for(const id in last){const o=last[id];if(o.hp!==undefined&
 if(v.levelUps>lastLv)level(p.x,p.y);lastLv=v.levelUps||0;
 for(const s of v.shots){if(Math.random()<DT*70)put({x:s.x+R(-.015,.015),y:s.y+R(-.015,.015),z:18*Z+R(-3,3),vx:-s.vx*.12,vy:-s.vy*.12,L:.3,s:s.mine?8:7,c:s.mine?HOT[s.st||0]:'violet'})}
 for(const w of v.flames){if(!waves[w.id]){waves={[w.id]:1,...Object.fromEntries(v.flames.map(q=>[q.id,waves[q.id]]))};for(const q of(w.pops||[]).slice(0,6)){put({x:q.x,y:q.y,z:18,s:44,L:.26,star:R(0,1.5),grow:1.6});put({x:q.x,y:q.y,z:4,s:.24*S*Q,L:.34,ring:1,grow:1});burst(q.x,q.y,7,{sp:1.3,p:{c:'white'}});light(q.x,q.y,1,1,.22,'#fff0d8')}}
-for(let i=0;i<3;i++){const a=w.a+R(-1,1)*(w.h||.87)*.92,r=w.r*(.25+.75*w.k);put({x:w.x+Math.cos(a)*r,y:w.y+Math.sin(a)*r,z:R(2,14),vx:Math.cos(a)*.5,vy:Math.sin(a)*.5,vz:R(40,130),L:R(.3,.6),s:R(8,17),c:Math.random()<[.1,.15,.3,.7][w.st||0]?'white':'ember'})}}
+for(let i=drip('wave',180);i>0;i--){const a=w.a+R(-1,1)*(w.h||.87)*.92,r=w.r*(.25+.75*w.k);put({x:w.x+Math.cos(a)*r,y:w.y+Math.sin(a)*r,z:R(2,14),vx:Math.cos(a)*.5,vy:Math.sin(a)*.5,vz:R(40,130),L:R(.3,.6),s:R(8,17),c:Math.random()<[.1,.15,.3,.7][w.st||0]?'white':'ember'})}}
 // a hot blade drips light
 if(st>0&&Math.random()<DT*[0,9,20,46][st]){const a=Math.atan2(p.fy,p.fx);put({x:p.x+Math.cos(a)*.07+R(-.03,.03),y:p.y+Math.sin(a)*.07+R(-.03,.03),z:R(18,40),vz:R(-10,46),L:R(.25,.6),s:R(2.5,5+st),c:HOT[st]})}
 if(p.dash>0&&Math.random()<DT*90)put({x:p.x+R(-.03,.03),y:p.y+R(-.03,.03),z:R(4,34),L:p.dashSt>1?.5:.3,s:p.dashSt>2?14:9,c:HOT[p.dashSt||0]})}
 /** Glowing scars on the floor, under everyone. */
 function floor(){g.globalCompositeOperation='lighter';for(let i=MARK.length-1;i>=0;i--){const m=MARK[i];m.t+=DT;const k=1-m.t/m.L;if(k<=0){MARK.splice(i,1);continue}const r=m.r*S*Q;g.globalAlpha=k*k*.5;g.drawImage(G1.red,sx(m.x,m.y)-r,sy(m.x,m.y)-r*K,r*2,r*2*K)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
-function draw(){const p=V.p,f=Math.pow(1,1);g.globalCompositeOperation='lighter';for(let i=P.length-1;i>=0;i--){const q=P[i];q.t+=DT;const k=q.t/q.L;if(k>=1){P.splice(i,1);continue}const dr=Math.pow(q.drag,DT*60);
+function draw(){const p=V.p,f=Math.pow(1,1);g.globalCompositeOperation='lighter';for(let i=P.length-1;i>=0;i--){const q=P[i];q.t+=DT;const k=q.t/q.L;if(k>=1){FREE.push(q);P[i]=P[P.length-1];P.pop();continue}const dr=Math.pow(q.drag,DT*60);
 if(q.home&&k>.3){const dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy)||1,v=1.2+k*4;q.vx+=(dx/d*v-q.vx)*Math.min(1,DT*12);q.vy+=(dy/d*v-q.vy)*Math.min(1,DT*12);q.z+=(28-q.z)*DT*6;q.vz=0;if(d<.05)q.t=q.L}else{q.vx*=dr;q.vy*=dr;q.vz-=q.grav*DT}
 q.x+=q.vx*DT;q.y+=q.vy*DT;q.z+=q.vz*DT;if(q.z<0){q.z=0;q.vz*=-.35;q.vx*=.6;q.vy*=.6}
 const X=sx(q.x,q.y),Y=sy(q.x,q.y)-q.z*Z;if(X<-40||X>sw+40||Y<-40||Y>sh+40)continue;if(q.late&&q.t<q.late)continue;const s=q.s*(q.s>50?1:Z)*(q.grow?1+(q.grow-1)*k:1-k*.55);g.globalAlpha=(q.k||1)*(q.grow?(1-k)*(1-k):Math.min(1,(1-k)*1.6));
@@ -38,7 +40,7 @@ g.globalAlpha=1;if(flash>.02){g.globalAlpha=flash*.42;g.fillStyle='#ff9a4a';g.fi
 /** The trail of a swing: a crescent that is thick at the front, thin at the tail, and burns at the edge. */
 function swing(a){const p=V.p,st=a.st??p.stage,k=1-a.k,X=sx(a.x,a.y),Y=sy(a.x,a.y)-15*Z,r=a.r*S*Q*.95,m=Math.atan2(Math.cos(a.a)+Math.sin(a.a),Math.cos(a.a)-Math.sin(a.a)),dir=a.again?1:-1,span=a.full?TAU*.97:2.7,head=m+dir*(-span/2+span*Math.min(1,k*1.9)),N=a.full?34:16,len=span*Math.min(1,k*2.2)*(1-Math.max(0,k-.45)*.9),fade=k<.5?1:1-(k-.5)*2;
 const col=[['#7fa8d8','#dbe9ff'],['#ff4a16','#ffc08a'],['#ff8a1e','#ffe2a0'],['#ffc060','#ffffff']][st];g.save();g.translate(X,Y);g.scale(1,K);g.globalCompositeOperation='lighter';for(const[w,c,al]of[[.44,col[0],.30],[.26,col[0],.55],[.10,col[1],.95]]){g.fillStyle=c;g.globalAlpha=al*fade;g.beginPath();for(let i=0;i<=N;i++){const q=head-dir*len*i/N;g.lineTo(Math.cos(q)*r,Math.sin(q)*r)}for(let i=N;i>=0;i--){const q=head-dir*len*i/N,t=1-i/N,rr=r*(1-w*Math.pow(t,1.2));g.lineTo(Math.cos(q)*rr,Math.sin(q)*rr)}g.fill()}g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over';
-if(st&&k<.5)for(let i=0;i<st;i++){const q=head-dir*R(0,.5),wx=Math.cos(q)*a.r*.93,wy=Math.sin(q)*a.r*.93;const u=(wx/Q+wy/Q)/1,vv=(wy/Q-wx/Q)/1;put({x:a.x+u,y:a.y+vv,z:15,vx:R(-.3,.3),vy:R(-.3,.3),vz:R(10,70),L:R(.2,.5),s:R(3,7),c:HOT[st]})}}
+if(st&&k<.5)for(let i=drip('swing',st*60);i>0;i--){const q=head-dir*R(0,.5),wx=Math.cos(q)*a.r*.93,wy=Math.sin(q)*a.r*.93;const u=(wx/Q+wy/Q)/1,vv=(wy/Q-wx/Q)/1;put({x:a.x+u,y:a.y+vv,z:15,vx:R(-.3,.3),vy:R(-.3,.3),vz:R(10,70),L:R(.2,.5),s:R(3,7),c:HOT[st]})}}
 /** Short flashes that light up the walls and the floor around them. */
 function lights(L){for(let i=LI.length-1;i>=0;i--){const l=LI[i];l.t+=DT;const k=1-l.t/l.L;if(k<=0){LI.splice(i,1);continue}L(l.c,sx(l.x,l.y),sy(l.x,l.y),S*l.r,l.k*k)}const p=V.p,st=p.stage;if(st)L(['','#ff5a28','#ff9438','#fff0d0'][st],sx(p.x,p.y),sy(p.x,p.y)-10,S*[0,1.3,1.8,2.5][st]*(1+.05*Math.sin(T*21)),[0,.35,.5,.7][st]);for(const s of V.shots)L(s.mine?'#6ab8ff':'#a060ff',sx(s.x,s.y),sy(s.x,s.y),S*.75,.9);for(const e of V.enemies)if(e.burn>0)L('#ff8a3a',sx(e.x,e.y),sy(e.x,e.y)-12,S*.5,.55);for(const h of V.hazards||[])if(h.armed&&h.shape!=='LANE')L('#ff7a30',sx(h.x,h.y),sy(h.x,h.y),S*(h.r*3+.3),.8)}
 const clear=()=>{lastZone=null;P.length=LI.length=MARK.length=0;last={};flash=0};

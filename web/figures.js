@@ -1,7 +1,7 @@
 // Figures drawn from 3D models (tools/sprites). Eight directions: 0 faces the viewer, then turning towards screen right.
 const SHEETS={/*SHEETS*/},FOOT=.42*Math.cos(34.06*Math.PI/180),UP=Math.cos(34.06*Math.PI/180);
 // how tall each figure stands on the screen, and how much room it has in its cell
-const TALLNESS={hero:[78,2],imp:[46,2.3],brute:[80,2],warlock:[62,2.3],warden:[124,2.5],shield:[58,2.9],mender:[58,2.9],hilda:[80,2],bram:[78,2],edric:[77,2],maren:[74,2],signe:[75,2],orvar:[82,2],knut:[82,2],toby:[76,2],britta:[62,3]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden',SHIELDBEARER:'shield',MENDER:'mender'};
+const TALLNESS={hero:[84,2],imp:[46,2.3],brute:[80,2],warlock:[62,2.3],warden:[124,2.5],shield:[58,2.9],mender:[58,2.9],hilda:[80,2],bram:[78,2],edric:[77,2],maren:[74,2],signe:[75,2],orvar:[82,2],knut:[82,2],toby:[76,2],britta:[62,3]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden',SHIELDBEARER:'shield',MENDER:'mender'};
 const HEATCOL=['#c9d2e0','#ff5a24','#ff9a2e','#fff1cf'];
 /** Pictures are fetched when they are first needed. */
 function fetchSheet(n){const s=SHEETS[n];if(!s||s.asked)return s;s.asked=1;const i=new Image();i.onerror=()=>{s.asked=0};i.onload=async()=>{s.img=i;try{s.img=await createImageBitmap(i)}catch{}const paint=(c,a)=>{const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const q=k.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=c;q.fillRect(0,0,k.width,k.height);return k};
@@ -10,18 +10,10 @@ const suit=()=>['hero_'+(V.p.body||1),'weapon_'+(V.p.arms||1)];
 /** Asks for the hero's own sheets first, then the enemies. True when a fight can be drawn. */
 function sheetsReady(){const own=suit().map(fetchSheet),all=Object.values(FIG).map(fetchSheet);return[...own,...all].every(s=>!s||s.img)}
 /** How far one full turn of the legs carries each figure, in world units. Measured on the models, so that a foot on the floor stays on its spot. */
-const STRIDE={hero:.617,imp:.21,brute:.275,warden:.44,shield:.12,mender:.12};
+const STRIDE={hero:.51,imp:.21,brute:.275,warden:.44,shield:.12,mender:.12};
 /** The shape of one frame in black, kept, so that a figure throws its own shadow. */
 const SHAPES=new Map();
 function shapeOf(n,f){const key=n+f[0]+'.'+f[1];let k=SHAPES.get(key);if(k)return k;if(SHAPES.size>500)SHAPES.delete(SHAPES.keys().next().value);k=document.createElement('canvas');k.width=Math.max(1,f[2]>>2);k.height=Math.max(1,f[3]>>2);const q=k.getContext('2d');q.drawImage(SHEETS[n].img,f[0],f[1],f[2],f[3],0,0,k.width,k.height);q.globalCompositeOperation='source-in';q.fillStyle='#050308';q.fillRect(0,0,k.width,k.height);SHAPES.set(key,k);return k}
-/** Below the belt, one frame taken apart by colour: the legs without the cloak that flares out, or the cloak alone. Made once for each frame. */
-const PARTS=new Map();
-function partOf(n,f,want,from,mid,near){const key=want+n+f[0]+'.'+f[1];let k=PARTS.get(key);if(k)return k;if(PARTS.size>420)PARTS.delete(PARTS.keys().next().value);k=document.createElement('canvas');k.width=f[2];k.height=f[3];const q=k.getContext('2d',{willReadFrequently:true}),y0=Math.max(0,Math.min(f[3]-1,from|0));q.drawImage(SHEETS[n].img,f[0],f[1]+y0,f[2],f[3]-y0,0,y0,f[2],f[3]-y0);const w=f[2],hgt=f[3]-y0,im=q.getImageData(0,y0,w,hgt),d=im.data,N=w*hgt,keep=new Uint8Array(N),isRed=i=>d[i*4+3]>90&&d[i*4]>1.7*d[i*4+1]&&d[i*4]>1.6*d[i*4+2]&&d[i*4]>60;
-if(want==='cloak'){// the widest red run at the belt is the cloak; follow it down
-let best=0,at=-1,run=0;for(let y=0;y<Math.min(4,hgt);y++){run=0;for(let x=0;x<=w;x++){if(x<w&&isRed(y*w+x))run++;else{if(run>best){best=run;at=y*w+x-1}run=0}}}if(best>7){const st=[at];keep[at]=1;while(st.length){const c=st.pop(),x=c%w;for(const n of[x>0?c-1:-1,x<w-1?c+1:-1,c-w,c+w])if(n>=0&&n<N&&!keep[n]&&isRed(n)){keep[n]=1;st.push(n)}}}}
-else for(let i=0;i<N;i++){const a=i*4,lit=d[a]+d[a+1]+d[a+2]>150;if(d[a+3]>90&&(Math.abs(i%w-mid)<=near||lit&&!isRed(i)))keep[i]=1}
-for(let i=0;i<N;i++){if(keep[i])continue;let near2=0;if(d[i*4+3]&&!(want==='cloak'&&d[i*4]+d[i*4+1]+d[i*4+2]>150)&&!(want==='legs'&&isRed(i)))for(let y=-2;y<=2&&!near2;y++)for(let x=-2;x<=2;x++){const n=i+y*w+x;if(n>=0&&n<N&&keep[n]===1){near2=1;break}}if(!near2)d[i*4+3]=0}
-q.putImageData(im,0,y0);PARTS.set(key,k);return k}
 const BLOB=(()=>{const k=document.createElement('canvas');k.width=64;k.height=64;const q=k.getContext('2d'),r=q.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'rgba(3,2,6,.85)');r.addColorStop(.45,'rgba(3,2,6,.55)');r.addColorStop(1,'rgba(3,2,6,0)');q.fillStyle=r;q.fillRect(0,0,64,64);return k})();
 /** Dark under the feet. */
 const blob=(X,Y,w,a=1)=>{g.globalAlpha=a;g.drawImage(BLOB,X-w,Y-w*K,w*2,w*2*K);g.globalAlpha=1};
@@ -34,7 +26,6 @@ const dirOf=(fx,fy)=>((Math.round(Math.atan2(fx,fy)/(TAU/8))%8)+8)%8;
 function figure(n,act,d,k,X,Y,o={}){const s=fetchSheet(n);if(!s||!s.img)return false;const[H,zoom]=TALLNESS[n[n.length-2]==='_'?'hero':n],A=s.m.acts[act],F=A[((Math.round(d*A.length/8)%A.length)+A.length)%A.length],i=o.loop?((Math.floor(k*F.length)%F.length)+F.length)%F.length:Math.min(F.length-1,Math.max(0,Math.floor(k*F.length))),f=F[i];if(!f)return true;
 const q=H*Z*zoom/(UP*s.m.cell)*(o.size||1),x=X+(f[4]-s.m.cell/2)*q,y=Y+(f[5]-s.m.cell*(.5+FOOT/zoom))*q,im=o.img||s.img,w=f[2]*q,hh=f[3]*q;
 if(o.shade){g.save();g.translate(X,Y);g.transform(1,0,-.62,.34,0,0);g.globalAlpha=.42;g.drawImage(shapeOf(n,f),x-X,y-Y,w,hh);g.restore()}
-if(o.part){const c=partOf(n,f,o.part,(Y-o.top-y)/q,s.m.cell/2-f[4],11*Z/q),cut=[c,0,0,f[2],f[3],x,y,w,hh];WORLD.hero.push(cut);g.drawImage(...cut);return true}
 // legs and trunk can come from different moves: only the strip between o.top and o.low is drawn
 let a0=0,a1=1;if(o.top!==undefined)a0=clamp((Y-o.top-y)/hh,0,1);if(o.low!==undefined)a1=clamp((Y-o.low-y)/hh,0,1);if(a1<=a0)return true;
 const cut=[im,f[0],f[1]+f[3]*a0,f[2],f[3]*(a1-a0),x,y+hh*a0,w,hh*(a1-a0)];if(n.startsWith('hero'))(WORLD.hero=WORLD.hero||[]).push(cut);g.drawImage(...cut);
@@ -53,7 +44,7 @@ const p=V.p,tx=sx(p.x,p.y)-X,ty=(sy(p.x,p.y)-Y)/K;if(m.d==null)m.d=Math.floor(R(
 {const k=Math.exp(-10*DT);m.go=(m.go||0)*k+(Math.hypot(e.x-(m.wx??e.x),e.y-(m.wy??e.y))>.06*DT?1-k:0)}m.wx=e.x;m.wy=e.y;
 const o={shade:1,flash:e.flash>.1,size:(e.size||1)*(e.type==='BOSS'&&e.rage?1.08:1),img:e.type==='BRUTE'&&!e.shell?SHEETS.brute&&SHEETS.brute.open:null},loop={...o,loop:1};
 if(e.type==='WARLOCK')Y-=6*Z+Math.sin(T*2.4+e.x*5)*2.5*Z;
-if(e.stun>0){m.st=Math.min(.99,(m.st||0)+.09);return figure(n,'hit',m.d,e.stun>.35?.5+.3*Math.sin(T*18):m.st,X+(e.stun>.35?Math.sin(T*34)*1.2:0),Y,o)}m.st=0;
+if(e.stun>0){m.st=Math.min(.99,(m.st||0)+DT*5.4);return figure(n,'hit',m.d,e.stun>.35?.5+.3*Math.sin(T*18):m.st,X+(e.stun>.35?Math.sin(T*34)*1.2:0),Y,o)}m.st=0;
 // the Warden lifts his hammer high for everything but the sweep and the charge, and it stays in the floor after a slam
 if(e.tel>0)m.act=n==='warden'&&e.move!=='COMBO'&&e.move!=='RUSH'?'slam':'attack';const act=m.act||'attack';if(e.tel>0)return figure(n,act,m.d,(1-e.tel/e.telMax)*.5,X,Y,o);
 if(e.run)return figure(n,'attack',m.d,.55,X,Y,o);if(m.slam>0)return figure(n,act,m.d,.5+(1-m.slam/.3)*.49,X,Y,o);if(act==='slam'&&e.move==='SLAM'&&e.rest>.25)return figure(n,act,m.d,.99,X,Y,o);
@@ -75,9 +66,9 @@ else if(H.atk>0){act='attack';k=.3+(1-H.atk/H.dur)*.6;o={};
 // striking on the move: the trunk strikes, the legs keep running where he is going, backwards if they must
 if(H.moving){let ld=Math.atan2(H.mx,H.my)/(TAU/8),turn=ld-d;turn-=Math.round(turn/8)*8;const back=Math.abs(turn)>2.4;legs=[back?ld+4:ld,back?-gait:gait]}}
 else if(H.moving){act='run';k=gait;o={loop:1}}}
-let[body,arms]=suit();fetchSheet(body);fetchSheet(arms);const worn=(n,k)=>SHEETS[n]&&SHEETS[n].img?n:[1,2,3].map(i=>k+i).find(n=>SHEETS[n]&&SHEETS[n].img)||n;body=worn(body,'hero_');arms=worn(arms,'weapon_');const b=SHEETS[arms];const hip=35*Z;WORLD.hero=null;
-if(legs){if(!SHEETS[body].img)return false;WORLD.hero=[];figure(body,'run',legs[0],legs[1],X,Y,{loop:1,shade:1,part:'legs',top:hip+3*Z});figure(body,act,dd,k,X,Y,{part:'cloak',top:hip});figure(body,act,dd,k,X,Y,{...o,flash,bright:.08,low:hip})}
-else if(!figure(body,act,dd,k,X,Y,{...o,shade:1,flash,bright:.08}))return false;figure(arms,act,dd,k,X,Y,{...o,bright:.12});
+let[body,arms]=suit();fetchSheet(body);fetchSheet(arms);const worn=(n,k)=>SHEETS[n]&&SHEETS[n].img?n:[1,2,3].map(i=>k+i).find(n=>SHEETS[n]&&SHEETS[n].img)||n;body=worn(body,'hero_');arms=worn(arms,'weapon_');const b=SHEETS[arms];WORLD.hero=null;
+if(legs){if(!SHEETS[body].img)return false;act='strike';figure(body,'legs',legs[0],legs[1],X,Y,{loop:1,shade:1});figure(body,act,dd,k,X,Y,{...o,shade:1,flash})}
+else if(!figure(body,act,dd,k,X,Y,{...o,shade:1,flash}))return false;figure(arms,act,dd,k,X,Y,{...o,bright:.12});
 if(b&&b.paint&&b.img&&st>0&&!b.heat)b.heat=HEATCOL.map((c,j)=>j?b.paint(c,1):null);
 if(b&&b.heat&&st>0){g.globalCompositeOperation=st>2?'source-over':'lighter';g.globalAlpha=st===1?.75:1;figure(arms,act,dd,k,X,Y,{...o,img:b.heat[st]});if(st>1){g.globalCompositeOperation='lighter';g.globalAlpha=.45+.2*Math.sin(T*20);figure(arms,act,dd,k,X,Y,{...o,img:b.heat[2],size:1.05})}g.globalAlpha=1;g.globalCompositeOperation='source-over'}return true}
 
@@ -90,7 +81,7 @@ function watchQuench(){const p=V.p;if(p.folds>seenF){sfx('FOLD'+Math.min(5,p.fol
 function drawQuench(){const p0=V.p;lastAim=p0.stage&&p0.quenchX!==undefined?[p0.quenchX,p0.quenchY,p0.quenchR]:null;if(lastAim&&p0.stage>1&&Math.hypot(p0.quenchX-p0.x,p0.quenchY-p0.y)>.05)oval(p0.quenchX,p0.quenchY,p0.quenchR,null,HEATCOL[p0.stage]+'88',2);const q=quenched;if(q){q.t+=DT;const k=q.t/.42;if(k>=1)quenched=null;else{const e=1-Math.pow(1-k,3),c=HEATCOL[q.st];}}}
 const PUFF=(()=>{const k=document.createElement('canvas');k.width=k.height=64;const q=k.getContext('2d'),r=q.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#e8e0d6');r.addColorStop(.5,'#cfc8c077');r.addColorStop(1,'#cfc8c000');q.fillStyle=r;q.fillRect(0,0,64,64);return k})();
 const puff=(x,y,r)=>g.drawImage(PUFF,x-r,y-r*.8,r*2,r*1.6);
-function drawSteam(){for(let i=steam.length-1;i>=0;i--){const q=steam[i];q.t+=DT;if(q.t>q.L){steam.splice(i,1);continue}const k=q.t/q.L;q.z+=q.v/60;g.globalAlpha=Math.sin(k*Math.PI)*.22;puff(sx(q.x,q.y),sy(q.x,q.y)-q.z*Z,q.s*(.8+k*1.3)*Z)}g.globalAlpha=1}
+function drawSteam(){for(let i=steam.length-1;i>=0;i--){const q=steam[i];q.t+=DT;if(q.t>q.L){steam.splice(i,1);continue}const k=q.t/q.L;q.z+=q.v*DT;g.globalAlpha=Math.sin(k*Math.PI)*.22;puff(sx(q.x,q.y),sy(q.x,q.y)-q.z*Z,q.s*(.8+k*1.3)*Z)}g.globalAlpha=1}
 /** Ring around the button: how hot the blade is. Marks show where orange and white begin. */
 function heatRing(b){const p=V.p,st=p.stage,c=HEATCOL[st],r=b.r+5,a0=-Math.PI/2,at=k=>a0+TAU*k;g.lineCap='butt';g.lineWidth=7;g.strokeStyle='#000b';g.beginPath();g.arc(b.x,b.y,r,0,TAU);g.stroke();if(p.heat>0){g.lineWidth=5;g.strokeStyle=st?c:'#8a5a48';g.beginPath();g.arc(b.x,b.y,r,a0,at(p.heat/100));g.stroke()}
 for(const k of[.25,.6,.9]){g.strokeStyle='#e9dcc4';g.lineWidth=1.5;g.beginPath();g.moveTo(b.x+Math.cos(at(k))*(r-4),b.y+Math.sin(at(k))*(r-4));g.lineTo(b.x+Math.cos(at(k))*(r+4),b.y+Math.sin(at(k))*(r+4));g.stroke()}
@@ -98,5 +89,5 @@ if(st===3){g.globalCompositeOperation='lighter';g.globalAlpha=.35+.25*Math.sin(T
 // folds: five small marks above the ring
 if(st===3||p.folds)for(let i=0,n=V.maxFolds||5;i<n;i++){const a=-Math.PI/2+(i-(n-1)/2)*.34*Math.min(1,5/n),X=b.x+Math.cos(a)*(r+13),Y=b.y+Math.sin(a)*(r+13),on=i<p.folds;const d=on?7:5;poly(on?'#ffe9a0':'#3a3028',X,Y-d,X+d,Y,X,Y+d,X-d,Y);g.strokeStyle=on?'#ff9a2e':'#8a7450';g.lineWidth=1.5;g.stroke()}
 // the anvil glows with the blade
-const im=pics.anvil;if(im&&im.width){g.save();g.beginPath();g.arc(b.x,b.y,b.r-1,0,TAU);g.clip();const q=b.r*.82;if(st){const l=g.createRadialGradient(b.x,b.y-4,0,b.x,b.y-4,b.r);l.addColorStop(0,c+'aa');l.addColorStop(1,c+'00');g.fillStyle=l;g.fillRect(b.x-b.r,b.y-b.r,b.r*2,b.r*2)}g.globalAlpha=st?1:.45;g.drawImage(im,b.x-q,b.y-q-6,q*2,q*2);g.globalAlpha=1;g.restore()}}
+const im=pics.quench_plain;if(im&&im.width){g.save();g.beginPath();g.arc(b.x,b.y,b.r-6,0,TAU);g.clip();const q=b.r*.74;if(st){g.globalAlpha=.8;g.drawImage(glowOf(c),b.x-b.r,b.y-b.r,b.r*2,b.r*2)}g.globalAlpha=st?1:.5;g.drawImage(im,b.x-q,b.y-q-5,q*2,q*2);g.globalAlpha=1;g.restore()}}
 function drawWord(){if(!word)return;word.t+=DT;const k=word.t/1.1;if(k>=1){word=null;return}const X=sx(V.p.x,V.p.y),Y=sy(V.p.x,V.p.y)-(86+k*26)*Z;g.globalAlpha=Math.min(1,(1-k)*2);g.textAlign='center';g.font='700 '+(20+(1-Math.min(1,k*6))*14)+'px Cinzel,Georgia,serif';g.lineWidth=5;g.strokeStyle='#05040a';g.strokeText(word.s,X,Y);g.fillStyle=word.c;g.fillText(word.s,X,Y);g.globalAlpha=1}
