@@ -1,6 +1,9 @@
 package com.example.data.repository
 
 import android.content.Context
+import com.example.data.models.StormRules
+import com.example.data.models.Storm
+import com.example.data.models.QuenchForm
 import com.example.data.models.PassiveTree
 import com.example.data.models.Favour
 import com.example.data.models.FavourState
@@ -174,7 +177,7 @@ class InventoryRepository(context: Context? = null) {
             val base = HeroLoadout(
                 heroLevel = heroLevel,
                 bestScore = root.optInt("bestScore", 0).coerceAtLeast(0),
-                gems = GemRules.normalize(decodeGems(root.optJSONObject("gems")).copy(owned = ownedSupports(root, heroLevel)), heroLevel),
+                gems = GemRules.normalize(decodeGems(root.optJSONObject("gems")).copy(owned = ownedSupports(root, heroLevel)), heroLevel, GemRules.MAX_FORM_GEMS),
                 xp = root.optInt("xp", 0).coerceAtLeast(0).toFloat(),
                 act = decodeAct(root.optJSONObject("act1")),
                 passives = PassiveTree.clean(names(root.optJSONArray("tree")).toSet())
@@ -266,6 +269,8 @@ class InventoryRepository(context: Context? = null) {
                 supports.put(skill.name, arr)
             }
             obj.put("supports", supports)
+            obj.put("form", gems.form.name)
+            obj.put("formGems", nameArray(gems.formGems.map { it.name }))
             return obj
         }
 
@@ -279,7 +284,11 @@ class InventoryRepository(context: Context? = null) {
                 names(supportsObj?.optJSONArray(skill.name))
                     .mapNotNull { n -> SupportGemId.entries.firstOrNull { it.name == n } }
             }.filterValues { it.isNotEmpty() }
-            return GemLoadout(skills, supports)
+            return GemLoadout(
+                skills, supports,
+                form = QuenchForm.entries.firstOrNull { it.name == obj.optString("form", "") } ?: QuenchForm.PLAIN,
+                formGems = names(obj.optJSONArray("formGems")).mapNotNull { n -> SupportGemId.entries.firstOrNull { it.name == n } }
+            )
         }
 
         private fun encodeItem(item: Item): JSONObject = JSONObject().apply {

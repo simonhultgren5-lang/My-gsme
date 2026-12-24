@@ -75,16 +75,24 @@ data class SkillMods(
 data class GemLoadout(
     val skills: List<SkillGemId> = listOf(SkillGemId.CLEAVE, SkillGemId.BOLT),
     val supports: Map<SkillGemId, List<SupportGemId>> = emptyMap(),
-    val owned: Set<SupportGemId> = emptySet()
+    val owned: Set<SupportGemId> = emptySet(),
+    /** What Quench is, and the gems in it. */
+    val form: QuenchForm = QuenchForm.PLAIN,
+    val formGems: List<SupportGemId> = emptyList()
 ) {
     fun supportsOf(skill: SkillGemId): List<SupportGemId> = supports[skill].orEmpty()
 
     fun ownerOf(support: SupportGemId): SkillGemId? =
         supports.entries.firstOrNull { support in it.value }?.key
 
-    fun modsFor(skill: SkillGemId): SkillMods {
-        val s = supportsOf(skill)
-        val innateBurn = if (GemTag.FIRE in skill.tags) GemRules.FIRE_SKILL_BURN else 0f
+    fun inUse(support: SupportGemId): Boolean = support in formGems || ownerOf(support) != null
+
+    fun modsFor(skill: SkillGemId): SkillMods = mods(supportsOf(skill), if (GemTag.FIRE in skill.tags) GemRules.FIRE_SKILL_BURN else 0f)
+
+    /** What the gems in Quench add up to. */
+    fun formMods(): SkillMods = mods(formGems, 0f)
+
+    private fun mods(s: List<SupportGemId>, innateBurn: Float): SkillMods {
         return SkillMods(
             crushes = SupportGemId.FORCE in s,
             readies = SupportGemId.SWIFT in s,
@@ -107,6 +115,9 @@ data class GemLoadout(
 object GemRules {
     const val MAX_SKILL_SLOTS = 4
     const val MAX_SUPPORTS = 3
+    const val MAX_FORM_GEMS = 1
+    /** Gems that change a quench. The others speak of cooldowns, shots and repeats, which it has none of. */
+    val FORM_FITS = setOf(SupportGemId.KINDLE, SupportGemId.WIDEN, SupportGemId.CHILL, SupportGemId.FORCE)
 
     const val KINDLE_BURN = 0.60f
     const val FIRE_SKILL_BURN = 0.30f
@@ -147,11 +158,14 @@ object GemRules {
         else -> 0
     }
 
+    /** Forms, and the place for a gem in Quench, open when the first act is done. */
+    fun formSockets(act: ActOneProgress): Int = if (act.isComplete) 1 else 0
+
     fun fits(skill: SkillGemId, support: SupportGemId): Boolean =
         support.requiredTag == null || support.requiredTag in skill.tags
 
     /** Removes anything the hero may not use yet, so old or edited saves stay valid. */
-    fun normalize(gems: GemLoadout, level: Int): GemLoadout {
+    fun normalize(gems: GemLoadout, level: Int, formSockets: Int = 0): GemLoadout {
         val skills = gems.skills.distinct()
             .filter { it.unlockLevel <= level }
             .take(skillSlots(level))
@@ -163,7 +177,11 @@ object GemRules {
                 .take(supportSockets(level))
                 .filter { used.add(it) }
         }.filterValues { it.isNotEmpty() }
-        return GemLoadout(skills, supports, gems.owned)
+        return GemLoadout(
+            skills, supports, gems.owned,
+            if (formSockets > 0) gems.form else QuenchForm.PLAIN,
+            gems.formGems.filter { it in gems.owned && it in FORM_FITS }.take(formSockets).filter { used.add(it) }
+        )
     }
 
     /** Puts a skill on the bar or takes it off. The last skill always stays. */
@@ -180,7 +198,14 @@ object GemRules {
         if (support in here) return gems.copy(supports = gems.supports + (skill to (here - support)))
         if (support !in gems.owned || !fits(skill, support) || here.size >= supportSockets(level)) return gems
         val moved = gems.supports.mapValues { it.value - support }
-        return gems.copy(supports = moved + (skill to (here + support)))
+        return gems.copy(supports = moved + (skill to (here + support)), formGems = gems.formGems - support)
+    }
+
+    /** The same for the place in Quench. */
+    fun toggleFormGem(gems: GemLoadout, support: SupportGemId, sockets: Int): GemLoadout = when {
+        support in gems.formGems -> gems.copy(formGems = gems.formGems - support)
+        support !in gems.owned || support !in FORM_FITS || gems.formGems.size >= sockets -> gems
+        else -> gems.copy(supports = gems.supports.mapValues { it.value - support }.filterValues { it.isNotEmpty() }, formGems = gems.formGems + support)
     }
 
     fun unlockedAt(level: Int): List<String> =
@@ -190,12 +215,12 @@ object GemRules {
     fun ownedByLevel(level: Int): Set<SupportGemId> = SupportGemId.entries.filter { it.level <= level }.toSet()
 
     /** True when an unlocked gem is lying unused and there is room for it. */
-    fun hasSomethingToPlace(gems: GemLoadout, level: Int): Boolean {
+    fun hasSomethingToPlace(gems: GemLoadout, level: Int, formSockets: Int = 0): Boolean {
         val freeSkill = gems.skills.size < skillSlots(level) &&
             SkillGemId.entries.any { it.unlockLevel <= level && it !in gems.skills }
         val freeSupport = SupportGemId.entries.any { s ->
-            s in gems.owned && gems.ownerOf(s) == null &&
-                gems.skills.any { fits(it, s) && gems.supportsOf(it).size < supportSockets(level) }
+            s in gems.owned && !gems.inUse(s) &&
+                (gems.skills.any { fits(it, s) && gems.supportsOf(it).size < supportSockets(level) } || s in FORM_FITS && gems.formGems.size < formSockets)
         }
         return freeSkill || freeSupport
     }

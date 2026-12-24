@@ -59,6 +59,7 @@ object FavourRules {
         val left = now.enemies.associateBy { it.id }
         fun fell(e: ArenaEnemy) = e.hp > 0f && (left[e.id]?.hp ?: 0f) <= 0f
         val released = now.player.quenches > was.player.quenches
+        val storm = now.player.storm
         val hurt = old.hurt || now.player.hp < was.player.hp - 0.5f
         val cleared = now.clearedRooms.size - was.clearedRooms.size
         val dashing = now.player.dashTimer > 0f
@@ -70,8 +71,8 @@ object FavourRules {
             counts[f] = when (f.kind) {
                 FavourKind.ROW -> maxOf(before, TreeRules.row(now))
                 FavourKind.UNHURT -> if (cleared > 0 && !hurt) before + 1 else before
-                FavourKind.CRACK -> if (released && now.player.lastQuench == HeatStage.ORANGE) before + was.enemies.count { it.shell && left[it.id]?.shell != true } else before
-                FavourKind.BIG_QUENCH -> if (released) maxOf(before, was.enemies.count(::fell)) else before
+                FavourKind.CRACK -> if ((released || storm != null) && now.player.lastQuench == HeatStage.ORANGE) before + was.enemies.count { it.shell && left[it.id]?.shell != true } else before
+                FavourKind.BIG_QUENCH -> if (storm != null) maxOf(before, storm.felled) else if (released) maxOf(before, was.enemies.count(::fell)) else before
                 FavourKind.MENDER_FIRST -> before + was.enemies.count { m -> m.type == ArenaEnemyType.MENDER && m.awake && fell(m) && now.enemies.count { it.awake && it.hp > 0f && it.room == m.room } >= MENDER_OTHERS }
                 FavourKind.DASH_THROUGH -> if (through) before + 1 else before
             }.coerceAtMost(f.need)

@@ -86,7 +86,7 @@ for(const b of bits){const X=sx(b.x,b.y),Y=sy(b.x,b.y),m=M[b.n];if(!seen(X,Y,m,q
 for(const r of LV.rooms)if(onScreen(r))for(const l of r.posts)o.push([l[0]+l[1],()=>{shot('light',...l,.9);if(Zn.fire)fire(l[0],l[1],Zn.fire[1]*.9,Zn.fire[0])}]);
 for(const l of LV.pillars)o.push([l.x+l.y,()=>shot('pil'+(l.v||0),l.x,l.y)]);
 for(const c of v.chests)o.push([c.x+c.y,()=>{const m=ART.chest.m[c.open?'open':'closed'];stamp(g,pic.chest,m,sx(c.x,c.y),sy(c.x,c.y),q)}]);
-if(V.zone==='ASHFORD')o.push(...folkItems());for(const e of v.enemies)o.push([e.x+e.y,()=>enemy(e)]);for(const d of deaths)if(d.t<6)o.push([d.x+d.y-(d.t>.6?.25:.01),()=>drawDeath(d)]);o.push([p.x+p.y,knightNow]);
+if(V.zone==='ASHFORD')o.push(...folkItems());for(const e of v.enemies)o.push([e.x+e.y,()=>enemy(e)]);for(const d of deaths)if(d.t<6)o.push([d.x+d.y-(d.t>.6?.25:.01),()=>drawDeath(d)]);o.push([p.x+p.y,knightNow],...STORM.items());
 return o.sort((a,b)=>a[0]-b[0])}
 /** Colored light is multiplied over the picture: faint and cold everywhere, warm where something burns. */
 let lm=null,l2=null,edgeDark=null;

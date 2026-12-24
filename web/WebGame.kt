@@ -51,7 +51,11 @@ object Game {
     fun treeBack(id: String) { s = ArenaEngine.giveBackPassive(s, id) }
     fun quench() { s = ArenaEngine.triggerQuench(s) }
     fun skill(name: String) { s = ArenaEngine.toggleSkillGem(s, SkillGemId.valueOf(name)) }
-    fun support(skill: String, sup: String) { s = ArenaEngine.toggleSupportGem(s, SkillGemId.valueOf(skill), SupportGemId.valueOf(sup)) }
+    fun support(skill: String, sup: String) {
+        val gem = SupportGemId.valueOf(sup)
+        s = if (skill == "QUENCH") ArenaEngine.toggleFormGem(s, gem) else ArenaEngine.toggleSupportGem(s, SkillGemId.valueOf(skill), gem)
+    }
+    fun form(name: String) { s = ArenaEngine.setForm(s, QuenchForm.valueOf(name)) }
 
     // --- Items. Every id is the item's own id, on the ground, in the bag and on the end screen. ---
     fun lootItem(id: String): dynamic =
@@ -126,9 +130,10 @@ object Game {
             "p" to obj(
                 "x" to p.x, "y" to p.y, "fx" to p.facingX, "fy" to p.facingY, "hp" to p.hp, "maxHp" to p.maxHp, "xp" to p.xp / p.xpToNext,
                 "body" to (s.equipped[EquipmentSlot.CUIRASS]?.look ?: 1), "arms" to (s.equipped[EquipmentSlot.WEAPON]?.look ?: 1),
-                "level" to p.level, "hurt" to p.hurtFlash, "dash" to p.dashTimer, "dashSt" to p.dashStage.ordinal, "storm" to p.bladestormTimer, "spin" to p.spinAngleRad,
+                "level" to p.level, "hurt" to p.hurtFlash, "dash" to p.dashTimer, "dashSt" to p.dashStage.ordinal, "storm" to maxOf(p.bladestormTimer, p.storm?.takeIf { it.x == null }?.left ?: 0f), "spin" to (p.storm?.let { (it.total - it.left) * 15f } ?: p.spinAngleRad),
                 "heat" to p.heat, "stage" to HeatRules.stage(p.heat).ordinal, "white" to p.whiteTimer / HeatRules.whiteSeconds(p), "quenches" to p.quenches, "folds" to p.folds, "lastFolds" to p.lastFolds, "foldsLost" to p.foldsLost,
-                "lastQuench" to p.lastQuench.ordinal, "quenchR" to TraitRules.quenchRadius(p), "quenchX" to aim.first, "quenchY" to aim.second,
+                "lastQuench" to p.lastQuench.ordinal, "quenchR" to TraitRules.quenchRadius(p) * s.gems.formMods().areaMult, "form" to s.gems.form.name,
+                "whirl" to p.storm?.let { obj("left" to it.left, "total" to it.total, "r" to it.radius, "stage" to it.stage.ordinal, "far" to (it.x != null), "x" to (it.x ?: p.x), "y" to (it.y ?: p.y)) }, "quenchX" to aim.first, "quenchY" to aim.second,
                 "strikes" to TraitRules.strikes(p), "coal" to TraitRules.coalGlows(p), "cold" to p.coldBlows, "legend" to p.activeLegendaries.size,
                 "dashCd" to p.dashCd, "dashMax" to maxOf(p.dashMaxCd / p.attackSpeedMult, 0.75f), "tier" to (s.equipped[EquipmentSlot.CUIRASS]?.kind?.rarity?.ordinal ?: 0)
             ),
@@ -143,7 +148,7 @@ object Game {
             },
             "favours" to FavourRules.here(s).js { f -> obj("title" to f.title, "goal" to f.goal, "n" to (s.favour.counts[f] ?: 0), "need" to f.need) },
             "treeDot" to (PassiveTree.points(p.level, s.passives, FavourRules.points(s.act)) > 0), "maxFolds" to HeatRules.maxFolds(p),
-            "gemDot" to GemRules.hasSomethingToPlace(s.gems, p.level),
+            "gemDot" to GemRules.hasSomethingToPlace(s.gems, p.level, GemRules.formSockets(s.act)),
             "enemies" to s.enemies.filter { s.map == null || kotlin.math.abs(it.x - p.x) + kotlin.math.abs(it.y - p.y) < 3.2f }.js { e ->
                 obj(
                     "id" to e.id.toString(), "type" to e.type.name, "x" to e.x, "y" to e.y, "hp" to e.hp / e.maxHp, "flash" to e.hitFlash,
@@ -268,6 +273,15 @@ object Game {
                     }
                 )
             },
+            "quench" to obj(
+                "id" to "QUENCH", "title" to "Quench", "sockets" to GemRules.formSockets(s.act), "lvl" to 1, "on" to true, "form" to s.gems.form.name,
+                "forms" to (if (GemRules.formSockets(s.act) == 0) listOf(QuenchForm.PLAIN) else QuenchForm.entries.toList()).js { f ->
+                    obj("id" to f.name, "title" to f.title, "text" to f.text, "heats" to heats { StormRules.heats(f, it) })
+                },
+                "supports" to SupportGemId.entries.filter { it in GemRules.FORM_FITS }.js { u ->
+                    obj("id" to u.name, "title" to u.title, "text" to u.description, "lvl" to 1, "owned" to (u in s.gems.owned), "on" to (u in s.gems.formGems), "owner" to null)
+                }
+            ),
             "dash" to obj("title" to "Dash", "heats" to heats { SkillHeat.dash.getValue(it) }),
             "tree" to obj(
                 "points" to PassiveTree.points(lv, s.passives, FavourRules.points(s.act)), "used" to s.passives.size, "max" to PassiveTree.MAX_POINTS, "w" to PassiveTree.WIDTH, "h" to PassiveTree.HEIGHT,

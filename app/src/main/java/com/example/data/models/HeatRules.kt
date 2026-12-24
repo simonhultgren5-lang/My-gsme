@@ -52,9 +52,11 @@ object HeatRules {
         if (hits <= 0) 0f else PER_SWING + (hits - 1).coerceAtMost(MAX_EXTRA_TARGETS) * PER_EXTRA_TARGET
 
     fun heated(p: ArenaPlayer, amount: Float): ArenaPlayer =
-        if (amount <= 0f) p else p.copy(heat = (p.heat + amount * StatRules.heat(p.stats)).coerceAtMost(MAX), heatIdle = 0f)
+        if (amount <= 0f || p.storm != null) p else p.copy(heat = (p.heat + amount * StatRules.heat(p.stats)).coerceAtMost(MAX), heatIdle = 0f)
 
     fun cooled(p: ArenaPlayer, dt: Float): ArenaPlayer {
+        // A storm burns the heat by its own clock
+        if (p.storm != null) return p.copy(heat = p.storm.heat, heatIdle = 0f, whiteTimer = 0f)
         val idle = p.heatIdle + dt
         val white = if (stage(p.heat) == HeatStage.WHITE) p.whiteTimer + dt else 0f
         if (white > 0f && TraitRules.holdsWhite(p)) return p.copy(heatIdle = 0f, whiteTimer = 0f, quenchCd = (p.quenchCd - dt).coerceAtLeast(0f))
@@ -70,7 +72,7 @@ object HeatRules {
 
     /** True when this step ends white heat by itself. */
     fun whiteEnds(p: ArenaPlayer, dt: Float): Boolean =
-        stage(p.heat) == HeatStage.WHITE && !TraitRules.holdsWhite(p) && p.whiteTimer + dt >= whiteSeconds(p)
+        p.storm == null && stage(p.heat) == HeatStage.WHITE && !TraitRules.holdsWhite(p) && p.whiteTimer + dt >= whiteSeconds(p)
 
     fun maxFolds(p: ArenaPlayer): Int = if (Keystone.SHALLOW_BUCKET in p.tree) 0 else MAX_FOLDS + p.tree.folds
 

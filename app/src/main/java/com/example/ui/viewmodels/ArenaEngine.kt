@@ -1,6 +1,9 @@
 package com.example.ui.viewmodels
 
 import com.example.core.CombatSfx
+import com.example.data.models.StormRules
+import com.example.data.models.Storm
+import com.example.data.models.QuenchForm
 import com.example.data.models.ActOneResult
 import com.example.data.models.Firing
 import com.example.data.models.FiringFlaw
@@ -90,8 +93,8 @@ object ArenaEngine {
         moveY: Float
     ): ArenaState {
         val frozen = state.phase != ArenaPhase.PLAYING || state.hitStopRemaining > 0f
-        val ready = if (frozen) state else stepGems(state, dtRaw.coerceIn(0.001f, 0.045f))
-        val next = stepCore(ready, dtRaw, moveX, moveY)
+        val ready = if (frozen) state else stepStorm(stepGems(state, dtRaw.coerceIn(0.001f, 0.045f)), dtRaw.coerceIn(0.001f, 0.045f))
+        val next = countFelled(state, stepCore(ready, dtRaw, moveX, moveY))
         // Scavenger in the passive tree: a share more of every find, rounded by chance so small piles count too
         val more = (next.shards - ready.shards) * next.player.tree.shards
         return FavourRules.watch(state, if (more > 0f) next.copy(shards = next.shards + (more + Random.nextFloat()).toInt()) else next)
@@ -137,7 +140,7 @@ object ArenaEngine {
         return next
     }
 
-    fun castSkill(state: ArenaState, skill: SkillGemId, echo: PendingEcho? = null): ArenaState = when (skill) {
+    fun castSkill(state: ArenaState, skill: SkillGemId, echo: PendingEcho? = null): ArenaState = if (echo == null && state.player.storm != null) state else when (skill) {
         SkillGemId.CLEAVE -> triggerCleave(state, echo)
         SkillGemId.BOLT -> triggerBolt(state, echo)
         SkillGemId.FLAME_WAVE -> triggerFlameWave(state, echo)
@@ -226,6 +229,12 @@ object ArenaEngine {
 
     fun toggleSkillGem(state: ArenaState, skill: SkillGemId): ArenaState =
         state.copy(gems = GemRules.toggleSkill(state.gems, skill, state.player.level))
+
+    fun setForm(state: ArenaState, form: QuenchForm): ArenaState =
+        if (GemRules.formSockets(state.act) == 0 || state.player.storm != null) state else state.copy(gems = state.gems.copy(form = form))
+
+    fun toggleFormGem(state: ArenaState, support: SupportGemId): ArenaState =
+        state.copy(gems = GemRules.toggleFormGem(state.gems, support, GemRules.formSockets(state.act)))
 
     fun toggleSupportGem(state: ArenaState, skill: SkillGemId, support: SupportGemId): ArenaState =
         state.copy(gems = GemRules.toggleSupport(state.gems, skill, support, state.player.level))
@@ -1063,14 +1072,129 @@ object ArenaEngine {
     )
 
     /** Quench: all heat leaves the weapon in one burst. */
-    fun triggerQuench(state: ArenaState): ArenaState =
-        if (state.phase != ArenaPhase.PLAYING || !HeatRules.canQuench(state.player)) state else FavourRules.watch(state, SkillHeat.afterglow(state, burst(state)))
+    fun triggerQuench(state: ArenaState): ArenaState {
+        val storm = state.player.storm
+        return when {
+            state.phase != ArenaPhase.PLAYING -> state
+            // The second press lets it go early. What has not burned yet stays in the blade.
+            storm != null -> if (StormRules.canStop(storm)) endStorm(state) else state
+            !HeatRules.canQuench(state.player) -> state
+            else -> FavourRules.watch(state, SkillHeat.afterglow(state, if (state.gems.form == QuenchForm.BLADESTORM) startStorm(state) else burst(state)))
+        }
+    }
+
+    // --- Bladestorm ---
+
+    private fun startStorm(state: ArenaState): ArenaState {
+        val p = state.player
+        val stage = TraitRules.quenchStage(p)
+        val (cx, cy) = TraitRules.quenchCenter(p, state.enemies)
+        val thrown = TraitRules.throwsQuench(p)
+        val time = StormRules.seconds(stage)
+        val storm = Storm(
+            stage, time, time, TraitRules.quenchRadius(p) * state.gems.formMods().areaMult,
+            HeatRules.quenchPower(p) * StormRules.WHOLE / StormRules.cuts(stage), from = p.heat, floor = 0f,
+            tick = StormRules.TICK, x = if (thrown) cx else null, y = if (thrown) cy else null
+        )
+        val shells = state.enemies.count { it.shell }
+        val cut = stormCut(state.copy(player = p.copy(storm = storm)))
+        val after = TreeRules.afterQuench(TraitRules.afterQuench(p, stage, false), stage, cut.enemies.count { it.shell } < shells, false)
+        return cut.copy(
+            pools = cut.pools + listOfNotNull(TraitRules.pool(p, stage, cx, cy)),
+            player = after.copy(heat = p.heat, heatIdle = 0f, whiteTimer = 0f, folds = 0, lastFolds = p.folds, quenches = p.quenches + 1, lastQuench = stage,
+                storm = cut.player.storm?.copy(floor = after.heat)),
+            shakeMagnitude = maxOf(cut.shakeMagnitude, 3f * stage.ordinal),
+            soundEvent = ArenaSoundEvent(cut.nextId, RarityTier.RARE, CombatSfx.FROST_NOVA),
+            nextId = cut.nextId + 1
+        )
+    }
+
+    private fun stepStorm(state: ArenaState, dt: Float): ArenaState {
+        val storm = state.player.storm ?: return state
+        val left = storm.left - dt
+        if (left <= 0f) return endStorm(state.copy(player = state.player.copy(storm = storm.copy(left = 0f))))
+        val tick = storm.tick - dt
+        val s = state.copy(player = state.player.copy(storm = storm.copy(left = left, tick = if (tick > 0f) tick else tick + StormRules.TICK)))
+        return if (tick > 0f) s else stormCut(s)
+    }
+
+    private fun endStorm(state: ArenaState): ArenaState {
+        val p = state.player
+        val storm = p.storm ?: return state
+        return state.copy(player = p.copy(storm = null, heat = storm.heat, heatIdle = 0f, whiteTimer = 0f, quenchCd = HeatRules.QUENCH_COOLDOWN, dashCd = if (HeatRules.readiesDash(p, storm.stage)) 0f else p.dashCd))
+    }
+
+    private fun countFelled(was: ArenaState, now: ArenaState): ArenaState {
+        val storm = now.player.storm ?: return now
+        val left = now.enemies.filter { it.hp > 0f }.map { it.id }.toSet()
+        val n = was.enemies.count { it.hp > 0f && it.id !in left }
+        return if (n == 0) now else now.copy(player = now.player.copy(storm = storm.copy(felled = storm.felled + n)))
+    }
+
+    /** One turn of the blades. The first cut on each enemy is the one that stuns, cracks and shoves. */
+    private fun stormCut(state: ArenaState): ArenaState {
+        val p = state.player
+        val storm = p.storm ?: return state
+        val stage = storm.stage
+        val mods = state.gems.formMods()
+        val cx = storm.x ?: p.x
+        val cy = storm.y ?: p.y
+        fun inside(e: ArenaEnemy) = e.awake && e.hp > 0f && hypot(e.x - cx, e.y - cy) <= storm.radius + e.type.radius
+        val caught = state.enemies.count(::inside)
+        val treePower = TreeRules.quenchPower(p, stage, caught) * TreeRules.dealt(state)
+        val push = TreeRules.quenchPush(p, stage, if (stage == HeatStage.RED) 2.4f else 0f) * StormRules.PUSH
+        val crit = Random.nextFloat() < p.critChance
+        var nextId = state.nextId
+        val texts = state.floatingTexts.toMutableList()
+        val enemies = state.enemies.map { e ->
+            if (!inside(e)) return@map e
+            val first = e.id !in storm.touched
+            val dx = e.x - cx
+            val dy = e.y - cy
+            val dist = hypot(dx, dy).coerceAtLeast(0.01f)
+            val cracks = e.shell && stage >= HeatStage.ORANGE
+            val shell = if (cracks) e.takes * TreeRules.crackPower(p, stage) else e.shellMult()
+            val dmg = if (treePower <= 0f) 0 else DamageMath.hit(rollAttackDamage(p, 1f), increased = p.quenchBonus, more = StatRules.quenchEdge(p.stats) * storm.power * treePower * shell, critMult = if (crit) p.critMultiplier else 1f)
+            if (dmg > 0) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, if (crit) "CRIT $dmg!" else "$dmg", crit, life = 0.55f, maxLife = 0.55f, style = 4))
+            if (cracks) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.2f, "CRACKED", true, life = 1.1f, maxLife = 1.1f))
+            val shoved = push != 0f && !MobRules.standsFirm(e) && (push > 0f || dist > SkillHeat.PULL_STOPS)
+            val hit = e.copy(hp = e.hp - dmg, hitFlash = 0.12f, shell = e.shell && !cracks,
+                knockVx = if (shoved) dx / dist * push else e.knockVx, knockVy = if (shoved) dy / dist * push else e.knockVy)
+            when {
+                e.type == ArenaEnemyType.BOSS -> if (first && stage == HeatStage.WHITE && e.staggerGuard <= 0f) hit.staggered(stage.stagger).copy(staggerGuard = 6f) else hit
+                cracks -> hit.staggered(HeatRules.CRACK_STAGGER)
+                e.shell -> if (mods.crushes) hit.crushed() else hit
+                first -> hit.staggered(stage.stagger)
+                mods.crushes -> hit.crushed()
+                else -> hit.struck()
+            }.let { if (first) MobRules.quenched(it) else it }.scorched(dmg, mods)
+        }
+        // Red is the shield: blades knock shots out of the air
+        val shots = if (stage != HeatStage.RED) state.projectiles else state.projectiles.filter { it.fromPlayer || hypot(it.x - cx, it.y - cy) > storm.radius }
+        return state.copy(
+            enemies = enemies, projectiles = shots, floatingTexts = texts, nextId = nextId,
+            player = p.copy(storm = storm.copy(touched = storm.touched + state.enemies.filter(::inside).map { it.id }))
+        )
+    }
+
+    /** Kindle and Chill in a storm. Its cuts are many and small, so their burns add up instead of taking turns. */
+    private fun ArenaEnemy.scorched(damage: Int, mods: SkillMods): ArenaEnemy {
+        val cold = if (mods.chill) copy(chillTimer = maxOf(chillTimer, GemRules.CHILL_SECONDS)) else this
+        if (mods.burnFraction <= 0f || damage <= 0) return cold
+        val burning = burnTimer > 0f
+        return cold.copy(
+            burnTimer = GemRules.BURN_SECONDS,
+            burnPerSecond = (if (burning) burnPerSecond else 0f) + damage * mods.burnFraction * StormRules.BURN / GemRules.BURN_SECONDS,
+            burnTickCd = if (burning) burnTickCd else GemRules.BURN_TICK
+        )
+    }
 
     /** [auto] is a burst set off by a trait. It calls nothing that could set off another one. */
     private fun burst(state: ArenaState, power: Float = 1f, auto: Boolean = false): ArenaState {
         val p = state.player
         val stage = TraitRules.quenchStage(p)
-        val radius = TraitRules.quenchRadius(p)
+        val mods = state.gems.formMods()
+        val radius = TraitRules.quenchRadius(p) * mods.areaMult
         val (cx, cy) = TraitRules.quenchCenter(p, state.enemies)
         val push = TreeRules.quenchPush(p, stage, if (stage == HeatStage.RED) 2.4f else 1.1f)
         val caught = state.enemies.count { it.awake && it.hp > 0f && hypot(it.x - cx, it.y - cy) <= radius + it.type.radius }
@@ -1100,9 +1224,9 @@ object ArenaEngine {
                 e.type == ArenaEnemyType.BOSS ->
                     if (stage == HeatStage.WHITE && e.staggerGuard <= 0f) hit.staggered(stage.stagger).copy(staggerGuard = 6f) else hit
                 cracks -> hit.staggered(HeatRules.CRACK_STAGGER)
-                e.shell -> hit
+                e.shell -> if (mods.crushes) hit.crushed() else hit
                 else -> hit.staggered(stage.stagger)
-            }.let(MobRules::quenched)
+            }.let(MobRules::quenched).let { if (dmg > 0) it.ignite(dmg, mods.burnFraction, mods.chill) else it }
         }
         repeat(10 + stage.ordinal * 8) {
             val a = Random.nextFloat() * 2f * PI.toFloat()
@@ -1227,7 +1351,7 @@ object ArenaEngine {
     }
 
     fun triggerDash(state: ArenaState, moveX: Float, moveY: Float): ArenaState {
-        if (state.phase != ArenaPhase.PLAYING || state.player.dashCd > 0f) return state
+        if (state.phase != ArenaPhase.PLAYING || state.player.dashCd > 0f || state.player.storm != null) return state
         var nextId = state.nextId
         val p = state.player
         val mag = hypot(moveX, moveY)
@@ -1407,7 +1531,7 @@ object ArenaEngine {
         val p = state.player
         return state.copy(
             phase = ArenaPhase.PLAYING,
-            player = p.copy(x = at.cx, y = at.cy, hp = p.maxHp, invulnTimer = 1.5f, dashTimer = 0f, hurtFlash = 0f, heat = 0f, whiteTimer = 0f, folds = 0),
+            player = p.copy(x = at.cx, y = at.cy, hp = p.maxHp, invulnTimer = 1.5f, dashTimer = 0f, hurtFlash = 0f, heat = 0f, whiteTimer = 0f, folds = 0, storm = null),
             // Whoever is left goes back to sleep at full health
             enemies = map.spawns.indices.mapNotNull { i ->
                 state.enemies.firstOrNull { it.id == i + 1L }?.let(MobRules::asleep)

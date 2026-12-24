@@ -91,6 +91,8 @@ data class ArenaPlayer(
     val quenchCd: Float = 0f,
     val quenches: Int = 0,
     val lastQuench: HeatStage = HeatStage.COLD,
+    /** Bladestorm, while it whirls. */
+    val storm: Storm? = null,
     // Item traits: which are worn (true for the Living one), and what they count
     val traits: Map<TraitId, Boolean> = emptyMap(),
     val coldBlows: Int = 0,
@@ -433,7 +435,7 @@ data class ArenaState(
                 passives = loadout.passives,
                 shards = loadout.shards,
                 bestScore = loadout.bestScore,
-                gems = GemRules.normalize(loadout.gems, level),
+                gems = GemRules.normalize(loadout.gems, level, GemRules.formSockets(loadout.act)),
                 act = loadout.act,
                 dungeon = dungeon,
                 enemyLevel = level
