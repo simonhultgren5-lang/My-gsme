@@ -37,6 +37,8 @@ Bestämt av Simon 24 december: endgame-känslan får inte komma i akt 1. Allt ny
 - Hållen Bladestorm och kedjor av explosioner hör till endgame.
 - När något nytt läggs till görs de gamla systemen om så att allt hänger ihop.
 
+**Sprid ut det som finns (Simon 24 december 15:34).** Det som ligger i akt 1 i dag behöver inte stanna där. Supports, egenskaper, trädets noder och annat flyttas ut över akt 2, akt 3 och endgame, så att man inte kan vara så bra redan i akt 1. **Inget ändras än**, det görs när systemen byggs om. Den som redan har en sak i sin sparfil får behålla den.
+
 ### Hur bra varje nivå är
 
 100 är en common på samma level.
