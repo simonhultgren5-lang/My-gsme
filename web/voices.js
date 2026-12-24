@@ -15,6 +15,6 @@ if(e.type==='SHIELDBEARER'&&e.takes<1&&e.flash>.1&&o.hp-e.hp<.03)say('shield_blo
 if(e.type==='BOSS'){if(e.rage&&!o.rage)say('warden_rage',1.2,2);if(!e.sleep&&!(e.tel>0)&&!(e.rest>0)&&Math.hypot(e.x-o.x,e.y-o.y)>.1*DT)say('warden_step',.5,.62)}}
 if(foes&&zone===key){for(const id in foes){const o=foes[id];if(now[id]||!near(o))continue;if(sea&&WETDEATH[o.t])say(...WETDEATH[o.t]);else if(o.t==='IMP')say('imp_death_'+(1+(Math.random()*3|0)),.6,.05);else if(DEATH[o.t])say(...DEATH[o.t])}
 if(n>shots)say(sea?'bird_shot':'warlock_shot',.55,.12);
-for(const l of v.loot)if(!loot[l.id]){const q={PLAIN:['drop_common',.7],MARKED:['drop_rare',.9],LIVING:['drop_epic',1]}[l.kind];if(q)say(q[0],q[1],.09)}}
+for(const l of v.loot)if(!loot[l.id]){const q={PLAIN:['drop_common',.6],FINE:['drop_uncommon',.75],MARKED:['drop_rare',.9],LIVING:['drop_epic',1],LEGENDARY:[TAKES.drop_legendary?'drop_legendary':'drop_epic',1.3],UNIQUE:[TAKES.drop_unique?'drop_unique':'drop_epic',1.3],GEM:(l.gem||'').startsWith('pg_')?['gem_passive',1.1]:0}[l.kind];if(q){say(q[0],q[1],.09);if((l.kind==='LEGENDARY'||l.kind==='UNIQUE')&&!TAKES.drop_unique)say('forge_light',1.1,.09)}}}
 foes=now;loot={};for(const l of v.loot)loot[l.id]=1;zone=key;shots=n}
 return{say,step}})();

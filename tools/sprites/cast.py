@@ -8,7 +8,7 @@ BODY = dict(src='hooded_adventurer.glb', hide=['Sword'], colors={})
 CAST = {
  # The hero comes in three armours and carries one of three weapons. Body and weapon are drawn apart, so any pair works.
  **{f'hero_{n}': dict(HERO, smith=n, acts={**HERO['acts'], 'legs': ('Run', 24), 'strike': ('Sword_Slash', 12)}) for n in (1, 2, 3)},
- **{f'weapon_{n}': dict(HERO, smith=1, gear=0, weapon=n, acts={**HERO['acts'], 'strike': ('Sword_Slash', 12)}) for n in (1, 2, 3)},
+ **{f'weapon_{n}': dict(HERO, smith=1, gear=0, weapon=n, acts={**HERO['acts'], 'strike': ('Sword_Slash', 12)}) for n in (1, 2, 3, 4, 5)},
  # Built after their own pictures (beasts.py), moved by the same bones as the hero.
  'imp': dict(BODY, beast='cinder_imp', zoom=2.3, height=1.45, acts={'idle': ('Idle', 6), 'run': ('Run', 14), 'attack': ('Punch_Right', 10), 'hit': ('HitRecieve', 3), 'death': ('Death', 8)}),
  'brute': dict(BODY, beast='obsidian_brute', zoom=2.0, height=1.6, acts={'idle': ('Idle', 6), 'run': ('Walk', 14), 'attack': ('Sword_Slash', 10), 'hit': ('HitRecieve', 3), 'death': ('Death', 8)}),

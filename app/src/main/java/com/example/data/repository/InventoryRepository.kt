@@ -4,6 +4,9 @@ import android.content.Context
 import com.example.data.models.StormRules
 import com.example.data.models.Storm
 import com.example.data.models.QuenchForm
+import com.example.data.models.PassiveGem
+import com.example.data.models.PassiveGems
+import com.example.data.models.PassiveId
 import com.example.data.models.PassiveTree
 import com.example.data.models.Favour
 import com.example.data.models.FavourState
@@ -46,6 +49,7 @@ data class HeroLoadout(
     val act: ActOneProgress = ActOneProgress(),
     val foundTraits: Set<TraitId> = emptySet(),
     val livingGiven: Boolean = false,
+    val dry: Int = com.example.data.models.LootRules.FIRST_GREAT,
     val passives: Set<String> = emptySet(),
     /** Beams that were not chosen when the hero left the zone. */
     val choice: List<PendingChoice> = emptyList(),
@@ -134,6 +138,7 @@ class InventoryRepository(context: Context? = null) {
             root.put("found", nameArray(loadout.foundTraits.map { it.name }))
             root.put("tree", nameArray(loadout.passives.toList()))
             root.put("livingGiven", loadout.livingGiven)
+            root.put("dry", loadout.dry)
             root.put("gems", encodeGems(loadout.gems))
             root.put("ownedSupports", nameArray(loadout.gems.owned.map { it.name }))
             root.put("xp", loadout.xp.toInt())
@@ -211,6 +216,7 @@ class InventoryRepository(context: Context? = null) {
                 foundTraits = names(root.optJSONArray("found")).mapNotNull { TraitId.fromId(it) }.toSet() +
                     (bag + worn.values + vault.flatten()).mapNotNull { it.trait },
                 livingGiven = root.optBoolean("livingGiven", false),
+                dry = root.optInt("dry", com.example.data.models.LootRules.FIRST_GREAT),
                 choice = choice
             )
         }
@@ -275,8 +281,13 @@ class InventoryRepository(context: Context? = null) {
             obj.put("supports", supports)
             obj.put("form", gems.form.name)
             obj.put("formGems", nameArray(gems.formGems.map { it.name }))
+            obj.put("grades", JSONObject().also { o -> gems.grades.forEach { (g, k) -> o.put(g.name, k.name) } })
+            obj.put("passives", JSONArray().also { a -> gems.passives.forEach { a.put(JSONObject().put("id", it.id).put("type", it.type.name).put("kind", it.kind.name).put("roll", it.roll)) } })
+            obj.put("placed", JSONObject().also { o -> gems.placed.forEach { (place, l) -> o.put(place, nameArray(l)) } })
             return obj
         }
+
+        private fun kindOf(name: String?): ItemKind? = ItemKind.entries.firstOrNull { it.name == name && it <= PassiveGems.TOP }
 
         /** Saves from before gems have no "gems" field and get the starting skills. */
         private fun decodeGems(obj: JSONObject?): GemLoadout {
@@ -291,7 +302,14 @@ class InventoryRepository(context: Context? = null) {
             return GemLoadout(
                 skills, supports,
                 form = QuenchForm.entries.firstOrNull { it.name == obj.optString("form", "") } ?: QuenchForm.PLAIN,
-                formGems = names(obj.optJSONArray("formGems")).mapNotNull { n -> SupportGemId.entries.firstOrNull { it.name == n } }
+                formGems = names(obj.optJSONArray("formGems")).mapNotNull { n -> SupportGemId.entries.firstOrNull { it.name == n } },
+                grades = SupportGemId.entries.mapNotNull { g -> kindOf(obj.optJSONObject("grades")?.optString(g.name, ""))?.let { g to it } }.toMap(),
+                passives = objects(obj.optJSONArray("passives")).mapNotNull { o ->
+                    val type = PassiveId.entries.firstOrNull { it.name == o.optString("type", "") } ?: return@mapNotNull null
+                    val kind = kindOf(o.optString("kind", "")) ?: return@mapNotNull null
+                    PassiveGem(o.optString("id", "").ifBlank { ItemRules.newId() }, type, kind, o.optInt("roll", 0).coerceIn(type.range(kind).first, type.range(kind).last))
+                },
+                placed = PassiveGems.PLACES.associateWith { names(obj.optJSONObject("placed")?.optJSONArray(it)) }.filterValues { it.isNotEmpty() }
             )
         }
 
@@ -300,6 +318,7 @@ class InventoryRepository(context: Context? = null) {
             put("slot", item.slot.name)
             put("kind", item.kind.name)
             item.trait?.let { put("trait", it.name) }
+            item.also?.let { put("also", it.name) }
             put("quality", item.quality)
             put("look", item.look)
             put("locked", item.locked)
@@ -310,8 +329,8 @@ class InventoryRepository(context: Context? = null) {
         private fun decodeItem(obj: JSONObject): Item? {
             val slot = EquipmentSlot.entries.firstOrNull { it.name == obj.optString("slot", "") } ?: return null
             val kind = ItemKind.entries.firstOrNull { it.name == obj.optString("kind", "") } ?: return null
-            val trait = TraitId.fromId(obj.optString("trait", "")).takeIf { kind != ItemKind.PLAIN }
-            if (kind != ItemKind.PLAIN && trait?.slot != slot) return null
+            val trait = TraitId.fromId(obj.optString("trait", "")).takeIf { kind.marked }
+            if (kind.marked && (trait?.slot != slot || trait.unique != (kind == ItemKind.UNIQUE))) return null
             val lines = objects(obj.optJSONArray("lines")).mapNotNull { l ->
                 val stat = StatId.entries.firstOrNull { it.name == l.optString("s", "") } ?: return@mapNotNull null
                 val tier = l.optInt("t", 1).coerceIn(1, StatRules.TOP_TIER)
@@ -326,7 +345,8 @@ class InventoryRepository(context: Context? = null) {
                 quality = obj.optInt("quality", 0).coerceIn(0, ShopRules.MAX_STEP),
                 look = obj.optInt("look", 1).coerceIn(1, 3),
                 locked = obj.optBoolean("locked", false),
-                lines = lines
+                lines = lines,
+                also = TraitId.fromId(obj.optString("also", "")).takeIf { kind == ItemKind.LEGENDARY && it?.slot == slot && it != trait && !it.unique }
             ))
         }
     }

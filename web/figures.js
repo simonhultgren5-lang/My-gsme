@@ -70,7 +70,7 @@ else if(H.atk>0){act='attack';k=.3+(1-H.atk/H.dur)*.6;o={};
 // striking on the move: the trunk strikes, the legs keep running where he is going, backwards if they must
 if(H.moving){let ld=Math.atan2(H.mx,H.my)/(TAU/8),turn=ld-d;turn-=Math.round(turn/8)*8;const back=Math.abs(turn)>2.4;legs=[back?ld+4:ld,back?-gait:gait]}}
 else if(H.moving){act='run';k=gait;o={loop:1}}}
-let[body,arms]=suit();fetchSheet(body);fetchSheet(arms);const worn=(n,k)=>SHEETS[n]&&SHEETS[n].img?n:[1,2,3].map(i=>k+i).find(n=>SHEETS[n]&&SHEETS[n].img)||n;body=worn(body,'hero_');arms=worn(arms,'weapon_');const b=SHEETS[arms];WORLD.hero=null;
+let[body,arms]=suit();fetchSheet(body);fetchSheet(arms);const worn=(n,k)=>SHEETS[n]&&SHEETS[n].img?n:[1,2,3,4,5].map(i=>k+i).find(n=>SHEETS[n]&&SHEETS[n].img)||n;body=worn(body,'hero_');arms=worn(arms,'weapon_');const b=SHEETS[arms];WORLD.hero=null;
 if(legs){if(!SHEETS[body].img)return false;act='strike';figure(body,'legs',legs[0],legs[1],X,Y,{loop:1,shade:1});figure(body,act,dd,k,X,Y,{...o,shade:1,flash})}
 else if(!figure(body,act,dd,k,X,Y,{...o,shade:1,flash}))return false;figure(arms,act,dd,k,X,Y,{...o,bright:.12});
 const hot=st>0&&fetchSheet(arms+'_hot');if(hot&&hot.heat){g.globalCompositeOperation='lighter';const a=g.globalAlpha;g.globalAlpha=a*(st===1?.8:.95);figure(arms,act,dd,k,X,Y,{...o,img:hot.heat[st]});if(st>1){g.globalAlpha=a*(st>2?.6+.25*Math.sin(T*18):.35);figure(arms,act,dd,k,X,Y,{...o,img:hot.heat[st>2?3:2]})}g.globalAlpha=a;g.globalCompositeOperation='source-over'}return true}

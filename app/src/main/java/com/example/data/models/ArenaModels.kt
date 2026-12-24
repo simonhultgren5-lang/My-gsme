@@ -78,6 +78,8 @@ data class ArenaPlayer(
     val dashStage: HeatStage = HeatStage.COLD,
     val dashHits: Set<Long> = emptySet(),
     val afterglowCd: Float = 0f,
+    /** What the passive gems he has placed give. */
+    val gemStats: HeroStats = HeroStats(),
     val cleaveCd: Float = 0f,
     val cleaveMaxCd: Float = 0.46f,
     val boltCd: Float = 0f,
@@ -107,6 +109,8 @@ data class ArenaPlayer(
     // Item traits: which are worn (true for the Living one), and what they count
     val traits: Map<TraitId, Boolean> = emptyMap(),
     val coldBlows: Int = 0,
+    /** Kilnfist: the next Cleave that lands gives triple heat. */
+    val kilnReady: Boolean = false,
     val redQuenches: Int = 0,
     val flintCd: Float = 0f,
     // Legendary active states. No item gives them in Act 1.
@@ -150,7 +154,13 @@ data class ArenaEnemy(
     val carrier: Boolean = false,
     /** Hides one extra item. The player is not told. */
     val surprise: Boolean = false,
+    /** Carries ordinary steel of any grade. */
+    val steel: Boolean = false,
     val gem: SupportGemId? = null,
+    /** The grade of the support it carries. */
+    val gemKind: ItemKind = ItemKind.PLAIN,
+    /** A passive gem it carries. */
+    val stone: PassiveGem? = null,
     // Rank and powers (MobRules). lootWeight: how much it should drop, 1 for an ordinary enemy
     val rank: MobRank = if (type == ArenaEnemyType.BOSS) MobRank.BOSS else MobRank.NORMAL,
     val title: String? = null,
@@ -199,7 +209,7 @@ data class ArenaProjectile(
     val burnFraction: Float = 0f,
     /** Heat for the first enemy it hits. */
     val toll: Float = 0f,
-    val chill: Boolean = false,
+    val chill: Float = 0f,
     // How it flies on after a hit (ShotRules)
     val stage: HeatStage = HeatStage.COLD,
     val pierce: Boolean = false,
@@ -214,7 +224,10 @@ data class ArenaProjectile(
     val folds: Boolean = false,
     val crushes: Boolean = false,
     val readies: Boolean = false,
-    val coldCore: Boolean = false,
+    /** 0, or how much more heat a Cold Core gives. */
+    val coldHeat: Float = 0f,
+    val chainKeeps: Float = GemRules.CHAIN_LESS,
+    val homePower: Float = GemRules.HOMEWARD_LESS,
     /** Crusts of salt it has already struck. */
     val salted: Set<Int> = emptySet()
 )
@@ -283,13 +296,15 @@ data class ArenaGroundLoot(
     val y: Float,
     val item: Item? = null,
     val gem: SupportGemId? = null,
+    val gemKind: ItemKind = ItemKind.PLAIN,
+    val stone: PassiveGem? = null,
     val shards: Int = 0,
     val age: Float = 0f,
     val pair: Int = 0
 ) {
     val beam: Boolean get() = pair > 0
-    val name: String get() = item?.name ?: gem?.title ?: "$shards shards"
-    val rarity: RarityTier get() = item?.kind?.rarity ?: if (gem != null) RarityTier.UNIQUE else RarityTier.COMMON
+    val name: String get() = item?.name ?: gem?.title ?: stone?.name ?: "$shards shards"
+    val rarity: RarityTier get() = item?.kind?.rarity ?: stone?.kind?.rarity ?: if (gem != null) gemKind.rarity else RarityTier.COMMON
 }
 
 data class ArenaFloatingText(
@@ -372,6 +387,8 @@ data class ArenaState(
     /** Traits the hero has owned, whether the Warden has given his Living item, and beams left when a zone ended. */
     val foundTraits: Set<TraitId> = emptySet(),
     val livingGiven: Boolean = false,
+    /** Zones cleared since the last sure pair of great finds. */
+    val dry: Int = LootRules.FIRST_GREAT,
     val choice: List<PendingChoice> = emptyList(),
     /** What Bram has in his pack. New after every cleared zone. */
     val stock: List<StockItem> = emptyList(),
@@ -419,6 +436,7 @@ data class ArenaState(
         bestScore = maxOf(bestScore, score),
         foundTraits = foundTraits,
         livingGiven = livingGiven,
+        dry = dry,
         choice = choice + LootRules.beams(groundLoot),
         gems = gems,
         xp = player.xp,
@@ -438,9 +456,11 @@ data class ArenaState(
             dungeon: ArenaDungeon = ArenaDungeon.MOLTEN_FOUNDRY
         ): ArenaState {
             val level = loadout.heroLevel
+            val gems = GemRules.normalize(loadout.gems, level, GemRules.formSockets(loadout.act))
             val player = ArenaPlayer(
                 level = level,
                 tree = PassiveTree.totals(loadout.passives),
+                gemStats = PassiveGems.stats(gems),
                 xpToNext = xpForNext(level),
                 xp = loadout.xp.coerceIn(0f, xpForNext(level) - 1f)
             ).withGear(loadout.equipped)
@@ -451,13 +471,14 @@ data class ArenaState(
                 equipped = loadout.equipped,
                 foundTraits = loadout.foundTraits,
                 livingGiven = loadout.livingGiven,
+                dry = loadout.dry,
                 choice = loadout.choice,
                 stock = loadout.stock,
                 firing = FiringRules.ready(loadout.firing, loadout.act),
                 passives = loadout.passives,
                 shards = loadout.shards,
                 bestScore = loadout.bestScore,
-                gems = GemRules.normalize(loadout.gems, level, GemRules.formSockets(loadout.act)),
+                gems = gems,
                 act = loadout.act,
                 dungeon = dungeon,
                 enemyLevel = level
@@ -469,7 +490,7 @@ data class ArenaState(
 /** The numbers and traits that follow from the hero's level and what is worn. Health stays as it is. */
 fun ArenaPlayer.withGear(equipped: Map<EquipmentSlot, Item>): ArenaPlayer {
     val c = LootBalanceConfig.computeHeroStats(level, equipped)
-    val stats = StatRules.ofLevel(level) + StatRules.ofGear(equipped.values) + StatRules.ofTree(tree)
+    val stats = StatRules.ofLevel(level) + StatRules.ofGear(equipped.values) + StatRules.ofTree(tree) + gemStats
     val blows = StatRules.blows(stats)
     val traits = TraitRules.worn(equipped.values)
     return copy(

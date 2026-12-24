@@ -182,3 +182,31 @@ h2{color:#f7e3bf}
 .act{margin:18px 0 8px;text-align:center;color:#a9c6d2;font:700 17px Cinzel,Georgia,serif}
 .zone.high{background-position:center 52%}
 .zone.MIRROR_PANS{background-position:center 38%}
+
+/* ---------- six grades, and the owner's own pictures of how it should look (docs/from_owner, 25 Dec) ---------- */
+.PLAIN{--g:#9a9186;--d:#332d28}.FINE{--g:#7fbf6a;--d:#26401f}.MARKED{--g:#6f9ccb;--d:#22405f}.LIVING{--g:#b07cff;--d:#452472}.LEGENDARY{--g:#ff9a3c;--d:#7a350f}.UNIQUE{--g:#ffe9a0;--d:#6b5a22}
+.it.PLAIN,.it.FINE,.it.MARKED,.it.LIVING,.it.LEGENDARY,.it.UNIQUE,.cast .grid .it{border:2px solid #57504a!important;border-radius:4px!important;background:radial-gradient(circle at 50% 42%,var(--d),#0c0a0a 88%)!important;box-shadow:inset 0 0 0 2px #0a0807,inset 0 0 0 3px var(--g),inset 0 0 14px color-mix(in srgb,var(--g) 30%,#0000),0 2px 5px #000!important}
+.it.LEGENDARY,.it.UNIQUE{box-shadow:inset 0 0 0 2px #0a0807,inset 0 0 0 4px var(--g),inset 0 0 18px var(--g),0 0 12px color-mix(in srgb,var(--g) 55%,#0000)!important}
+.it.UNIQUE{outline:1px solid #ffe9a0;outline-offset:2px}
+.it:not(.none)::before,.hollow::before{content:"";position:absolute;inset:-4px;z-index:1;pointer-events:none;border-radius:3px;background:radial-gradient(circle at 5px 5px,#d9cfc0 0 1.2px,#0000 1.8px),radial-gradient(circle at calc(100% - 5px) 5px,#d9cfc0 0 1.2px,#0000 1.8px),radial-gradient(circle at 5px calc(100% - 5px),#8d8478 0 1.2px,#0000 1.8px),radial-gradient(circle at calc(100% - 5px) calc(100% - 5px),#8d8478 0 1.2px,#0000 1.8px),linear-gradient(135deg,#7c746a 11px,#0000 11.5px),linear-gradient(225deg,#7c746a 11px,#0000 11.5px),linear-gradient(45deg,#4c463f 11px,#0000 11.5px),linear-gradient(315deg,#4c463f 11px,#0000 11.5px)}
+.hollow{border:2px solid #423a33;opacity:1;background:radial-gradient(circle at 50% 45%,#1c1613,#0b0908);box-shadow:inset 0 3px 9px #000}.hollow::before{opacity:.75}
+.it b.new,.it i.up{z-index:2}.who h2,.who h2.MARKED,.who h2.LIVING{color:#ffd9a0}.kind.PLAIN,.kind.FINE,.kind.MARKED,.kind.LIVING,.kind.LEGENDARY,.kind.UNIQUE{color:var(--g);font-weight:700}.mould.FINE,.mould.MARKED,.mould.LIVING,.mould.LEGENDARY,.mould.UNIQUE{border-color:var(--g)!important}.trait{border-left-color:var(--g,#6f9ccb)!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* the sign */
+.top.signed{display:grid;grid-template-columns:74px 1fr 74px;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 10px 12px;background:repeating-linear-gradient(135deg,#ffffff05 0 2px,#0000 2px 7px),linear-gradient(#231a14,#0f0b09)}.signed .side{display:flex;align-items:center;font-size:15px}.signed .r{justify-content:flex-end}
+.sign{position:relative;text-align:center;padding:9px 20px 8px;background:linear-gradient(#c99242,#6b4a20);clip-path:polygon(0 50%,16px 12%,34px 12%,40px 0,calc(100% - 40px) 0,calc(100% - 34px) 12%,calc(100% - 16px) 12%,100% 50%,calc(100% - 16px) 88%,calc(100% - 34px) 88%,calc(100% - 40px) 100%,40px 100%,34px 88%,16px 88%)}.sign::before{content:"";position:absolute;inset:2px;background:linear-gradient(#2c2119,#130e0b);clip-path:inherit}.sign>*{position:relative}.sign h1{font-size:23px;line-height:1.15;text-transform:uppercase;letter-spacing:.04em}.sign p{font-size:13px;color:#c9b08a}
+.signed .xit{position:relative;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;font:400 26px/1 Georgia,serif;color:#ffe3c0;background:linear-gradient(#7d211a,#3d0d0a);border-color:#b0574a}
+.nav{grid-template-columns:1fr 1fr 1fr}
+/* the card */
+.sheet{border:2px solid #57504a;border-bottom:0;background:radial-gradient(100% 46% at 50% 0,#3a2d10,#0000 78%),#14100c;box-shadow:inset 0 0 0 2px #0a0807,inset 0 0 0 3px #a8842f,0 -12px 34px #000c}
+.who .big{color:#ffb45c;text-transform:uppercase;font-size:19px}.who .big small{font-size:14px;margin-left:6px}.big i,.gives i{font-style:normal;font-size:13px;margin-left:7px}i.up{color:#6fce85}i.down{color:#f0766a}
+.holes{display:flex;flex-wrap:wrap;gap:6px 14px;padding:9px 0;border-block:1px solid #5b4a2a}.holes span{display:flex;align-items:center;gap:6px;font-size:13px;color:#c9b99d}.holes .stone,.holes .gap{position:static;display:grid;place-items:center;width:26px;height:26px;margin:0;flex:none}.holes .stone img{width:24px;height:24px;object-fit:contain}.holes .gap{border:2px solid #57504a;border-radius:3px;background:#0b0908;box-shadow:inset 0 2px 4px #000}
+.gives{list-style:none;margin:0;padding:0;display:grid;gap:5px}.gives li{display:grid;grid-template-columns:14px auto auto 1fr 16px;gap:7px;align-items:baseline;font-size:16px}.gives li::before{content:"✦";font-size:10px;color:#a8842f}.gives b{color:#fff1d8}.gives small{justify-self:end;color:#a89a84;font-size:13px}.gives .best b,.gives .best small{color:#ffe9a0}.gives i{margin:0}
+.rule{padding:10px 12px;border:1px solid #5b4a2a;border-left:3px solid var(--g);background:#0d0a08a8;border-radius:3px;display:grid;gap:7px}.rule p{font-size:15px;color:#e8dcc6}.rule b{color:#ffb45c}
+.sheet .acts button{min-height:54px;font-size:16px;text-transform:uppercase}
+@media(max-width:360px){.sign h1{font-size:19px}}
+/* the card lies over the iron corners */
+.shade{z-index:5}.sheet{z-index:6}.holes{gap:6px 9px}.holes span{gap:5px;font-size:12px}.holes .stone,.holes .gap{width:23px;height:23px}
+/* gems: supports are round, passive gems are cut stones. The ring and the glow tell the grade */
+.stone.gem{border-radius:50%;background:radial-gradient(circle,var(--d),#0c0a0a 78%);box-shadow:inset 0 0 0 2px #0a0807,inset 0 0 0 3.5px var(--g),0 2px 4px #000}.stone.gem.PLAIN{box-shadow:inset 0 0 0 2px #0a0807,inset 0 0 0 3px #6d655c,0 2px 4px #000}.stone.gem.LIVING{box-shadow:inset 0 0 0 2px #0a0807,inset 0 0 0 4px var(--g),0 0 9px color-mix(in srgb,var(--g) 60%,#0000)}.stone.gem img{width:80%;height:80%}
+.from{grid-template-columns:repeat(4,1fr)!important}.from div{padding:8px 2px}

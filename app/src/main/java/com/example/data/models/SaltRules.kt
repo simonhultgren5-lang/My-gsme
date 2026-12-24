@@ -52,7 +52,7 @@ object SaltRules {
         val n = count(zone)
         if (n == 0) return emptyList()
         val gem = (SupportGemId.entries.filter { it.act <= zone.act } - owned).ifEmpty { null }?.random(dice)
-        val inside = (listOf(CrustHolds.ITEM, CrustHolds.SPRING, CrustHolds.AMBUSH) + listOfNotNull(if (gem != null) CrustHolds.GEM else null) +
+        val inside = (listOf(CrustHolds.ITEM, CrustHolds.SPRING, CrustHolds.AMBUSH) + listOf(CrustHolds.GEM) +
             if (n > 6) listOf(CrustHolds.ITEM, CrustHolds.SPRING, CrustHolds.AMBUSH) else emptyList()).shuffled(dice)
         // Nobody could come back for one in the last room: the zone ends when it is empty
         val fights = map.rooms.indices.filter { map.rooms[it].kind == RoomKind.FIGHT }
@@ -135,7 +135,7 @@ object SaltRules {
         fun text(t: String, heal: Boolean = false) = ArenaFloatingText(id++, c.x, c.y - 0.14f, t, isCrit = !heal, isHeal = heal, life = 1.2f, maxLife = 1.2f)
         return when (c.holds) {
             CrustHolds.SHARDS -> s.copy(groundLoot = s.groundLoot + ArenaGroundLoot(id++, c.x, c.y, shards = 8 + dice.nextInt(7)), nextId = id)
-            CrustHolds.GEM -> s.copy(groundLoot = s.groundLoot + ArenaGroundLoot(id++, c.x, c.y, gem = c.gem), nextId = id)
+            CrustHolds.GEM -> s.copy(groundLoot = s.groundLoot + (if (c.gem != null) ArenaGroundLoot(id++, c.x, c.y, gem = c.gem, gemKind = PassiveGems.grade(act, dice)) else ArenaGroundLoot(id++, c.x, c.y, stone = PassiveGems.roll(act, dice))), nextId = id)
             CrustHolds.ITEM -> s.copy(groundLoot = s.groundLoot + ArenaGroundLoot(id++, c.x, c.y, item = LootRules.surprise(dice, act, LootRules.tier(act > 1))), nextId = id)
             CrustHolds.SPRING -> {
                 val heal = (s.player.maxHp * SPRING_HEALS).roundToInt()

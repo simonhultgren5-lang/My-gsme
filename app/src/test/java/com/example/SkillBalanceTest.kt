@@ -111,9 +111,9 @@ class SkillBalanceTest {
 
     /** A whole zone for a hero that walks to the nearest enemy, quenches at white and is never hurt.
      *  With Cleave he waits for three folds. A hot spell leaves white, so without Cleave he quenches at once. */
-    private fun zone(skills: List<SkillGemId>, supports: Map<SkillGemId, List<SupportGemId>> = emptyMap(), level: Int = 6, zone: ActOneZone = ActOneZone.OLD_MINE): Float {
+    private fun zone(skills: List<SkillGemId>, supports: Map<SkillGemId, List<SupportGemId>> = emptyMap(), level: Int = 6, zone: ActOneZone = ActOneZone.OLD_MINE, least: Int = 1): Float {
         var total = 0f
-        val runs = Integer.getInteger("balance.zones", 1)
+        val runs = maxOf(least, Integer.getInteger("balance.zones", 1))
         repeat(runs) { n ->
             MobBrain.dice = Random(n)
             val act = ActOneProgress(clearedZones = ActOneZone.entries.toSet(), acceptedQuests = ActOneQuest.entries.toSet())
@@ -155,7 +155,7 @@ class SkillBalanceTest {
 
     @Test fun oneSkillCarriesAZone() {
         for (z in listOf(ActOneZone.entries[1], ActOneZone.entries[2])) {
-            val times = SkillGemId.entries.associateWith { zone(listOf(it), zone = z) }
+            val times = SkillGemId.entries.associateWith { zone(listOf(it), zone = z, least = 3) } // One run differs by half with the rooms it gets
             println("BALANCE zone $z alone: " + times.entries.joinToString { "${it.key} %.0f".format(it.value) } + ", all three %.0f".format(zone(SkillGemId.entries, zone = z)))
             assertTrue("$times", times.values.max() < times.values.min() * 1.6f)
         }

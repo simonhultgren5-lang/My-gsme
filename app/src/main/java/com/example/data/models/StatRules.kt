@@ -85,8 +85,8 @@ object StatRules {
 
     fun linesFor(kind: ItemKind): Int = when (kind) {
         ItemKind.PLAIN -> 1
-        ItemKind.MARKED -> 2
-        ItemKind.LIVING -> 3
+        ItemKind.FINE, ItemKind.MARKED -> 2
+        ItemKind.LIVING, ItemKind.LEGENDARY, ItemKind.UNIQUE -> 3
     }
 
     fun rollLine(stat: StatId, tier: Int, random: Random = Random): StatLine {
@@ -132,7 +132,7 @@ object StatRules {
     fun leech(s: HeroStats): Float = s.leech.coerceAtMost(MAX_LEECH)
 
     /** Each point helps a little less than the one before. Only Bolt and Flame Wave: on the others it would break the game. */
-    fun cooldownCut(s: HeroStats): Float = (s.focus / (s.focus + HALF_WAY)).coerceIn(0f, MAX_COOLDOWN)
+    fun cooldownCut(s: HeroStats, gems: Float = 0f): Float = (s.focus / (s.focus + HALF_WAY) + gems).coerceIn(0f, MAX_COOLDOWN)
 
     /** What is left of the resistance where the hero stands. */
     fun shield(p: ArenaPlayer): Float = (p.stats.resistance - p.pressure).coerceIn(MIN_RESISTANCE, MAX_RESISTANCE)

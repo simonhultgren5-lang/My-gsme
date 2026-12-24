@@ -26,7 +26,7 @@ let DT=1/60,T=0,hero={x:0,y:0},V=null,sw,sh,dpr,S,Z,camX=0,camY=0;
 /*PROPS*/
 // attack timing used by the drawings
 const reach=()=>0,full=()=>1;
-const RAR=['#c4bcae','#6f8fe0','#e0c04a','#b8864a','#d9622a'];
+const RAR=['#c4bcae','#7fbf6a','#6f9ccb','#b07cff','#ff9a3c'];
 const COL={EMBER:'#ff9a3c',CYAN:'#7fe3ff',VIOLET:'#a86bff',GOLD:'#ffd24a',DANGER:'#ff3b30',FROST:'#4cc9ff',CRIMSON:'#ff4b62'};
 const pics={};for(const k in ICON){const i=new Image();i.src=ICON[k];pics[k]=i}
 const store={get(){try{return localStorage.getItem('emberforge_save_v1')}catch{return null}},set(v){try{localStorage.setItem('emberforge_save_v1',v)}catch{}}};
@@ -245,8 +245,9 @@ if(LV){for(const r of LV.rooms)if(onScreen(r))for(const q of r.posts)L(sx(...q),
 if(quenched)L(sx(quenched.x,quenched.y),sy(quenched.x,quenched.y),S*(1.6+quenched.st*.5));g.drawImage(dk,0,0,sw,sh);drawSteam()}
 glowBodies();STORM.glow();
 // loot
-for(const l of v.loot){if(l.kind==='SHARDS'||l.kind==='GEM'){const X=sx(l.x,l.y),Y=sy(l.x,l.y),gem=l.kind==='GEM',im=pics[gem?l.gem:'shard'],pop=Math.min(1,(l.age||0)*4),r=(gem?14:Math.min(13,8+(l.n||1)*.4))*pop,yy=Y-r*.8-Math.sin(pop*Math.PI)*22*Z;if(gem){g.globalCompositeOperation='lighter';g.drawImage(beamOf('#5ae0c0','aa'),X-3,Y-110*pop,6,110*pop);g.globalCompositeOperation='source-over';ell(X,yy,r*1.3,r*1.3,'#07080acc');g.strokeStyle='#5ae0c0';g.lineWidth=2;g.beginPath();g.arc(X,yy,r*1.3,0,TAU);g.stroke();g.font='700 13px Cinzel,Georgia,serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#05040a';g.strokeText(l.name,X,Y+18);g.fillStyle='#8ff0d8';g.fillText(l.name,X,Y+18)}else{oval(l.x,l.y,.025,'#9ad0ff44')}if(im&&im.complete&&im.width)g.drawImage(im,X-r,yy-r,r*2,r*2);continue}
-const X=sx(l.x,l.y),Y=sy(l.x,l.y),c={PLAIN:'#c4bcae',MARKED:'#8fc4f0',LIVING:'#ff8a2e'}[l.kind]||'#c4bcae',pop=Math.min(1,l.age*3),H=(l.beam?300:70)*pop,w=(l.beam?6:2)+Math.sin(T*5+l.x*9)*.8,near=v.near===l.id;g.globalCompositeOperation='lighter';const q=beamOf(c,'99');g.drawImage(q,X-w*2.4,Y-H,w*4.8,H);g.drawImage(q,X-w/2,Y-H,w,H);if(l.beam)for(let i=0;i<4;i++){const k=(T*.5+i/4+l.x)%1;g.globalAlpha=1-k;ell(X+Math.sin(k*9+i*2)*14,Y-k*130*Z,2,2,c);g.globalAlpha=1}g.globalCompositeOperation='source-over';oval(l.x,l.y,l.beam?.09:.04,c+(near?'88':'33'),c,near?4:2);
+DROPS.watch();
+for(const l of v.loot){if(l.kind==='SHARDS'||l.kind==='GEM'){const X=sx(l.x,l.y),Y=sy(l.x,l.y),gem=l.kind==='GEM',im=pics[gem?l.gem:'shard'],pop=Math.min(1,(l.age||0)*4),r=(gem?14:Math.min(13,8+(l.n||1)*.4))*pop,yy=Y-r*.8-Math.sin(pop*Math.PI)*22*Z;const gc=gem?DROPS.color(l.grade):0;if(gem){g.globalCompositeOperation='lighter';g.drawImage(beamOf(gc,'aa'),X-3,Y-110*pop,6,110*pop);g.globalCompositeOperation='source-over';ell(X,yy,r*1.3,r*1.3,'#07080acc');g.strokeStyle=gc;g.lineWidth=2;g.beginPath();g.arc(X,yy,r*1.3,0,TAU);g.stroke();g.font='700 13px Cinzel,Georgia,serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#05040a';g.strokeText(l.name,X,Y+18);g.fillStyle=gc;g.fillText(l.name,X,Y+18)}else{oval(l.x,l.y,.025,'#9ad0ff44')}if(im&&im.complete&&im.width)g.drawImage(im,X-r,yy-r,r*2,r*2);continue}
+const X=sx(l.x,l.y),Y=sy(l.x,l.y),c=DROPS.color(l.kind),pop=Math.min(1,l.age*3),H=(l.beam?300:0)*pop,w=(l.beam?6:2)+Math.sin(T*5+l.x*9)*.8,near=v.near===l.id;g.globalCompositeOperation='lighter';const q=beamOf(c,'99');g.drawImage(q,X-w*2.4,Y-H,w*4.8,H);g.drawImage(q,X-w/2,Y-H,w,H);if(l.beam)for(let i=0;i<4;i++){const k=(T*.5+i/4+l.x)%1;g.globalAlpha=1-k;ell(X+Math.sin(k*9+i*2)*14,Y-k*130*Z,2,2,c);g.globalAlpha=1}g.globalCompositeOperation='source-over';oval(l.x,l.y,l.beam?.09:.04,c+(near?'88':'33'),c,near?4:2);
 const im=pics[l.icon],r=(l.beam?25:15)*pop,yy=Y-(l.beam?46:18)*Z-(1-pop)*-30+Math.sin(T*2.4+l.x*4)*3;if(im&&im.complete&&im.width){if(l.beam){ell(X,yy,r*1.25,r*1.25,'#07080acc');g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.arc(X,yy,r*1.25,0,TAU);g.stroke()}g.drawImage(im,X-r,yy-r,r*2,r*2)}
 if(!near&&(l.beam||l.age<4)){g.font='700 14px Cinzel,Georgia,serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#05040a';g.strokeText(l.name,X,Y+20);g.fillStyle=c;g.fillText(l.name,X,Y+20)}}
 g.globalCompositeOperation='lighter';
@@ -260,7 +261,7 @@ g.globalAlpha=1;
 if(!WORLD.ready()||p.hurt>0||p.hp<p.maxHp*.3){const vg=g.createRadialGradient(sw/2,sh/2,Math.max(sw,sh)*.3,sw/2,sh/2,Math.max(sw,sh)*.72);vg.addColorStop(0,'#0000');vg.addColorStop(1,p.hurt>0?'#a006':p.hp<p.maxHp*.3?`rgba(150,0,10,${.45+.2*Math.sin(T*6)})`:'#000a');g.fillStyle=vg;g.fillRect(0,0,sw,sh)}
 FX.draw();
 // in the middle of all that light the hero is painted once more, so that he is never lost
-if(WORLD.last&&!inHub()){const k=clamp((FX.count()-70)/130,0,1)*.72;if(k>0){g.save();lean(heroLean.X,heroLean.Y,heroLean);g.globalAlpha=k;for(const c of WORLD.last)g.drawImage(...c);g.restore()}WORLD.last=null}if(!(kind&&inVillage)){drawWord();hud()}camX=cX;camY=cY}
+if(WORLD.last&&!inHub()){const k=clamp((FX.count()-70)/130,0,1)*.72;if(k>0){g.save();lean(heroLean.X,heroLean.Y,heroLean);g.globalAlpha=k;for(const c of WORLD.last)g.drawImage(...c);g.restore()}WORLD.last=null}if(!(kind&&inVillage)){drawWord();DROPS.words();hud()}camX=cX;camY=cY}
 function bar(x,y,w,h,k,c){g.fillStyle='#000b';g.fillRect(x-2,y-2,w+4,h+4);g.fillStyle=c;g.fillRect(x,y,w*clamp(k,0,1),h)}
 const TOP=14;
 /** A pillar of light, painted once for each colour and then stretched. */

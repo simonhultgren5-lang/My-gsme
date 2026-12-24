@@ -34,8 +34,8 @@ class TraitTest {
     )
 
     @Test fun textsAreShortAndEverySlotHasThreeRivals() {
-        TraitId.entries.forEach { assertTrue(it.name, it.text.length <= 80 && it.livingText.length <= 80 && it.text != it.livingText) }
-        assertEquals(EquipmentSlot.entries.associateWith { 3 }, TraitId.entries.groupingBy { it.slot }.eachCount())
+        TraitId.entries.forEach { if (!it.unique) assertTrue(it.name, it.text.length <= 80 && it.livingText.length <= 80 && it.text != it.livingText) }
+        assertEquals(EquipmentSlot.entries.associateWith { 3 }, TraitId.pool(4).groupingBy { it.slot }.eachCount())
     }
 
     @Test fun coldBiteCritsOnceAfterAQuench() {
@@ -156,7 +156,7 @@ class TraitTest {
 
     /** One of each slot, in all sixteen mixes, for 60 seconds at white with blows landing on the hero all the time. */
     @Test fun noMixOfTraitsCanStartALoop() {
-        val bySlot = TraitId.entries.groupBy { it.slot }.values.toList()
+        val bySlot = TraitId.pool(4).groupBy { it.slot }.values.toList()
         repeat(16) { mix ->
             val traits = bySlot.mapIndexed { i, two -> two[(mix shr i) and 1] }.associateWith { mix % 5 == 0 }
             var s = state(null, 95f, false, foe(), foe(2, -0.2f)).with { copy(traits = traits) }

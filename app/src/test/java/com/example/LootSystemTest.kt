@@ -300,7 +300,7 @@ class LootSystemTest {
 
     @Test
     fun aNewSaveComesBackTheSame() {
-        val items = TraitId.entries.map { LootRules.roll(it) }
+        val items = TraitId.pool(4).map { LootRules.roll(it) } + TraitId.uniques.map { LootRules.roll(it, ItemKind.UNIQUE) } + LootRules.made(ItemKind.LEGENDARY, 2) + LootRules.made(ItemKind.FINE, 2)
         val full = HeroLoadout(
             backpack = items.drop(1) + LootRules.roll(TraitId.FAR_QUENCH, ItemKind.LIVING).copy(locked = true),
             equipped = mapOf(EquipmentSlot.WEAPON to items[0]),

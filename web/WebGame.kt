@@ -51,8 +51,11 @@ object Game {
     fun treeBack(id: String) { s = ArenaEngine.giveBackPassive(s, id) }
     fun quench() { s = ArenaEngine.triggerQuench(s) }
     fun skill(name: String) { s = ArenaEngine.toggleSkillGem(s, SkillGemId.valueOf(name)) }
+    /** Every gem goes this way. What is not the name of a support is the id of a passive gem. */
     fun support(skill: String, sup: String) {
-        val gem = SupportGemId.valueOf(sup)
+        val gem = SupportGemId.entries.firstOrNull { it.name == sup }
+        if (gem == null) { s = ArenaEngine.togglePassiveGem(s, skill, sup); return }
+        if (skill == "DASH") return
         s = if (skill == "QUENCH") ArenaEngine.toggleFormGem(s, gem) else ArenaEngine.toggleSupportGem(s, SkillGemId.valueOf(skill), gem)
     }
     fun form(name: String) { s = ArenaEngine.setForm(s, QuenchForm.valueOf(name)) }
@@ -63,6 +66,7 @@ object Game {
     fun take(id: String) { s = ArenaEngine.takeItem(s, id) }
     fun wear(id: String) { s = ArenaEngine.wearItem(s, id) }
     fun melt(id: String): Int = paid { ArenaEngine.meltItem(s, id) }
+    fun meltGem(id: String): Int = paid { ArenaEngine.meltPassiveGem(s, id) }
     fun meltAll(): Int = paid { ArenaEngine.meltSpareCopies(s) }
     // --- The vault. It only opens in Ashford. ---
     fun store(id: String, shelf: Int) { if (s.village) s = VaultRules.store(s, id, shelf) }
@@ -137,7 +141,7 @@ object Game {
             "sfx" to s.soundEvent?.let { obj("id" to it.id.toString(), "name" to (it.combatSfx?.name ?: ("LOOT_" + it.rarity.name))) },
             "p" to obj(
                 "x" to p.x, "y" to p.y, "fx" to p.facingX, "fy" to p.facingY, "hp" to p.hp, "maxHp" to p.maxHp, "xp" to p.xp / p.xpToNext,
-                "body" to (s.equipped[EquipmentSlot.CUIRASS]?.look ?: 1), "arms" to (s.equipped[EquipmentSlot.WEAPON]?.look ?: 1),
+                "body" to (s.equipped[EquipmentSlot.CUIRASS]?.look ?: 1), "arms" to (s.equipped[EquipmentSlot.WEAPON]?.let { when (it.trait) { TraitId.RIMEHOOK -> 4; TraitId.LAST_RATION -> 5; else -> it.look } } ?: 1),
                 "level" to p.level, "hurt" to p.hurtFlash, "dash" to p.dashTimer, "dashSt" to p.dashStage.ordinal, "storm" to maxOf(p.bladestormTimer, p.storm?.takeIf { it.x == null }?.left ?: 0f), "spin" to (p.storm?.let { (it.total - it.left) * 15f } ?: p.spinAngleRad),
                 "heat" to p.heat, "stage" to HeatRules.stage(p.heat).ordinal, "white" to p.whiteTimer / HeatRules.whiteSeconds(p), "quenches" to p.quenches, "folds" to p.folds, "lastFolds" to p.lastFolds, "foldsLost" to p.foldsLost,
                 "lastQuench" to p.lastQuench.ordinal, "quenchR" to TraitRules.quenchRadius(p) * s.gems.formMods().areaMult, "form" to s.gems.form.name, "pull" to p.pull?.let { obj("x" to it.x, "y" to it.y) },
@@ -151,7 +155,7 @@ object Game {
                     SkillGemId.BOLT -> p.boltCd to p.boltMaxCd
                     SkillGemId.FLAME_WAVE -> p.flameCd to p.flameMaxCd
                 }
-                val cut = if (k == SkillGemId.CLEAVE) 1f else 1f - StatRules.cooldownCut(p.stats)
+                val cut = if (k == SkillGemId.CLEAVE) 1f else 1f - StatRules.cooldownCut(p.stats, s.gems.modsFor(k).cooled)
                 obj("id" to k.name, "cd" to left, "max" to max * s.gems.modsFor(k).cooldownMult * cut / p.attackSpeedMult)
             },
             "favours" to FavourRules.here(s).js { f -> obj("title" to f.title, "goal" to f.goal, "n" to (s.favour.counts[f] ?: 0), "need" to f.need) },
@@ -185,8 +189,8 @@ object Game {
             "loot" to s.groundLoot.js {
                 val i = it.item
                 obj("id" to (i?.id ?: it.id.toString()), "x" to it.x, "y" to it.y, "name" to it.name,
-                    "kind" to (i?.kind?.name ?: if (it.gem != null) "GEM" else "SHARDS"), "slot" to i?.slot?.label, "icon" to i?.icon,
-                    "gem" to it.gem?.name?.lowercase(), "n" to it.shards, "beam" to it.beam, "pair" to it.pair, "r" to it.rarity.ordinal, "age" to it.age)
+                    "kind" to (i?.kind?.name ?: if (it.gem != null || it.stone != null) "GEM" else "SHARDS"), "slot" to i?.slot?.label, "icon" to i?.icon,
+                    "gem" to (it.gem?.name?.lowercase() ?: it.stone?.icon), "grade" to (if (it.gem != null) it.gemKind.name else it.stone?.kind?.name), "n" to it.shards, "beam" to it.beam, "pair" to it.pair, "r" to it.rarity.ordinal, "age" to it.age)
             },
             "near" to LootRules.beamInReach(s)?.item?.id, "levelUps" to s.levelUps, "pickups" to s.pickups,
             "texts" to s.floatingTexts.js { obj("x" to it.x, "y" to it.y, "s" to it.text, "st" to it.style, "crit" to it.isCrit, "heal" to it.isHeal, "loot" to (if (it.isLoot) it.lootRarity?.ordinal else null), "k" to it.life / it.maxLife) },
@@ -210,7 +214,7 @@ object Game {
             },
             // What the worn one has and this one lacks
             "loses" to (if (worn == null || worn.id == i.id) emptyList() else worn.lines.filter { w -> i.lines.none { it.stat == w.stat } }).js { obj("title" to it.stat.title, "value" to it.stat.show(it.value)) },
-            "trait" to i.trait?.let { trait(it, i.living) }, "found" to (i.trait != null && i.trait !in s.foundTraits), "locked" to i.locked, "pair" to pair
+            "grade" to i.kind.label, "melt" to i.kind.melt, "trait" to i.trait?.let { trait(it, i.living) }, "also" to i.also?.let { trait(it, false) }, "found" to (i.trait != null && i.trait !in s.foundTraits), "locked" to i.locked, "pair" to pair
         )
     }
 
@@ -220,6 +224,7 @@ object Game {
         val level = StatRules.ofLevel(p.level)
         val gear = StatRules.ofGear(s.equipped.values)
         val tree = StatRules.ofTree(p.tree)
+        val stones = p.gemStats
         fun pc(v: Float, digits: Int = 0) = "${v.asDynamic().toFixed(digits)}%"
         return StatId.entries.toList().js { q ->
             val now = when (q) {
@@ -233,8 +238,8 @@ object Game {
             }
             val base = if (q == StatId.CRIT) LootBalanceConfig.CRIT_CHANCE else level[q]
             val max = when (q) { StatId.CRIT -> StatRules.MAX_CRIT; StatId.HEAT -> StatRules.MAX_HEAT; StatId.RESISTANCE -> StatRules.MAX_RESISTANCE; StatId.LEECH -> StatRules.MAX_LEECH; else -> null }
-            obj("id" to q.name.lowercase(), "title" to q.title, "value" to q.show(max?.let { minOf(it, base + gear[q] + tree[q]) } ?: (base + gear[q] + tree[q])), "now" to now, "text" to q.text, "max" to max?.let { q.show(it) },
-                "level" to q.show(base), "gear" to q.show(gear[q]), "tree" to q.show(tree[q]))
+            obj("id" to q.name.lowercase(), "title" to q.title, "value" to q.show(max?.let { minOf(it, base + gear[q] + tree[q] + stones[q]) } ?: (base + gear[q] + tree[q] + stones[q])), "now" to now, "text" to q.text, "max" to max?.let { q.show(it) },
+                "level" to q.show(base), "gear" to q.show(gear[q]), "tree" to q.show(tree[q]), "gems" to q.show(stones[q]))
         }
     }
 
@@ -251,7 +256,7 @@ object Game {
 
     private fun ready(k: SkillGemId): String {
         val p = s.player
-        val cut = if (k == SkillGemId.CLEAVE) 1f else 1f - StatRules.cooldownCut(p.stats)
+        val cut = if (k == SkillGemId.CLEAVE) 1f else 1f - StatRules.cooldownCut(p.stats, s.gems.modsFor(k).cooled)
         val base = when (k) {
             SkillGemId.CLEAVE -> p.cleaveMaxCd
             SkillGemId.BOLT -> p.boltMaxCd
@@ -277,17 +282,25 @@ object Game {
                     "id" to k.name, "title" to k.title, "text" to k.description, "hit" to hit(k), "ready" to ready(k), "heats" to heats { SkillHeat.move(k, it) }, "lvl" to k.unlockLevel, "on" to (k in s.gems.skills),
                     "tags" to k.tags.map { it.label }.toTypedArray(),
                     "supports" to SupportGemId.entries.filter { GemRules.fits(k, it) }.js { u ->
-                        obj("id" to u.name, "title" to u.title, "text" to u.description, "lvl" to 1, "owned" to (u in s.gems.owned), "on" to (u in s.gems.supportsOf(k)), "owner" to s.gems.ownerOf(u)?.title)
+                        obj("id" to u.name, "title" to u.title, "text" to SupportGrades.text(u, s.gems.grade(u)), "kind" to s.gems.grade(u).name, "grade" to s.gems.grade(u).label, "lvl" to 1, "owned" to (u in s.gems.owned), "on" to (u in s.gems.supportsOf(k)), "owner" to s.gems.ownerOf(u)?.title)
                     }
                 )
             },
+            "passives" to s.gems.passives.js { g ->
+                obj(
+                    "id" to g.id, "icon" to g.icon, "title" to g.type.title, "say" to g.type.text, "value" to "+" + g.type.show(g.roll), "lo" to g.type.show(g.type.range(g.kind).first), "hi" to g.type.show(g.type.range(g.kind).last),
+                    "perfect" to g.perfect, "kind" to g.kind.name, "grade" to g.kind.label, "melt" to PassiveGems.melt(g.kind), "in" to s.gems.placed.entries.firstOrNull { g.id in it.value }?.key,
+                    "fits" to PassiveGems.PLACES.filter { PassiveGems.fits(it, g.type) }.toTypedArray()
+                )
+            },
+            "dashSockets" to PassiveGems.sockets("DASH", lv),
             "quench" to obj(
                 "id" to "QUENCH", "title" to "Quench", "sockets" to GemRules.formSockets(s.act), "lvl" to 1, "on" to true, "form" to s.gems.form.name,
                 "forms" to (if (GemRules.formSockets(s.act) == 0) listOf(QuenchForm.PLAIN) else QuenchForm.entries.toList()).js { f ->
                     obj("id" to f.name, "title" to f.title, "text" to f.text, "heats" to heats { StormRules.heats(f, it) })
                 },
                 "supports" to SupportGemId.entries.filter { it in GemRules.FORM_FITS }.js { u ->
-                    obj("id" to u.name, "title" to u.title, "text" to u.description, "lvl" to 1, "owned" to (u in s.gems.owned), "on" to (u in s.gems.formGems), "owner" to null)
+                    obj("id" to u.name, "title" to u.title, "text" to SupportGrades.text(u, s.gems.grade(u)), "kind" to s.gems.grade(u).name, "grade" to s.gems.grade(u).label, "lvl" to 1, "owned" to (u in s.gems.owned), "on" to (u in s.gems.formGems), "owner" to null)
                 }
             ),
             "dash" to obj("title" to "Dash", "heats" to heats { SkillHeat.dash.getValue(it) }),
@@ -325,7 +338,7 @@ object Game {
             "vault" to VaultRules.shelves(s.vault).js { l -> l.js { item(it) } },
             "drops" to s.collectedLoot.js { item(it) },
             "spares" to ItemRules.spareCopies(s.equipped.values, s.backpack).size,
-            "traits" to TraitId.entries.js { t -> 
+            "traits" to TraitId.pool(4).js { t -> 
                 val o: dynamic = trait(t, false)
                 o.slot = t.slot.label
                 o.found = t in s.foundTraits

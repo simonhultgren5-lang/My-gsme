@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Emberforge — The Rope Mile</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #0d1012; color: #e2e4df;
+    font-family: Georgia, serif;
+    overflow: hidden; display: flex; justify-content: center; align-items: center;
+  }
+  #wrap {
+    position: relative; width: 100%; max-width: 390px; height: 100%; max-height: 780px;
+    background: #1b2124; overflow: hidden;
+    box-shadow: 0 0 40px rgba(0,0,0,0.9); border: 1px solid #313b3f;
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #top {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none; font-size: 12px; text-shadow: 0 1px 2px #000;
+  }
+  .badge {
+    background: rgba(16,20,22,0.86); padding: 5px 9px; border-radius: 4px;
+    border: 1px solid rgba(196,170,96,0.28); color: #dce0d8;
+    font-variant-numeric: tabular-nums;
+  }
+  #hud {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 8px 8px 12px;
+    background: linear-gradient(to top, rgba(12,15,17,0.96) 72%, rgba(12,15,17,0));
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .lbl {
+    font-size: 10px; letter-spacing: 0.7px; color: #9ea8a4;
+    text-transform: uppercase; margin: 2px 2px 0;
+  }
+  .row { display: flex; gap: 4px; }
+  button {
+    flex: 1; min-height: 36px; padding: 3px 2px;
+    font-family: Georgia, serif; font-size: 11px; font-weight: bold;
+    border-radius: 4px; border: 1px solid #48524e;
+    background: #20272a; color: #e2e4dc; cursor: pointer;
+    text-shadow: 0 1px 2px #000;
+  }
+  button:active { transform: scale(0.95); }
+  button.active { border-color: #d4a843; background: #2f3526; color: #fff2c2; }
+  .h0.active { border-color: #8ba0ad; color: #d8e6ee; }
+  .h1.active { border-color: #c96846; color: #ffd4c4; }
+  .h2.active { border-color: #e89232; color: #ffe2b8; }
+  .h3.active { border-color: #fff2c2; color: #ffffff; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="390" height="780"></canvas>
+  <div id="top">
+    <span class="badge" id="ms">FX: 0.00 ms</span>
+    <span class="badge" id="zone">The Rope Mile</span>
+  </div>
+  <div id="hud">
+    <div class="row">
+      <button id="btnWalk">Walk Ropes</button>
+      <button id="btnReveal">Reveal False</button>
+      <button id="btnSink">Sink</button>
+    </div>
+    <div class="lbl">Weapon Heat (Opens Mist)</div>
+    <div class="row">
+      <button class="h0" data-h="0">0 Cold</button>
+      <button class="h1" data-h="1">1 Red</button>
+      <button class="h2 active" data-h="2">2 Orange</button>
+      <button class="h3" data-h="3">3 White</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Shared camera hook: replace this function to plug in your own camera
+function origin() {
+  return { x: 195, y: 370, s: 168 };
+}
+
+// =========================================================================
+// 1. ROPES — weathered poles, sagging rope, swinging ochre yellow cloth
+// =========================================================================
+window.ROPES = (function () {
+  var SQUASH = 0.56;
+  var lines = [];
+  var cloths = [];
+  var poleSpr = null;
+  var clothSpr = null;
+  var heroX = 0, heroY = 0;
+
+  function bake() {
+    if (poleSpr) return;
+
+    // Weathered wooden salt-bleached pole sprite
+    var pc = document.createElement("canvas");
+    pc.width = 16; pc.height = 68;
+    var px = pc.getContext("2d");
+    px.fillStyle = "rgba(10,14,16,0.35)";
+    px.beginPath(); px.ellipse(8, 63, 6, 3, 0, 0, Math.PI * 2); px.fill();
+    var pg = px.createLinearGradient(5, 0, 11, 0);
+    pg.addColorStop(0.0, "#3a352c");
+    pg.addColorStop(0.45, "#6b6352");
+    pg.addColorStop(1.0, "#2f2b24");
+    px.fillStyle = pg;
+    px.fillRect(5, 4, 6, 60);
+    px.fillStyle = "#8a836e";
+    px.fillRect(5, 4, 6, 3);
+    px.fillStyle = "#484237";
+    px.fillRect(4, 14, 8, 3);
+    poleSpr = pc;
+
+    // Torn strip of ochre yellow cloth sprite
+    var cc = document.createElement("canvas");
+    cc.width = 14; cc.height = 30;
+    var cx = cc.getContext("2d");
+    cx.fillStyle = "#cfa236";
+    cx.beginPath();
+    cx.moveTo(4, 0); cx.lineTo(10, 0);
+    cx.lineTo(12, 16); cx.lineTo(8, 28);
+    cx.lineTo(6, 22); cx.lineTo(3, 29); cx.lineTo(2, 14);
+    cx.closePath();
+    cx.fill();
+    cx.fillStyle = "rgba(255,232,140,0.45)";
+    cx.fillRect(5, 1, 3, 18);
+    clothSpr = cc;
+  }
+
+  function set(list) {
+    bake();
+    lines = list || [];
+    cloths.length = 0;
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i];
+      for (var j = 0; j < ln.length - 1; j++) {
+        var a = ln[j], b = ln[j + 1];
+        var mx = (a.x + b.x) * 0.5;
+        var my = (a.y + b.y) * 0.5;
+        cloths.push({
+          line: i, seg: j,
+          x: mx, y: my,
+          phase: (i * 1.7 + j * 2.3),
+          swing: 0, vel: 0
+        });
+      }
+    }
+  }
+
+  function setHero(x, y) {
+    heroX = x; heroY = y;
+  }
+
+  // Depth helper for Y-sorting behind/in front of hero
+  function depth(i) {
+    if (!lines[i] || !lines[i].length) return 0;
+    var sum = 0;
+    for (var j = 0; j < lines[i].length; j++) {
+      sum += lines[i][j].x + lines[i][j].y;
+    }
+    return sum / lines[i].length;
+  }
+
+  function draw(ctx, dt, time, fromY, toY) {
+    bake();
+    var o = origin();
+    var S = o.s;
+    var step = dt > 0.05 ? 0.05 : (dt < 0 ? 0 : dt);
+    var minD = fromY === undefined ? -999 : fromY;
+    var maxD = toY === undefined ? 999 : toY;
+    var poleH = 0.35 * S;
+
+    ctx.save();
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i];
+      if (!ln || ln.length < 2) continue;
+
+      // Rope segments & poles filtered by isometric depth (x + y)
+      for (var j = 0; j < ln.length - 1; j++) {
+        var a = ln[j], b = ln[j + 1];
+        var segD = ((a.x + a.y) + (b.x + b.y)) * 0.5;
+        if (segD < minD || segD > maxD) continue;
+
+        var ax = o.x + (a.x - a.y) * S;
+        var ay = o.y + (a.x + a.y) * S * SQUASH;
+        var bx = o.x + (b.x - b.y) * S;
+        var by = o.y + (b.x + b.y) * S * SQUASH;
+
+        var topAx = ax, topAy = ay - poleH * 0.84;
+        var topBx = bx, topBy = by - poleH * 0.84;
+        var midX = (topAx + topBx) * 0.5;
+        var midY = (topAy + topBy) * 0.5 + 14;
+
+        // Sagging weathered rope
+        ctx.strokeStyle = "#6e6248";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(topAx, topAy);
+        ctx.quadraticCurveTo(midX, midY, topBx, topBy);
+        ctx.stroke();
+
+        // Cloth strip hanging from midpoint
+        var cl = null;
+        for (var c = 0; c < cloths.length; c++) {
+          if (cloths[c].line === i && cloths[c].seg === j) { cl = cloths[c]; break; }
+        }
+        if (cl) {
+          var dx = heroX - cl.x, dy = heroY - cl.y;
+          var dist = Math.hypot(dx, dy);
+          if (dist < 0.15) {
+            cl.vel += (dx >= 0 ? -1 : 1) * 9 * step;
+          }
+          var wind = Math.sin(time * 2.6 + cl.phase) * 0.36 + 0.18;
+          cl.vel += (wind - cl.swing) * 18 * step;
+          cl.vel *= Math.pow(0.08, step);
+          cl.swing += cl.vel * step;
+
+          ctx.save();
+          ctx.translate(midX, midY - 2);
+          ctx.rotate(cl.swing);
+          ctx.drawImage(clothSpr, -7, 0, 14, 28);
+          ctx.restore();
+        }
+      }
+
+      // Draw poles in range
+      for (var p = 0; p < ln.length; p++) {
+        var pt = ln[p];
+        var pd = pt.x + pt.y;
+        if (pd < minD || pd > maxD) continue;
+        var px = o.x + (pt.x - pt.y) * S;
+        var py = o.y + (pt.x + pt.y) * S * SQUASH;
+        ctx.drawImage(poleSpr, px - 8, py - poleH, 16, poleH + 5);
+      }
+    }
+    ctx.restore();
+  }
+
+  return { set: set, setHero: setHero, depth: depth, draw: draw };
+})();
+
+// =========================================================================
+// 2. MIRE — dark wet soft salt ground, slow bubbles, shine, sinking rings
+// =========================================================================
+window.MIRE = (function () {
+  var SQUASH = 0.56;
+  var pools = [];
+  var sinks = [];
+  var poolSpr = null;
+  var shineSpr = null;
+
+  for (var i = 0; i < 8; i++) {
+    sinks.push({ active: false, x: 0, y: 0, share: 0, t: 0 });
+  }
+
+  function bake() {
+    if (poolSpr) return;
+    var c = document.createElement("canvas");
+    c.width = 128; c.height = 128;
+    var x = c.getContext("2d");
+    var g = x.createRadialGradient(64, 64, 10, 64, 64, 62);
+    g.addColorStop(0.0, "rgba(18,22,20,0.92)");
+    g.addColorStop(0.55, "rgba(28,36,34,0.82)");
+    g.addColorStop(0.85, "rgba(44,54,50,0.45)");
+    g.addColorStop(1.0, "rgba(44,54,50,0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 128, 128);
+    poolSpr = c;
+
+    var sc = document.createElement("canvas");
+    sc.width = 64; sc.height = 64;
+    var sx = sc.getContext("2d");
+    var sg = sx.createRadialGradient(32, 32, 2, 32, 32, 30);
+    sg.addColorStop(0.0, "rgba(185,205,198,0.28)");
+    sg.addColorStop(0.55, "rgba(155,180,175,0.08)");
+    sg.addColorStop(1.0, "rgba(155,180,175,0)");
+    sx.fillStyle = sg;
+    sx.fillRect(0, 0, 64, 64);
+    shineSpr = sc;
+  }
+
+  function set(list) {
+    bake();
+    pools = list || [];
+  }
+
+  function sink(x, y, share) {
+    bake();
+    var s = sinks[0];
+    s.active = share > 0.01;
+    s.x = x; s.y = y;
+    s.share = share > 1 ? 1 : (share < 0 ? 0 : share);
+  }
+
+  function draw(ctx, dt, time) {
+    bake();
+    var o = origin();
+    var S = o.s;
+    var tNow = time || 0;
+
+    ctx.save();
+    for (var i = 0; i < pools.length; i++) {
+      var p = pools[i];
+      var sx = o.x + (p.x - p.y) * S;
+      var sy = o.y + (p.x + p.y) * S * SQUASH;
+      var rx = p.r * S;
+      var ry = rx * SQUASH;
+
+      ctx.drawImage(poolSpr, sx - rx, sy - ry, rx * 2, ry * 2);
+
+      // Faint moving wet shine across mire
+      var shX = sx + Math.sin(tNow * 0.9 + i * 1.4) * rx * 0.28;
+      var shY = sy + Math.cos(tNow * 0.7 + i * 1.1) * ry * 0.22;
+      ctx.drawImage(shineSpr, shX - rx * 0.5, shY - ry * 0.5, rx, ry);
+
+      // Slow rising mud bubbles
+      var bu = (tNow * 0.45 + i * 0.37) % 1;
+      var bx = sx + Math.sin(i * 4.2) * rx * 0.35;
+      var by = sy + Math.cos(i * 3.1) * ry * 0.32;
+      var br = 2 + bu * 7;
+      ctx.strokeStyle = "rgba(155,175,168," + ((1 - bu) * 0.48).toFixed(2) + ")";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(bx, by, br, br * SQUASH, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Active sinking effect (tightening rings + closing mud, NO red on floor)
+    for (var k = 0; k < sinks.length; k++) {
+      var sk = sinks[k];
+      if (!sk.active) continue;
+      var kx = o.x + (sk.x - sk.y) * S;
+      var ky = o.y + (sk.x + sk.y) * S * SQUASH;
+      var rad = (0.32 - sk.share * 0.16) * S;
+
+      ctx.fillStyle = "rgba(16,20,18," + (0.25 + sk.share * 0.55).toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.ellipse(kx, ky, rad * 1.15, rad * 1.15 * SQUASH, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(175,190,180,0.68)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(kx, ky, rad, rad * SQUASH, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(kx, ky, rad * 0.62, rad * 0.62 * SQUASH, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  return { set: set, sink: sink, draw: draw };
+})();
+
+// =========================================================================
+// 3. MARKER — moved false pole (still cloth + fresh hole nearby)
+// =========================================================================
+window.MARKER = (function () {
+  var SQUASH = 0.56;
+  var lies = [];
+  var poleSpr = null;
+  var clothSpr = null;
+
+  function bake() {
+    if (poleSpr) return;
+    var pc = document.createElement("canvas");
+    pc.width = 16; pc.height = 68;
+    var px = pc.getContext("2d");
+    px.fillStyle = "rgba(10,14,16,0.35)";
+    px.beginPath(); px.ellipse(8, 63, 6, 3, 0, 0, Math.PI * 2); px.fill();
+    px.fillStyle = "#5c5445";
+    px.fillRect(5, 4, 6, 60);
+    px.fillStyle = "#8a836e";
+    px.fillRect(5, 4, 6, 3);
+    poleSpr = pc;
+
+    var cc = document.createElement("canvas");
+    cc.width = 14; cc.height = 30;
+    var cx = cc.getContext("2d");
+    cx.fillStyle = "#c4962e";
+    cx.beginPath();
+    cx.moveTo(4, 0); cx.lineTo(10, 0);
+    cx.lineTo(11, 24); cx.lineTo(7, 29); cx.lineTo(3, 23);
+    cx.closePath();
+    cx.fill();
+    clothSpr = cc;
+  }
+
+  function lie(x, y) {
+    bake();
+    lies.push({ x: x, y: y, revealed: false, fall: 0 });
+  }
+
+  function reveal(x, y) {
+    for (var i = 0; i < lies.length; i++) {
+      var m = lies[i];
+      if (Math.hypot(m.x - x, m.y - y) < 0.6) {
+        m.revealed = true;
+      }
+    }
+  }
+
+  function draw(ctx, dt) {
+    bake();
+    var o = origin();
+    var S = o.s;
+    var step = dt > 0.05 ? 0.05 : (dt < 0 ? 0 : dt);
+    var poleH = 0.35 * S;
+
+    ctx.save();
+    for (var i = 0; i < lies.length; i++) {
+      var m = lies[i];
+      if (m.revealed && m.fall < 1) {
+        m.fall = Math.min(1, m.fall + step * 2.4);
+      }
+
+      var sx = o.x + (m.x - m.y) * S;
+      var sy = o.y + (m.x + m.y) * S * SQUASH;
+
+      // Fresh empty hole in the ground close by (tell for attentive players)
+      var hx = o.x + ((m.x + 0.14) - (m.y - 0.06)) * S;
+      var hy = o.y + ((m.x + 0.14) + (m.y - 0.06)) * S * SQUASH;
+      ctx.fillStyle = "#0e1213";
+      ctx.beginPath();
+      ctx.ellipse(hx, hy, 7, 7 * SQUASH, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#5c5c50";
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+
+      // Pole
+      ctx.drawImage(poleSpr, sx - 8, sy - poleH, 16, poleH + 5);
+
+      // Cloth hangs completely STILL (while real ropes blow), falls on reveal
+      var cy = sy - poleH * 0.8 + m.fall * (poleH * 0.72);
+      ctx.save();
+      ctx.translate(sx, cy);
+      ctx.rotate(m.fall * 1.35);
+      ctx.globalAlpha = 1 - m.fall * 0.35;
+      ctx.drawImage(clothSpr, -7, 0, 14, 28);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  return { lie: lie, reveal: reveal, draw: draw };
+})();
+
+// =========================================================================
+// 4. MIST — drifting low fog opening in a circle around hero by heat (0–3)
+// =========================================================================
+window.MIST = (function () {
+  var SQUASH = 0.56;
+  var fogSpr = null;
+  var edgeSpr = [null, null, null, null];
+  var puffs = [];
+  for (var i = 0; i < 18; i++) {
+    puffs.push({
+      x: (Math.random() - 0.5) * 3.0,
+      y: (Math.random() - 0.5) * 3.0,
+      r: 0.42 + Math.random() * 0.36,
+      spd: 0.05 + Math.random() * 0.07
+    });
+  }
+
+  var HEAT_RADIUS = [0.6, 0.82, 1.05, 1.3];
+  var HEAT_RGB = ["160,180,192", "214,108,76", "238,158,64", "255,244,200"];
+
+  function bake() {
+    if (fogSpr) return;
+    var c = document.createElement("canvas");
+    c.width = 96; c.height = 96;
+    var x = c.getContext("2d");
+    var g = x.createRadialGradient(48, 48, 6, 48, 48, 46);
+    g.addColorStop(0.0, "rgba(182,194,196,0.34)");
+    g.addColorStop(0.55, "rgba(155,170,174,0.16)");
+    g.addColorStop(1.0, "rgba(140,156,160,0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 96, 96);
+    fogSpr = c;
+
+    for (var h = 0; h < 4; h++) {
+      var ec = document.createElement("canvas");
+      ec.width = 128; ec.height = 128;
+      var ex = ec.getContext("2d");
+      ex.strokeStyle = "rgba(" + HEAT_RGB[h] + ",0.38)";
+      ex.lineWidth = 4;
+      ex.beginPath();
+      ex.arc(64, 64, 58, 0, Math.PI * 2);
+      ex.stroke();
+      edgeSpr[h] = ec;
+    }
+  }
+
+  function draw(ctx, dt, time, heroX, heroY, heat) {
+    bake();
+    var o = origin();
+    var S = o.s;
+    var step = dt > 0.05 ? 0.05 : (dt < 0 ? 0 : dt);
+    var h = heat < 0 ? 0 : (heat > 3 ? 3 : heat | 0);
+    var openR = HEAT_RADIUS[h];
+    var clearMin = openR > 0.9 ? openR : 0.9; // Never hide enemies/warnings inside 0.9
+
+    ctx.save();
+    for (var i = 0; i < puffs.length; i++) {
+      var pf = puffs[i];
+      pf.x += pf.spd * step;
+      pf.y += pf.spd * 0.35 * step;
+      if (pf.x > 1.7) pf.x = -1.7;
+      if (pf.y > 1.7) pf.y = -1.7;
+
+      var d = Math.hypot(pf.x - heroX, pf.y - heroY);
+      if (d < clearMin * 0.88) continue;
+
+      var sx = o.x + (pf.x - pf.y) * S;
+      var sy = o.y + (pf.x + pf.y) * S * SQUASH;
+      var rad = pf.r * S;
+      var alpha = d < clearMin * 1.25 ? (d - clearMin * 0.88) / (clearMin * 0.37) : 1;
+      ctx.globalAlpha = alpha * 0.82;
+      ctx.drawImage(fogSpr, sx - rad, sy - rad * SQUASH, rad * 2, rad * 2 * SQUASH);
+    }
+
+    // Warm edge ring around hero opening
+    var hsx = o.x + (heroX - heroY) * S;
+    var hsy = o.y + (heroX + heroY) * S * SQUASH;
+    var er = openR * S;
+    ctx.globalAlpha = 0.65;
+    ctx.drawImage(edgeSpr[h], hsx - er, hsy - er * SQUASH, er * 2, er * 2 * SQUASH);
+    ctx.restore();
+  }
+
+  return { draw: draw };
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var canvas = document.getElementById("c");
+  var ctx = canvas.getContext("2d");
+  var msEl = document.getElementById("ms");
+  var W = 390, H = 780, SQUASH = 0.56;
+
+  // 6 rope lines of 6 poles
+  var ropeList = [];
+  for (var i = 0; i < 6; i++) {
+    var line = [];
+    var xBase = -0.85 + i * 0.34;
+    for (var j = 0; j < 6; j++) {
+      line.push({ x: xBase, y: -1.1 + j * 0.44 });
+    }
+    ropeList.push(line);
+  }
+  ROPES.set(ropeList);
+
+  // 8 pools of mire off the safe path
+  MIRE.set([
+    { x: -1.05, y: -0.4, r: 0.32 },
+    { x:  1.05, y: -0.2, r: 0.34 },
+    { x: -0.95, y:  0.65, r: 0.28 },
+    { x:  0.98, y:  0.72, r: 0.30 },
+    { x:  0.22, y: -1.02, r: 0.26 },
+    { x: -0.42, y:  1.05, r: 0.29 },
+    { x:  1.15, y: -0.95, r: 0.25 },
+    { x: -1.18, y:  0.15, r: 0.27 }
+  ]);
+
+  // False moved marker
+  MARKER.lie(0.52, 0.28);
+
+  var heroX = 0, heroY = 0;
+  var heat = 2;
+  var walking = false;
+  var walkT = 0;
+  var sinkShare = 0;
+  var sinking = false;
+
+  // Drag hero on floor
+  var dragging = false;
+  function moveHeroFromPointer(ev) {
+    var r = canvas.getBoundingClientRect();
+    var o = origin();
+    var sx = (ev.clientX - r.left) * (W / r.width);
+    var sy = (ev.clientY - r.top) * (H / r.height);
+    var a = (sx - o.x) / o.s;
+    var b = (sy - o.y) / (o.s * SQUASH);
+    heroX = Math.max(-1.2, Math.min(1.2, (a + b) * 0.5));
+    heroY = Math.max(-1.2, Math.min(1.2, (b - a) * 0.5));
+  }
+  canvas.addEventListener("pointerdown", function (e) { dragging = true; walking = false; moveHeroFromPointer(e); });
+  window.addEventListener("pointermove", function (e) { if (dragging) moveHeroFromPointer(e); });
+  window.addEventListener("pointerup", function () { dragging = false; });
+
+  // Buttons
+  document.getElementById("btnWalk").addEventListener("click", function () { walking = true; walkT = 0; });
+  document.getElementById("btnReveal").addEventListener("click", function () { MARKER.reveal(0.52, 0.28); });
+  document.getElementById("btnSink").addEventListener("click", function () { sinking = !sinking; sinkShare = sinking ? 0.15 : 0; if (!sinking) MIRE.sink(0, 0, 0); });
+
+  var hBtns = document.querySelectorAll("button[data-h]");
+  for (var hb = 0; hb < hBtns.length; hb++) {
+    hBtns[hb].addEventListener("click", function (ev) {
+      for (var k = 0; k < hBtns.length; k++) hBtns[k].classList.remove("active");
+      ev.currentTarget.classList.add("active");
+      heat = parseInt(ev.currentTarget.getAttribute("data-h"), 10);
+    });
+  }
+
+  var last = performance.now();
+  var t = 0, acc = 0, frames = 0;
+
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) * 0.001);
+    last = now;
+    t += dt;
+
+    if (walking) {
+      walkT += dt;
+      heroX = Math.sin(walkT * 1.4) * 0.72;
+      heroY = Math.cos(walkT * 0.9) * 0.65;
+      if (walkT > 6.5) walking = false;
+    }
+
+    if (sinking) {
+      sinkShare = Math.min(1, sinkShare + dt * 0.45);
+      MIRE.sink(heroX, heroY, sinkShare);
+    }
+
+    ROPES.setHero(heroX, heroY);
+
+    var o = origin();
+    ctx.fillStyle = "#2b3234"; // Wet pale-slate salt ground (no red)
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle salt terrace cracks
+    ctx.strokeStyle = "rgba(210,220,218,0.08)";
+    ctx.lineWidth = 1;
+    for (var l = -2; l <= 2; l++) {
+      var lx1 = o.x + (l - (-2)) * o.s, ly1 = o.y + (l + (-2)) * o.s * SQUASH;
+      var lx2 = o.x + (l - 2) * o.s,    ly2 = o.y + (l + 2) * o.s * SQUASH;
+      ctx.beginPath(); ctx.moveTo(lx1, ly1); ctx.lineTo(lx2, ly2); ctx.stroke();
+    }
+
+    var t0 = performance.now();
+    var heroDepth = heroX + heroY;
+
+    MIRE.draw(ctx, dt, t);
+    ROPES.draw(ctx, dt, t, -999, heroDepth);
+    MARKER.draw(ctx, dt);
+
+    // Hero figure (simple grounded silhouette)
+    var hx = o.x + (heroX - heroY) * o.s;
+    var hy = o.y + (heroX + heroY) * o.s * SQUASH;
+    ctx.fillStyle = "rgba(0,0,0,0.4)";
+    ctx.beginPath(); ctx.ellipse(hx, hy, 12, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#d9d4c6";
+    ctx.fillRect(hx - 7, hy - 34, 14, 30);
+    ctx.fillStyle = heat === 3 ? "#fff4c2" : (heat === 2 ? "#f09438" : (heat === 1 ? "#c95e42" : "#9aaeb8"));
+    ctx.fillRect(hx + 7, hy - 28, 4, 24);
+
+    ROPES.draw(ctx, dt, t, heroDepth, 999);
+    MIST.draw(ctx, dt, t, heroX, heroY, heat);
+
+    var cost = performance.now() - t0;
+    acc += cost; frames++;
+    if (frames >= 20) {
+      msEl.textContent = "FX: " + (acc / frames).toFixed(2) + " ms";
+      acc = 0; frames = 0;
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

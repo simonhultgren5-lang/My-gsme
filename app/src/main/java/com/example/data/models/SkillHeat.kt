@@ -88,9 +88,9 @@ object SkillHeat {
 
     fun waveHeat(hits: Int): Float = hits.coerceAtMost(WAVE_HITS_THAT_HEAT) * HEAT_PER_HIT
 
-    fun gained(p: ArenaPlayer, amount: Float, coldCore: Boolean): ArenaPlayer {
-        if (!coldCore) return HeatRules.heated(p, amount)
-        val hot = HeatRules.heated(p, amount * COLD_CORE_HEAT)
+    fun gained(p: ArenaPlayer, amount: Float, coldHeat: Float): ArenaPlayer {
+        if (coldHeat <= 0f) return HeatRules.heated(p, amount)
+        val hot = HeatRules.heated(p, amount * coldHeat)
         return hot.copy(heat = hot.heat.coerceAtMost(maxOf(p.heat, HeatStage.WHITE.from - 1f)))
     }
 
@@ -107,7 +107,7 @@ object SkillHeat {
         val skill = before.lastSkill ?: return after
         if (before.player.afterglowCd > 0f || skill !in before.gems.skills || !before.gems.modsFor(skill).afterglow) return after
         return after.copy(
-            pendingEchoes = after.pendingEchoes + PendingEcho(skill, GemRules.AFTERGLOW_DELAY, HeatRules.stage(before.player.heat)),
+            pendingEchoes = after.pendingEchoes + PendingEcho(skill, GemRules.AFTERGLOW_DELAY, HeatRules.stage(before.player.heat), before.gems.modsFor(skill).afterPower),
             player = after.player.copy(afterglowCd = GemRules.AFTERGLOW_COOLDOWN)
         )
     }
@@ -126,7 +126,7 @@ object ShotRules {
         if (s.jumps > 0) {
             val next = near(target, enemies, s.hitIds, SEEK).firstOrNull()
             if (next != null) return pieces + aimed(s, target.x, target.y, atan2(next.y - target.y, next.x - target.x))
-                .copy(jumps = s.jumps - 1, splash = 0f, damage = s.damage * GemRules.CHAIN_LESS, life = maxOf(s.life, SHARD_LIFE))
+                .copy(jumps = s.jumps - 1, splash = 0f, damage = s.damage * s.chainKeeps, life = maxOf(s.life, SHARD_LIFE))
         }
         return if (s.pierce) pieces + s else pieces + listOfNotNull(turned(s.copy(x = target.x, y = target.y), hero))
     }
@@ -157,7 +157,7 @@ object ShotRules {
     fun turned(s: ArenaProjectile, hero: ArenaPlayer): ArenaProjectile? = if (!s.comesBack) null else
         aimed(s, s.x, s.y, atan2(hero.y - s.y, hero.x - s.x)).copy(
             comesBack = false, returning = true, pierce = true, fork = false, jumps = 0, splash = 0f, heat = 0f, folds = false,
-            hitIds = emptySet(), damage = s.damage * GemRules.HOMEWARD_LESS, life = 1.5f
+            hitIds = emptySet(), damage = s.damage * s.homePower, life = 1.5f
         )
 
     /** A returning shot follows the hero, and is caught when it reaches him. */

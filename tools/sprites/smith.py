@@ -271,22 +271,22 @@ def weapon(bpy, sc, lin, kind, parent, tmp='/tmp/smith', cut=None, size=1, grip=
     """A weapon cut out of its own icon: the outline becomes a solid piece and the picture is laid on both sides. Up the handle is z."""
     import cv2
     im = cut or Image.open(ART + f'../gear/weapon_{kind}.webp').convert('RGBA'); kind = kind or f'{id(im)}'
-    if not cut: a = np.array(im.getchannel('A')) > 90; ys, xs = np.nonzero(a); p = np.stack([xs, ys], 1).astype(float); w, e = np.linalg.eigh(np.cov((p - p.mean(0)).T)); d = e[:, 1]; d = d if d[1] < 0 else -d
+    if not cut and kind < 4: a = np.array(im.getchannel('A')) > 90; ys, xs = np.nonzero(a); p = np.stack([xs, ys], 1).astype(float); w, e = np.linalg.eigh(np.cov((p - p.mean(0)).T)); d = e[:, 1]; d = d if d[1] < 0 else -d
     else: d = (0, -1)
     im = im.rotate(math.degrees(math.atan2(d[0], -d[1])), Image.BICUBIC, expand=True); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 90 else 0).getbbox()); W, H = im.size
-    size, grip = {1: (1.32, .11), 2: (1.4, .24), 3: (1.24, .22)}.get(kind, (size, grip)); k = size / H; px = np.array(im); m = (px[..., 3] > 120).astype(np.uint8); from scipy import ndimage as nd
+    size, grip = {1: (1.32, .11), 2: (1.4, .24), 3: (1.24, .22), 4: (1.42, .24), 5: (1.30, .235)}.get(kind, (size, grip)); k = size / H; px = np.array(im); m = (px[..., 3] > 120).astype(np.uint8); from scipy import ndimage as nd
     core = nd.binary_erosion(m, iterations=5); idx = nd.distance_transform_edt(~core, return_distances=False, return_indices=True); f = px[..., :3][idx[0], idx[1]]; os.makedirs(tmp, exist_ok=True); Image.fromarray(f).save(f'{tmp}/w{kind}a.png')
     x = f / 255.; hot = (x[..., 0] > .8) & (x[..., 2] < .35); Image.fromarray((f * nd.gaussian_filter(hot.astype(float), 1)[..., None]).astype(np.uint8)).save(f'{tmp}/w{kind}b.png')
-    mat = bpy.data.materials.new('w'); mat.use_nodes = True; nt = mat.node_tree; b = nt.nodes['Principled BSDF']; t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f'{tmp}/w{kind}a.png'); t.extension = 'EXTEND'; s = nt.nodes.new('ShaderNodeVectorMath'); s.operation = 'SCALE'; s.inputs['Scale'].default_value = {1: 3.4, 2: 2.6, 3: 2.3}.get(kind, shine)
+    mat = bpy.data.materials.new('w'); mat.use_nodes = True; nt = mat.node_tree; b = nt.nodes['Principled BSDF']; t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f'{tmp}/w{kind}a.png'); t.extension = 'EXTEND'; s = nt.nodes.new('ShaderNodeVectorMath'); s.operation = 'SCALE'; s.inputs['Scale'].default_value = {1: 3.4, 2: 2.6, 3: 2.3, 4: 1.5, 5: 2.2}.get(kind, shine)
     nt.links.new(t.outputs[0], s.inputs[0]); nt.links.new(s.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .42; b.inputs['Metallic'].default_value = .25
     g = nt.nodes.new('ShaderNodeTexImage'); g.image = bpy.data.images.load(f'{tmp}/w{kind}b.png'); nt.links.new(g.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 2
     if os.environ.get('HOT'):  # only the steel that glows, white on black: render.py turns light into see-through
-        top = H * (1 - grip) * k; z0, z1 = {1: (.10, .34), 2: (top - H * .36 * k - .02, top - H * .24 * k), 3: (top - H * .38 * k, top - H * .28 * k)}.get(kind, (0, .2)); nt.links.remove(b.inputs['Base Color'].links[0]); nt.links.remove(b.inputs['Emission Color'].links[0]); b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Specular IOR Level'].default_value = 0; b.inputs['Metallic'].default_value = 0
+        top = H * (1 - grip) * k; z0, z1 = {1: (.10, .34), 2: (top - H * .36 * k - .02, top - H * .24 * k), 3: (top - H * .38 * k, top - H * .28 * k), 4: (top - H * .41 * k, top - H * .2 * k), 5: (top - H * .66 * k, top - H * .45 * k)}.get(kind, (0, .2)); nt.links.remove(b.inputs['Base Color'].links[0]); nt.links.remove(b.inputs['Emission Color'].links[0]); b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Specular IOR Level'].default_value = 0; b.inputs['Metallic'].default_value = 0
         tc = nt.nodes.new('ShaderNodeTexCoord'); se = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], se.inputs[0]); mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = z0; mr.inputs['From Max'].default_value = z1; nt.links.new(se.outputs[2], mr.inputs['Value'])
         bw = nt.nodes.new('ShaderNodeRGBToBW'); nt.links.new(t.outputs[0], bw.inputs[0]); ma = nt.nodes.new('ShaderNodeMapRange'); ma.inputs['From Max'].default_value = .16; ma.inputs['To Min'].default_value = .16; ma.inputs['To Max'].default_value = .95; nt.links.new(bw.outputs[0], ma.inputs['Value'])
         mu = nt.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; nt.links.new(mr.outputs[0], mu.inputs[0]); nt.links.new(ma.outputs[0], mu.inputs[1]); b.inputs['Emission Color'].default_value = (1, 1, 1, 1); nt.links.new(mu.outputs[0], b.inputs['Emission Strength'])
     # the heavy end is thick, the handle is thin
-    neck = {1: H, 2: H * .36, 3: H * .36}.get(kind, H * neck); thick = {1: (.022, .022), 2: (.034, .026), 3: (.135, .03)}.get(kind, thick)
+    neck = {1: H, 2: H * .36, 3: H * .36, 4: H * .41, 5: H * .66}.get(kind, H * neck); thick = {1: (.022, .022), 2: (.034, .026), 3: (.135, .03), 4: (.034, .028), 5: (.026, .036)}.get(kind, thick)
     for part, half in enumerate(thick):
         q = m.copy(); q[int(neck):] = 0 if part == 0 else q[int(neck):]
         if part == 1:

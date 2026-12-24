@@ -3,7 +3,7 @@ package com.example.data.models
 import kotlin.math.hypot
 
 /** One changed rule of heat. The name is the id in the save file and the icon key, so do not rename. [act] is where it starts to drop; 4 is the endgame. */
-enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String, val livingText: String, val act: Int = 1) {
+enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String, val livingText: String, val act: Int = 1, val unique: Boolean = false) {
     COLD_BITE(
         "Cold Bite", EquipmentSlot.WEAPON,
         "Your first blow after a quench always crits.",
@@ -65,14 +65,27 @@ enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String,
         "Running Fire", EquipmentSlot.AMULET,
         "Enemies killed at orange heat burst too, not only at white.",
         "Enemies killed at orange heat burst too, and every burst reaches further.", act = 4
-    );
+    ),
+
+    // Unique items. Each is one thing with its own name and picture, and no other item can have its rule. Designed by ChatGPT (items.json).
+    RIMEHOOK("Rimehook", EquipmentSlot.WEAPON, "A red quench drags enemies to you instead of pushing them away."),
+    LAST_RATION("The Last Ration", EquipmentSlot.WEAPON, "Cleave bites twice when it hits only one enemy. The second bite deals 60%."),
+    KILNFIST("Kilnfist", EquipmentSlot.GLOVES, "Your first Cleave after a quench gives triple heat."),
+    KITE_TALONS("Kite Talons", EquipmentSlot.GLOVES, "A white Cleave that hits 4 or more enemies gives one extra fold."),
+    GATEKEEPER("Gatekeeper", EquipmentSlot.CUIRASS, "Being hit no longer costs you folds. Your dash is a quarter shorter."),
+    LAMPLIGHTER("Lamplighter", EquipmentSlot.CUIRASS, "Every pile of shards you pick up heals 2% of your life."),
+    BANKED_COAL("Banked Coal", EquipmentSlot.AMULET, "A white quench leaves your blade red instead of cold."),
+    NIGHT_LEDGER("Night Ledger", EquipmentSlot.AMULET, "A white quench that hits only one enemy strikes it again for 35%.");
+
+    constructor(title: String, slot: EquipmentSlot, rule: String) : this(title, slot, rule, rule, 2, true)
 
     fun describe(living: Boolean): String = if (living) livingText else text
 
     companion object {
         /** What Act 1 and Bram's pack can hold: one for each place on the body. */
         val common: List<TraitId> get() = pool(1)
-        fun pool(act: Int): List<TraitId> = entries.filter { it.act <= act }
+        fun pool(act: Int): List<TraitId> = entries.filter { !it.unique && it.act <= act }
+        val uniques: List<TraitId> get() = entries.filter { it.unique }
         fun fromId(raw: String?): TraitId? = entries.firstOrNull { it.name == raw }
     }
 }
@@ -109,9 +122,27 @@ object TraitRules {
 
     /** The traits of what is worn, and whether each is the Living one. */
     fun worn(items: Collection<Item>): Map<TraitId, Boolean> =
-        items.mapNotNull { i -> i.trait?.let { it to i.living } }.toMap()
+        items.mapNotNull { i -> i.also?.let { it to false } }.toMap() + items.mapNotNull { i -> i.trait?.let { it to i.living } }
 
     private fun ArenaPlayer.has(t: TraitId) = t in traits
+
+    // --- Unique items ---
+    const val SECOND_BITE = 0.6f
+    const val KILN_HEAT = 3f
+    const val TALONS_NEED = 4
+    const val SHORT_DASH = 0.75f
+    const val SHARDS_HEAL = 0.02f
+    const val BANKED_HEAT = 30f
+    const val LEDGER = 0.35f
+    const val HOOK_PULL = 2.0f
+    fun hooks(p: ArenaPlayer) = p.has(TraitId.RIMEHOOK)
+    fun bites(p: ArenaPlayer, hits: Int): Float = if (hits == 1 && p.has(TraitId.LAST_RATION)) 1f + SECOND_BITE else 1f
+    fun keepsFolds(p: ArenaPlayer) = p.has(TraitId.GATEKEEPER)
+    fun dashShare(p: ArenaPlayer): Float = if (p.has(TraitId.GATEKEEPER)) SHORT_DASH else 1f
+    fun shardsHeal(p: ArenaPlayer, piles: Int): ArenaPlayer = if (piles == 0 || !p.has(TraitId.LAMPLIGHTER)) p else p.copy(hp = (p.hp + p.maxHp * SHARDS_HEAL * piles).coerceAtMost(p.maxHp))
+    fun ledger(p: ArenaPlayer, stage: HeatStage, caught: Int): Float = if (stage == HeatStage.WHITE && caught == 1 && p.has(TraitId.NIGHT_LEDGER)) 1f + LEDGER else 1f
+    fun talons(p: ArenaPlayer, stage: HeatStage, hits: Int): ArenaPlayer =
+        if (stage == HeatStage.WHITE && hits >= TALONS_NEED && p.has(TraitId.KITE_TALONS)) p.copy(folds = (p.folds + 1).coerceAtMost(HeatRules.maxFolds(p))) else p
     private fun ArenaPlayer.living(t: TraitId) = traits[t] == true
 
     // --- A swing ---
@@ -122,7 +153,7 @@ object TraitRules {
         return SwingRules(
             more = if (sledge) SLEDGE_MORE else 1f,
             cooldown = if (sledge) SLEDGE_COOLDOWN else 1f,
-            heat = (if (sledge) SLEDGE_HEAT else 1f) * coal,
+            heat = (if (sledge) SLEDGE_HEAT else 1f) * coal * if (p.kilnReady) KILN_HEAT else 1f,
             alwaysCrits = p.coldBlows > 0,
             knocksBrutes = p.living(TraitId.SLEDGE_RHYTHM)
         )
@@ -132,7 +163,7 @@ object TraitRules {
 
     /** Cold Bite is only used up by a blow that hits something. */
     fun afterSwing(p: ArenaPlayer, hits: Int): ArenaPlayer =
-        if (hits > 0 && p.coldBlows > 0) p.copy(coldBlows = p.coldBlows - 1) else p
+        if (hits > 0 && (p.coldBlows > 0 || p.kilnReady)) p.copy(coldBlows = (p.coldBlows - 1).coerceAtLeast(0), kilnReady = false) else p
 
     // --- White heat ---
 
@@ -194,7 +225,8 @@ object TraitRules {
             countedAs == HeatStage.RED -> p.redQuenches + 1
             else -> p.redQuenches
         },
-        heat = if (auto && p.living(TraitId.BOIL_OVER)) HeatRules.AFTER_OVERHEAT else 0f
+        kilnReady = p.has(TraitId.KILNFIST),
+        heat = if (auto && p.living(TraitId.BOIL_OVER)) HeatRules.AFTER_OVERHEAT else if (countedAs == HeatStage.WHITE && p.has(TraitId.BANKED_COAL)) BANKED_HEAT else 0f
     )
 
     // --- The great forge ---

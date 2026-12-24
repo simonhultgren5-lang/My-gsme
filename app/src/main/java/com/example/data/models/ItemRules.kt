@@ -3,11 +3,20 @@ package com.example.data.models
 import java.util.UUID
 import kotlin.math.roundToInt
 
-/** PLAIN is a number only. MARKED adds a trait. LIVING has the stronger trait. Any number of them can be worn. */
-enum class ItemKind(val label: String, val rarity: RarityTier) {
-    PLAIN("Plain", RarityTier.COMMON),
-    MARKED("Marked", RarityTier.RARE),
-    LIVING("Living", RarityTier.MYTHIC)
+/**
+ * The six grades, weakest first. The names are in every save, so they stay: PLAIN is shown as common, MARKED as rare, LIVING as epic.
+ * Common and uncommon have only numbers. Rare has a trait, epic a stronger one, legendary two, and a unique has a rule nobody else has.
+ */
+enum class ItemKind(val label: String, val rarity: RarityTier, val more: Float, val melt: Int) {
+    PLAIN("Common", RarityTier.COMMON, 1f, 3),
+    FINE("Uncommon", RarityTier.MAGIC, 1f, 5),
+    MARKED("Rare", RarityTier.RARE, 1f, 10),
+    LIVING("Epic", RarityTier.UNIQUE, 1.05f, 25),
+    LEGENDARY("Legendary", RarityTier.MYTHIC, 1.10f, 60),
+    UNIQUE("Unique", RarityTier.MYTHIC, 1.05f, 60);
+
+    /** Whether it carries a trait at all. */
+    val marked: Boolean get() = this >= MARKED
 }
 
 /** One number, one trait and random stat lines. The number is never stored: it follows the hero's level, so an item never gets too old. */
@@ -19,15 +28,20 @@ data class Item(
     val quality: Int = 0,
     val look: Int = 1,
     val locked: Boolean = false,
-    val lines: List<StatLine> = emptyList()
+    val lines: List<StatLine> = emptyList(),
+    /** The second trait of a legendary item. */
+    val also: TraitId? = null
 ) {
-    val living: Boolean get() = kind == ItemKind.LIVING
-    val icon: String get() = "${slot.name.lowercase()}_$look"
+    /** Has the stronger form of its trait. */
+    val living: Boolean get() = kind >= ItemKind.LIVING
+    val icon: String get() = if (kind == ItemKind.UNIQUE && trait != null) trait.name.lowercase() else "${slot.name.lowercase()}_$look"
     val name: String
         get() {
             val base = ItemRules.looks.getValue(slot)[look - 1]
             return when {
-                trait == null -> "Plain $base"
+                trait == null -> if (kind == ItemKind.FINE) "Tempered $base" else "Plain $base"
+                kind == ItemKind.UNIQUE -> trait.title
+                also != null -> "$base of ${trait.title} and ${also.title}"
                 living -> "Living $base of ${trait.title}"
                 else -> "$base of ${trait.title}"
             }
@@ -62,7 +76,7 @@ object ItemRules {
         EquipmentSlot.AMULET -> 12f + level + 3f * quality
     }.roundToInt()
 
-    fun number(item: Item?, level: Int): Int = if (item == null) 0 else number(item.slot, item.quality, level)
+    fun number(item: Item?, level: Int): Int = if (item == null) 0 else (number(item.slot, item.quality, level) * item.kind.more).roundToInt()
 
     fun label(slot: EquipmentSlot): String = when (slot) {
         EquipmentSlot.WEAPON -> "Damage"
@@ -83,12 +97,13 @@ object ItemRules {
         return (worn.filterValues { it !in off } + (item.slot to item)) to off
     }
 
-    /** Unlocked items in the bag whose trait is also on another item. The best copy of a trait always stays. */
+    /** Unlocked items nobody would miss: plain steel no better than what is worn, and weaker copies of a trait. Legendary and unique ones are never among them. */
     fun spareCopies(worn: Collection<Item>, bag: List<Item>): List<Item> {
         val best = (worn + bag).filter { it.trait != null }.groupBy { it.trait }.mapValues { (_, same) ->
             // On a tie the worn one counts as the best, then a locked one
             same.sortedWith(compareByDescending<Item> { it.kind }.thenByDescending { it.quality }.thenByDescending { it in worn }.thenByDescending { it.locked }).first().id
         }
-        return bag.filter { it.trait != null && !it.locked && best[it.trait] != it.id }
+        val wearing = worn.associateBy { it.slot }
+        return bag.filter { !it.locked && it.kind <= ItemKind.LIVING && if (it.trait != null) best[it.trait] != it.id else wearing[it.slot]?.let { w -> w.kind >= it.kind && w.quality >= it.quality } == true }
     }
 }

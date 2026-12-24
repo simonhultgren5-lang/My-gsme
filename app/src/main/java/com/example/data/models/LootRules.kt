@@ -26,12 +26,57 @@ object LootRules {
     /** The first two traits a hero ever sees ask the game's own question: let go often, or hold on? */
     val FIRST_PAIR = listOf(TraitId.BOIL_OVER, TraitId.COLD_BITE)
 
+    /** Every so many cleared zones from Act 2 on, two great finds lie at the end and the hero takes one. The first time comes at once. */
+    const val GREAT_EVERY = 3
+    const val FIRST_GREAT = 2
+    /** Enemies in a zone that carry ordinary steel, besides those that always did. */
+    const val STEEL = 5
+    /** Of a hundred finds, how many are of each grade: common, uncommon, rare, epic, legendary, unique. One row for each act, 4 is the endgame. Act 1 has nothing above rare. */
+    val ODDS = listOf(
+        listOf(46f, 36f, 18f, 0f, 0f, 0f), listOf(28f, 37f, 27f, 6.5f, 0.9f, 0.6f),
+        listOf(16f, 34f, 34f, 13f, 1.8f, 1.2f), listOf(8f, 26f, 39f, 20f, 4f, 3f)
+    )
+    /** Two traits that would cancel each other never share an item. */
+    private val apart = listOf(setOf(TraitId.BOIL_OVER, TraitId.HELD_BREATH))
+
+    /** [good] is a leader, a chest of salt or another find that is never plain steel. */
+    fun grade(act: Int, good: Boolean, random: Random = Random): ItemKind {
+        val row = ODDS[(act - 1).coerceIn(0, ODDS.size - 1)].mapIndexed { i, v -> if (good && i < ItemKind.MARKED.ordinal) 0f else v }
+        var at = random.nextFloat() * row.sum()
+        for ((i, v) in row.withIndex()) { if (at < v) return ItemKind.entries[i]; at -= v }
+        return ItemKind.MARKED
+    }
+
+    fun find(act: Int, good: Boolean, random: Random = Random): Item = made(grade(act, good, random), act, random)
+
+    fun made(kind: ItemKind, act: Int, random: Random = Random): Item = when {
+        kind == ItemKind.UNIQUE -> roll(TraitId.uniques.random(random), kind, random, tier(act > 1))
+        kind == ItemKind.LEGENDARY -> {
+            val first = TraitId.pool(act).random(random)
+            // The second may come from the act after, or some places would only have one kind
+            val second = TraitId.pool(act + 1).filter { it.slot == first.slot && it != first && setOf(it, first) !in apart }.ifEmpty { TraitId.pool(4).filter { it.slot == first.slot && it != first && setOf(it, first) !in apart } }.random(random)
+            roll(first, kind, random, tier(act > 1)).copy(also = second).let { if (second == TraitId.SLEDGE_RHYTHM) it.copy(look = 3) else it }
+        }
+        kind.marked -> roll(TraitId.pool(act).random(random), kind, random, tier(act > 1))
+        else -> steel(kind, EquipmentSlot.entries.random(random), random, tier(act > 1))
+    }
+
+    private fun steel(kind: ItemKind, slot: EquipmentSlot, random: Random, tier: Int): Item = StatRules.filled(
+        Item(ItemRules.newId(), slot, kind, quality = random.nextInt(if (kind == ItemKind.PLAIN) 2 else 3), look = 1 + random.nextInt(if (slot == EquipmentSlot.WEAPON) 2 else 3)), tier, random
+    )
+
+    /** One legendary and one unique to choose between. New uniques first. */
+    fun greatPair(found: Set<TraitId>, act: Int, pair: Int, random: Random = Random): List<PendingChoice> = listOf(
+        PendingChoice(roll((TraitId.uniques - found).ifEmpty { TraitId.uniques }.random(random), ItemKind.UNIQUE, random, 2), pair),
+        PendingChoice(made(ItemKind.LEGENDARY, act, random), pair)
+    )
+
     fun roll(trait: TraitId, kind: ItemKind = ItemKind.MARKED, random: Random = Random, tier: Int = 1): Item = StatRules.filled(Item(
         id = ItemRules.newId(),
         slot = trait.slot,
         kind = kind,
         trait = trait,
-        quality = if (kind == ItemKind.LIVING) 2 + random.nextInt(2) else when (random.nextFloat()) {
+        quality = if (kind >= ItemKind.LIVING) 2 + random.nextInt(2) else when (random.nextFloat()) {
             in 0f..0.30f -> 0
             in 0.30f..0.70f -> 1
             in 0.70f..0.92f -> 2
@@ -62,7 +107,7 @@ object LootRules {
         return listOf(roll(first, if (living) ItemKind.LIVING else ItemKind.MARKED, random, tier), roll(second, random = random, tier = tier))
     }
 
-    fun surprise(random: Random = Random, act: Int = 1, tier: Int = 1): Item = roll(TraitId.pool(act).random(random), random = random, tier = tier)
+    fun surprise(random: Random = Random, act: Int = 1, tier: Int = 1): Item = grade(act, good = true, random).let { if (it == ItemKind.MARKED) roll(TraitId.pool(act).random(random), random = random, tier = tier) else made(it, act, random) }
 
     /** Stronger enemies drop more. Enemies that a power called in drop nothing. */
     fun pile(e: ArenaEnemy, random: Random = Random): Int = when {
@@ -73,6 +118,14 @@ object LootRules {
     }
 
     /** One or two supports the hero lacks. Kindle is always the first, and the others come roughly in order. */
+    /** What the zone's supports are: ones he lacks, each with a grade, and when there are none left better copies of those he has. */
+    fun gradedGems(owned: Set<SupportGemId>, grades: Map<SupportGemId, ItemKind>, random: Random = Random, act: Int = 1): List<Pair<SupportGemId, ItemKind>> {
+        val new = zoneGems(owned, random, act).map { it to PassiveGems.grade(act, random) }
+        if (new.isNotEmpty()) return new
+        val kind = PassiveGems.grade(act, random)
+        return listOfNotNull(owned.filter { (grades[it] ?: ItemKind.PLAIN) < kind }.ifEmpty { null }?.random(random)?.let { it to kind })
+    }
+
     fun zoneGems(owned: Set<SupportGemId>, random: Random = Random, act: Int = 1): List<SupportGemId> {
         val missing = (SupportGemId.entries.filter { it.act <= act } - owned).sortedWith(compareBy({ it.act }, { it.level }))
         val next = missing.take(1).filter { it == SupportGemId.KINDLE } + missing.filter { it != SupportGemId.KINDLE }.take(3).shuffled(random)
@@ -86,7 +139,8 @@ object LootRules {
         found: Set<TraitId>,
         owned: Set<SupportGemId>,
         random: Random = Random,
-        act: Int = 1
+        act: Int = 1,
+        grades: Map<SupportGemId, ItemKind> = emptyMap()
     ): List<ArenaEnemy> {
         val middle = map.fightRooms.drop(1).dropLast(1)
         // Leaders carry a hidden item instead, so the beams come from someone else
@@ -94,13 +148,17 @@ object LootRules {
         val room = middle[middle.size / 3 + random.nextInt(maxOf(1, middle.size / 3))]
         val carrier = normal.filter { it.room == room }.random(random)
         val others = (normal - carrier).shuffled(random)
-        val gems = others.filter { it.room != map.fightRooms.first() }.zip(zoneGems(owned, random, act)).associate { (e, gem) -> e.id to gem }
+        val gems = others.filter { it.room != map.fightRooms.first() }.zip(gradedGems(owned, grades, random, act)).associate { (e, gem) -> e.id to gem }
         val rest = others.filter { it.id !in gems }
         // Nothing may come before the very first choice, so then the hidden item is further in
         val surprises = if (found.isEmpty()) rest.filter { it.room > carrier.room }.take(1)
         else rest.take(2).filter { random.nextFloat() < SURPRISE_CHANCE }
         val leaders = enemies.filter { it.rank == MobRank.ELITE && (found.isNotEmpty() || it.room > carrier.room) }.map { it.id }.toSet()
-        return enemies.map { it.copy(carrier = it.id == carrier.id, surprise = if (leaders.isNotEmpty()) it.id in leaders else it in surprises, gem = gems[it.id]) }
+        // Ordinary steel, once he has seen what a trait is
+        val steel = if (found.isEmpty()) emptySet() else rest.drop(2).take(STEEL).map { it.id }.toSet()
+        // Passive gems too, from the second zone on
+        val stones = if (found.isEmpty()) emptyMap() else rest.drop(2 + STEEL).take(if (random.nextFloat() < PassiveGems.EXTRA_CHANCE) 3 else 2).associate { it.id to PassiveGems.roll(act, random) }
+        return enemies.map { it.copy(carrier = it.id == carrier.id, steel = it.id in steel, surprise = if (leaders.isNotEmpty()) it.id in leaders else it in surprises, gem = gems[it.id]?.first, gemKind = gems[it.id]?.second ?: ItemKind.PLAIN, stone = stones[it.id]) }
     }
 
     fun beams(ground: List<ArenaGroundLoot>): List<PendingChoice> =
@@ -111,14 +169,15 @@ object LootRules {
         if (drops.isEmpty()) return s
         val items = drops.mapNotNull { it.item }
         val (bag, vault) = VaultRules.settle(items + s.backpack, s.vault)
+        val (pouch, melted) = PassiveGems.add(drops.fold(s.gems) { g, d -> if (d.gem != null) g.found(d.gem, d.gemKind) else g }, drops.mapNotNull { it.stone })
         return s.copy(
             groundLoot = s.groundLoot - drops.toSet(),
             backpack = bag,
             vault = vault,
             collectedLoot = s.collectedLoot + items,
             foundTraits = s.foundTraits + items.mapNotNull { it.trait },
-            gems = s.gems.copy(owned = s.gems.owned + drops.mapNotNull { it.gem }),
-            shards = s.shards + drops.sumOf { it.shards },
+            gems = pouch,
+            shards = s.shards + drops.sumOf { it.shards } + melted,
             pickups = s.pickups + drops.size
         )
     }

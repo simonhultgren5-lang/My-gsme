@@ -69,7 +69,17 @@ data class SkillMods(
     val backdraft: Boolean = false,
     val comesBack: Boolean = false,
     val afterglow: Boolean = false,
-    val coldCore: Boolean = false
+    val coldCore: Boolean = false,
+    // How strong each one is follows the grade of the gem (SupportGrades)
+    val echoPower: Float = GemRules.ECHO_POWER,
+    val chainKeeps: Float = GemRules.CHAIN_LESS,
+    val backPower: Float = GemRules.BACKDRAFT_POWER,
+    val homePower: Float = GemRules.HOMEWARD_LESS,
+    val afterPower: Float = GemRules.ECHO_POWER,
+    val coldHeat: Float = 0f,
+    val chillSeconds: Float = 0f,
+    /** From Cooldown gems that lie with this ability. */
+    val cooled: Float = 0f
 )
 
 data class GemLoadout(
@@ -78,8 +88,19 @@ data class GemLoadout(
     val owned: Set<SupportGemId> = emptySet(),
     /** What Quench is, and the gems in it. */
     val form: QuenchForm = QuenchForm.PLAIN,
-    val formGems: List<SupportGemId> = emptyList()
+    val formGems: List<SupportGemId> = emptyList(),
+    /** The best copy he has found of each support. What is not here is common. */
+    val grades: Map<SupportGemId, ItemKind> = emptyMap(),
+    val passives: List<PassiveGem> = emptyList(),
+    /** Which passive gems lie where: the name of an ability, or DASH. */
+    val placed: Map<String, List<String>> = emptyMap()
 ) {
+    fun grade(support: SupportGemId): ItemKind = grades[support] ?: ItemKind.PLAIN
+
+    /** A better copy takes the place of the old one, wherever it lies. */
+    fun found(support: SupportGemId, kind: ItemKind): GemLoadout =
+        copy(owned = owned + support, grades = if (kind > grade(support)) grades + (support to kind) else grades)
+
     fun supportsOf(skill: SkillGemId): List<SupportGemId> = supports[skill].orEmpty()
 
     fun ownerOf(support: SupportGemId): SkillGemId? =
@@ -88,20 +109,25 @@ data class GemLoadout(
     fun inUse(support: SupportGemId): Boolean = support in formGems || ownerOf(support) != null
 
     fun modsFor(skill: SkillGemId): SkillMods = mods(supportsOf(skill), if (GemTag.FIRE in skill.tags) GemRules.FIRE_SKILL_BURN else 0f)
+        .copy(cooled = placed[skill.name].orEmpty().let { on -> passives.filter { it.id in on && it.type == PassiveId.COOLDOWN }.sumOf { it.roll } * PassiveId.COOLDOWN.step })
 
     /** What the gems in Quench add up to. */
     fun formMods(): SkillMods = mods(formGems, 0f)
 
     private fun mods(s: List<SupportGemId>, innateBurn: Float): SkillMods {
+        fun v(g: SupportGemId) = SupportGrades.value(g, grade(g))
         return SkillMods(
+            echoPower = v(SupportGemId.ECHO), chainKeeps = v(SupportGemId.CHAIN), backPower = v(SupportGemId.BACKDRAFT), homePower = v(SupportGemId.HOMEWARD),
+            afterPower = v(SupportGemId.AFTERGLOW), coldHeat = if (SupportGemId.COLD_CORE in s) v(SupportGemId.COLD_CORE) else 0f,
+            chillSeconds = if (SupportGemId.CHILL in s) v(SupportGemId.CHILL) else 0f,
             crushes = SupportGemId.FORCE in s,
             readies = SupportGemId.SWIFT in s,
-            more = if (SupportGemId.SPLIT in s) GemRules.SPLIT_LESS else 1f,
-            areaMult = if (SupportGemId.WIDEN in s) GemRules.WIDEN_AREA else 1f,
+            more = if (SupportGemId.SPLIT in s) v(SupportGemId.SPLIT) else 1f,
+            areaMult = if (SupportGemId.WIDEN in s) v(SupportGemId.WIDEN) else 1f,
             extraProjectiles = if (SupportGemId.SPLIT in s) 2 else 0,
             echo = SupportGemId.ECHO in s,
-            burnFraction = innateBurn + if (SupportGemId.KINDLE in s) GemRules.KINDLE_BURN else 0f,
-            cooldownMult = (if (SupportGemId.SWIFT in s) GemRules.SWIFT_COOLDOWN else 1f) * (if (SupportGemId.FORCE in s) GemRules.FORCE_COOLDOWN else 1f),
+            burnFraction = innateBurn + if (SupportGemId.KINDLE in s) v(SupportGemId.KINDLE) else 0f,
+            cooldownMult = (if (SupportGemId.SWIFT in s) v(SupportGemId.SWIFT) else 1f) * (if (SupportGemId.FORCE in s) v(SupportGemId.FORCE) else 1f),
             chill = SupportGemId.CHILL in s,
             jumps = if (SupportGemId.CHAIN in s) GemRules.CHAIN_JUMPS else 0,
             backdraft = SupportGemId.BACKDRAFT in s,
@@ -177,11 +203,11 @@ object GemRules {
                 .take(supportSockets(level))
                 .filter { used.add(it) }
         }.filterValues { it.isNotEmpty() }
-        return GemLoadout(
-            skills, supports, gems.owned,
+        return PassiveGems.clean(gems.copy(
+            skills = skills, supports = supports, form =
             if (formSockets > 0) gems.form else QuenchForm.PLAIN,
-            gems.formGems.filter { it in gems.owned && it in FORM_FITS }.take(formSockets).filter { used.add(it) }
-        )
+            formGems = gems.formGems.filter { it in gems.owned && it in FORM_FITS }.take(formSockets).filter { used.add(it) }
+        ), level)
     }
 
     /** Puts a skill on the bar or takes it off. The last skill always stays. */
@@ -196,7 +222,7 @@ object GemRules {
     fun toggleSupport(gems: GemLoadout, skill: SkillGemId, support: SupportGemId, level: Int): GemLoadout {
         val here = gems.supportsOf(skill)
         if (support in here) return gems.copy(supports = gems.supports + (skill to (here - support)))
-        if (support !in gems.owned || !fits(skill, support) || here.size >= supportSockets(level)) return gems
+        if (support !in gems.owned || !fits(skill, support) || PassiveGems.used(gems, skill.name) >= supportSockets(level)) return gems
         val moved = gems.supports.mapValues { it.value - support }
         return gems.copy(supports = moved + (skill to (here + support)), formGems = gems.formGems - support)
     }
@@ -220,9 +246,9 @@ object GemRules {
             SkillGemId.entries.any { it.unlockLevel <= level && it !in gems.skills }
         val freeSupport = SupportGemId.entries.any { s ->
             s in gems.owned && !gems.inUse(s) &&
-                (gems.skills.any { fits(it, s) && gems.supportsOf(it).size < supportSockets(level) } || s in FORM_FITS && gems.formGems.size < formSockets)
+                (gems.skills.any { fits(it, s) && PassiveGems.used(gems, it.name) < supportSockets(level) } || s in FORM_FITS && gems.formGems.size < formSockets)
         }
-        return freeSkill || freeSupport
+        return freeSkill || freeSupport || PassiveGems.loose(gems).any { g -> (gems.skills.map { it.name } + "DASH").any { PassiveGems.fits(it, g.type) && PassiveGems.used(gems, it) < PassiveGems.sockets(it, level) } }
     }
 }
 

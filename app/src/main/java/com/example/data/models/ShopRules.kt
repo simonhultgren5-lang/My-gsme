@@ -34,12 +34,12 @@ object ShopRules {
     fun stronger(item: Item): Item = item.copy(quality = (item.quality + 1).coerceAtMost(MAX_STEP))
 
     /** The traits this item could have instead. A Plain item can get either trait of its slot. */
-    fun otherTraits(item: Item): List<TraitId> = TraitId.entries.filter { it.slot == item.slot && it != item.trait }
+    fun otherTraits(item: Item): List<TraitId> = if (item.kind == ItemKind.UNIQUE) emptyList() else TraitId.entries.filter { !it.unique && it.slot == item.slot && it != item.trait && it != item.also }
 
     /** The same item with another trait. Strength, lock and Living stay. */
     fun withTrait(item: Item, trait: TraitId): Item = StatRules.aged(item.copy(
         trait = trait,
-        kind = if (item.kind == ItemKind.PLAIN) ItemKind.MARKED else item.kind,
+        kind = if (!item.kind.marked) ItemKind.MARKED else item.kind,
         // A sledge is always a hammer, and no other weapon is
         look = if (trait == TraitId.SLEDGE_RHYTHM) 3 else if (trait.slot == EquipmentSlot.WEAPON) item.look.coerceAtMost(2) else item.look
     ))
@@ -55,7 +55,7 @@ object ShopRules {
     fun stock(level: Int, found: Set<TraitId>, worn: Map<EquipmentSlot, Item>, random: Random = Random): List<StockItem> {
         val wearing = worn.values.mapNotNull { it.trait }.toSet()
         // What belongs to later acts must be found there first
-        val sold = TraitId.entries.filter { it.act == 1 || it in found }
+        val sold = TraitId.entries.filter { !it.unique && (it.act == 1 || it in found) }
         val star = (TraitId.common - found).ifEmpty { sold - wearing }.ifEmpty { sold }.random(random)
         val better = if (level >= BETTER_GOODS_LEVEL) 1 else 0
         val rest = (EquipmentSlot.entries - star.slot).map { slot ->

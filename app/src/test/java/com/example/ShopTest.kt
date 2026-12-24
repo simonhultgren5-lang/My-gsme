@@ -72,7 +72,7 @@ class ShopTest {
         assertSame("Worn", s, ArenaEngine.sellItem(s, "blade"))
         val sold = ArenaEngine.sellItem(ArenaEngine.toggleLock(s, "vest"), "vest")
         assertTrue(sold.backpack.isEmpty())
-        assertEquals(s.shards + ItemRules.MELT_SHARDS, sold.shards)
+        assertEquals(s.shards + s.backpack.single().kind.melt, sold.shards)
         assertSame("A second tap", sold, ArenaEngine.sellItem(sold, "vest"))
         assertTrue("Buying to sell never pays", s.stock.all { it.price > ItemRules.MELT_SHARDS })
     }

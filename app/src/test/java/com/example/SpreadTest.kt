@@ -11,7 +11,7 @@ class SpreadTest {
         assertEquals(EquipmentSlot.entries.toSet(), TraitId.pool(1).map { it.slot }.toSet())
         assertEquals(4, TraitId.pool(1).size)
         assertEquals(setOf(SupportGemId.KINDLE, SupportGemId.SPLIT, SupportGemId.WIDEN, SupportGemId.CHILL), SupportGemId.entries.filter { it.act == 1 }.toSet())
-        assertEquals(TraitId.entries.toSet(), TraitId.pool(4).toSet())
+        assertEquals(TraitId.entries.filter { !it.unique }.toSet(), TraitId.pool(4).toSet())
         repeat(200) { seed ->
             val r = Random(seed)
             assertTrue(LootRules.zoneGems(emptySet(), r).all { it.act == 1 })
