@@ -56,6 +56,7 @@ This replaces older status notes further down.
 3. **Smoothness, read in the code, not measured:** Dash and Quench have no input buffer (skills have 0.3 s); steam moves `v/60` per picture; Flame Wave throws 3 sparks per picture and swings also count pictures; up to 420 loose sparks removed with `splice`; loot beams and the life bar make new gradients each picture; the shake is random. Already there: capped time, smooth camera, hit stop, knockback, flash, weight.
    - **Gemini wrote the fixes: `docs/from_gemini/smooth_modules.txt`** (read, not run). Fit before use: `V` is a snapshot, so after `G.quench()` compare `quenches` against the last value seen, not in the same call; in our game `grow` is a factor, `late` is a time, `star` is tested with `!== undefined` and `k` is strength; call `emitter()` once before the loop, never in its condition, and give each emitter its own rest.
 4. HUD after `docs/from_chatgpt/ui_arena_demo.html`: portrait, thin heat bar, riveted buttons, the worn weapon on Cleave.
+   - **All six enemies are drawn from the front, left side and back:** `docs/from_chatgpt/foes`. Build them the way `smith.py` builds the hero. The Warden's back view has a cut through his right hand (x 1280-1290): paint that hand from the front view. The brute and the warlock are dark: check them on a dark floor.
 5. Five decisions from the owner on `docs/research/builds_som_binder_ihop.md`.
 
 **The casting: gear, abilities and gems on one screen, 24 Dec 15:20** (newest)
