@@ -119,6 +119,19 @@ ChatGPT har ritat 24 stycken, sex för varje del av spelet. Var och en ändrar h
 - **Akt 3:** ungefär en var 45–60 minut.
 - **Endgame:** ungefär en var 20–40 minut. Du kan märka den du jagar, så faller den oftare.
 
+### Unika vapen ska synas
+
+Den som bär ett unikt vapen ska kännas igen direkt.
+
+- **Egen 3D-modell** för varje unikt vapen. Aldrig ett vanligt vapen i ny färg.
+- **Eget liv:** ett svagt sken i vila, ett eget spår i luften vid varje hugg och ett eget ljud.
+- **Tre steg med värmen:** vapnet ser olika ut vid röd, orange och vit. Vid vitglöd visar det sitt rätta jag.
+- **Utseendet visar kraften.** Bladestorm-vapnet drar luften runt sig, bomb-vapnet bär på en låst glöd.
+- **Egen stund när det faller:** ljuspelare, ljud och namnet stort på skärmen.
+- **Andra unika delar** syns också: handskar som glöder, en rustning som ryker, en amulett med ljus i bröstet.
+- **Senare: skins.** Hos Hilda kan du låta ett föremål se ut som ett annat du har hittat.
+- **Gränsen:** gubben och fienderna ska alltid synas. Skenet dämpas i stora horder.
+
 ## Endgame: maps
 
 Stora smedjan blir platsen där du tänder dina maps. **Gjutformar** är våra maps.
@@ -161,7 +174,7 @@ Du testar varje steg i webbläsaren innan nästa börjar.
 3. **Väska och valv.**
 4. **Sockets och länkar** på gearen. Dina supports flyttas med.
 5. **Bladestorm** och dess första två lager.
-6. **De sex uniques för akt 1.**
+6. **De sex uniques för akt 1**, med egna modeller och effekter.
 7. **Maps** i stora smedjan, först 12 nivåer.
 8. **Shockwave och Dash-bygget.**
 9. **Akt 2 och 3** när du säger till.
