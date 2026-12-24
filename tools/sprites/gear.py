@@ -98,7 +98,9 @@ def build(bpy, sc, arm, C, lin, piv):
             m = bpy.data.meshes.new('f'); k = len(points); v = [(x, -thick, z) for x, z in points] + [(x, thick, z) for x, z in points]
             m.from_pydata(v, [], [tuple(range(k)), tuple(reversed(range(k, 2 * k)))] + [(i, (i + 1) % k, (i + 1) % k + k, i + k) for i in range(k)]); m.update()
             o = bpy.data.objects.new('f', m); sc.collection.objects.link(o); m.materials.append(mat(c)); b = o.modifiers.new('b', 'BEVEL'); b.width = thick * .8; b.segments = 1; o.parent = ham; o.location.y = y; return o
-        if weapon == 1:
+        if 'smith' in C:
+            import smith; smith.weapon(bpy, sc, lin, weapon, ham)
+        elif weapon == 1:
             bit('tube', (.045, .045, .24), 0, LEATHER); bit('ball', (.075, .075, .075), -.14, BRASS); bit('box', (.34, .06, .055), .14, BRASS)
             flat([(-.066, .16), (.066, .16), (.082, .55), (.074, .95), (0, 1.17), (-.074, .95), (-.082, .55)], .018, W); flat([(-.016, .18), (.016, .18), (.012, .9), (-.012, .9)], .024, DARK)
         elif weapon == 2:
@@ -112,7 +114,7 @@ def build(bpy, sc, arm, C, lin, piv):
             if o.type == 'MESH' and o.parent is not ham: o.is_holdout = True
         def seat(act, t):
             pb = arm.pose.bones['Middle1.R']; M = arm.matrix_world @ pb.matrix; R = M.to_3x3().normalized(); up = (R @ Vector((-1, 0, 0))).normalized(); f = (R @ Vector((0, 1, 0))).normalized()
-            ham.matrix_world = Matrix.Translation(M @ Vector((0, pb.length * .5, 0))) @ Matrix((f, f.cross(up) * -1, up)).transposed().to_4x4()
+            ham.matrix_world = Matrix.Translation(C['hand']['hand'] if 'hand' in C else M @ Vector((0, pb.length * .5, 0))) @ Matrix((f, f.cross(up) * -1, up)).transposed().to_4x4()
         step.append(seat)
     def every(act, t):
         for s in step: s(act, t)

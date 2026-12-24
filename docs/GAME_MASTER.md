@@ -47,6 +47,16 @@ This replaces older status notes further down.
 
 **Fixed rule (owner, 24 Dec 14:03):** whenever something new is added, the old systems (tree, shop, forge, bag, enemies) are changed so that everything fits together.
 
+**Stopped half way, 24 Dec 16:00 (owner is nearly out of credits). Start here next time:**
+1. **The new hero is modelled but not in the game.** `tools/sprites/smith.py` builds him from the concept pictures (three armours, three weapons cut from their icons); `render.py` draws all 16 directions in one picture. Looks right in every move. Left to do:
+   - `bpy` 5.1.0 (`pip install bpy==5.1.0`). Bake `hero_1..3` and `weapon_1..3` at 192 (`bake.sh`), about an hour in all.
+   - Striking on the run takes legs and red cloak apart by colour (`partOf` in `figures.js`). That fails on the new skin and cloak. Draw two new moves instead: `legs` (run, legs only) and `strike` (attack without legs).
+   - Then build, photograph a real fight, run the tests, publish.
+2. New gear icons lie in `web/icons` but are not published.
+3. **Smoothness, read in the code, not measured:** Dash and Quench have no input buffer (skills have 0.3 s); steam moves `v/60` per picture; Flame Wave throws 3 sparks per picture and swings also count pictures; up to 420 loose sparks removed with `splice`; loot beams and the life bar make new gradients each picture; the shake is random. Already there: capped time, smooth camera, hit stop, knockback, flash, weight.
+4. HUD after `docs/from_chatgpt/ui_arena_demo.html`: portrait, thin heat bar, riveted buttons, the worn weapon on Cleave.
+5. Five decisions from the owner on `docs/research/builds_som_binder_ihop.md`.
+
 **The casting: gear, abilities and gems on one screen, 24 Dec 15:20** (newest)
 - **`web/cast.js`** replaces the old bag and skill screens (owner 15:01). A crucible, four moulds, and steel that runs to each item, its ability and its gems. Weapon holds Cleave, gloves Arcane Bolt, amulet Flame Wave, cuirass Dash. Drag a gem or an item, or tap it. Learnt abilities switch themselves on.
 - **One item card everywhere** (`facts`, `verdict` in `web/menus.js`): bag, Bram, beams in the zones and the end screen. It says first what gets better and worse if he wears it (`compare` in `WebGame.kt`), then the stats with range, then the trait and what he gives up. "You wear" flips to the worn one.
