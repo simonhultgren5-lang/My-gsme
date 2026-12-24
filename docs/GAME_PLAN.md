@@ -211,9 +211,12 @@ Pengar som gör något. Shards betalar, resten är smedens saker. Bilder finns i
 
 ## Väska och valv
 
-**Stil, 24 december:** Simon valde ingen av de fyra första stilarna (`styles.py`). Tre nya idéer finns i `wild.py`: Gjutningen (smält metall rinner från en degel till gemsen), Stjärnorna (bygget är stjärnbilder över Ashford) och Korten (fyra tarotkort i träsnitt). Väntar på hans val.
+**Stil: Gjutningen** (Simons val 24 december, `docs/sketches/cast.py`). En degel med smält stål i mitten, kanaler i svart sand till varje föremål, dess ability och gems. Metallen rinner fram när en gem läggs i och stelnar när den tas bort. Unika abilities har egen metallfärg, legendary spräcker sanden, en full kedja får ett hammarslag. Currency dras till föremålet. Tryck på degeln för hela bygget. Stjärnorna och Korten (`wild.py`) är sparade som idéer.
 
-**Lavavingar vid Bladestorm** (idé från Simon och Gemini): en belöning i endgame, från en unik gem eller ett legendary bröstpansar. Filen `bladestorm_wings.html` saknas än.
+**Lavavingar** (Simons idé 24 december, `docs/sketches/wings_src.html`): vingarna växer med värmen, och vecken ger det sista. Vid vit värme och fem veck är de fullt utslagna och lyser. Quench slår ihop dem, och smällen växer med dem. De är en belöning i endgame, från en unik gem eller ett legendary bröstpansar, och följer med i Bladestorm.
+
+**Gems är klara som design:** `docs/from_chatgpt/gems/gems.json` med 24 ikoner. Där den skiljer sig från tabellerna i den här planen gäller planen. Life leech är liv per sekund, och högsta resistance är 60 %.
+
 
 **Skiss 24 december:** `docs/sketches/bag_and_gems.html`. Väska och gems är en enda skärm: utrustningen med sina länkade hål överst, väskan med 40 platser under. Man drar en gem till ett hål, eller trycker på den och sedan på ett grönt hål. Ability är rund, support sexkantig, passiv en romb. Texten under varje kedja säger vad den gör. Skiss 2 slår ihop förslagen: hjälten visas för gear, och kedjorna fälls ut när man rör en gem. Länkarna är röd, orange och vit. Tryck på ett tomt hål visar bara det som passar. Valvet flyttar med ett tryck, och håll in väljer flera. Cooldown gäller den ability den är länkad till, övriga passiva hela hjälten.
 
