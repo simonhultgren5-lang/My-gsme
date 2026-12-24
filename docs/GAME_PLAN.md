@@ -208,6 +208,8 @@ Stora smedjan blir platsen där du tänder dina maps. **Gjutformar** är våra m
 - **Du kan aldrig fastna.** Hilda gjuter alltid en form på din högsta klarade nivå minus ett.
 - **Fart:** du blir snabbare ju fler du dödar i rad, bytet plockas upp när du springer förbi och du behöver aldrig gå tillbaka.
 
+**Bossportarna** (nivå 5, 10, 15, 20): utseendet utgår från `docs/from_chatgpt/places/forge_gate_arena.webp`. Rund stenplan med solen i golvet, eldfat runt om och en ugn bakom galler där bossen kommer ut. Byggs i vår egen vinkel. Bilden själv kan bli laddskärm.
+
 ## Currency
 
 Pengar som gör något. Shards betalar, resten är smedens saker. Bilder finns i `docs/from_chatgpt/currency`. De ligger i en egen ficka och tar ingen plats i väskan.
