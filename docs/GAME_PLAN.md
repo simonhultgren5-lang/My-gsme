@@ -1,0 +1,193 @@
+# Emberforge: plan från start till endgame
+
+24 december 2026. **Allt här är en plan. Inga siffror är provspelade än.** Säg ja, eller skriv vad du vill ändra.
+
+## Hela resan på en sida
+
+Akterna är till för att levla. Endgame är där spelet verkligen börjar.
+
+| | Akt 1 | Akt 2 | Akt 3 | Endgame |
+|---|---|---|---|---|
+| **Level** | 1–10 | 11–20 | 21–30 | 30–40, maps 1–20 |
+| **Tid** | 30–45 min | cirka 1 h | cirka 1½ h | 10–20 h och uppåt |
+| **Slag per vanlig fiende** | 3 → 2 | 2,7 → 1,7 | 2,5 → 1,3 | cirka 1 |
+| **Fiender per attack** | 1–2 | 3–4 | 5–8 | 10–15 |
+| **Din skada** | 3 gånger | 8 gånger | 20 gånger | 200 gånger |
+| **Resistance dras av** | 0–15 % | 20–30 % | 30–45 % | 45–75 % |
+| **Nytt** | Värme, stats, sockets | Uniques, elddelen av resistance | Tredje länken, byggen blir färdiga | Maps, perfekt gear |
+
+Känslan: långsamt och tydligt först. Hela horder på ett slag sist.
+
+## Stats
+
+| Stat | Varje poäng eller rad | Gräns |
+|---|---|---|
+| **Strength** | 0,5 % skada med Cleave och Quench | 120 poäng |
+| **Focus** | 0,4 % skada med Bolt och Flame Wave, och kortare väntetid på dem | 25 % kortare |
+| **Stamina** | 0,5 % liv | 140 poäng |
+| **Resistance** | Mindre skada, minus det som platsen drar av | 60 % |
+| **Life leech** | Liv varje sekund medan du slåss | 1,2 % per sekund |
+| **Crit chance** | Chans till hårdare slag, även för Quench | 50 % |
+| **Heat** | Mer värme per slag | 60 % med trädet |
+
+- **Cooldown gäller aldrig Cleave, Dash eller Quench.** Vår beräkning visar att spelet går sönder där: upp till dubbel skada på level 17.
+- **Resistance är en enda stat i akt 1.** Från akt 2 delas den i slag, eld och mörker, när fienderna verkligen gör sådan skada.
+- **Trädet:** noder för skada, magi, liv och skydd blir Strength, Focus, Stamina och Resistance. Du får 2 poäng per level till level 10 och sedan 1, så trädet är fullt vid level 27. Taket är 35 poäng, så man kan aldrig få allt.
+
+## Slumpade stats på all gear
+
+Varje rad slumpas, och du ser alltid spannet: **"Crit chance 7 % (1–10)"**. En perfekt rad får eget ljus och ljud.
+
+| Rad | Akt 1 | Akt 2 / Akt 3 | Maps |
+|---|---|---|---|
+| **Crit chance** | 1–4 % | 1–6 / 1–8 % | 1–10 % |
+| **Strength, Focus, Stamina** | 3–8 | 5–12 / 7–16 | 9–20 |
+| **Resistance** | 2–6 % | 4–9 / 6–12 % | 8–16 % |
+| **Life leech** | 0,1–0,2 % | 0,1–0,3 / 0,1–0,4 % | 0,1–0,5 % |
+| **Heat** | 1–3 % | 1–4 / 2–5 % | 2–6 % |
+
+- **Antal rader:** Plain 1, Marked 2, Living 3. Uniques har 3, och deras kraft är alltid densamma.
+- **Högsta siffran är sällsynt:** ungefär 3 av 100 rader. Tre perfekta rader på samma föremål är en dröm, inte ett krav.
+- **Skillnaden är lagom:** perfekt gear ska ge ungefär 10–15 % mer än vanlig bra gear. Tur ska aldrig avgöra om du klarar spelet.
+- **Skydd mot otur:** en unique faller senast efter dubbla den väntade tiden, räknat i tid du slåss.
+- **Hilda** kan slumpa om en rad per föremål, men aldrig till max. Det perfekta måste man hitta.
+- **Dina gamla föremål** får slumpade rader första gången du startar.
+
+## Abilities och sockets
+
+**Bestämt:** hålen sitter på platsen på kroppen. Byter du vapen följer allt med.
+
+- **Vapen, handskar, rustning och amulett** bär varsin ability. Dash och Quench har egna knappar.
+- **Alla länkade supports fungerar alltid.** Färgen på bladet ger en av dem extra kraft: röd den första, orange den andra, vit den tredje.
+- **Lösa hål är passiva.** Där sitter runor med en stat eller en liten regel.
+
+| | Länkar | Lösa hål |
+|---|---|---|
+| Slutet av akt 1 | 6 | 1 |
+| Slutet av akt 2 | 8 | 2 |
+| Slutet av akt 3 | 10 | 3 |
+| Endgame | 12 | 4 |
+
+**Fjärde ability: Bladestorm.** Den kommer i slutet av akt 1. Senare kommer Shockwave och de fyra bästa av Firepot, Nailwind Reel, Cinderstay, Heelbrand, Rivetwake och Slagstitch.
+
+## Byggen som växer i lager
+
+Ett bygge ska inte vara klart från början. **Varje del låser upp nästa.**
+
+**Bladestorm**
+
+| Lager | Vad du hittar | Vad som ändras |
+|---|---|---|
+| 1 | Abilityn | En kort snurr med väntetid |
+| 2 | Unique vapen | Du kan **hålla in** den så länge du har värme |
+| 3 | Unique handskar | Varje kill ger värme, så stormen kan fortsätta |
+| 4 | Keystone Mill of Blades | Större skada, men du måste gå nära |
+| 5 | Länkar och runor | Gnistor, kedjor eller frost i virveln |
+
+Bromsen: inga folds medan du snurrar, och stormen slocknar när värmen är slut.
+
+**Shockwave**
+
+| Lager | Vad du hittar | Vad som ändras |
+|---|---|---|
+| 1 | Abilityn | Ett slag i marken som ger en ring |
+| 2 | Unique vapen | De som dör skickar ut egna ringar |
+| 3 | Unique amulett | Orange Quench startar också en ring |
+| 4 | Bell Runner i trädet | Större ringar när du dödar i rad |
+
+Bromsen: högst tre ringar i följd.
+
+**Dash**
+
+| Lager | Vad du hittar | Vad som ändras |
+|---|---|---|
+| 1 | Hot Crossing i trädet | Dash genom attacker ger värme |
+| 2 | Unique rustning | Du bränner det du dashar genom |
+| 3 | Unique handskar | En kill ger dashen tillbaka |
+| 4 | Unique amulett | Vid vitglöd slutar varje dash med en smäll |
+
+Bromsen: en boss ger inga gratis dashar, och gratis dashar gör dig inte osårbar.
+
+De åtta byggen som redan finns i trädet blir kvar och får egna uniques.
+
+## Uniques
+
+ChatGPT har ritat 24 stycken, sex för varje del av spelet. Var och en ändrar hur du spelar och har en nackdel.
+
+- **Akt 1:** en säker, från Forge Warden.
+- **Akt 2:** en säker från bossen, och ungefär en till.
+- **Akt 3:** ungefär en var 45–60 minut.
+- **Endgame:** ungefär en var 20–40 minut. Du kan märka den du jagar, så faller den oftare.
+
+## Endgame: maps
+
+Stora smedjan blir platsen där du tänder dina maps. **Gjutformar** är våra maps.
+
+1. **En form faller** från fiender, kistor och bossar.
+2. **Du ändrar den om du vill.** Farligare form, bättre byte.
+3. **Du tänder den** i smedjan och springer igenom den på 2–4 minuter.
+4. **Du får nya former.** Ofta samma nivå, ibland en högre. Bossen ger säkrast den högre.
+
+- **20 nivåer.** Varje steg ger fienderna 12 % mer liv och 5,5 % mer skada.
+- **En bossport på 5, 10, 15 och 20.** Första segern ger något för alltid, till exempel ett hål.
+- **Du kan aldrig fastna.** Hilda gjuter alltid en form på din högsta klarade nivå minus ett.
+- **Fart:** du blir snabbare ju fler du dödar i rad, bytet plockas upp när du springer förbi och du behöver aldrig gå tillbaka.
+
+## Andra föremål
+
+Sex sorter. De ligger i en egen ficka och tar ingen plats i väskan.
+
+| Föremål | Vad det gör |
+|---|---|
+| **Slag** | Gör en form farligare och rikare |
+| **Bellows Dust** | Höjer en form en nivå, eller spräcker den |
+| **Hilda's Mark** | Slumpar om en rad på ett föremål |
+| **Rune Chisel** | Byter en runas siffror |
+| **Ability Scroll** | Höjer en ability ett steg, högst fem |
+| **Warden's Seal** | Öppnar vägen till en boss |
+
+## Väska och valv
+
+- **Väskan** går från 12 till 40 platser. Ett föremål per ruta, automatisk sortering, och allt skräp smälts med ett tryck.
+- **Valvet i Ashford** får 4 flikar med 50 platser var, och sökning på plats, stat och kraft.
+- **Ljus på marken** bara för det som kan vara bättre än ditt, eller är unikt.
+
+## Så bygger vi, ett steg i taget
+
+Du testar varje steg i webbläsaren innan nästa börjar.
+
+1. **Rätta kurvan.** Faran växer inte med level i dag, och fienderna får mindre liv mellan level 20 och 30. Kallade fiender slår för svagt.
+2. **Stats med slumpade spann**, statsskärm och jämförelse.
+3. **Väska och valv.**
+4. **Sockets och länkar** på gearen. Dina supports flyttas med.
+5. **Bladestorm** och dess första två lager.
+6. **De sex uniques för akt 1.**
+7. **Maps** i stora smedjan, först 12 nivåer.
+8. **Shockwave och Dash-bygget.**
+9. **Akt 2 och 3** när du säger till.
+
+Steg 1–6 gör akt 1 färdig.
+
+## Idéer att välja bland
+
+1. **Vik ihop två likadana uniques:** en rad höjs lite, aldrig över max. Liten att bygga.
+2. **Quench-färgen bestämmer bytet:** röd, orange och vit ger olika material. Liten att bygga.
+3. **Den jagade:** en fiende som dödade dig kommer tillbaka starkare. Mellanstor.
+4. **Vapnet minns:** stora bedrifter ger det ett namn. Liten.
+5. **Ashford växer** av bosstroféer. Stor.
+6. **Boken** över alla uniques och dina bästa siffror. Liten.
+
+## Det här behöver du bestämma
+
+1. Är planen rätt i stort?
+2. Vilka idéer vill du ha med?
+3. Sex stridsknappar i stället för fem när den fjärde abilityn kommer. Är det okej?
+
+## Var det kommer ifrån
+
+- Path of Exile har 75 % som tak för resistance och drar av upp till 60 % under resan. Leech har också ett hårt tak.
+- [Path of Exile tog bort färgkravet på sockets 2026](https://www.pathofexile.com/forum/view-thread/3985332/filter-account-type/staff). Därför har vi inga färgade hål.
+- [Diablo 3 räknar tiden sedan förra legendaryn](https://diablowiki.net/Pity_timer) och hjälper till efter ungefär två timmar.
+- Diablo 4 tog bort villkorade rader på gear för att det blev för rörigt.
+- Beräkningen på Emberforge kommer från vår egen kod och en förenklad modell. Skillnader under 5 % säger inget.
+- Speltider, slag per fiende, spann och hur ofta saker faller är våra egna mål.

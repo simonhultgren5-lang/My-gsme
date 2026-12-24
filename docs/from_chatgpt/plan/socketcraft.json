@@ -1,0 +1,426 @@
+{
+  "title": "Emberforge | The Traveling Temper",
+  "scope": "Proposed tuning for portrait play. Keep the existing blade meter, Quench effects, five-fold cap, tree, skill costs and support effects unless a rule below explicitly changes them. Acquisition milestones after Act 1 are proposals.",
+  "1_sockets_and_links": [
+    "Each worn piece carries one ability. Weapon, gloves and amulet each take a different attack. The cuirass carries Dash. Quench stays on the blade and always works.",
+    "At the forge tutorial, open all four ability seats and one support link on the weapon. Until Bolt and Flame Wave arrive, their empty seats stay dormant.",
+    "At level 5, give every piece one link. At level 8, add the weapon’s second link and the amulet’s passive seat. Act 1 ends at level 10 with five links and one passive.",
+    "After Act 2’s first smith rescue, give every piece two links and open the cuirass passive. Total eight links and two passives.",
+    "At the Act 3 gate, add a third link to weapon and gloves and open the gloves passive. Total ten links and three passives.",
+    "At Great Forge step 1, add the amulet’s third link. At step 4, add the cuirass’s third and the weapon passive. Steps 4–12 have twelve links and four passives.",
+    "A link connects one support to that item’s ability. All connected supports work at cold. Order determines which support gets a heat bonus.",
+    "Learn each support once and reuse it across pieces, once per chain. A passive affects only its host unless marked hero-wide. Equip each rune name once.",
+    "Hilda stamps each milestone onto that gear slot permanently for free. At camp she can reorder, remove or replace any stone without loss, currency or random rolls.",
+    "On swap, the entire layout moves to the replacement, even a plain drop. The old item leaves empty. Unique rules are optional, previewed and freely switchable at camp.",
+    "Preview actual changes with the current stones installed. Offer one-tap swap and undo outside combat. Preserve button positions and remaining cooldown fractions. Clear stored combat effects on gear changes.",
+    "Keep movement on the left and five fixed actions on the right. Tap a gear card, then a numbered link and a compatible stone. Tap two links to swap. No dragging or extra combat buttons."
+  ],
+  "2_heat_travel": {
+    "name": "The Running Seam",
+    "principle": "The blade supplies heat to every item, but only the item you use conducts it. You decide which part of each attack comes alive at each blade colour.",
+    "path": "Read the blade at the instant a manual ability starts, before its hits. Cold sends no pulse. Red travels one occupied link, orange two and white three. Skip empty seats. Stop at the last occupied link if the chain is short. No links means no bonus.",
+    "arrival": "Every support keeps its normal effect. Only the support where the pulse stops gains its temper bonus for that cast. Intermediate links carry the pulse without gaining a bonus. The passive sits off the path. Resolve immediately, then animate the path.",
+    "folds": "At white, the blade hammers one bright notch into the end of the seam for each current fold. These are a mirrored display of the same pool, never extra folds or a second damage multiplier. Only Quench spends them. Quench has no support chain.",
+    "resource_guard": "Keep existing heat and fold rules for the original attacks. Each new attack can credit one normal blow on its first direct damaging contact per manual cast, using the blade state at contact. No credit from Dash, terrain, repeats, secondary hits, stored hits, support bonuses or item procs. A blow reaching white cannot also earn a white fold. Apply at most one new resource credit per cast across all added systems. Empty Ladle is the sole early fold payment. It cannot grant an extra pulse. A cost that replaces a fold gain takes precedence over all gain effects.",
+    "timing": "A cast keeps its starting colour for its own effects. Resolve a simultaneous attack contact before Quench. Quench reads live heat, spends it and clears folds atomically. Outstanding pre-Quench effects cannot grant heat or folds afterward.",
+    "phone_feedback": "On each ready button show one large glyph for the current endpoint. One, two or three short edge cuts identify the band without colour. On tap, a 120 ms glint crosses those cuts. Never wait for the animation. In camp, tap Cold, Red, Orange or White to preview the exact result.",
+    "support_policy": "Use existing attack compatibility. For Dash, offer the four movement adaptations below. Temper bonuses are flat additions to the cast, independent of how many targets or projectiles it creates. A slow uses the strongest value only. Widen on Nailwind Reel widens the hook collision path. Show inactive bonuses when a band lacks the relevant effect.",
+    "temper_bonuses": {
+      "Kindle": "The first enemy hit glows for 2 seconds. Your next direct attack against it adds 12% of one basic blow as fire, once.",
+      "Split": "Fan the existing split 20 degrees wider. Overlapping branches still hit each enemy once per volley.",
+      "Echo": "The first repeat retargets the nearest living enemy within one Dash length if its original target died. No extra repeat.",
+      "Widen": "Add 12% of base width to the first damaging footprint only.",
+      "Chain": "The final jump may reach 30% farther. It cannot revisit a target.",
+      "Backdraft": "Draw ordinary enemies in the first impact area one quarter of a Dash toward its centre once.",
+      "Homeward": "The return bends toward your current position once halfway back. It cannot hit the same enemy twice on the return.",
+      "Afterglow": "Extend the first lingering area by 0.6 seconds without adding damage ticks.",
+      "Cold Core": "The first damaging contact slows its target by 25% for 1 second.",
+      "Force": "The first impact deals 20% more stagger to exposed targets. No extra shell damage.",
+      "Swift": "Shorten recovery by 60 ms, leaving at least 120 ms. Cooldown is unchanged.",
+      "Chill": "Spread a 20% slow for 1 second to one nearby ordinary enemy on first contact."
+    },
+    "dash_adaptations": {
+      "Afterglow": "Leave a 0.8-second trail slowing ordinary enemies by 15%. Temper extends it by 0.6 seconds.",
+      "Cold Core": "Slow ordinary enemies at departure by 15% for 1 second. Temper raises that to 25%.",
+      "Force": "Nudge ordinary enemies at arrival one fifth of a Dash away. Temper adds 20% stagger against exposed targets there.",
+      "Swift": "Trim 30 ms of recovery. Temper trims another 60 ms, respecting the 120 ms floor. Never extend invulnerability."
+    },
+    "example": "Bolt with Swift → Chain → Homeward recovers faster at red, reaches a distant straggler at orange and curves back toward your new position at white. With only Swift → Chain, white still tempers Chain. Adding a third link is optional.",
+    "strongest_combination": {
+      "name": "The Bellows Shortcut",
+      "setup": "Leave Swift alone on the fastest compatible direct attack. Every hot cast now gets faster recovery, potentially rushing five folds.",
+      "brake": "Keep the normal cooldown and 120 ms recovery floor. For the new attacks, enforce the one-credit limit. For existing attacks, cap resource gain per second at that attack’s untempered maximum with the same equipment. Extra speed still improves responsiveness."
+    }
+  },
+  "3_later_abilities": {
+    "reading": "Each colour replaces the previous description. Always perform the core action. Distances use one standard Dash before modifiers. Damage percentages use a single unmodified basic blow as 100%. Use existing attack aim, otherwise favour the nearest threat in the movement direction. No second tap or held aim.",
+    "limits": "Heavy enemies and bosses ignore forced movement, roots and attack interruption. Against them each attempted control effect instead adds 10% of a normal stagger hit, at most once per cast. No new ability destroys a shell by itself. Only one persistent object per ability per hero. Recasting replaces it without a final hit.",
+    "abilities": [
+      {
+        "name": "Nailwind Reel",
+        "unlock": "Act 2 entrance",
+        "cooldown_s": 5,
+        "core": "Throw a hooked nail up to 1.5 Dash lengths. Its first hit deals 90%.",
+        "cold": "Tug one ordinary target half a Dash closer.",
+        "red": "Pull the target to a safe gap just outside the hero’s feet.",
+        "orange": "Pull the target and its two closest ordinary neighbours into a tight group around the hook’s landing point.",
+        "white": "Gather up to five at the landing point, then pin them for 0.8 seconds.",
+        "new_role": "Arrange scattered archers for a follow-up without spending Dash.",
+        "supports": [
+          "Swift",
+          "Force",
+          "Chill",
+          "Kindle",
+          "Widen",
+          "Cold Core"
+        ]
+      },
+      {
+        "name": "Cinderstay",
+        "unlock": "Act 2 first smith rescue",
+        "cooldown_s": 7,
+        "core": "Drive a stake into the ground half a Dash ahead for 3 seconds. Placement hits for 70%. Its short crossbar intercepts ordinary enemy shots, then vanishes at capacity.",
+        "cold": "Catch one shot.",
+        "red": "Catch two shots. The bar faces the nearest ranged attacker at placement.",
+        "orange": "Catch three shots. Each sends a 35% splinter toward its shooter.",
+        "white": "Catch three shots from any direction within half a Dash of the stake. Release one 100% burst around it on the third catch.",
+        "new_role": "Create temporary cover while fighting in the open. Boss telegraphs, beams and ground hazards pass through.",
+        "supports": [
+          "Widen",
+          "Afterglow",
+          "Chill",
+          "Force",
+          "Cold Core",
+          "Kindle"
+        ]
+      },
+      {
+        "name": "Heelbrand",
+        "unlock": "Act 2 finale",
+        "cooldown_s": 4,
+        "core": "Stamp a crescent at your feet for 80% and step backward opposite the attack direction. Stop before walls or ledges. No invulnerability.",
+        "cold": "Step back one third of a Dash.",
+        "red": "Step back half a Dash and slow enemies on the stamp by 25% for 1 second.",
+        "orange": "Step back half a Dash. The stamp snaps shut after 0.7 seconds for 85% against enemies still inside.",
+        "white": "Step back two thirds of a Dash. The stamp follows the first enemy hit for 1 second, then snaps for 110% in a small circle.",
+        "new_role": "Kite while attacking and save Dash for a lethal telegraph.",
+        "supports": [
+          "Swift",
+          "Widen",
+          "Force",
+          "Chill",
+          "Kindle"
+        ]
+      },
+      {
+        "name": "Rivetwake",
+        "unlock": "Act 3 entrance",
+        "cooldown_s": 6,
+        "core": "Hammer a glowing rivet into the nearest aimed foe for 75%. For 3 seconds, each subsequent manual attack that directly hits it adds one notch, up to three. On expiry or death, release the notches at its last position.",
+        "cold": "Deal 35% per notch to the marked foe only. Death loses the payout.",
+        "red": "Deal 35% per notch in a small circle, including on death.",
+        "orange": "Deal 45% per notch in a narrow line through the foe away from you, including the foe.",
+        "white": "Deal 50% per notch in a small circle. The third notch releases immediately.",
+        "new_role": "Reward sustained single-target pressure and control when delayed damage lands.",
+        "supports": [
+          "Swift",
+          "Kindle",
+          "Chill",
+          "Cold Core",
+          "Force"
+        ],
+        "exception": "Quench ends the mark without payout. No notches from the planting cast or secondary hits."
+      },
+      {
+        "name": "Slagstitch",
+        "unlock": "Act 3 midpoint",
+        "cooldown_s": 6,
+        "core": "Cut a seam one Dash wide across the ground ahead for 3 seconds. The cut hits for 65%. Each enemy crossing the seam later takes 60% once.",
+        "cold": "Leave a straight tripline.",
+        "red": "Crossing also slows by 30% for 1 second.",
+        "orange": "Bend the line into a shallow pocket facing you. A crossing briefly interrupts an ordinary attacker.",
+        "white": "Close the seam into a ring around the aimed point. The first crossing in either direction pins an ordinary enemy for 0.7 seconds.",
+        "new_role": "Control lanes and lure pursuers through a prepared hazard while repositioning.",
+        "supports": [
+          "Widen",
+          "Afterglow",
+          "Force",
+          "Chill",
+          "Cold Core",
+          "Kindle"
+        ],
+        "exception": "An enemy already on the line must leave it and cross again. A forced crossing consumes its one hit."
+      }
+    ],
+    "strongest_combination": {
+      "name": "The Drawn Stitch",
+      "setup": "Lay Slagstitch beyond a pack, pull enemies through it with Nailwind Reel, then cover the exit with Flame Wave.",
+      "brake": "One crossing hit per enemy per seam, even when dragged. After a root or interruption, ordinary enemies resist both for 3 seconds. Heavy targets stay mobile. The setup occupies all three attack seats."
+    }
+  },
+  "4_passive_runes": {
+    "rules": "Runes use no tree points and grant no paths or keystones. Hero-wide means any passive seat. Attack means any attack seat. Dash means cuirass only. Filter incompatible hosts before selection. All new cooldown reductions add together up to 25% of base per ability, including item effects. No reduction grants a free charge.",
+    "stats": [
+      {
+        "name": "Anvilroot",
+        "host": "Hero-wide",
+        "effect": "+6% maximum life."
+      },
+      {
+        "name": "Boarscale",
+        "host": "Hero-wide",
+        "effect": "+9% armour rating."
+      },
+      {
+        "name": "Sootglass",
+        "host": "Attack",
+        "effect": "+3 percentage points of direct critical chance, capped at 100%."
+      },
+      {
+        "name": "Copperlung",
+        "host": "Attack",
+        "effect": "+8% direct hit damage."
+      },
+      {
+        "name": "Guttervein",
+        "host": "Attack",
+        "effect": "Leech 1.5% of direct damage actually dealt, capped at 1% maximum life per second from this rune."
+      },
+      {
+        "name": "Nailsong",
+        "host": "Attack",
+        "effect": "+12% stagger against exposed enemies."
+      },
+      {
+        "name": "Windheel",
+        "host": "Dash",
+        "effect": "−8% base Dash cooldown."
+      },
+      {
+        "name": "Longtread",
+        "host": "Dash",
+        "effect": "+10% base Dash distance."
+      }
+    ],
+    "rule_changes": [
+      {
+        "name": "Farthing Eye",
+        "host": "Attack",
+        "effect": "When aim is neutral, prefer the farthest visible target in range. Manual aim wins."
+      },
+      {
+        "name": "Ash Census",
+        "host": "Attack",
+        "effect": "When aim is neutral, prefer a target this ability missed on its previous use, then use normal targeting. A miss means it took no direct hit."
+      },
+      {
+        "name": "Split Tong",
+        "host": "Attack",
+        "effect": "At orange, send the pulse to the first occupied link instead of the second."
+      },
+      {
+        "name": "Last Wick",
+        "host": "Attack",
+        "effect": "At cold, the first cast after a successful Quench tempers the first link. The chance expires after 3 seconds or leaving cold. It never changes the attack colour."
+      },
+      {
+        "name": "Shy Spark",
+        "host": "Attack",
+        "effect": "If a red cast hits nothing, its next red cast tempers the last occupied link. Lost on a band change. Cannot bank twice."
+      },
+      {
+        "name": "Doorstep Nail",
+        "host": "Dash",
+        "effect": "With movement released, Dash retraces the direction of your previous Dash in reverse. Use normal direction on first use."
+      },
+      {
+        "name": "Soft Landing",
+        "host": "Dash",
+        "effect": "Stop just before the first enemy on the path. End invulnerability when movement stops. Keep the full cooldown."
+      },
+      {
+        "name": "Widow’s Tongs",
+        "host": "Attack",
+        "effect": "If the aimed foe dies during wind-up, turn once toward the nearest enemy within 30 degrees of the original aim. No change to reach or hit count."
+      }
+    ],
+    "strongest_combination": {
+      "name": "The Open Furnace",
+      "setup": "Fit Last Wick to Bolt with Swift first, Split Tong to Cleave with Swift first and Windheel to Dash. Quench, fire a quick cold Bolt, then accelerate Cleave through orange while escaping more often.",
+      "brake": "Last Wick works once per paid Quench, never on an empty tap. Both routing runes replace the endpoint and never duplicate it. Neither accelerates heat beyond the normal resource ceiling. Three of four seats are committed."
+    }
+  },
+  "5_unique_items": {
+    "rules": "One item per slot. Each listed benefit and cost form one inseparable inscription. Turning it off disables both. Retain the item’s ordinary stats, socket capacity and stones. Conditional inscriptions sleep with their cost when the required skill is absent. Show this before equipping. All player-created secondary effects are unable to trigger other on-hit effects, critical hits, leech, resource gain or further copies unless expressly allowed. A paid Quench spends at least red heat. Durations use seconds. Any reference to a basic blow uses its unmodified damage. Never change a boss telegraph or confer immunity to it. Inscriptions affect the named action anywhere in the loadout. Their gear slot determines what competes for space. Multiple named skills must all be equipped. The new melee attacks for Blackglass are Heelbrand and the placement hit of Cinderstay. Cleave also qualifies.",
+    "resolution": "Read actual blade band, then select the cast’s ability variant, then route its pulse. An item that explicitly changes the link path acts before a rune selects an endpoint. Only one endpoint can fire. Direct hits resolve before triggered effects. On Quench, snapshot band and folds, pay once, apply any item replacement, then resolve one eligible aftermath per item. Stored effects disappear on leaving combat. A delayed paid Quench still resolves in the current room. Fork of the Unfed overrides the normal path and Two-Mouth Taper on alternating casts. A suppressed pulse cannot be restored by a rune. Last Wick is the sole cold exception and cannot trigger on a suppressed cast. For The Fifth Coffin with Ashford’s Last Window, centre the reduced clear and safe circle on the planted point at detonation. A moving seam passing over a foe counts as a crossing. Forced movement respects control resistance. A successful carry interruption uses the same 3-second resistance as a root.",
+    "act_1": [
+      {
+        "name": "Orvar’s Last Hoop",
+        "slot": "Weapon",
+        "benefit": "Cleave sweeps a full circle around you.",
+        "cost": "Its radius shrinks to 70% of normal. You must stand inside the pack."
+      },
+      {
+        "name": "Maren’s Snag",
+        "slot": "Gloves",
+        "benefit": "Bolt pulls the first ordinary enemy hit a quarter Dash toward you.",
+        "cost": "Bolt loses 30% of its base reach and stops at first impact. Split and Chain can still start there."
+      },
+      {
+        "name": "Kilnback Smock",
+        "slot": "Cuirass",
+        "benefit": "Dash drops a short-lived decoy at departure. Nearby idle or pursuing ordinary enemies investigate it for 1.2 seconds.",
+        "cost": "Dash travels only two thirds as far. Attacks already telegraphed still land."
+      },
+      {
+        "name": "The Beggar’s Bell",
+        "slot": "Amulet",
+        "benefit": "Red Quench draws ordinary enemies into a tight circle just outside melee reach.",
+        "cost": "It replaces the outward push. Nothing clears an escape lane."
+      },
+      {
+        "name": "Hilda’s Left Hand",
+        "slot": "Gloves",
+        "benefit": "Flame Wave forms two fans, one ahead and one behind, each carrying the normal hit.",
+        "cost": "Each fan is half as wide. A target can take only one fan hit."
+      },
+      {
+        "name": "Fieldstone Bib",
+        "slot": "Cuirass",
+        "benefit": "At the end of Dash, catch the first ordinary frontal projectile within 0.7 seconds.",
+        "cost": "You cannot turn the guard or attack for the first 0.25 seconds after landing. Movement and Quench remain available."
+      }
+    ],
+    "act_2": [
+      {
+        "name": "Latchjaw Pike",
+        "slot": "Weapon",
+        "benefit": "Nailwind Reel pulls you to a safe gap beside the foe and strikes its neighbours for half the direct hit as secondary damage.",
+        "cost": "Lose all gathering and pinning. Travel gives no invulnerability and stops at walls."
+      },
+      {
+        "name": "Raincatch Mitts",
+        "slot": "Gloves",
+        "benefit": "Cinderstay rides in front of you and turns with your movement.",
+        "cost": "It catches only frontal shots even at white and expires after 1.8 seconds. Afterglow can extend that duration."
+      },
+      {
+        "name": "Cobbler’s Debt",
+        "slot": "Cuirass",
+        "benefit": "Heelbrand leaves your next Dash within 2 seconds ready to return precisely to the stamp, stopping at walls.",
+        "cost": "That Dash is locked to the return path and spends its full cooldown. No free return."
+      },
+      {
+        "name": "The Crooked Spout",
+        "slot": "Amulet",
+        "benefit": "Orange Quench breaks shells along a narrow aimed lane twice its usual reach, even behind the first enemy.",
+        "cost": "Replace the surrounding area. Enemies beside or behind you keep their shells."
+      },
+      {
+        "name": "Two-Mouth Taper",
+        "slot": "Amulet",
+        "benefit": "At red, attack pulses begin at the far end of each chain and temper its last support.",
+        "cost": "White travels backward to the first occupied link. At red and white, pay 10% longer attack recovery even on short chains. Orange stays normal."
+      },
+      {
+        "name": "Brass Orchard",
+        "slot": "Weapon",
+        "benefit": "Bolt plants a seed on the first enemy struck. After 0.8 seconds it fires two sideways thorns for 45% of a basic blow each.",
+        "cost": "The initial Bolt travels only half its normal range. One seed at a time. Replacing it loses the first pair."
+      }
+    ],
+    "act_3": [
+      {
+        "name": "The Bailiff’s Awl",
+        "slot": "Weapon",
+        "benefit": "Rivetwake pays its stored notches in the marked enemy’s footprint the instant you Dash, using the current notch value in a small circle.",
+        "cost": "Only Dash can release the mark. Death, Quench, replacement and expiry forfeit it. A third white notch waits for Dash."
+      },
+      {
+        "name": "Hearthwire Grips",
+        "slot": "Gloves",
+        "benefit": "Slagstitch stretches from your casting position to your current position as you move, up to 1.5 Dash lengths. Keep the band’s crossing effect.",
+        "cost": "Lose the fixed shapes, including white’s ring. The seam collapses when you Dash or exceed the tether."
+      },
+      {
+        "name": "Ferryhide",
+        "slot": "Cuirass",
+        "benefit": "Dash can carry the first ordinary enemy touched to its landing point, interrupting an unprotected wind-up.",
+        "cost": "Dash ends at that enemy if it is heavy or immune to control. No carry through walls."
+      },
+      {
+        "name": "Chapel of One",
+        "slot": "Amulet",
+        "benefit": "White Quench concentrates its full existing single-target hit on the aimed foe and repeats 40% of that hit after 0.6 seconds.",
+        "cost": "Lose the room clear. The repeat is lost if the target dies or moves half a Dash from the original point. With no valid target, refuse the cast without payment."
+      },
+      {
+        "name": "The Ditch Saint",
+        "slot": "Weapon",
+        "benefit": "Flame Wave rolls back toward its origin after reaching its limit. The return hits enemies missed on the way out.",
+        "cost": "The wave moves at half speed and each enemy can be struck only once across both passes. Homeward can steer the return but cannot add another."
+      },
+      {
+        "name": "Thumb of the Tollkeeper",
+        "slot": "Gloves",
+        "benefit": "Hitting a different victim with another attack moves an active Rivetwake mark and its stored notches to that victim before counting the hit. One move per cast.",
+        "cost": "Moving it consumes one existing notch if present and never refreshes its timer. Multi-target hits choose the closest new victim to the aim point. One cast can still count only once."
+      }
+    ],
+    "endgame": [
+      {
+        "name": "The Fifth Coffin",
+        "slot": "Weapon",
+        "step": 1,
+        "benefit": "At five folds, white Quench is planted at the aimed point up to one Dash away. It fires after 0.8 seconds and pins surviving ordinary foes for 1 second.",
+        "cost": "Spend everything on planting. Lose immediate protection. Damage uses the planted location and the original fold count."
+      },
+      {
+        "name": "Empty Ladle",
+        "slot": "Gloves",
+        "step": 3,
+        "benefit": "At white with at least one fold, the first attack after Dash uses its orange variant and tempers its orange link, useful for gathering or interruption.",
+        "cost": "Spend one fold on cast even on a miss. This cast cannot restore a fold. The blade stays white."
+      },
+      {
+        "name": "The Walking Flue",
+        "slot": "Cuirass",
+        "step": 5,
+        "benefit": "Dash leaves a vent at departure for 2 seconds. Red or orange Quench during that window originates at the vent, using your current aim.",
+        "cost": "Lose the local Quench. A new Dash replaces the vent. White never travels through it."
+      },
+      {
+        "name": "Ashford’s Last Window",
+        "slot": "Amulet",
+        "step": 7,
+        "benefit": "White Quench leaves a stationary safe circle half a Dash wide for 2 seconds that absorbs ordinary enemy shots crossing its edge.",
+        "cost": "The clear reaches only half its usual radius. Ground hazards and boss attacks still enter."
+      },
+      {
+        "name": "Fork of the Unfed",
+        "slot": "Weapon",
+        "step": 9,
+        "benefit": "Alternate two different attack buttons to send each pulse straight to its last occupied support at any hot colour.",
+        "cost": "Repeat the same attack and no pulse travels. The first attack routes normally. Dash is ignored and Quench resets the sequence."
+      },
+      {
+        "name": "Blackglass Knuckles",
+        "slot": "Gloves",
+        "step": 12,
+        "benefit": "A direct melee hit on a shelled enemy records its location for 3 seconds. Orange Quench adds a second shell-breaking patch there, half a Dash across.",
+        "cost": "The main orange footprint loses half its width. Only the latest location survives. Overlap never hits or breaks twice."
+      }
+    ],
+    "strongest_combination": {
+      "name": "The Buried Verdict",
+      "setup": "The Fifth Coffin + Hearthwire Grips + Ferryhide + Chapel of One. Carry an ordinary elite into position, lay a white seam, walk to sweep it across the victim, then plant a five-fold concentrated white Quench. Against a boss, time the plant for a stationary recovery.",
+      "brake": "For this pairing, lock the target and ground point at payment. Chapel replaces the entire area hit. The target must still be within half a Dash of the point at detonation and again at the repeat. Check survival and range twice. Only the first hit can pin. Cap the combined hit and repeat at 140% of one normal five-fold white hit against that foe. Heavy immunity prevents guaranteed boss setups.",
+      "counterplay": "Ferryhide collapses Hearthwire on Dash. Dash first. Carry interruption can also grant control resistance, so avoid carrying during a wind-up. The 0.7-second pin ends before the 0.8-second fuse. A missed plant still spends everything."
+    }
+  },
+  "playtest_targets": [
+    "At level 10, swap each gear slot with a plain upgrade. Confirm no lost stones, changed buttons, free casts or missing links.",
+    "At Forge step 4, test each three-link order at every colour. Check one endpoint at most, including zero on a cold cast without Last Wick.",
+    "At step 12 compare ten matched boss runs and ten pack runs per build against an equal-stat plain loadout. Investigate any build that wins both median times by over 15%, or prevents all boss counterplay. These are tuning targets, not measured results."
+  ]
+}
