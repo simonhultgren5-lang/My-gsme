@@ -29,7 +29,9 @@ enum class ArenaEnemyType(
     /** Heals the others. Any blow stops it. */
     MENDER("Mender", 58f, 8f, 0.36f, 0.070f, 24f),
     /** Throws its rope tongue and reels the hero in. The rope does no harm, but the pack is waiting. */
-    TUGMUSSEL("Tugmussel", 74f, 10f, 0.30f, 0.080f, 28f)
+    TUGMUSSEL("Tugmussel", 74f, 10f, 0.30f, 0.080f, 28f),
+    /** Swims under the surface, where no blade reaches it, and leaps up under the hero. Any quench throws it up. */
+    UNDERWING("Underwing", 66f, 9f, 0.52f, 0.085f, 30f)
 }
 
 /** A rope between the hero and whoever threw it. */
@@ -173,7 +175,10 @@ data class ArenaEnemy(
     val face: Float = 0f,
     val mood: MobMood = MobMood.CHASE,
     val mind: MobMind = MobMind(homeX = x, homeY = y, lastX = x, lastY = y, side = if (id % 2 == 0L) 1f else -1f)
-)
+) {
+    /** Below the surface: only a quench reaches it. */
+    val under: Boolean get() = type == ArenaEnemyType.UNDERWING && mind.up <= 0f
+}
 
 /** How the hero has been moving. Brutes watch this. */
 data class HeroTrack(val vx: Float = 0f, val vy: Float = 0f, val still: Float = 0f, val straight: Float = 0f)
@@ -209,7 +214,9 @@ data class ArenaProjectile(
     val folds: Boolean = false,
     val crushes: Boolean = false,
     val readies: Boolean = false,
-    val coldCore: Boolean = false
+    val coldCore: Boolean = false,
+    /** Crusts of salt it has already struck. */
+    val salted: Set<Int> = emptySet()
 )
 
 /** Visual for Flame Wave; the damage is dealt when it is cast. */
@@ -344,6 +351,9 @@ data class ArenaState(
     val map: ActMap? = null,
     val chests: List<ArenaChest> = emptyList(),
     val clearedRooms: Set<Int> = emptySet(),
+    /** The Salt Stair: lumps that hide something, and water that a quench sets off. */
+    val crusts: List<SaltCrust> = emptyList(),
+    val hotPools: List<HotPool> = emptyList(),
     /** Danger on the floor and lines between enemies (MobBrain). */
     val hazards: List<MobHazard> = emptyList(),
     val links: List<MobLink> = emptyList(),

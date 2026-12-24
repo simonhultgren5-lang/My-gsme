@@ -66,7 +66,7 @@ object MobBrain {
             knockVx = e.knockVx * (1f - dt * 10f), knockVy = e.knockVy * (1f - dt * 10f),
             mind = m.copy(
                 thinkIn = down(m.thinkIn), alarm = down(m.alarm), flee = if (e.staggerTimer > 0f) m.flee else down(m.flee), fleeCd = down(m.fleeCd), rage = down(m.rage),
-                moveCd = down(m.moveCd), powerCd = down(m.powerCd), open = down(m.open), trailCd = down(m.trailCd), detour = down(m.detour)
+                up = if (e.staggerTimer > 0f || e.restTimer > 0f) m.up else down(m.up), moveCd = down(m.moveCd), powerCd = down(m.powerCd), open = down(m.open), trailCd = down(m.trailCd), detour = down(m.detour)
             )
         )
     }
@@ -100,7 +100,7 @@ object MobBrain {
                 mind = e.mind.copy(alarm = wait, thinkIn = 0f, called = e.pack in called, lost = 0f, powerCd = maxOf(e.mind.powerCd, 1.5f))
             )
         }
-        if (leader != null) t.banner = leader.title + ": " + leader.powers.joinToString(", ") { it.title }
+        if (leader != null) t.banner = leader.title + ": " + leader.powers.joinToString(", ") { it.called(t.state.actRun?.zone?.act ?: 1) }
     }
 
     // --- Awake ---
@@ -173,6 +173,7 @@ object MobBrain {
         }
         if (e.rank != MobRank.ELITE && pack.any { it.rank == MobRank.ELITE && it.hp > 0f && MobPower.OATH in it.powers }) k *= MobRules.WARD_TAKES
         if (e.mind.open > 0f) k *= MobRules.OPEN_TAKES
+        if (e.type == ArenaEnemyType.UNDERWING && !e.under) k *= MobMove.BELLY
         if (e.move == MobMove.SLAM && e.restTimer > 0f) k *= 1.25f
         return if (k == e.takes) e else e.copy(takes = k)
     }

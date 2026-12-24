@@ -28,6 +28,7 @@ enum class MobMove(
     MEND(null, 1.80f, 0.90f, 0f, 0f, 0.30f),
     ASH_STEP(TelShape.CIRCLE, 0.95f, 0.20f, 0f, 1.2f, 0.70f),
     HOOK(TelShape.LANE, 0.90f, 1.05f, 0.060f, 0f, 1.00f),
+    BREACH(TelShape.CIRCLE, 1.05f, 0.17f, 0f, 1.25f, 1.70f),
     // The Forge Warden
     COMBO(TelShape.CONE, 0.70f, 0.42f, 0.90f, 0.75f, 0.90f),
     SLAM(TelShape.CIRCLE, 1.10f, 0.46f, 0f, 1.25f, 1.80f),
@@ -51,6 +52,12 @@ enum class MobMove(
         /** Down for this long after running into a wall (brute) or a pillar (Warden). */
         const val WALL_STUN = 1.5f
         const val PILLAR_STUN = 2.4f
+        /** The circle of an Underwing follows the hero until this much of the warning is left. */
+        const val BREACH_LOCKS = 0.45f
+        /** How long it lies on the surface after a leap, and after a quench has thrown it up. What it takes there. */
+        const val BREACH_UP = 1.9f
+        const val THROWN_UP = 2.4f
+        const val BELLY = 1.25f
         /** A Shieldbearer lets this much through from the front, inside this half angle, and turns this fast. */
         const val SHIELD_TAKES = 0.2f
         const val SHIELD_HALF = 1.15f

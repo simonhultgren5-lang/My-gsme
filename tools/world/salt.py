@@ -34,6 +34,12 @@ for n, (x, y, w, h, ax, ay) in J.items():
     if n[0] in 'wf' or n == 'post':
         im = F.crop((x, y, x + w, y + h)); a = np.asarray(im).astype(float); g = a[..., :3].mean(-1, keepdims=True); c = (g * .85 + a[..., :3] * .15) / 255; c = c ** .74 * np.array([238, 236, 228.]); al = a[..., 3]
         top = np.argmax(al > 120, 0); yy = np.arange(h)[:, None]; crust = np.clip(1 - (yy - top[None]) / (15 + 11 * nd.gaussian_filter1d(rng.random(w), 5) * 2), 0, 1) * (al > 120); c = c * (1 - .62 * crust[..., None]) + np.array([250, 251, 250]) * .62 * crust[..., None]; it[n] = (Image.fromarray(np.dstack([c.clip(0, 255), al]).astype('u1')), ax, ay)
+import sys; R = sys.argv[1] if len(sys.argv) > 1 else None
+def soft(im): a = np.asarray(im).copy(); h, w = a.shape[:2]; r = lambda n, k: np.clip(np.arange(n) / k, 0, 1); a[..., 3] = a[..., 3] * (np.minimum(r(w, 24), r(w, 44)[::-1])[None] * np.minimum(r(h, 24), r(h, 24)[::-1])[:, None]); return Image.fromarray(a)
+def baked(n):
+    """A piece from Blender, trimmed."""
+    ax, ay = B[n]; im = Image.open(f'{R}/{n}.png').convert('RGBA'); im = im if n[0] in 'wf' else soft(im); b = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox(); return im.crop(b), ax - b[0], ay - b[1]
+if R: B = json.load(open(R + '/anchors.json')); it.update({n: baked(n) for n in ('s0', 's1', 's2', 'sx')})
 S = sorted(it.items(), key=lambda t: -t[1][0].height); W = 2048; x = y = h = 0; M = {}
 for n, (im, ax, ay) in S:
     if x + im.width + 2 > W: x = 0; y += h + 2; h = 0
@@ -42,3 +48,20 @@ s = Image.new('RGBA', (W, y + h))
 for n, (im, _, _) in S: s.paste(im, tuple(M[n][:2]))
 s.save(O + 'ford.webp', quality=80, method=6, alpha_quality=80); json.dump(M, open(O + 'ford.json', 'w'), separators=(',', ':')); print('ford', len(S), s.size, os.path.getsize(O + 'ford.webp') // 1024, 'KB')
 g = Image.new('RGB', (1500, 560 * 1)); [g.paste(Image.open(O + f'g_{n}.webp').resize((500, 280)), (i % 3 * 500, i // 3 * 280)) for i, n in enumerate(['ford', 'water', 'pans', 'rope', 'sluice'])]; g.save('/tmp/ground.png'); b = Image.new('RGB', s.size, (120, 130, 134)); b.paste(s, (0, 0), s); b.save('/tmp/ford.png')
+# --- The Mirror Pans: rims and lumps from Blender (pieces.py pans <dir>, then salt.py <dir>), his things from the picture sheets ---
+def mirror(n=1024):
+    """Water so still that it holds the sky: slow clouds, a little of the salt bed, faint cracks far below."""
+    cloud = noise(n, 3.2, 1, 9); fine = noise(n, 2.6, 6, 40); c = np.clip((cloud + .13 * fine) * .26 + .42, 0, 1)[..., None]
+    bed = np.asarray(Image.open(A + 'ground_pans.webp').convert('RGB').resize((n, n)), float); lum = bed.mean(-1, keepdims=True) / 235; im = np.array([44, 98, 112.]) * (1 - c) + np.array([172, 196, 206.]) * c; return (im * (.74 + .26 * lum ** 2.2) + (bed - bed.mean(-1, keepdims=True)) * .5).clip(0, 255)
+if R:
+    lay(mirror(), 2).save(O + 'g_mirror.webp', quality=74, method=6); it = {n: baked(n) for n in B}
+    it['o1'] = cut(P2, (1130, 560, 1536, 990), 170, .8); it['o2'] = cut(P1, (1110, 600, 1536, 910), 130, .92); it['pil1'] = cut(P2, (1130, 560, 1536, 990), 130, .72)
+    it['p0'] = cut(P1, (1170, 0, 1536, 480), 185, .95); it['p1'] = cut(P1, (780, 170, 1165, 450), 100, .8); it['p2'] = cut(P2, (790, 0, 1190, 520), 200, .95); it['p3'] = cut(P1, (0, 590, 470, 960), 160, .8); it['p4'] = cut(P2, (690, 560, 1134, 1000), 155, .84); it['p5'] = cut(P2, (20, 530, 345, 1000), 118, .93)
+    it['light'] = cut(P1, (490, 510, 690, 1015), 235, .98); it['light'] = (it['light'][0], 44, it['light'][2]); it['post'] = cut(P2, (350, 495, 700, 1015), 150, .95)
+    S = sorted(it.items(), key=lambda t: -t[1][0].height); x = y = h = 0; M = {}
+    for n, (im, ax, ay) in S:
+        if x + im.width + 2 > W: x = 0; y += h + 2; h = 0
+        M[n] = [x, y, im.width, im.height, round(ax, 1), round(ay, 1)]; x += im.width + 2; h = max(h, im.height)
+    s = Image.new('RGBA', (W, y + h))
+    for n, (im, _, _) in S: s.paste(im, tuple(M[n][:2]))
+    s.save(O + 'pans.webp', quality=82, method=6, alpha_quality=80); json.dump(M, open(O + 'pans.json', 'w'), separators=(',', ':')); print('pans', len(S), s.size, os.path.getsize(O + 'pans.webp') // 1024, 'KB'); b = Image.new('RGB', s.size, (96, 120, 128)); b.paste(s, (0, 0), s); b.save('/tmp/pans.png')

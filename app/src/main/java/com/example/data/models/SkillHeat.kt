@@ -145,7 +145,7 @@ object ShotRules {
     }
 
     private fun near(from: ArenaEnemy, enemies: List<ArenaEnemy>, hit: Set<Long>, reach: Float): List<ArenaEnemy> = enemies
-        .filter { it.awake && it.hp > 0f && it.id !in hit && it.id != from.id && hypot(it.x - from.x, it.y - from.y) <= reach }
+        .filter { it.awake && it.hp > 0f && !it.under && it.id !in hit && it.id != from.id && hypot(it.x - from.x, it.y - from.y) <= reach }
         .sortedBy { hypot(it.x - from.x, it.y - from.y) }
 
     private fun aimed(s: ArenaProjectile, x: Float, y: Float, angle: Float): ArenaProjectile {

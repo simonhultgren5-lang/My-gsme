@@ -275,6 +275,7 @@ if zone == 'chest':  # shared by all zones
         k.model(K('chest_gold'), w=.98, tint=('4a3826', 'a08660'), sat=.55, rough=.5, open=op)
         if n == 'open': k.stone(mat('coins', '7a5a20', 'e0b050', rough=.3, metal=.6, scale=14), (0, -.02, .22), (.7, .4, .2), k=.05, f=6)
     T['closed'] = T['open'] = chest
+if zone == 'pans': exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pans.py')).read())
 if place == 'ashford': exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ashford.py')).read())
 def shoot(n):
     k = Kit(zone + n); k.piv.rotation_euler[2] = math.radians(-45); T[n](k, n); bpy.context.view_layer.update(); fx = []; fy = []; se, ce = math.sin(EL), math.cos(EL); obs = [o for o in k.obs if o.type == 'MESH' and not o.hide_render]

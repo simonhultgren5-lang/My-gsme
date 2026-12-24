@@ -4,7 +4,7 @@ const VOICES=(()=>{const said={};let foes=null,loot=null,zone=null,shots=0;
 function say(n,v=1,gap=.07,rate=1){if(!ac||ac.state!=='running')return;desk();threadTape();const t=ac.currentTime;if(t-(said[n]||-9)<gap)return;said[n]=t;reel(n,v,rate*R(.95,1.05))}
 const DEATH={BRUTE:['brute_death',1],WARLOCK:['warlock_death',.8],SHIELDBEARER:['shield_death',.85],MENDER:['mender_death',.8],BOSS:['warden_death',1.2]},READY={IMP:['imp_attack',.35,.35],BRUTE:['brute_charge',.9,.5],WARLOCK:['warlock_cast',.6,.3],MENDER:['mender_heal',.8,.5]};
 // the creatures of the Salt Stair have their own throats
-const WETDEATH={IMP:['boar_death',.4,.09,1.5],BRUTE:['boar_death',1],WARLOCK:['bird_death',.85],TUGMUSSEL:['mussel_death',.9]},WETREADY={BRUTE:['boar_charge',.9,.5],WARLOCK:['bird_throat',.7,.3],TUGMUSSEL:['mussel_open',.8,.3]};
+const WETDEATH={IMP:['boar_death',.4,.09,1.5],BRUTE:['boar_death',1],WARLOCK:['bird_death',.85],TUGMUSSEL:['mussel_death',.9],UNDERWING:['ray_death',.9]},WETREADY={BRUTE:['boar_charge',.9,.5],WARLOCK:['bird_throat',.7,.3],TUGMUSSEL:['mussel_open',.8,.3],UNDERWING:['ray_rise',.4,.35,.55]};
 function step(){const v=V,sea=SALT.wet(),p=v.p,key=v.zone+'|'+runNo,near=e=>Math.hypot(e.x-p.x,e.y-p.y)<1.6,now={};let n=0;for(const s of v.shots)if(!s.mine)n++;
 for(const e of v.enemies){const o=foes&&foes[e.id];now[e.id]={t:e.type,x:e.x,y:e.y,sleep:e.sleep,tel:e.tel>0,shell:e.shell,rage:e.rage,hp:e.hp};if(!o||!near(e))continue;
 if(o.sleep&&!e.sleep&&e.type==='IMP')sea?say('boar_dig',.4,1.6,1.4):say('imp_alert',.5,1.6);if(sea&&o.tel&&!(e.tel>0)&&e.move==='HOOK')say('mussel_rope',.9,.2);

@@ -33,6 +33,8 @@ class MobTurn(
     var heavyHit = false
     var banner: String? = null
     var sound: ArenaSoundEvent? = null
+    /** Crusts of salt that somebody ran into. */
+    val rammed = mutableSetOf<Int>()
 
     fun distance(e: ArenaEnemy): Float = hypot(player.x - e.x, player.y - e.y)
 

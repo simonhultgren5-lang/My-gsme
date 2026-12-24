@@ -18,19 +18,22 @@ enum class PackKind { PACK, SWARM, GUARD, AMBUSH, HORDE }
  * What makes an enemy special. [moves] means the answer is to step away; an enemy never has two of those.
  * [pack] powers can be shared by a whole pack. [from] is the first zone it is met in.
  */
-enum class MobPower(val title: String, val text: String, val from: Int, val moves: Boolean = false, val pack: Boolean = false) {
-    CINDER_STEPS("Cinder Steps", "Leaves burning ground behind it.", 0, moves = true),
-    LAST_EMBER("Last Ember", "Bursts a moment after it dies.", 0, moves = true, pack = true),
+enum class MobPower(val title: String, val text: String, val from: Int, val moves: Boolean = false, val pack: Boolean = false, private val wet: String? = null) {
+    CINDER_STEPS("Cinder Steps", "Leaves burning ground behind it.", 0, moves = true, wet = "Scalding Steps"),
+    LAST_EMBER("Last Ember", "Bursts a moment after it dies.", 0, moves = true, pack = true, wet = "Last Breath"),
     BLOOD_RUSH("Blood Rush", "Gets faster as it bleeds.", 0, pack = true),
     HEAT_THIEF("Heat Thief", "Its blows steal your heat.", 1, pack = true),
-    SLAG_SKIN("Slag Skin", "Hard shell. Quench at orange or white to break it.", 1),
+    SLAG_SKIN("Slag Skin", "Hard shell. Quench at orange or white to break it.", 1, wet = "Salt Skin"),
     OATH("Oath", "Its guards take less damage while it lives.", 1),
-    CINDER_CALL("Cinder Call", "Calls imps when it is hurt.", 1),
+    CINDER_CALL("Cinder Call", "Calls imps when it is hurt.", 1, wet = "Herd Call"),
     COLD_IRON("Cold Iron", "Cools your blade when you stand near.", 1, pack = true),
     WHITE_HUNGER("White Hunger", "Feeds on white heat. Any quench cracks it open.", 2, pack = true),
-    ASH_STEP("Ash Step", "Marks the ground behind you, then appears there.", 2, moves = true),
-    TWICE_CAST("Twice Cast", "Splits in two when it dies.", 2),
-    CHAIN_GANG("Chain Gang", "Burning chains bind it to its guards.", 2, moves = true)
+    ASH_STEP("Ash Step", "Marks the ground behind you, then appears there.", 2, moves = true, wet = "Mist Step"),
+    TWICE_CAST("Twice Cast", "Splits in two when it dies.", 2, wet = "Twice Born"),
+    CHAIN_GANG("Chain Gang", "Burning chains bind it to its guards.", 2, moves = true, wet = "Rope Gang");
+
+    /** The same power has another name among the creatures of the salt. */
+    fun called(act: Int): String = if (act == 2) wet ?: title else title
 }
 
 /** What an enemy is thinking. Decisions are made a few times each second; the feet move every step. */
@@ -44,7 +47,9 @@ data class MobMind(
     val lastX: Float = 0f, val lastY: Float = 0f, val stuck: Int = 0, val detour: Float = 0f, val side: Float = 1f,
     val lost: Float = 0f, val combo: Int = 0, val calls: Int = 0, val phase: Int = 0,
     val shaken: Boolean = false, val lastMove: MobMove = MobMove.NONE,
-    val ambush: Boolean = false, val called: Boolean = false, val patient: Long = 0L
+    val ambush: Boolean = false, val called: Boolean = false, val patient: Long = 0L,
+    /** An Underwing: how long it still lies above the surface. */
+    val up: Float = 0f
 )
 
 object MobRules {
@@ -89,11 +94,14 @@ object MobRules {
     fun fair(powers: Collection<MobPower>): Boolean =
         powers.count { it.moves } <= 1 && powers.toSet().size == powers.size && forbidden.none { powers.containsAll(it) }
 
-    fun fits(type: ArenaEnemyType, power: MobPower): Boolean = when (power) {
+    fun fits(type: ArenaEnemyType, power: MobPower): Boolean = if (type == ArenaEnemyType.UNDERWING) power in deep else when (power) {
         MobPower.SLAG_SKIN -> type == ArenaEnemyType.IMP || type == ArenaEnemyType.WARLOCK
         MobPower.CINDER_STEPS -> type != ArenaEnemyType.WARLOCK
         else -> true
     }
+
+    /** What makes sense for somebody who is mostly under water. */
+    private val deep = setOf(MobPower.LAST_EMBER, MobPower.BLOOD_RUSH, MobPower.HEAT_THIEF, MobPower.OATH, MobPower.TWICE_CAST)
 
     fun rollPowers(type: ArenaEnemyType, zone: Int, count: Int, dice: Random, pack: Boolean = false): List<MobPower> {
         val picked = mutableListOf<MobPower>()
@@ -110,11 +118,16 @@ object MobRules {
 
     /** Swings cannot stop these. */
     fun standsFirm(e: ArenaEnemy): Boolean =
-        e.shell || e.type == ArenaEnemyType.BOSS || e.rank == MobRank.ELITE || (e.type == ArenaEnemyType.SHIELDBEARER && e.takes < 0.5f)
+        e.shell || e.under || e.type == ArenaEnemyType.BOSS || e.rank == MobRank.ELITE || (e.type == ArenaEnemyType.SHIELDBEARER && e.takes < 0.5f)
 
     /** Any quench that lands cracks a White Hunger open. */
     fun quenched(e: ArenaEnemy): ArenaEnemy =
         if (MobPower.WHITE_HUNGER in e.powers) e.copy(mind = e.mind.copy(open = OPEN_SECONDS)) else e
+
+    /** Thrown up on the surface by a quench: whatever it was about to do is over. */
+    fun risen(e: ArenaEnemy): ArenaEnemy = if (!e.under) e else e.copy(
+        telegraphTimer = 0f, move = MobMove.NONE, restTimer = 0f, mind = e.mind.copy(up = MobMove.THROWN_UP, moveCd = 1.5f)
+    )
 
     fun hasShell(type: ArenaEnemyType, powers: List<MobPower>): Boolean = type == ArenaEnemyType.BRUTE || MobPower.SLAG_SKIN in powers
 

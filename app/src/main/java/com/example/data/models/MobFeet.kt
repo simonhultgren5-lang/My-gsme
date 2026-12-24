@@ -89,7 +89,7 @@ object MobFeet {
         val near = ArrayList<Int>(list.size)
         for (i in list.indices) {
             val e = list[i]
-            if (e.hp > 0f && e.moveTimer <= 0f && abs(e.x - p.x) + abs(e.y - p.y) < 3.2f) near.add(i)
+            if (e.hp > 0f && !e.under && e.moveTimer <= 0f && abs(e.x - p.x) + abs(e.y - p.y) < 3.2f) near.add(i)
         }
         val order = near.sortedBy { list[it].x }
         val n = order.size

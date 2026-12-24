@@ -88,6 +88,9 @@ object MobMinds {
             }
             // Keeps the length of its rope between itself and the hero, and comes in when he hangs on it
             ArenaEnemyType.TUGMUSSEL -> e.copy(mood = calm, mind = m.near(a + gap(t, e, a) * 0.5f, if (m.moveCd > 0f) 0.5f else 0.72f, 0.95f))
+            // Round and round under the surface, closer the sooner it can leap. Above it only lies there.
+            ArenaEnemyType.UNDERWING -> if (!e.under) e.copy(mood = calm, mind = m.at(e.x, e.y, 0f))
+                else e.copy(mood = calm, mind = m.near(a + m.side * 0.95f, 0.30f + 0.09f * m.moveCd.coerceAtMost(2f), 1f))
             ArenaEnemyType.SHIELDBEARER -> {
                 val ward = ward(e, pack)
                 if (ward == null) e.copy(mood = calm, mind = m.near(a + gap(t, e, a) * 0.4f, 0.24f))

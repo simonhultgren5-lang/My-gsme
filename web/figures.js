@@ -3,7 +3,7 @@ const SHEETS={/*SHEETS*/},FOOT=.42*Math.cos(34.06*Math.PI/180),UP=Math.cos(34.06
 // how tall each figure stands on the screen, and how much room it has in its cell
 const TALLNESS={hero:[84,2],imp:[55,2.3],brute:[80,2],warlock:[62,2.3],warden:[124,2.5],shield:[58,2.9],mender:[58,2.9],hilda:[80,2],bram:[78,2],edric:[77,2],maren:[74,2],signe:[75,2],orvar:[82,2],knut:[82,2],toby:[76,2],britta:[62,3],mussel:[70,2],panback:[50,2.2],shoat:[50,2.2],needle:[84,2],ray:[52,2.3]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden',SHIELDBEARER:'shield',MENDER:'mender'},
 // The Salt Stair wears its own creatures over the same minds. The number is the size.
-SALTFIG={IMP:['shoat',.62],BRUTE:['panback',1.5],WARLOCK:['needle',1],TUGMUSSEL:['mussel',1.1]},skin=t=>{const q=SALT.wet()&&SALTFIG[t];return q||[FIG[t],1]};
+SALTFIG={IMP:['shoat',.62],BRUTE:['panback',1.5],WARLOCK:['needle',1],TUGMUSSEL:['mussel',1.1],UNDERWING:['ray',1.35]},skin=t=>{const q=SALT.wet()&&SALTFIG[t];return q||[FIG[t],1]};
 const HEATCOL=['#c9d2e0','#ff5a24','#ff9a2e','#fff1cf'];
 /** Pictures are fetched when they are first needed. */
 function fetchSheet(n){const s=SHEETS[n];if(!s||s.asked)return s;s.asked=1;const i=new Image();i.onerror=()=>{s.asked=0};i.onload=async()=>{s.img=i;try{s.img=await createImageBitmap(i)}catch{}const paint=(c,a)=>{const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const q=k.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=c;q.fillRect(0,0,k.width,k.height);return k};
@@ -30,7 +30,7 @@ const q=H*Z*zoom/(UP*s.m.cell)*(o.size||1),x=X+(f[4]-s.m.cell/2)*q,y=Y+(f[5]-s.m
 if(o.shade){g.save();g.translate(X,Y);g.transform(1,0,-.62,.34,0,0);g.globalAlpha=.42;g.drawImage(shapeOf(n,f),x-X,y-Y,w,hh);g.restore()}
 // legs and trunk can come from different moves: only the strip between o.top and o.low is drawn
 let a0=0,a1=1;if(o.top!==undefined)a0=clamp((Y-o.top-y)/hh,0,1);if(o.low!==undefined)a1=clamp((Y-o.low-y)/hh,0,1);if(a1<=a0)return true;
-const cut=[im,f[0],f[1]+f[3]*a0,f[2],f[3]*(a1-a0),x,y+hh*a0,w,hh*(a1-a0)];if(n.startsWith('hero'))(WORLD.hero=WORLD.hero||[]).push(cut);g.drawImage(...cut);
+const cut=[im,f[0],f[1]+f[3]*a0,f[2],f[3]*(a1-a0),x,y+hh*a0,w,hh*(a1-a0)];if(n.startsWith('hero'))(WORLD.hero=WORLD.hero||[]).push(cut);SALT.seen(cut,Y,n.startsWith('hero')||n.startsWith('weapon'));g.drawImage(...cut);
 if(o.mix){const nx=F[(i+1)%F.length],r=k*F.length-Math.floor(k*F.length);g.save();g.globalAlpha*=r;g.drawImage(im,nx[0],nx[1],nx[2],nx[3],X+(nx[4]-s.m.cell/2)*q,Y+(nx[5]-s.m.cell*(.5+FOOT/zoom))*q,nx[2]*q,nx[3]*q);g.restore()}
 const up=o.flash?.8:o.bright||0;if(up){const a=g.globalAlpha;g.globalCompositeOperation='lighter';g.globalAlpha=a*up;g.drawImage(...cut);g.globalAlpha=a;g.globalCompositeOperation='source-over'}return true}
 /** Weight: a body leans into a start, back when it stops, and gives way when it is struck. x: lean to the side, y: stretch, dx,dy: a step. */
@@ -46,6 +46,8 @@ const p=V.p,tx=sx(p.x,p.y)-X,ty=(sy(p.x,p.y)-Y)/K;if(m.d==null)m.d=Math.floor(R(
 {const k=Math.exp(-10*DT);m.go=(m.go||0)*k+(Math.hypot(e.x-(m.wx??e.x),e.y-(m.wy??e.y))>.06*DT?1-k:0)}m.wx=e.x;m.wy=e.y;
 const o={shade:1,flash:e.flash>.1,size:fat*(e.size||1)*(e.type==='BOSS'&&e.rage?1.08:1),img:e.type==='BRUTE'&&!e.shell&&SHEETS[n]?SHEETS[n].open:null},loop={...o,loop:1};
 if(n==='warlock')Y-=6*Z+Math.sin(T*2.4+e.x*5)*2.5*Z;
+// a ray on the surface lies on its back until it can turn over
+if(n==='ray'&&!(m.slam>0))return figure(n,'death',m.d,.66+.07*Math.sin(T*(e.stun>0?16:9)+e.x*7),X,Y,o);
 if(e.stun>0){m.st=Math.min(.99,(m.st||0)+DT*5.4);return figure(n,'hit',m.d,e.stun>.35?.5+.3*Math.sin(T*18):m.st,X+(e.stun>.35?Math.sin(T*34)*1.2:0),Y,o)}m.st=0;
 // the Warden lifts his hammer high for everything but the sweep and the charge, and it stays in the floor after a slam
 if(e.tel>0)m.act=n==='warden'&&e.move!=='COMBO'&&e.move!=='RUSH'?'slam':'attack';const act=m.act||'attack';if(e.tel>0)return figure(n,act,m.d,(1-e.tel/e.telMax)*.5,X,Y,o);
@@ -54,7 +56,7 @@ if(e.type==='WARLOCK'&&!e.sleep&&!e.move){if(e.cd<.45)return figure(n,'attack',m
 return m.go>.4?figure(n,'run',m.d,m.walk/(42*(STRIDE[n]||.25)*fat*(e.size||1)),X,Y,loop):figure(n,'idle',m.d,T*.8+m.d*.3,X,Y,loop)}
 /** The body falls and stays on the floor for a while. */
 function fallen(q){const[n,fat]=skin(q.type),s=SHEETS[n];if(!s||!s.img)return false;const big=q.type==='BOSS',L=big?1.3:.6,k=q.t/L,out=big?6:4.5;q.t+=DT;if(q.t>out)return true;const e=1-Math.pow(1-Math.min(1,k),3),x=q.x+q.vx*e*(big?.02:.22),y=q.y+q.vy*e*(big?.02:.22);
-g.globalAlpha=q.t>out-1?out-q.t:1;figure(n,'death',q.d||0,Math.min(.999,k),sx(x,y),sy(x,y),{flash:q.t<.06,size:fat*(q.size||1)*(big&&q.rage?1.08:1),img:q.type==='BRUTE'?s.open:null});g.globalAlpha=1;if(q.burn>0&&q.t<1.4)flameOn(sx(x,y),sy(x,y),(big?70:26)*Z*(1-q.t/1.5));return true}
+g.globalAlpha=q.t>out-1?out-q.t:1;figure(n,'death',q.d||0,Math.min(.999,n==='ray'?.66+k*.34:k),sx(x,y),sy(x,y),{flash:q.t<.06,size:fat*(q.size||1)*(big&&q.rage?1.08:1),img:q.type==='BRUTE'?s.open:null});g.globalAlpha=1;if(q.burn>0&&q.t<1.4)flameOn(sx(x,y),sy(x,y),(big?70:26)*Z*(1-q.t/1.5));return true}
 let heroDown=0,heroDir=1;
 function heroFigure(X,Y,flash){const L=heroLean;L.X=X;L.Y=Y;g.save();lean(X,Y,L);const r=heroFigure0(X,Y,flash);
 // from running to standing the last stride fades out, instead of one picture replacing the other
@@ -82,7 +84,7 @@ function watchQuench(){const p=V.p;if(p.folds>seenF){sfx('FOLD'+Math.min(5,p.fol
 function drawQuench(){const p0=V.p;lastAim=p0.stage&&p0.quenchX!==undefined?[p0.quenchX,p0.quenchY,p0.quenchR]:null;if(lastAim&&p0.stage>1&&Math.hypot(p0.quenchX-p0.x,p0.quenchY-p0.y)>.05)oval(p0.quenchX,p0.quenchY,p0.quenchR,null,HEATCOL[p0.stage]+'88',2);const q=quenched;if(q){q.t+=DT;const k=q.t/.42;if(k>=1)quenched=null;else{const e=1-Math.pow(1-k,3),c=HEATCOL[q.st];}}}
 const PUFF=(()=>{const k=document.createElement('canvas');k.width=k.height=64;const q=k.getContext('2d'),r=q.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#e8e0d6');r.addColorStop(.5,'#cfc8c077');r.addColorStop(1,'#cfc8c000');q.fillStyle=r;q.fillRect(0,0,64,64);return k})();
 const puff=(x,y,r)=>g.drawImage(PUFF,x-r,y-r*.8,r*2,r*1.6);
-function drawSteam(){for(let i=steam.length-1;i>=0;i--){const q=steam[i];q.t+=DT;if(q.t>q.L){steam.splice(i,1);continue}const k=q.t/q.L;q.z+=q.v*DT;g.globalAlpha=Math.sin(k*Math.PI)*.22;puff(sx(q.x,q.y),sy(q.x,q.y)-q.z*Z,q.s*(.8+k*1.3)*Z)}g.globalAlpha=1}
+function drawSteam(){for(let i=steam.length-1;i>=0;i--){const q=steam[i];q.t+=DT;if(q.t>q.L){steam.splice(i,1);continue}const k=q.t/q.L;q.z+=q.v*DT;g.globalAlpha=Math.sin(k*Math.PI)*(q.a||.22);puff(sx(q.x,q.y),sy(q.x,q.y)-q.z*Z,q.s*(.8+k*1.3)*Z)}g.globalAlpha=1}
 /** Ring around the button: how hot the blade is. Marks show where orange and white begin. */
 function heatRing(b){const p=V.p,st=p.stage,c=HEATCOL[st],r=b.r+5,a0=-Math.PI/2,at=k=>a0+TAU*k;g.lineCap='butt';g.lineWidth=7;g.strokeStyle='#000b';g.beginPath();g.arc(b.x,b.y,r,0,TAU);g.stroke();if(p.heat>0){g.lineWidth=5;g.strokeStyle=st?c:'#8a5a48';g.beginPath();g.arc(b.x,b.y,r,a0,at(p.heat/100));g.stroke()}
 for(const k of[.25,.6,.9]){g.strokeStyle='#e9dcc4';g.lineWidth=1.5;g.beginPath();g.moveTo(b.x+Math.cos(at(k))*(r-4),b.y+Math.sin(at(k))*(r-4));g.lineTo(b.x+Math.cos(at(k))*(r+4),b.y+Math.sin(at(k))*(r+4));g.stroke()}

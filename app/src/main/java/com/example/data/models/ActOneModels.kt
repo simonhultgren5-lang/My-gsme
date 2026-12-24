@@ -29,8 +29,8 @@ private fun wave(
 )
 
 /** The creatures of the Salt Stair. Shoats run like imps, the panback charges like a brute and the needlewife shoots like a warlock, so they share their rules. */
-private fun salt(shoats: Int, panbacks: Int = 0, needles: Int = 0, mussels: Int = 0, kind: PackKind = PackKind.PACK) = ActWave(
-    mapOf(ArenaEnemyType.IMP to shoats, ArenaEnemyType.BRUTE to panbacks, ArenaEnemyType.WARLOCK to needles, ArenaEnemyType.TUGMUSSEL to mussels).filterValues { it > 0 }, kind
+private fun salt(shoats: Int, panbacks: Int = 0, needles: Int = 0, mussels: Int = 0, rays: Int = 0, kind: PackKind = PackKind.PACK) = ActWave(
+    mapOf(ArenaEnemyType.IMP to shoats, ArenaEnemyType.BRUTE to panbacks, ArenaEnemyType.WARLOCK to needles, ArenaEnemyType.TUGMUSSEL to mussels, ArenaEnemyType.UNDERWING to rays).filterValues { it > 0 }, kind
 )
 
 private fun swarm(imps: Int, warlocks: Int = 0) = wave(imps = imps, warlocks = warlocks, kind = PackKind.SWARM)
@@ -138,6 +138,22 @@ enum class ActOneZone(
             salt(12, panbacks = 2, needles = 1, kind = PackKind.HORDE), salt(9, panbacks = 1, needles = 2, mussels = 3)
         ),
         firstClearReward = ActReward(shards = 95)
+    ),
+    MIRROR_PANS(
+        title = "The Mirror Pans",
+        levels = 11..14,
+        theme = ArenaDungeon.FROSTSPIRE_SANCTUM,
+        goalType = ActGoalType.CLEAR,
+        goalText = "Cross the pans. Watch the reflections.",
+        // The third room from the end looks empty
+        waves = listOf(
+            salt(7, rays = 1), salt(9, kind = PackKind.SWARM), salt(6, rays = 2),
+            salt(8, needles = 1, rays = 1), salt(7, mussels = 1, rays = 2), salt(12, rays = 1, kind = PackKind.SWARM),
+            salt(6, needles = 2, rays = 2), salt(9, panbacks = 1, rays = 2), salt(8, mussels = 1, needles = 1, rays = 1),
+            salt(0, rays = 4, kind = PackKind.AMBUSH), salt(12, needles = 2, kind = PackKind.SWARM), salt(8, panbacks = 1, mussels = 1, rays = 2),
+            salt(9, needles = 1, rays = 3, kind = PackKind.HORDE), salt(8, panbacks = 1, needles = 2, mussels = 1, rays = 3)
+        ),
+        firstClearReward = ActReward(shards = 100)
     );
 
     /** Which act the zone belongs to. */
@@ -198,6 +214,13 @@ enum class ActOneQuest(
         text = "There is salt in the well, and the stream tastes of the sea. Something has walked off with the sluice gate up on the white mountain. Its prints have eight legs. Follow them.",
         zone = ActOneZone.WHITE_FORD,
         reward = ActReward(shards = 110, xp = 420)
+    ),
+    TWO_SKIES(
+        title = "Two Skies",
+        giver = "Hilda the Smith",
+        text = "Above the ford the pans lie so still that you walk between two skies. Count the birds in both. If there is one more under your boots, step aside. And bring your blade hot. The water up there is waiting to boil.",
+        zone = ActOneZone.MIRROR_PANS,
+        reward = ActReward(shards = 120, xp = 460)
     );
 
     companion object {
@@ -288,10 +311,10 @@ object ActOneRules {
      * The first zone teaches, the others ask for more each time: how hard enemies hit and how much they take.
      * Imps only hit harder, because a horde should still fall like grass.
      */
-    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f, 2.8f)
+    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f, 2.8f, 2.9f)
     /** Resistance that each zone takes away. */
-    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f, 0.20f)
-    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f, 2.3f)
+    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f, 0.20f, 0.22f)
+    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f, 2.3f, 2.4f)
     const val BOSS_HARDER = 1.2f
     const val BOSS_LONGER = 1.5f
     const val FORGE_HARDER = 2.2f

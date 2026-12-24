@@ -51,6 +51,7 @@ import com.example.data.models.TraitRules
 import com.example.data.models.withGear
 import com.example.data.models.PendingEcho
 import com.example.data.models.Pull
+import com.example.data.models.SaltRules
 import com.example.data.models.ShotRules
 import com.example.data.models.ShopRules
 import com.example.data.models.SkillGemId
@@ -156,7 +157,7 @@ object ArenaEngine {
     /** The nearest enemy, but one in the direction the hero moves counts as closer than one behind. */
     private fun aimTarget(state: ArenaState): ArenaEnemy? {
         val p = state.player
-        return state.enemies.filter { it.awake && it.hp > 0f }.minByOrNull {
+        return state.enemies.filter { it.awake && it.hp > 0f && !it.under }.minByOrNull {
             val dx = it.x - p.x
             val dy = it.y - p.y
             val d = hypot(dx, dy).coerceAtLeast(0.001f)
@@ -190,7 +191,7 @@ object ArenaEngine {
         val p = state.player
         if (p.dashTimer <= 0f || p.dashStage == HeatStage.COLD) return state
         val hit = state.enemies.filter {
-            it.id !in p.dashHits && it.awake && it.hp > 0f && hypot(it.x - p.x, it.y - p.y) <= SkillHeat.DASH_REACH + it.type.radius
+            it.id !in p.dashHits && it.awake && it.hp > 0f && !it.under && hypot(it.x - p.x, it.y - p.y) <= SkillHeat.DASH_REACH + it.type.radius
         }.map { it.id }.toSet()
         if (hit.isEmpty()) return state
         var nextId = state.nextId
@@ -262,7 +263,7 @@ object ArenaEngine {
         var anyCrit = false
         fun reached(e: ArenaEnemy): Float {
             val dist = hypot(e.x - p.x, e.y - p.y)
-            if (dist > range + e.type.radius) return 0f
+            if (e.under || dist > range + e.type.radius) return 0f
             val off = abs(wrapAngle(atan2(e.y - p.y, e.x - p.x) - angle))
             return if (off <= half || dist < 0.12f) 1f else if (mods.backdraft && off >= PI.toFloat() - half) GemRules.BACKDRAFT_POWER else 0f
         }
@@ -273,7 +274,7 @@ object ArenaEngine {
             val dy = e.y - p.y
             val dist = hypot(dx, dy)
             val share = reached(e)
-            val pop = if (pops.any { hypot(it.x - e.x, it.y - e.y) <= SkillHeat.POP_REACH }) SkillHeat.POP_POWER else 0f
+            val pop = if (!e.under && pops.any { hypot(it.x - e.x, it.y - e.y) <= SkillHeat.POP_REACH }) SkillHeat.POP_POWER else 0f
             if (share + pop <= 0f) return@map e
             hits++
             val crit = p.bladestormTimer > 0f || Random.nextFloat() < p.critChance
@@ -311,7 +312,10 @@ object ArenaEngine {
             soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE, CombatSfx.FLAME_WAVE),
             nextId = nextId
         )
-        return withEcho(cast, SkillGemId.FLAME_WAVE, mods, stage, isEcho)
+        val salted = SaltRules.struck(cast, SaltRules.force(stage)) { c ->
+            hypot(c.x - p.x, c.y - p.y) <= range + SaltRules.SIZE && abs(wrapAngle(atan2(c.y - p.y, c.x - p.x) - angle)) <= half
+        }
+        return withEcho(salted, SkillGemId.FLAME_WAVE, mods, stage, isEcho)
     }
 
     private fun stepCore(
@@ -386,7 +390,7 @@ object ArenaEngine {
                 Pair(nx * speedFactor, ny * speedFactor)
             } else Pair(0f, 0f)
         }
-        val (heroX, heroY) = state.walk(player.x, player.y, player.x + vx * dt, player.y + vy * dt)
+        val (heroX, heroY) = SaltRules.around(state, state.walk(player.x, player.y, player.x + vx * dt, player.y + vy * dt))
         player = player.copy(x = heroX, y = heroY)
         val struck = TraitRules.dashHeat(player, state.enemies, state.projectiles, state.hazards)
         if (struck > 0f) player = HeatRules.heated(player, struck).copy(flintCd = TraitRules.FLINT_COOLDOWN)
@@ -403,7 +407,7 @@ object ArenaEngine {
         val dragged = if (!TraitRules.drags(player)) emptySet() else state.dragged + enemies.filter { it.staggerTimer > 0.4f && hypot(it.x - heroX, it.y - heroY) < 0.4f }.map { it.id }
         val pools = state.pools.mapNotNull { q -> (q.life - dt).takeIf { it > 0f }?.let { q.copy(life = it) } }
         for (q in state.pools) for (i in enemies.indices) enemies[i].let { e ->
-            if (e.awake && hypot(e.x - q.x, e.y - q.y) <= q.r) enemies[i] = e.copy(hp = e.hp - q.perSecond * dt * e.shellMult(), burnTimer = maxOf(e.burnTimer, 0.3f), burnTickCd = maxOf(e.burnTickCd, 0.35f))
+            if (e.awake && !e.under && hypot(e.x - q.x, e.y - q.y) <= q.r) enemies[i] = e.copy(hp = e.hp - q.perSecond * dt * e.shellMult(), burnTimer = maxOf(e.burnTimer, 0.3f), burnTickCd = maxOf(e.burnTickCd, 0.35f))
         }
         val projectiles = state.projectiles.toMutableList()
         val arcs = state.slashArcs.mapNotNull {
@@ -574,10 +578,15 @@ object ArenaEngine {
         // Update projectiles & collisions (Spells use Spellpower!)
         val deadEnemyIds = mutableSetOf<Long>()
         val nextProjectiles = mutableListOf<ArenaProjectile>()
+        val chipped = mutableListOf<Pair<Int, Int>>()
         val flying = ArrayDeque(projectiles)
         while (flying.isNotEmpty()) {
             val p = flying.removeFirst().let { if (it.fromPlayer) ShotRules.homing(it, player) else it } ?: continue
-            val np = p.copy(x = p.x + p.vx * dt, y = p.y + p.vy * dt, life = p.life - dt)
+            val flew = p.copy(x = p.x + p.vx * dt, y = p.y + p.vy * dt, life = p.life - dt)
+            // Crusts of salt crack, but do not stop a shot
+            val salt = if (!p.fromPlayer) null else state.crusts.firstOrNull { !it.broken && it.id !in p.salted && hypot(flew.x - it.x, flew.y - it.y) <= SaltRules.SIZE + p.radius }
+            if (salt != null) chipped.add(salt.id to SaltRules.force(p.stage))
+            val np = if (salt != null) flew.copy(salted = p.salted + salt.id) else flew
             if (np.life <= 0f || (state.map?.blocksShot(np.x, np.y) ?: (np.x !in -1.08f..1.08f || np.y !in -1.08f..1.08f))) {
                 // A shot that comes back turns where it stood, before the wall
                 if (p.fromPlayer) ShotRules.turned(p, player)?.let { nextProjectiles.add(it) }
@@ -589,7 +598,7 @@ object ArenaEngine {
                 var stopped: ArenaEnemy? = null
                 val touched = enemies.indices.filter { i ->
                     val e = enemies[i]
-                    e.id !in hitIds && e.id !in deadEnemyIds && hypot(np.x - e.x, np.y - e.y) <= e.type.radius + np.radius
+                    e.id !in hitIds && !e.under && e.id !in deadEnemyIds && hypot(np.x - e.x, np.y - e.y) <= e.type.radius + np.radius
                 }.sortedBy { hypot(np.x - enemies[it].x, np.y - enemies[it].y) }
                 for (idx in touched) {
                     val e = enemies[idx]
@@ -644,7 +653,7 @@ object ArenaEngine {
                         var warmed = 1
                         if (np.splash > 0f) for (j in enemies.indices) {
                             val o = enemies[j]
-                            if (j == idx || o.id in deadEnemyIds || !o.awake || hypot(o.x - e.x, o.y - e.y) > np.splash + o.type.radius * 0.5f) continue
+                            if (j == idx || o.id in deadEnemyIds || !o.awake || o.under || hypot(o.x - e.x, o.y - e.y) > np.splash + o.type.radius * 0.5f) continue
                             val part = DamageMath.hit(np.damage, more = SkillHeat.SPLASH_POWER * o.shellMult())
                             if (np.heat > 0f && ++warmed <= SkillHeat.HITS_THAT_HEAT) player = SkillHeat.gained(player, np.heat, np.coldCore)
                             enemies[j] = o.copy(hp = o.hp - part, hitFlash = 0.14f).ignite(part, np.burnFraction, np.chill)
@@ -779,13 +788,14 @@ object ArenaEngine {
             arcs.add(ArenaSlashArc(nextId++, player.x, player.y, 0f, TraitRules.BELLOWS_REACH, 0.3f, 0.3f, isNova = true, colorKey = ParticleColor.GOLD))
             survivingEnemies = survivingEnemies.map { e ->
                 val d = hypot(e.x - player.x, e.y - player.y).coerceAtLeast(0.01f)
-                if (!e.awake || d > TraitRules.BELLOWS_REACH) e
+                if (!e.awake || e.under || d > TraitRules.BELLOWS_REACH) e
                 else e.copy(hp = e.hp - player.heroDamage * wave2 * e.shellMult(), hitFlash = 0.2f, knockVx = (e.x - player.x) / d * 1.6f, knockVy = (e.y - player.y) / d * 1.6f).struck()
             }.toMutableList()
         }
 
         val next = state.copy(
             pools = pools,
+            hotPools = if (state.hotPools.none { it.dry > 0f }) state.hotPools else state.hotPools.map { if (it.dry > 0f) it.copy(dry = (it.dry - dt).coerceAtLeast(0f)) else it },
             dragged = dragged,
             player = player,
             enemies = survivingEnemies,
@@ -821,7 +831,12 @@ object ArenaEngine {
             pickupBannerTimer = pickupBanner,
             activeBannerText = activeBannerText,
             activeBannerTimer = activeBannerTimer
-        )
+        ).let { s ->
+            var out = s
+            if (mobs.rammed.isNotEmpty()) out = SaltRules.struck(out, SaltRules.TOUGH) { it.id in mobs.rammed }
+            for ((id, force) in chipped) out = SaltRules.struck(out, force) { it.id == id }
+            out
+        }
         if (next.player.hp <= 0f) return next.copy(phase = ArenaPhase.DEFEAT)
         val levelled = gainLevels(walkOverLoot(next))
         if (next.map != null && next.map.finalRoom in clearedRooms) return finishZone(levelled)
@@ -938,8 +953,11 @@ object ArenaEngine {
             aimX = (target.x - p.x) / d
             aimY = (target.y - p.y) / d
         } else {
-            aimX = p.facingX
-            aimY = p.facingY
+            // Nobody to strike: a crust of salt within reach will do
+            val salt = state.crusts.filter { !it.broken && hypot(it.x - p.x, it.y - p.y) <= reach + SaltRules.SIZE }.minByOrNull { hypot(it.x - p.x, it.y - p.y) }
+            val d = if (salt == null) 0f else hypot(salt.x - p.x, salt.y - p.y)
+            aimX = if (salt != null && d > 0.01f) (salt.x - p.x) / d else p.facingX
+            aimY = if (salt != null && d > 0.01f) (salt.y - p.y) / d else p.facingY
         }
         val aimAngle = atan2(aimY, aimX)
 
@@ -956,6 +974,7 @@ object ArenaEngine {
 
         for (i in enemies.indices) {
             val e = enemies[i]
+            if (e.under) continue
             val dx = e.x - p.x
             val dy = e.y - p.y
             val dist = hypot(dx, dy)
@@ -1011,6 +1030,11 @@ object ArenaEngine {
             }
         }
 
+        fun chips(c: com.example.data.models.SaltCrust): Boolean =
+            hypot(c.x - p.x, c.y - p.y) <= reach + SaltRules.SIZE && (around || abs(wrapAngle(atan2(c.y - p.y, c.x - p.x) - aimAngle)) <= 1.25f)
+        // Salt warms the blade like one enemy would
+        val warmed = if (hitCount == 0 && state.crusts.any { !it.broken && chips(it) }) 1 else hitCount
+
         val arcs = state.slashArcs + ArenaSlashArc(
             id = nextId++,
             x = p.x,
@@ -1040,14 +1064,14 @@ object ArenaEngine {
         val effectiveCd = (p.cleaveMaxCd * mods.cooldownMult * swing.cooldown / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.14f).let { if (mods.readies && enemies.any { e -> e.hp <= 0f }) minOf(it, GemRules.SWIFT_LEAST) else it }
 
         val cast = state.copy(
-            player = (if (isEcho) p else HeatRules.heated(TreeRules.afterCleave(HeatRules.folded(TraitRules.afterSwing(p, hitCount), hitCount), hitCount), HeatRules.gain(hitCount) * swing.heat)).copy(facingX = aimX, facingY = aimY, cleaveCd = if (isEcho) p.cleaveCd else effectiveCd),
+            player = (if (isEcho) p else HeatRules.heated(TreeRules.afterCleave(HeatRules.folded(TraitRules.afterSwing(p, hitCount), hitCount), hitCount), HeatRules.gain(warmed) * swing.heat)).copy(facingX = aimX, facingY = aimY, cleaveCd = if (isEcho) p.cleaveCd else effectiveCd),
             enemies = enemies,
             slashArcs = arcs,
             lightningArcs = lightnings,
             voidRifts = rifts,
             floatingTexts = texts,
             particles = particles,
-            hitStopRemaining = if (triggeredBladestorm || anyCrit) 0.046f else if (hitCount > 0) 0.020f else 0f,
+            hitStopRemaining = if (triggeredBladestorm || anyCrit) 0.046f else if (warmed > 0) 0.020f else 0f,
             shakeMagnitude = if (triggeredBladestorm) 14f else if (anyCrit) maxOf(state.shakeMagnitude, 10f) else if (hitCount > 0) maxOf(state.shakeMagnitude, 5f) else state.shakeMagnitude,
             soundEvent = if (triggeredBladestorm) ArenaSoundEvent(nextId++, RarityTier.MYTHIC, CombatSfx.BLADESTORM)
             else if (anyCrit) ArenaSoundEvent(nextId++, RarityTier.RARE, CombatSfx.CRIT)
@@ -1056,7 +1080,7 @@ object ArenaEngine {
             activeBannerTimer = bannerTimer,
             nextId = nextId
         )
-        return withEcho(cast, SkillGemId.CLEAVE, mods, heat, isEcho)
+        return withEcho(SaltRules.struck(cast, SaltRules.force(heat), hit = ::chips), SkillGemId.CLEAVE, mods, heat, isEcho)
     }
 
     private fun ArenaEnemy.shellMult(): Float = (if (shell) HeatRules.SHELL_TAKES else 1f) * takes
@@ -1158,8 +1182,9 @@ object ArenaEngine {
         val crit = Random.nextFloat() < p.critChance
         var nextId = state.nextId
         val texts = state.floatingTexts.toMutableList()
-        val enemies = state.enemies.map { e ->
-            if (!inside(e)) return@map e
+        val enemies = state.enemies.map { e0 ->
+            if (!inside(e0)) return@map e0
+            val e = MobRules.risen(e0)
             val first = e.id !in storm.touched
             val dx = e.x - cx
             val dy = e.y - cy
@@ -1186,6 +1211,40 @@ object ArenaEngine {
         return state.copy(
             enemies = enemies, projectiles = shots, floatingTexts = texts, nextId = nextId,
             player = p.copy(storm = storm.copy(touched = storm.touched + state.enemies.filter(::inside).map { it.id }))
+        ).let { quenchedFloor(it, p, cx, cy, storm.radius, storm.power * StormRules.cuts(stage) / StormRules.WHOLE, stage) }
+    }
+
+    /** What a quench does to the floor of the Salt Stair: crusts break, and hot pools go up in steam that boils everybody around them. */
+    private fun quenchedFloor(state: ArenaState, p: ArenaPlayer, cx: Float, cy: Float, radius: Float, power: Float, stage: HeatStage): ArenaState {
+        val out = SaltRules.struck(state, SaltRules.quenchForce(stage)) { hypot(it.x - cx, it.y - cy) <= radius + SaltRules.SIZE }
+        val up = out.hotPools.filter { it.dry <= 0f && hypot(it.x - cx, it.y - cy) <= radius }
+        if (up.isEmpty()) return out
+        val reach = SaltRules.STEAM_REACH * state.gems.formMods().areaMult
+        var nextId = out.nextId
+        val texts = out.floatingTexts.toMutableList()
+        val enemies = out.enemies.map { e0 ->
+            val near = up.count { hypot(it.x - e0.x, it.y - e0.y) <= reach + e0.type.radius }
+            if (near == 0 || !e0.awake || e0.hp <= 0f) return@map e0
+            val e = MobRules.risen(e0)
+            val cracks = e.shell && stage >= HeatStage.ORANGE
+            val dmg = DamageMath.hit(
+                rollAttackDamage(p, 1f), increased = p.quenchBonus,
+                more = StatRules.quenchEdge(p.stats) * power * SaltRules.STEAM_SHARE * near * if (cracks) e.takes else e.shellMult()
+            )
+            texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.16f, "$dmg", isCrit = false, style = 5))
+            val hit = e.copy(hp = e.hp - dmg, hitFlash = 0.2f, shell = e.shell && !cracks)
+            when {
+                e.type == ArenaEnemyType.BOSS -> hit
+                cracks -> hit.staggered(HeatRules.CRACK_STAGGER)
+                e.shell -> hit
+                else -> hit.staggered(SaltRules.SCALD)
+            }
+        }
+        val dried = up.map { it.id }.toSet()
+        return out.copy(
+            enemies = enemies, floatingTexts = texts, shakeMagnitude = maxOf(out.shakeMagnitude, 9f),
+            slashArcs = out.slashArcs + up.map { ArenaSlashArc(nextId++, it.x, it.y, 0f, reach, 0.4f, 0.4f, isNova = true, colorKey = ParticleColor.FROST) },
+            hotPools = out.hotPools.map { if (it.id in dried) it.copy(dry = SaltRules.DRY) else it }, nextId = nextId
         )
     }
 
@@ -1217,8 +1276,9 @@ object ArenaEngine {
         var nextId = state.nextId
         val texts = state.floatingTexts.toMutableList()
         val particles = state.particles.toMutableList()
-        val enemies = state.enemies.map { e ->
-            if (!e.awake || hypot(e.x - cx, e.y - cy) > radius + e.type.radius) return@map e
+        val enemies = state.enemies.map { e0 ->
+            if (!e0.awake || hypot(e0.x - cx, e0.y - cy) > radius + e0.type.radius) return@map e0
+            val e = MobRules.risen(e0)
             // Red always pushes away from the hero, wherever the quench lands
             val dx = e.x - if (stage == HeatStage.RED) p.x else cx
             val dy = e.y - if (stage == HeatStage.RED) p.y else cy
@@ -1259,7 +1319,7 @@ object ArenaEngine {
             shakeMagnitude = maxOf(state.shakeMagnitude, 5f * stage.ordinal),
             soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE, CombatSfx.FROST_NOVA),
             nextId = nextId
-        )
+        ).let { quenchedFloor(it, p, cx, cy, radius, HeatRules.quenchPower(p) * power, stage) }
     }
 
     fun triggerBolt(state: ArenaState, echo: PendingEcho? = null): ArenaState {
@@ -1555,6 +1615,7 @@ object ArenaEngine {
             links = emptyList(),
             pendingEchoes = emptyList(),
             pools = emptyList(),
+            hotPools = state.hotPools.map { it.copy(dry = 0f) },
             comboCount = 0
         )
     }
@@ -1577,6 +1638,8 @@ object ArenaEngine {
             actRun = run,
             map = map,
             chests = map.chests.map { ArenaChest(it.first, it.second) },
+            crusts = if (firing != null) emptyList() else SaltRules.crusts(zone, map, base.gems.owned, MobBrain.dice),
+            hotPools = if (firing != null) emptyList() else SaltRules.hotPools(zone, map, MobBrain.dice),
             wave = 1,
             maxWaves = map.fightRooms.size,
             nextId = 10_000L

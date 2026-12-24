@@ -211,7 +211,7 @@ class ActOneTest {
                 .sumOf { it.xpReward.toDouble() }.toFloat() * ActOneRules.KILL_XP_MULT
             xp += quest.zone.firstClearReward.xp + quest.reward.xp
         }
-        assertEquals(11, levelAt(xp))
+        assertEquals(12, levelAt(xp))
     }
 
     @Test

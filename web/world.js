@@ -10,7 +10,8 @@ OLD_MINE:{s:'mine',base:'mine',side:'mine',out:'rock',dark:.95,air:'#52698f',lam
 BURNED_VILLAGE:{s:'village',base:'cobble',side:'ruin',out:'ruin',dark:.85,air:'#6c6284',lamp:['#ff9c58',1.15],fire:[.85,-.22],ash:['#ffa050',.8],fog:'#8a7f88',fogK:.12,walls:[0,1,2,0,1,2],hall:[2,0],far:['o0','o1','o2','o3','o1'],n:4},
 ASHFORD:{s:'ashford',base:'cobble',side:'field',out:'field',dark:.8,air:'#9a92b8',lamp:['#ffb56a',1.15],fire:[.6,-1.2],ash:['#c9c4b4',.25],fog:'#9fb0d0',fogK:.10,walls:[0,1,0,2,1,0],hall:[2,1],far:['oak','wood'],n:1},
 FORGE_DEPTHS:{s:'forge',base:'slab',side:'slab',out:'lava',dark:.8,air:'#64506a',lamp:['#ffa04e',1.22],fire:[.72,-1.02],ash:['#ff9a3c',1],fog:'#8a4a2c',fogK:.07,walls:[0,1,0,2,3,0],hall:[0,2],far:['o0','o1','o2','o3'],n:4,seams:1},
-WHITE_FORD:{s:'ford',base:'water',side:'ford',out:'ford',dark:.8,air:'#a9b6c6',lamp:['#ffd9a0',.95],ash:['#f2f7fa',.3],fog:'#cfdde6',fogK:.09,walls:[0,1,2,0,1,2],hall:[2,0],far:['o0','o1','o2','o3','o0','p1'],n:6}};
+WHITE_FORD:{s:'ford',base:'water',side:'ford',out:'ford',dark:.8,air:'#a9b6c6',lamp:['#ffd9a0',.95],ash:['#f2f7fa',.3],fog:'#cfdde6',fogK:.09,walls:[0,1,2,0,1,2],hall:[2,0],far:['o0','o1','o2','o3','o0','p1'],n:6},
+MIRROR_PANS:{s:'pans',base:'mirror',side:'pans',out:'pans',foot:'#76859a',soft:1,dark:.70,air:'#8f9db6',lamp:['#ffd9a0',1.05],ash:['#f2f7fa',.22],fog:'#e2ebf2',fogK:.13,walls:[0,1,2,0,1,0],hall:[0,1],far:['o0','o3','o1','o0','o2','p1'],n:6}};
 const GLOW={wy1:{FORGE_DEPTHS:['#ffa04a',.95,.25,.2]},wy3:{OLD_MINE:['#5cb4ff',.6,.25,.18]}};const AFAR={BURNED_VILLAGE:{o1:[.7,.1],o3:[.5,.05]},FORGE_DEPTHS:{o0:[.7,.1],o2:[.8,.45]}};GLOW.wx1=GLOW.wy1;GLOW.wx3=GLOW.wy3;
 const pic={},cv2=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
 let Zn=null,sheet=null,M=null,far=[],bits=[],motes=[],outTile=null,seed=1,rest=0;
@@ -28,13 +29,13 @@ bits=[];far=[];const put=(n,x,y,key,o={})=>{if(M[n])bits.push({n,x,y,key,a:1,...
 const cuts=(r,side,back)=>LV.halls.filter(h=>{const v=h.x1-h.x0<.5;return side==='y'?v&&(back?Math.abs(h.y1-.14-r.y0):Math.abs(h.y0+.14-r.y1))<.02&&h.x0>=r.x0-.01&&h.x1<=r.x1+.01:!v&&(back?Math.abs(h.x1-.14-r.x0):Math.abs(h.x0+.14-r.x1))<.02&&h.y0>=r.y0-.01&&h.y1<=r.y1+.01}).map(h=>side==='y'?[h.x0,h.x1]:[h.y0,h.y1])[0];
 const back=(side,at,a,b,list,small)=>{if(b-a<.05)return;const big=b-a>=.5&&!small,L=big?.5:.25;for(const p of runs(a,b,L)){const v=any(list),n='w'+side+(big?v:Math.min(1,v)+'h');put(M[n]?n:'w'+side+(big?0:'0h'),side==='y'?p:at,side==='y'?at:p,p+at,{wall:side,L})}};
 const front=(side,at,a,b)=>{if(b-a<.05)return;for(const p of runs(a,b,.25))put('f'+side+(rnd()<.6?0:1),side==='y'?p:at,side==='y'?at:p,p+at+.25,{low:1})};
-const post=(x,y)=>put('post',x-.03,y-.03,x+y-.02,{});
+const post=(x,y)=>put('post',x-.03,y-.03,x+y-.02,{}),corner=(x,y)=>M.cap?put('cap',x-.03,y-.03,x+y-.02,{}):post(x,y);
 for(const r of LV.rooms){r.wx=r.wy=null;for(const side of['y','x']){const a=side==='y'?r.x0:r.y0,b=side==='y'?r.x1:r.y1;
 const c=cuts(r,side,1),at=side==='y'?r.y0:r.x0;r['w'+side]=c;if(c){back(side,at,a,c[0],z.walls);back(side,at,c[1],b,z.walls);for(const q of c)side==='y'?post(q+(q===c[0]?-.03:.05),at):post(at,q+(q===c[0]?-.03:.05))}else back(side,at,a,b,z.walls);
 const f=cuts(r,side,0),at2=side==='y'?r.y1:r.x1;if(f){front(side,at2,a,f[0]);front(side,at2,f[1],side==='y'?b+.06:b)}else front(side,at2,a,side==='y'?b+.06:b)}
-post(r.x0,r.y0);post(r.x1+.03,r.y0);post(r.x0,r.y1+.03);if(V.zone==='ASHFORD'){r.posts=HUB.posts;for(const[n,x,y]of HUB.things)put(n,x,y,x+y+(n==='gate'?.02:0),{prop:1});continue}
+corner(r.x0,r.y0);corner(r.x1+.03,r.y0);const lumps=V.crusts||[];corner(r.x0,r.y1+.03);if(V.zone==='ASHFORD'){r.posts=HUB.posts;for(const[n,x,y]of HUB.things)put(n,x,y,x+y+(n==='gate'?.02:0),{prop:1});continue}
 // things stand along the back walls, clear of the doors, the lights and each other
-const taken=[];for(let i=0;i<(r.kind==='TREASURE'?2:4)*3;i++){const side=rnd()<.5?'y':'x',a=side==='y'?r.x0:r.y0,b=side==='y'?r.x1:r.y1,p=rr(a+.29,b-.2),c=r['w'+side];if(c&&p>c[0]-.17&&p<c[1]+.17||taken.some(t=>t[0]===side&&Math.abs(t[1]-p)<.3)||taken.length>=(r.kind==='TREASURE'?2:4))continue;taken.push([side,p]);
+const taken=[];for(let i=0;i<(r.kind==='TREASURE'?2:4)*3;i++){const side=rnd()<.5?'y':'x',a=side==='y'?r.x0:r.y0,b=side==='y'?r.x1:r.y1,p=rr(a+.29,b-.2),c=r['w'+side];if(c&&p>c[0]-.17&&p<c[1]+.17||taken.some(t=>t[0]===side&&Math.abs(t[1]-p)<.3)||taken.length>=(r.kind==='TREASURE'?2:4)||lumps.some(q=>Math.hypot(q.x-(side==='y'?p:r.x0+.055),q.y-(side==='y'?r.y0+.055:p))<.3))continue;taken.push([side,p]);
 const n='p'+Math.floor(rnd()*z.n),x=side==='y'?p:r.x0+.055,y=side==='y'?r.y0+.055:p;put(n,x,y,x+y-.03,{prop:1})}}
 for(const h of LV.halls){const v=h.y1-h.y0>h.x1-h.x0;if(v){back('x',h.x0,h.y0+.16,h.y1-.16,z.hall);front('x',h.x1,h.y0+.16,h.y1-.16)}else{back('y',h.y0,h.x0+.16,h.x1-.16,z.hall);front('y',h.y1,h.x0+.16,h.x1-.16)}}
 // beyond the walls: only where nothing can stand in front of a floor
@@ -67,7 +68,9 @@ if(r.kind){for(let i=0;i<w*h*1.3;i++)lay(rnd()<.35?'b'+(rnd()<.5?0:1):'r'+(rnd()
 // the walls keep the light out of the corners
 f.setTransform(q,q*K,-q,q*K,(r.y1-r.y0)*q,0);const shade=(x,y,W2,H2,gx,gy)=>{const e=f.createLinearGradient(0,0,gx,gy);e.addColorStop(0,'#0009');e.addColorStop(.35,'#0005');e.addColorStop(1,'#0000');f.fillStyle=e;f.fillRect(x,y,W2,H2)};
 if(r.kind){for(const[a,b]of r.wy?[[0,r.wy[0]-r.x0],[r.wy[1]-r.x0,w]]:[[0,w]])shade(a,0,b-a,.17,0,.17);for(const[a,b]of r.wx?[[0,r.wx[0]-r.y0],[r.wx[1]-r.y0,h]]:[[0,h]])shade(0,a,.17,b-a,.17,0)}else h>w?shade(0,.14,.12,h-.28,.12,0):shade(.14,0,w-.28,.12,0,.12);
-f.restore();f.setTransform(q,q*K,-q,q*K,(r.y1-r.y0)*q,0);return c}
+f.restore();f.setTransform(q,q*K,-q,q*K,(r.y1-r.y0)*q,0);
+if(Zn.soft&&!r.kind){// still water has no seams: a hall fades in where it lies over the rooms
+const v=h>w,L=v?h:w,e=v?f.createLinearGradient(0,0,0,h):f.createLinearGradient(0,0,w,0);e.addColorStop(0,'#0000');e.addColorStop(.13/L,'#000');e.addColorStop(1-.13/L,'#000');e.addColorStop(1,'#0000');f.globalCompositeOperation='destination-in';f.fillStyle=e;f.fillRect(-.01,-.01,w+.02,h+.02);f.globalCompositeOperation='source-over'}return c}
 /** Paints one more floor and tells how many are left. Runs behind the loading card, so walking never waits for it. */
 function prepare(){if(!ready())return LV&&Zn&&M?99:0;if(!LV.mine){LV.mine=1;for(const r of LV.rooms.concat(LV.halls))r.c=null}const n=LV.rooms.concat(LV.halls).filter(r=>!r.c);if(n.length)n[0].c=paint(n[0]);return Math.max(0,n.length-1)}
 /** Everything that lies flat or stands behind the rooms. */
@@ -76,7 +79,7 @@ const px=v=>Math.round(v*dpr)/dpr;// whole points: no resampling, and no seams
 if(!outTile||outTile.s!==S*dpr){const i=pic[ground(Zn.out)];outTile=cv2(Math.round(TW*S*dpr),Math.round(TH*S*dpr));const f=outTile.getContext('2d');f.drawImage(i,0,0,outTile.width,outTile.height);f.fillStyle=`rgba(5,6,14,${1-Zn.dark})`;f.fillRect(0,0,outTile.width,outTile.height);outTile.s=S*dpr}
 const w=outTile.width/dpr,h=outTile.height/dpr,x0=px(((sx(0,0)-w/2)%w+w)%w-w),y0=px(((sy(0,0)-h/2)%h+h)%h-h);for(let y=y0;y<sh;y+=h)if(y+h>0)for(let x=x0;x<sw;x+=w)if(x+w>0)g.drawImage(outTile,x,y,w,h);
 const q=S/RS;for(const o of far){const X=sx(o.x,o.y),Y=sy(o.x,o.y),m=M[o.n];if(seen(X,Y,m,q)){g.globalAlpha=.9;stamp(g,pic[sheet],m,X,Y,q)}}g.globalAlpha=1;
-const all=LV.halls.concat(LV.rooms).filter(onScreen),e=.05;for(const r of all)poly('#0b0a0e',sx(r.x0-e,r.y0-e),sy(r.x0-e,r.y0-e),sx(r.x1+e,r.y0-e),sy(r.x1+e,r.y0-e),sx(r.x1+e,r.y1+e),sy(r.x1+e,r.y1+e),sx(r.x0-e,r.y1+e),sy(r.x0-e,r.y1+e));// footing, so nothing shines through under the walls
+const all=LV.halls.concat(LV.rooms).filter(onScreen),e=.05;for(const r of all)poly(Zn.foot||'#0b0a0e',sx(r.x0-e,r.y0-e),sy(r.x0-e,r.y0-e),sx(r.x1+e,r.y0-e),sy(r.x1+e,r.y0-e),sx(r.x1+e,r.y1+e),sy(r.x1+e,r.y1+e),sx(r.x0-e,r.y1+e),sy(r.x0-e,r.y1+e));// footing, so nothing shines through under the walls
 if(all.every(r=>r.c)){const n=!LV.painted&&LV.rooms.concat(LV.halls).filter(r=>!r.c).sort((a,b)=>Math.hypot(a.x0-V.p.x,a.y0-V.p.y)-Math.hypot(b.x0-V.p.x,b.y0-V.p.y))[0];if(n&&++rest%20===0)n.c=paint(n)}// the next room is painted before it is seen
 for(const r of all.reverse()){r.c=r.c||paint(r);const k=Math.min(2,dpr);g.drawImage(r.c,px(sx(r.x0,r.y1)),px(sy(r.x0,r.y0)),r.c.width/k,r.c.height/k)}}
 /** A wall steps back when somebody is behind it. */
@@ -87,7 +90,7 @@ for(const b of bits){const X=sx(b.x,b.y),Y=sy(b.x,b.y),m=M[b.n];if(!seen(X,Y,m,q
 for(const r of LV.rooms)if(onScreen(r))for(const l of r.posts)o.push([l[0]+l[1],()=>{shot('light',...l,.9);if(Zn.fire)fire(l[0],l[1],Zn.fire[1]*.9,Zn.fire[0])}]);
 for(const l of LV.pillars)o.push([l.x+l.y,()=>shot('pil'+(l.v||0),l.x,l.y)]);
 for(const c of v.chests)o.push([c.x+c.y,()=>{const m=ART.chest.m[c.open?'open':'closed'];stamp(g,pic.chest,m,sx(c.x,c.y),sy(c.x,c.y),q)}]);
-if(V.zone==='ASHFORD')o.push(...folkItems());for(const e of v.enemies)o.push([e.x+e.y,()=>enemy(e)]);for(const d of deaths)if(d.t<6)o.push([d.x+d.y-(d.t>.6?.25:.01),()=>drawDeath(d)]);o.push([p.x+p.y,knightNow],...STORM.items());
+if(V.zone==='ASHFORD')o.push(...folkItems());for(const e of v.enemies)o.push([e.x+e.y,()=>enemy(e)]);for(const d of deaths)if(d.t<6)o.push([d.x+d.y-(d.t>.6?.25:.01),()=>drawDeath(d)]);o.push([p.x+p.y,knightNow],...STORM.items(),...SALT.items());
 return o.sort((a,b)=>a[0]-b[0])}
 /** Colored light is multiplied over the picture: faint and cold everywhere, warm where something burns. */
 let lm=null,l2=null,edgeDark=null;
@@ -97,13 +100,13 @@ const wrap=(v,m)=>((v%m)+m)%m;for(let i=0;i<4;i++){const r=S*(1+.25*i);L(Zn.fog,
 const halo=[];for(const r of LV.rooms)if(onScreen(r)){for(const l of r.posts){const X=sx(...l),Y=sy(...l),f=.94+.06*Math.sin(T*9+l[0]*7)+.04*Math.sin(T*23+l[1]*5);L(Zn.lamp[0],X,Y-.1*S,S*Zn.lamp[1]*f,.95);halo.push([X+(Zn.s==='mine'?.075*S:0),Y+(Zn.fire?Zn.fire[1]*.21*S:-.24*S)-.05*S,f])}for(const h of r.hot||[])L('#ff9040',sx(...h),sy(...h),S*.42,.8)}
 for(const b of bits){const e=GLOW[b.n]&&GLOW[b.n][V.zone];if(e&&b.wall){const X=sx(b.wall==='y'?b.x+e[2]:b.x,b.wall==='y'?b.y:b.y+e[2]),Y=sy(b.wall==='y'?b.x+e[2]:b.x,b.wall==='y'?b.y:b.y+e[2]);L(e[0],X,Y-e[3]*S*.6,S*e[1],.9+.08*Math.sin(T*5+b.x*9))}}
 if(V.zone==='ASHFORD')for(const[c,x,y,up,r,k]of HUB.lamps)L(c,sx(x,y),sy(x,y)-up*S,S*r*(1+.03*Math.sin(T*8+x*9)),k);const fg=AFAR[V.zone];if(fg)for(const o of far){const e=fg[o.n];if(e)L('#ff8a3c',sx(o.x,o.y),sy(o.x,o.y)-e[1]*S,S*e[0],.75+.1*Math.sin(T*6+o.x*9))}
-for(const c of v.chests)if(!c.open)L('#ffd890',sx(c.x,c.y),sy(c.x,c.y),S*.6,.9);
+SALT.lights(L);for(const c of v.chests)if(!c.open)L('#ffd890',sx(c.x,c.y),sy(c.x,c.y),S*.6,.9);
 // the hero carries the best light, and whoever is awake is never lost in the dark
 const X=sx(p.x,p.y),Y=sy(p.x,p.y);L('#ffdfb8',X,Y-14,S*(1.75+.03*Math.sin(T*7)+.02*Math.sin(T*17)),1);L('#fff4e6',X,Y-24*Z,S*.4,1,1.2);
-for(const e of v.enemies){if(!e.sleep)L('#d8d4e0',sx(e.x,e.y),sy(e.x,e.y)-20*Z,S*.42,.5,1);if(e.tel>0)L('#ffffff',sx(e.x,e.y),sy(e.x,e.y),S*e.telR*2.4,1)}
+for(const e of v.enemies){if(e.under)continue;if(!e.sleep)L('#d8d4e0',sx(e.x,e.y),sy(e.x,e.y)-20*Z,S*.42,.5,1);if(e.tel>0)L('#ffffff',sx(e.x,e.y),sy(e.x,e.y),S*e.telR*2.4,1)}
 for(const l of v.loot)L('#fff0d0',sx(l.x,l.y),sy(l.x,l.y),S*.45,.9);for(const w of v.flames)L('#ffb060',sx(w.x,w.y),sy(w.x,w.y),S*1.5,1);FX.lights(L);if(quenched)L('#ffd9a8',sx(quenched.x,quenched.y),sy(quenched.x,quenched.y),S*(1.6+quenched.st*.5),1);
-d.globalAlpha=1;d.globalCompositeOperation='source-over';d.fillStyle=edgeDark;d.fillRect(0,0,W,H);g.globalCompositeOperation='multiply';g.drawImage(lm,0,0,sw,sh);g.globalCompositeOperation='lighter';for(const[x,y,f]of halo){const r=S*.5*f;g.globalAlpha=.34;g.drawImage(lampOf(Zn.s==='ford'?'#c8a070':'#c8641e'),x-r,y-r,r*2,r*2)}if(api.hero){g.globalAlpha=.09;g.save();lean(heroLean.X,heroLean.Y,heroLean);for(const c of api.hero)g.drawImage(...c);g.restore();api.last=api.hero;api.hero=null}// the hero stands out from any ground
+d.globalAlpha=1;d.globalCompositeOperation='source-over';d.fillStyle=edgeDark;d.fillRect(0,0,W,H);g.globalCompositeOperation='multiply';g.drawImage(lm,0,0,sw,sh);g.globalCompositeOperation='lighter';for(const[x,y,f]of halo){const r=S*.5*f;g.globalAlpha=.34;g.drawImage(lampOf(SALT.wet()?'#c8a070':'#c8641e'),x-r,y-r,r*2,r*2)}if(api.hero){g.globalAlpha=.09;g.save();lean(heroLean.X,heroLean.Y,heroLean);for(const c of api.hero)g.drawImage(...c);g.restore();api.last=api.hero;api.hero=null}// the hero stands out from any ground
 g.globalAlpha=1;g.globalCompositeOperation='source-over';drawSteam();air();SALT.rain()}
 /** Ash or sparks in the air. */
 function air(){const wrap=(v,m)=>((v%m)+m)%m;const[c,k]=Zn.ash,hot=c[1]==='f';g.fillStyle=c;if(hot)g.globalCompositeOperation='lighter';for(const m of motes){const s=m[2],x=wrap(m[0]*sw+Math.sin(T*.7*s+m[3])*22-camX*s+T*9*s,sw),y=wrap(m[1]*sh+(hot?-1:1)*T*(hot?34:15)*s-camY*s,sh),w=(hot?1.5:1.9)*s;g.globalAlpha=k*(.35+.3*Math.sin(T*(hot?5:1)*s+m[3]))*s;g.fillRect(x,y,w,w)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
-const chest=(x,y,open)=>{const m=ART.chest.m[open?'open':'closed'];stamp(g,pic.chest,m,sx(x,y),sy(x,y),S/RS*1.35)};const api={chest,prepare,plan,ready,under,items,light,hero:null};return api})();
+const chest=(x,y,open)=>{const m=ART.chest.m[open?'open':'closed'];stamp(g,pic.chest,m,sx(x,y),sy(x,y),S/RS*1.35)};const api={shot:(n,x,y,k)=>{if(M&&M[n]&&pic[sheet])shot(n,x,y,k)},chest,prepare,plan,ready,under,items,light,hero:null};return api})();

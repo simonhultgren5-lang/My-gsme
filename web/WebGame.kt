@@ -130,6 +130,8 @@ object Game {
             "zone" to (if (s.village) "ASHFORD" else s.actRun?.zone?.name), "firing" to (s.actRun?.firing?.step ?: 0), "goal" to s.actRun?.zone?.goalText, "bossWave" to false,
             "room" to (s.map?.roomAt(p.x, p.y) ?: -1), "cleared" to s.clearedRooms.toTypedArray(),
             "target" to s.map?.let { m -> m.fightRooms.firstOrNull { it !in s.clearedRooms }?.let { obj("x" to m.rooms[it].rect.cx, "y" to m.rooms[it].rect.cy, "room" to it) } },
+            "crusts" to s.crusts.js { c -> obj("id" to c.id, "x" to c.x, "y" to c.y, "n" to c.cracks, "gone" to c.broken, "breathes" to (c.holds == CrustHolds.AMBUSH)) },
+            "baths" to s.hotPools.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "r" to q.r, "dry" to q.dry / SaltRules.DRY) },
             "chests" to s.chests.js { obj("x" to it.x, "y" to it.y, "open" to it.opened) },
             "combo" to TreeRules.row(s), "key" to p.tree.keystones.firstOrNull()?.name, "kills" to s.kills, "score" to s.score, "bag" to s.backpack.size,
             "sfx" to s.soundEvent?.let { obj("id" to it.id.toString(), "name" to (it.combatSfx?.name ?: ("LOOT_" + it.rarity.name))) },
@@ -161,7 +163,7 @@ object Game {
                     "chill" to e.chillTimer, "burn" to e.burnTimer, "tel" to e.telegraphTimer, "telMax" to e.telegraphDuration,
                     "telR" to e.telegraphRadius, "rage" to e.enraged, "sleep" to !e.awake, "stun" to e.staggerTimer, "cd" to e.attackCd, "shell" to e.shell, "carrier" to e.carrier,
                     // docs/BRIDGE_COMBAT.md
-                    "rank" to e.rank.name, "title" to e.title, "powers" to e.powers.map { it.title }.toTypedArray(), "size" to e.size, "mood" to e.mood.name,
+                    "rank" to e.rank.name, "title" to e.title, "powers" to e.powers.map { it.called(s.actRun?.zone?.act ?: 1) }.toTypedArray(), "under" to e.under, "size" to e.size, "mood" to e.mood.name,
                     "move" to e.move.name, "run" to (e.moveTimer > 0f), "rest" to e.restTimer, "face" to e.face, "takes" to e.takes, "open" to (e.mind.open > 0f), "alarm" to e.mind.alarm,
                     "telShape" to (if (e.telegraphTimer > 0f || e.moveTimer > 0f) (if (e.move == MobMove.NONE) TelShape.CIRCLE else e.move.shape)?.name else null),
                     "telX" to (if (e.move == MobMove.NONE) e.x else e.telX), "telY" to (if (e.move == MobMove.NONE) e.y else e.telY),

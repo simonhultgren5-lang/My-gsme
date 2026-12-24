@@ -64,6 +64,8 @@ object MobAttacks {
                 dist > 1f || dist < 0.32f || m.moveCd > 0f || p.pull != null || !t.sees(e.x, e.y, p.x, p.y) -> null
                 else -> begin(e, MobMove.HOOK, a, shotLength(t, e, a, MobMove.HOOK.reach)).copy(mind = m.copy(moveCd = 3.6f))
             }
+            ArenaEnemyType.UNDERWING -> if (!e.under || m.moveCd > 0f || dist > 0.8f) null
+                else begin(e, MobMove.BREACH, a, MobMove.BREACH.reach * e.size.coerceAtMost(1.25f), p.x, p.y).copy(mind = m.copy(moveCd = 2.4f))
             ArenaEnemyType.SHIELDBEARER -> if (dist < 0.24f * e.size) begin(e, MobMove.BASH, a, MobMove.BASH.reach * e.size) else null
             else -> null
         }
@@ -94,7 +96,13 @@ object MobAttacks {
         // Being hit still shoves it a little, and the drawn shape follows
         var e = MobFeet.step(t, e0.copy(knockVx = e0.knockVx * 0.35f, knockVy = e0.knockVy * 0.35f), e0.x, e0.y, 0f, dt)
             .copy(knockVx = e0.knockVx, knockVy = e0.knockVy)
-        val fixed = e.move == MobMove.ASH_STEP || e.move == MobMove.PIT || e.move == MobMove.MEND
+        if (e.move == MobMove.BREACH) {
+            // The dark circle slides after him, stops, and the ray waits right under it
+            if (e.telegraphTimer > MobMove.BREACH_LOCKS) e = e.copy(telX = p.x, telY = p.y)
+            val k = (dt * 7f).coerceAtMost(1f)
+            e = e.copy(x = e.x + (e.telX - e.x) * k, y = e.y + (e.telY - e.y) * k)
+        }
+        val fixed = e.move == MobMove.BREACH || e.move == MobMove.ASH_STEP || e.move == MobMove.PIT || e.move == MobMove.MEND
         if (!fixed) e = e.copy(telX = e.x, telY = e.y)
         // The aimed shot follows the hero until just before it leaves
         if (e.move == MobMove.SHOT && e.telegraphTimer > 0.3f || e.move == MobMove.HOOK && e.telegraphTimer > 0.42f) {
@@ -122,6 +130,13 @@ object MobAttacks {
                 t.player = t.player.copy(pull = Pull(e.id, e.x, e.y, Pull.SECONDS))
                 t.texts.add(ArenaFloatingText(t.nextId++, t.player.x, t.player.y - 0.16f, "Hooked", isCrit = true))
                 t.shake = maxOf(t.shake, 5f)
+            }
+            MobMove.BREACH -> {
+                t.ring(e.telX, e.telY, e.telLen)
+                t.sparks(e.telX, e.telY, 8, ParticleColor.FROST)
+                t.shake = maxOf(t.shake, 5f)
+                if (hypot(p0(t).x - e.telX, p0(t).y - e.telY) <= e.telLen) t.hurt(e.damage * move.power, thief)
+                return again.copy(x = e.telX, y = e.telY, mind = e.mind.copy(up = MobMove.BREACH_UP))
             }
             MobMove.PIT -> t.danger(HazardKind.PIT, TelShape.CIRCLE, e.telX, e.telY, e.telLen, 0.9f, e.damage * move.power)
             MobMove.MEND -> {
@@ -161,6 +176,11 @@ object MobAttacks {
             t.hurt(e.damage * e.move.power, MobPower.HEAT_THIEF in e.powers, heavy = e.move.heavy)
         }
         val next = e.copy(x = x, y = y, moveTimer = e.moveTimer - dt)
+        // A crust of salt stops a charge like a wall does, and breaks
+        if (e.move == MobMove.CHARGE) t.state.crusts.firstOrNull { !it.broken && hypot(it.x - x, it.y - y) < SaltRules.SIZE + MobFeet.body(e) }?.let {
+            t.rammed += it.id
+            return crash(t, next)
+        }
         if (hypot(x - wantX, y - wantY) > v * 0.5f) return crash(t, next)
         if (next.moveTimer > 0f) return next
         // The end of the lane may be the wall itself

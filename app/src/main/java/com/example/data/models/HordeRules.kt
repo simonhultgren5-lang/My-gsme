@@ -10,7 +10,7 @@ import kotlin.random.Random
  */
 object HordeRules {
     /** Extra imps in each zone, as a share of those in the plan. The first zone stays calm while the player learns. */
-    val EXTRA_BY_ZONE = listOf(0.25f, 0.45f, 0.6f, 0.6f, 0.65f)
+    val EXTRA_BY_ZONE = listOf(0.25f, 0.45f, 0.6f, 0.6f, 0.65f, 0.55f)
     /** The great forge fills up with every step. */
     const val FIRING_EXTRA = 0.7f
     const val FIRING_EXTRA_PER_STEP = 0.07f
@@ -56,7 +56,7 @@ object HordeRules {
     fun chain(alive: List<ArenaEnemy>, fallen: List<ArenaEnemy>, reach: Float = BURST_REACH): List<ArenaEnemy> = if (fallen.isEmpty()) alive else alive.map { e ->
         var hurt = 0f
         var lit = 0
-        for (f in fallen) if (e.awake && f.fuse < BURST_FADES.size && f.room == e.room && hypot(f.x - e.x, f.y - e.y) <= reach) {
+        for (f in fallen) if (e.awake && !e.under && f.fuse < BURST_FADES.size && f.room == e.room && hypot(f.x - e.x, f.y - e.y) <= reach) {
             hurt += f.maxHp * BURST_SHARE * BURST_FADES[f.fuse]
             lit = maxOf(lit, f.fuse + 1)
         }
