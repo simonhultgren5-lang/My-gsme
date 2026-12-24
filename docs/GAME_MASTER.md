@@ -48,7 +48,7 @@ This replaces older status notes further down.
 **Favours and weight, 24 Dec 14:00** (newest)
 - **Six favours from the neighbours** (`FavourRules.kt`, screens in `web/village.js`). Each asks for another way to play one zone, counted within one visit, and pays 1 point for the tree, shards and experience: Toby 40 kills in a row, Maren 5 places without being hurt, Knut 5 shells with an orange release, Orvar 8 enemies in one release, Signe 2 menders while 4 others stand, Britta a dash through 6 attacks. The tree still ends at 35 points. Progress stands under the row of kills. Rule: a side quest changes what the thumbs do; never "kill 10" or "collect 5".
 - **Weight in the movement** (`lean`, `weigh` in `web/figures.js`): he leans into a start and back when he stops, steps into each blow, sinks after a dash, and the last stride fades into standing. Struck enemies give way.
-- Portraits of the six neighbours are ordered from ChatGPT. Put them as `web/art/people/<id>.webp` (460x515) and they show by themselves. Until then the village painting is shown. Close-ups of the 3D figures do not work: all of them have beards.
+- Portraits of the six neighbours came from ChatGPT on 24 Dec and are in (`web/art/people`). Close-ups of the 3D figures do not work: all of them have beards.
 - Gemini: only the song for the Burned Village. The side quests are done here.
 
 **Ashford, the Five Arms and the voice of the steel, 23 Dec 17:00**
