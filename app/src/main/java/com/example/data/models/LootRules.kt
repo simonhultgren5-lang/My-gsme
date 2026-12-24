@@ -26,7 +26,7 @@ object LootRules {
     /** The first two traits a hero ever sees ask the game's own question: let go often, or hold on? */
     val FIRST_PAIR = listOf(TraitId.BOIL_OVER, TraitId.COLD_BITE)
 
-    fun roll(trait: TraitId, kind: ItemKind = ItemKind.MARKED, random: Random = Random): Item = Item(
+    fun roll(trait: TraitId, kind: ItemKind = ItemKind.MARKED, random: Random = Random, tier: Int = 1): Item = StatRules.filled(Item(
         id = ItemRules.newId(),
         slot = trait.slot,
         kind = kind,
@@ -39,18 +39,21 @@ object LootRules {
         },
         // A sledge is always a hammer
         look = if (trait == TraitId.SLEDGE_RHYTHM) 3 else 1 + random.nextInt(if (trait.slot == EquipmentSlot.WEAPON) 2 else 3)
-    )
+    ), tier, random)
+
+    /** The great forge gives better stats than the act, and later acts will come in between. */
+    fun tier(forge: Boolean): Int = if (forge) 2 else 1
 
     /** Two different traits. The first one is new to the hero as long as there are new ones. */
-    fun pair(found: Set<TraitId>, living: Boolean = false, random: Random = Random, deep: Boolean = false): List<Item> {
-        if (found.isEmpty() && !living) return FIRST_PAIR.map { roll(it, random = random) }
+    fun pair(found: Set<TraitId>, living: Boolean = false, random: Random = Random, deep: Boolean = false, tier: Int = 1): List<Item> {
+        if (found.isEmpty() && !living) return FIRST_PAIR.map { roll(it, random = random, tier = tier) }
         val pool = TraitId.pool(deep)
         val first = (pool - found).ifEmpty { pool }.random(random)
         val second = (pool - first).random(random)
-        return listOf(roll(first, if (living) ItemKind.LIVING else ItemKind.MARKED, random), roll(second, random = random))
+        return listOf(roll(first, if (living) ItemKind.LIVING else ItemKind.MARKED, random, tier), roll(second, random = random, tier = tier))
     }
 
-    fun surprise(random: Random = Random, deep: Boolean = false): Item = roll(TraitId.pool(deep).random(random), random = random)
+    fun surprise(random: Random = Random, deep: Boolean = false, tier: Int = 1): Item = roll(TraitId.pool(deep).random(random), random = random, tier = tier)
 
     /** Stronger enemies drop more. Enemies that a power called in drop nothing. */
     fun pile(e: ArenaEnemy, random: Random = Random): Int = when {

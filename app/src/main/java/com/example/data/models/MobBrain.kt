@@ -213,6 +213,8 @@ object MobBrain {
         val made = MobRules.make(t.nextId++, type, x, y, t.level, weak = type == ArenaEnemyType.IMP && size == 1f)
         t.enemies.add(
             made.copy(
+                // As hard as the zone made its caller, or called enemies would only tickle
+                damage = made.damage * from.damage / MobRules.make(0L, from.type, 0f, 0f, t.level, from.rank).damage,
                 hp = hp, maxHp = hp, size = made.size * size, room = from.room, pack = from.pack, lootWeight = 0f, shell = false,
                 attackCd = 0.8f, face = from.face, mood = MobMood.ALARM, mind = made.mind.copy(alarm = 0.4f)
             )

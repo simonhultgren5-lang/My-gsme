@@ -42,13 +42,22 @@ class PassiveTreeTest {
         assertEquals("Each keystone once", Keystone.entries.toSet(), PassiveTree.nodes.flatMap { it.gain.keystones }.toSet())
         assertTrue(PassiveTree.nodes.all { it.x in 0..PassiveTree.WIDTH && it.y in 0..PassiveTree.HEIGHT })
     }
-    @Test fun twoPointsForEachLevelUntilTheyRunOut() {
+    @Test fun onePointForEachLevelUntilTheyRunOut() {
         assertEquals(0, PassiveTree.points(1, emptySet()))
-        assertEquals(2, PassiveTree.points(2, emptySet()))
+        assertEquals(1, PassiveTree.points(2, emptySet()))
+        assertEquals("Act 1 ends with less than half the tree", 15, PassiveTree.points(10, emptySet(), Favour.entries.size))
         assertEquals(PassiveTree.MAX_POINTS, PassiveTree.points(60, emptySet()))
         assertFalse(PassiveTree.canTake(1, emptySet(), "b_s1"))
         assertFalse("Not next to anything taken", PassiveTree.canTake(20, emptySet(), "b_s9"))
         assertTrue(PassiveTree.canTake(2, emptySet(), "b_s1"))
+    }
+    @Test fun keystonesComeAfterActOne() {
+        val way = PassiveTree.builds.first().ids
+        val key = way.first { id -> PassiveTree.nodes.first { it.id == id }.size == NodeSize.KEY }
+        val before = way.takeWhile { it != key }.toSet()
+        assertFalse(PassiveTree.canTake(PassiveTree.KEY_LEVEL - 1, before, key, 6))
+        assertTrue(PassiveTree.canTake(PassiveTree.KEY_LEVEL, before, key, 6))
+        assertEquals("One that is already held stays", 11, PassiveTree.clean(before + key).size)
     }
     @Test fun givingBackNeverCutsAPath() {
         val t = PassiveTree.take(9, PassiveTree.take(9, emptySet(), "b_s1"), "b_s2")
@@ -80,7 +89,7 @@ class PassiveTreeTest {
         val old = InventoryRepository.encodeLoadout(HeroLoadout(heroLevel = 9, passives = setOf("e1", "e6", "a1", "k2")))
         val back = InventoryRepository.decodeLoadout(old)
         assertEquals(emptySet<String>(), back.passives)
-        assertEquals(16, PassiveTree.points(9, back.passives))
+        assertEquals(8, PassiveTree.points(9, back.passives))
         val new = HeroLoadout(heroLevel = 9, passives = setOf("e_s1", "e_s2"))
         assertEquals(new.passives, InventoryRepository.decodeLoadout(InventoryRepository.encodeLoadout(new)).passives)
         assertTrue(ArenaState.initial(new).player.maxHp > ArenaState.initial(HeroLoadout(heroLevel = 9)).player.maxHp)

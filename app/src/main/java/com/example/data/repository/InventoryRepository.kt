@@ -23,6 +23,9 @@ import com.example.data.models.ShopRules
 import com.example.data.models.SkillGemId
 import com.example.data.models.StockItem
 import com.example.data.models.SupportGemId
+import com.example.data.models.StatId
+import com.example.data.models.StatLine
+import com.example.data.models.StatRules
 import com.example.data.models.TraitId
 import org.json.JSONArray
 import org.json.JSONObject
@@ -287,6 +290,7 @@ class InventoryRepository(context: Context? = null) {
             put("quality", item.quality)
             put("look", item.look)
             put("locked", item.locked)
+            put("lines", JSONArray().apply { item.lines.forEach { l -> put(JSONObject().apply { put("s", l.stat.name); put("t", l.tier); put("v", l.roll) }) } })
         }
 
         /** Null when the slot or the trait is unknown, so nothing half-read can be worn. */
@@ -295,15 +299,22 @@ class InventoryRepository(context: Context? = null) {
             val kind = ItemKind.entries.firstOrNull { it.name == obj.optString("kind", "") } ?: return null
             val trait = TraitId.fromId(obj.optString("trait", "")).takeIf { kind != ItemKind.PLAIN }
             if (kind != ItemKind.PLAIN && trait?.slot != slot) return null
-            return Item(
+            val lines = objects(obj.optJSONArray("lines")).mapNotNull { l ->
+                val stat = StatId.entries.firstOrNull { it.name == l.optString("s", "") } ?: return@mapNotNull null
+                val tier = l.optInt("t", 1).coerceIn(1, StatRules.TOP_TIER)
+                StatLine(stat, tier, l.optInt("v", 0).coerceIn(stat.range(tier).first, stat.range(tier).last))
+            }.distinctBy { it.stat }.take(StatRules.linesFor(kind))
+            // Saves from before stats: every item gets its lines now
+            return StatRules.aged(Item(
                 id = obj.optString("id", "").ifBlank { ItemRules.newId() },
                 slot = slot,
                 kind = kind,
                 trait = trait,
                 quality = obj.optInt("quality", 0).coerceIn(0, ShopRules.MAX_STEP),
                 look = obj.optInt("look", 1).coerceIn(1, 3),
-                locked = obj.optBoolean("locked", false)
-            )
+                locked = obj.optBoolean("locked", false),
+                lines = lines
+            ))
         }
     }
 }

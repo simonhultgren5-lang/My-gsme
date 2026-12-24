@@ -37,12 +37,12 @@ object ShopRules {
     fun otherTraits(item: Item): List<TraitId> = TraitId.entries.filter { it.slot == item.slot && it != item.trait }
 
     /** The same item with another trait. Strength, lock and Living stay. */
-    fun withTrait(item: Item, trait: TraitId): Item = item.copy(
+    fun withTrait(item: Item, trait: TraitId): Item = StatRules.aged(item.copy(
         trait = trait,
         kind = if (item.kind == ItemKind.PLAIN) ItemKind.MARKED else item.kind,
         // A sledge is always a hammer, and no other weapon is
         look = if (trait == TraitId.SLEDGE_RHYTHM) 3 else if (trait.slot == EquipmentSlot.WEAPON) item.look.coerceAtMost(2) else item.look
-    )
+    ))
 
     // --- Bram ---
 

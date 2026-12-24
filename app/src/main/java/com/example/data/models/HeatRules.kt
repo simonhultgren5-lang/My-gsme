@@ -52,7 +52,7 @@ object HeatRules {
         if (hits <= 0) 0f else PER_SWING + (hits - 1).coerceAtMost(MAX_EXTRA_TARGETS) * PER_EXTRA_TARGET
 
     fun heated(p: ArenaPlayer, amount: Float): ArenaPlayer =
-        if (amount <= 0f) p else p.copy(heat = (p.heat + amount * (1f + p.tree.heat)).coerceAtMost(MAX), heatIdle = 0f)
+        if (amount <= 0f) p else p.copy(heat = (p.heat + amount * StatRules.heat(p.stats)).coerceAtMost(MAX), heatIdle = 0f)
 
     fun cooled(p: ArenaPlayer, dt: Float): ArenaPlayer {
         val idle = p.heatIdle + dt

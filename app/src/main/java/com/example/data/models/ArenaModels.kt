@@ -51,6 +51,11 @@ data class ArenaPlayer(
     val quenchBonus: Float = 0f,
     /** What the passive tree gives. */
     val tree: TreeGain = TreeGain(),
+    val stats: HeroStats = HeroStats(),
+    /** How much resistance the place takes away. */
+    val pressure: Float = 0f,
+    /** Leech works while this runs. */
+    val leechTimer: Float = 0f,
     val moveSpeed: Float = 0.78f,
     /** What the great forge does to the hero this time. */
     val flaws: Set<FiringFlaw> = emptySet(),
@@ -438,19 +443,22 @@ data class ArenaState(
 /** The numbers and traits that follow from the hero's level and what is worn. Health stays as it is. */
 fun ArenaPlayer.withGear(equipped: Map<EquipmentSlot, Item>): ArenaPlayer {
     val c = LootBalanceConfig.computeHeroStats(level, equipped)
+    val stats = StatRules.ofLevel(level) + StatRules.ofGear(equipped.values) + StatRules.ofTree(tree)
+    val blows = StatRules.blows(stats)
     val traits = TraitRules.worn(equipped.values)
     return copy(
-        weaponMinDamage = (c.weaponMinDamage * (1f + tree.damage)).roundToInt(),
-        weaponMaxDamage = (c.weaponMaxDamage * (1f + tree.damage)).roundToInt(),
-        heroDamage = c.heroDamage * (1f + tree.damage),
-        attackPower = c.attackPower * (1f + tree.damage),
-        spellPower = c.spellPower * (1f + tree.spell),
-        critChance = c.critChance + tree.crit,
+        stats = stats,
+        weaponMinDamage = (c.weaponMinDamage * blows).roundToInt(),
+        weaponMaxDamage = (c.weaponMaxDamage * blows).roundToInt(),
+        heroDamage = c.heroDamage * blows,
+        attackPower = c.attackPower * blows,
+        spellPower = c.spellPower * StatRules.spells(stats),
+        critChance = StatRules.crit(c.critChance, stats),
         moveSpeed = ArenaPlayer().moveSpeed * (1f + tree.move),
         critMultiplier = c.critMultiplier,
         attackSpeedMult = c.attackSpeedMultiplier + tree.speed,
         quenchBonus = c.quenchBonus + tree.quench,
-        maxHp = c.maxHp * (1f + tree.life),
+        maxHp = c.maxHp * StatRules.life(stats),
         traits = traits,
         // A charge does not outlive the item that gave it
         coldBlows = if (TraitId.COLD_BITE in traits) coldBlows else 0,

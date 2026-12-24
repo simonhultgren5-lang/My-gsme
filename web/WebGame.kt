@@ -121,7 +121,8 @@ object Game {
                     SkillGemId.BOLT -> p.boltCd to p.boltMaxCd
                     SkillGemId.FLAME_WAVE -> p.flameCd to p.flameMaxCd
                 }
-                obj("id" to k.name, "cd" to left, "max" to max * s.gems.modsFor(k).cooldownMult / p.attackSpeedMult)
+                val cut = if (k == SkillGemId.CLEAVE) 1f else 1f - StatRules.cooldownCut(p.stats)
+                obj("id" to k.name, "cd" to left, "max" to max * s.gems.modsFor(k).cooldownMult * cut / p.attackSpeedMult)
             },
             "favours" to FavourRules.here(s).js { f -> obj("title" to f.title, "goal" to f.goal, "n" to (s.favour.counts[f] ?: 0), "need" to f.need) },
             "treeDot" to (PassiveTree.points(p.level, s.passives, FavourRules.points(s.act)) > 0), "maxFolds" to HeatRules.maxFolds(p),
@@ -171,8 +172,40 @@ object Game {
         return obj(
             "id" to i.id, "name" to i.name, "slot" to i.slot.label, "kind" to i.kind.name, "icon" to i.icon,
             "num" to obj("label" to ItemRules.label(i.slot), "value" to ItemRules.text(i, lv), "delta" to ItemRules.number(i, lv) - ItemRules.number(worn, lv)),
+            "lines" to i.lines.js { l ->
+                val now = worn?.lines?.firstOrNull { it.stat == l.stat }?.value ?: 0f
+                obj("id" to l.stat.name.lowercase(), "title" to l.stat.title, "value" to l.stat.show(l.value), "from" to l.stat.show(l.stat.value(l.stat.range(l.tier).first)), "to" to l.stat.show(l.stat.value(l.stat.range(l.tier).last)),
+                    "k" to (l.roll - l.stat.range(l.tier).first).toFloat() / (l.stat.range(l.tier).last - l.stat.range(l.tier).first), "perfect" to l.perfect,
+                    "sign" to (if (l.value > now + 1e-6f) 1 else if (l.value < now - 1e-6f) -1 else 0), "diff" to l.stat.show(kotlin.math.abs(l.value - now)))
+            },
+            // What the worn one has and this one lacks
+            "loses" to (if (worn == null || worn.id == i.id) emptyList() else worn.lines.filter { w -> i.lines.none { it.stat == w.stat } }).js { obj("title" to it.stat.title, "value" to it.stat.show(it.value)) },
             "trait" to i.trait?.let { trait(it, i.living) }, "found" to (i.trait != null && i.trait !in s.foundTraits), "locked" to i.locked, "pair" to pair
         )
+    }
+
+    /** The hero's stats, where each comes from, and what it does right now. */
+    private fun stats(): Array<dynamic> {
+        val p = s.player
+        val level = StatRules.ofLevel(p.level)
+        val gear = StatRules.ofGear(s.equipped.values)
+        val tree = StatRules.ofTree(p.tree)
+        fun pc(v: Float, digits: Int = 0) = "${v.asDynamic().toFixed(digits)}%"
+        return StatId.entries.toList().js { q ->
+            val now = when (q) {
+                StatId.STRENGTH -> "Cleave and Quench deal ${pc((StatRules.blows(p.stats) - 1f) * 100f)} more."
+                StatId.FOCUS -> "Bolt and Flame Wave deal ${pc((StatRules.spells(p.stats) - 1f) * 100f)} more and are ready ${pc(StatRules.cooldownCut(p.stats) * 100f)} sooner."
+                StatId.STAMINA -> "${pc((StatRules.life(p.stats) - 1f) * 100f)} more life, ${p.maxHp.toInt()} in all."
+                StatId.RESISTANCE -> if (p.pressure > 0f) "This place takes away ${pc(p.pressure * 100f, 1)}. You take ${pc((1f - StatRules.shield(p)) * 100f)} of each blow." else "You take ${pc((1f - StatRules.shield(p)) * 100f)} of each blow."
+                StatId.LEECH -> "${(p.maxHp * StatRules.leech(p.stats)).asDynamic().toFixed(1)} life each second while your blows land."
+                StatId.CRIT -> "A crit deals ${pc((p.critMultiplier - 1f) * 100f)} more. The quench can crit too."
+                StatId.HEAT -> "Each blow heats the blade ${pc((StatRules.heat(p.stats) - 1f) * 100f)} more."
+            }
+            val base = if (q == StatId.CRIT) LootBalanceConfig.CRIT_CHANCE else level[q]
+            val max = when (q) { StatId.CRIT -> StatRules.MAX_CRIT; StatId.HEAT -> StatRules.MAX_HEAT; StatId.RESISTANCE -> StatRules.MAX_RESISTANCE; StatId.LEECH -> StatRules.MAX_LEECH; else -> null }
+            obj("id" to q.name.lowercase(), "title" to q.title, "value" to q.show(max?.let { minOf(it, base + gear[q] + tree[q]) } ?: (base + gear[q] + tree[q])), "now" to now, "text" to q.text, "max" to max?.let { q.show(it) },
+                "level" to q.show(base), "gear" to q.show(gear[q]), "tree" to q.show(tree[q]))
+        }
     }
 
     /** One line for each colour of the blade, straight from the rules. */
@@ -184,7 +217,7 @@ object Game {
         val news = converted
         converted = null // told once
         return obj(
-            "level" to lv, "shards" to s.shards, "slots" to GemRules.skillSlots(lv), "sockets" to GemRules.supportSockets(lv),
+            "level" to lv, "shards" to s.shards, "stats" to stats(), "life" to s.player.maxHp.toInt(), "slots" to GemRules.skillSlots(lv), "sockets" to GemRules.supportSockets(lv),
             "newGems" to GemRules.unlockedAt(lv).toTypedArray(),
             "boons" to emptyArray<dynamic>(), "costs" to obj(),
             "skills" to SkillGemId.entries.js { k ->
@@ -198,7 +231,7 @@ object Game {
             },
             "dash" to obj("title" to "Dash", "heats" to heats { SkillHeat.dash.getValue(it) }),
             "tree" to obj(
-                "points" to PassiveTree.points(lv, s.passives, FavourRules.points(s.act)), "used" to s.passives.size, "max" to PassiveTree.MAX_POINTS, "w" to PassiveTree.WIDTH, "h" to PassiveTree.HEIGHT,
+                "points" to PassiveTree.points(lv, s.passives, FavourRules.points(s.act)), "used" to s.passives.size, "max" to PassiveTree.MAX_POINTS, "keyLevel" to PassiveTree.KEY_LEVEL, "w" to PassiveTree.WIDTH, "h" to PassiveTree.HEIGHT,
                 "arms" to TreeArm.entries.filter { it != TreeArm.NONE }.js { obj("id" to it.name, "title" to it.title) },
                 "builds" to PassiveTree.builds.js { b -> obj("name" to b.name, "play" to b.play, "skills" to b.skills, "gear" to b.gear, "ids" to b.ids.toTypedArray()) },
                 "nodes" to PassiveTree.nodes.js { n ->

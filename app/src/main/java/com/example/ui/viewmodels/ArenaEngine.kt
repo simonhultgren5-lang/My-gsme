@@ -42,6 +42,7 @@ import com.example.data.models.HeatStage
 import com.example.data.models.Item
 import com.example.data.models.ItemRules
 import com.example.data.models.LootRules
+import com.example.data.models.StatRules
 import com.example.data.models.TraitId
 import com.example.data.models.TraitRules
 import com.example.data.models.withGear
@@ -285,7 +286,7 @@ object ArenaEngine {
             val a = angle + (Random.nextFloat() - 0.5f) * 2f * half
             particles.add(ArenaParticle(p.x, p.y, cos(a) * range * 2f, sin(a) * range * 2f, 0.4f, 0.4f, 4.5f, ParticleColor.EMBER))
         }
-        val cd = (p.flameMaxCd * mods.cooldownMult / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.5f).let { if (mods.readies && enemies.any { e -> e.hp <= 0f }) GemRules.SWIFT_LEAST else it }
+        val cd = (p.flameMaxCd * mods.cooldownMult * (1f - StatRules.cooldownCut(p.stats)) / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.5f).let { if (mods.readies && enemies.any { e -> e.hp <= 0f }) GemRules.SWIFT_LEAST else it }
         val cast = state.copy(
             player = (if (isEcho) p else SkillHeat.gained(SkillHeat.folded(SkillHeat.paid(p, move), move, hits), SkillHeat.waveHeat(hits) + kindled, mods.coldCore)).copy(facingX = cos(angle), facingY = sin(angle), flameCd = if (isEcho) p.flameCd else cd),
             enemies = enemies,
@@ -694,7 +695,7 @@ object ArenaEngine {
                     if (living) livingGiven = true
                     val spots = LootRules.beamSpots(e.x, e.y) { x, y -> state.walk(e.x, e.y, x, y) }
                     val fine = state.actRun?.firing?.prize == FiringPrize.FINE_STEEL
-                    LootRules.pair(state.foundTraits, living, deep = state.actRun?.firing != null).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
+                    LootRules.pair(state.foundTraits, living, deep = state.actRun?.firing != null, tier = LootRules.tier(state.actRun?.firing != null)).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
                         loot.add(ArenaGroundLoot(nextId++, at.first, at.second, item = item, pair = pair))
                     }
                     soundEvent = ArenaSoundEvent(nextId++, if (living) RarityTier.MYTHIC else RarityTier.UNIQUE)
@@ -702,7 +703,7 @@ object ArenaEngine {
                 val pile = LootRules.pile(e)
                 if (pile > 0) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, shards = pile))
                 if (e.gem != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, gem = e.gem))
-                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(deep = state.actRun?.firing != null)))
+                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(deep = state.actRun?.firing != null, tier = LootRules.tier(state.actRun?.firing != null))))
                 if (e.gem != null || e.surprise) soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE)
             } else {
                 survivingEnemies.add(e)
@@ -741,6 +742,10 @@ object ArenaEngine {
                 chest.copy(opened = true)
             }
         }
+
+        // Leech: life comes back while blows land
+        val landing = if (enemies.any { it.awake && it.hitFlash > 0.1f } || kills > state.kills) StatRules.LEECH_SECONDS else (player.leechTimer - dt).coerceAtLeast(0f)
+        player = player.copy(leechTimer = landing, hp = if (landing > 0f && player.hp > 0f) (player.hp + player.maxHp * StatRules.leech(player.stats) * dt).coerceAtMost(player.maxHp) else player.hp)
 
         val wasHurt = player.hurtFlash > state.player.hurtFlash
         if (wasHurt) burstPower = maxOf(burstPower, TraitRules.burstWhenHit(burstFrom))
@@ -1071,6 +1076,8 @@ object ArenaEngine {
         val caught = state.enemies.count { it.awake && it.hp > 0f && hypot(it.x - cx, it.y - cy) <= radius + it.type.radius }
         val treePower = TreeRules.quenchPower(p, stage, caught) * TreeRules.dealt(state)
         var cracked = false
+        // One crit for the whole burst
+        val crit = Random.nextFloat() < p.critChance
         var nextId = state.nextId
         val texts = state.floatingTexts.toMutableList()
         val particles = state.particles.toMutableList()
@@ -1084,8 +1091,8 @@ object ArenaEngine {
             if (cracks) cracked = true
             val shell = if (cracks) e.takes * TreeRules.crackPower(p, stage) else e.shellMult()
             // With Undertow Trough a white quench only pushes
-            val dmg = if (treePower <= 0f) 0 else DamageMath.hit(rollAttackDamage(p, 1f), increased = p.quenchBonus, more = HeatRules.quenchPower(p) * power * treePower * shell)
-            if (dmg > 0) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, "$dmg!", true, style = 4))
+            val dmg = if (treePower <= 0f) 0 else DamageMath.hit(rollAttackDamage(p, 1f), increased = p.quenchBonus, more = HeatRules.quenchPower(p) * power * treePower * shell, critMult = if (crit) p.critMultiplier else 1f)
+            if (dmg > 0) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, if (crit) "CRIT $dmg!" else "$dmg!", true, style = 4))
             if (cracks) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.2f, "CRACKED", true, life = 1.1f, maxLife = 1.1f))
             val hit = e.copy(hp = e.hp - dmg, hitFlash = 0.2f, knockVx = dx / dist * push, knockVy = dy / dist * push, shell = e.shell && !cracks)
             when {
@@ -1192,7 +1199,7 @@ object ArenaEngine {
             bannerTimer = 1.4f
         }
 
-        val effectiveCd = (p.boltMaxCd * mods.cooldownMult / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.35f)
+        val effectiveCd = (p.boltMaxCd * mods.cooldownMult * (1f - StatRules.cooldownCut(p.stats)) / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.35f)
         p = (if (isEcho) p else SkillHeat.paid(p, move)).copy(
             facingX = cos(baseAngle),
             facingY = sin(baseAngle),
@@ -1361,14 +1368,12 @@ object ArenaEngine {
     /** Enters a zone, or returns the state unchanged when it is locked. */
     /** Takes a node in the passive tree, or gives one back. */
     fun setPassives(state: ArenaState, taken: Set<String>): ArenaState {
-        val old = state.player.tree
         val gain = PassiveTree.totals(taken)
         val share = state.player.hp / state.player.maxHp
         val player = state.player.copy(tree = gain).withGear(state.equipped).let { it.copy(hp = it.maxHp * share) }
         return state.copy(
             passives = PassiveTree.clean(taken),
-            player = player,
-            enemies = state.enemies.map { it.copy(damage = it.damage * (1f - gain.armour) / (1f - old.armour)) }
+            player = player
         )
     }
 
@@ -1428,9 +1433,9 @@ object ArenaEngine {
             it.copy(choice = emptyList(), shards = it.shards + it.choice.size * ItemRules.MELT_SHARDS, enemyLevel = level, levelUps = state.levelUps, pickups = state.pickups)
         }
         val enemies = MobRules.muster(zone, map, level, MobBrain.dice).let { if (firing != null) FiringRules.temper(it, map, firing, MobBrain.dice) else it }
-            .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }.map { it.copy(damage = it.damage * (1f - base.player.tree.armour)) }
+            .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }
         return base.copy(
-            player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f, flaws = firing?.flaws.orEmpty()),
+            player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f, flaws = firing?.flaws.orEmpty(), pressure = ActOneRules.pressure(zone, firing)),
             enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned).let { if (firing != null) FiringRules.hide(it, firing, MobBrain.dice) else it },
             actRun = run,
             map = map,

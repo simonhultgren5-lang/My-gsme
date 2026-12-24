@@ -10,7 +10,7 @@ enum class ItemKind(val label: String, val rarity: RarityTier) {
     LIVING("Living", RarityTier.MYTHIC)
 }
 
-/** One number and one trait. The number is never stored: it follows the hero's level, so an item never gets too old. */
+/** One number, one trait and random stat lines. The number is never stored: it follows the hero's level, so an item never gets too old. */
 data class Item(
     val id: String,
     val slot: EquipmentSlot,
@@ -18,7 +18,8 @@ data class Item(
     val trait: TraitId? = null,
     val quality: Int = 0,
     val look: Int = 1,
-    val locked: Boolean = false
+    val locked: Boolean = false,
+    val lines: List<StatLine> = emptyList()
 ) {
     val living: Boolean get() = kind == ItemKind.LIVING
     val icon: String get() = "${slot.name.lowercase()}_$look"
@@ -50,7 +51,8 @@ object ItemRules {
 
     fun newId(): String = UUID.randomUUID().toString()
 
-    fun plainWeapon(): Item = Item(newId(), EquipmentSlot.WEAPON)
+    /** The first weapon is the same for everyone. */
+    fun plainWeapon(): Item = Item(newId(), EquipmentSlot.WEAPON, lines = listOf(StatLine(StatId.STRENGTH, 1, 3)))
 
     /** Weapon: damage. Gloves: attack speed %. Cuirass: health. Amulet: quench power %. */
     fun number(slot: EquipmentSlot, quality: Int, level: Int): Int = when (slot) {

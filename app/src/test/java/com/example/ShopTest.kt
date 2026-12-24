@@ -15,8 +15,8 @@ import kotlin.random.Random
 @Config(sdk = [34])
 class ShopTest {
 
-    private val blade = Item("blade", EquipmentSlot.WEAPON, ItemKind.MARKED, TraitId.COLD_BITE, 1, 2)
-    private val vest = Item("vest", EquipmentSlot.CUIRASS, ItemKind.LIVING, TraitId.BOIL_OVER, 3, 1, locked = true)
+    private val blade = StatRules.aged(Item("blade", EquipmentSlot.WEAPON, ItemKind.MARKED, TraitId.COLD_BITE, 1, 2))
+    private val vest = StatRules.aged(Item("vest", EquipmentSlot.CUIRASS, ItemKind.LIVING, TraitId.BOIL_OVER, 3, 1, locked = true))
 
     private fun village(shards: Int = 1000, zones: Int = 2): ArenaState = ArenaState.initial(
         HeroLoadout(

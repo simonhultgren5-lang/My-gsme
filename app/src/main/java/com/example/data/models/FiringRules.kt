@@ -36,7 +36,10 @@ object FiringRules {
     const val LEVEL = 10
     const val LIFE_PER_STEP = 1.12f
     const val CROWD_LIFE_PER_STEP = 1.05f
-    const val DAMAGE_PER_STEP = 1.07f
+    const val DAMAGE_PER_STEP = 1.055f
+    /** Resistance that the great forge takes away: the first part at once, the rest step by step. */
+    const val PRESSURE = 0.15f
+    const val PRESSURE_PER_STEP = 0.025f
     const val DRAUGHT_COOL_AFTER = 0.8f
     const val MORE_IMPS = 0.4f
     const val PRIZE_PAIR = 3
@@ -112,5 +115,5 @@ object FiringRules {
 
     /** Living steel at the end: two different ones, new traits first. */
     fun livingPair(found: Set<TraitId>, dice: Random = Random): List<PendingChoice> =
-        LootRules.pair(found, living = true, random = dice, deep = true).map { PendingChoice(it.copy(kind = ItemKind.LIVING, quality = maxOf(it.quality, 2)), PRIZE_PAIR) }
+        LootRules.pair(found, living = true, random = dice, deep = true, tier = 2).map { PendingChoice(StatRules.filled(it.copy(kind = ItemKind.LIVING, quality = maxOf(it.quality, 2)), 2, dice), PRIZE_PAIR) }
 }

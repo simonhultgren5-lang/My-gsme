@@ -2,14 +2,14 @@ package com.example.data.models
 
 /** What a node gives. Shares are parts of one: 0.08 is 8%. */
 data class TreeGain(
-    val damage: Float = 0f, val speed: Float = 0f, val crit: Float = 0f, val life: Float = 0f, val heat: Float = 0f,
-    val quench: Float = 0f, val quenchArea: Float = 0f, val burn: Float = 0f, val spell: Float = 0f, val move: Float = 0f,
-    val white: Float = 0f, val slowCool: Float = 0f, val folds: Int = 0, val armour: Float = 0f, val shards: Float = 0f,
+    val strength: Int = 0, val speed: Float = 0f, val crit: Float = 0f, val stamina: Int = 0, val heat: Float = 0f,
+    val quench: Float = 0f, val quenchArea: Float = 0f, val burn: Float = 0f, val focus: Int = 0, val move: Float = 0f,
+    val white: Float = 0f, val slowCool: Float = 0f, val folds: Int = 0, val resistance: Float = 0f, val shards: Float = 0f,
     val keystones: Set<Keystone> = emptySet(), val skills: Set<TreeSkill> = emptySet()
 ) {
     operator fun plus(o: TreeGain) = TreeGain(
-        damage + o.damage, speed + o.speed, crit + o.crit, life + o.life, heat + o.heat, quench + o.quench, quenchArea + o.quenchArea,
-        burn + o.burn, spell + o.spell, move + o.move, white + o.white, slowCool + o.slowCool, folds + o.folds, armour + o.armour, shards + o.shards,
+        strength + o.strength, speed + o.speed, crit + o.crit, stamina + o.stamina, heat + o.heat, quench + o.quench, quenchArea + o.quenchArea,
+        burn + o.burn, focus + o.focus, move + o.move, white + o.white, slowCool + o.slowCool, folds + o.folds, resistance + o.resistance, shards + o.shards,
         keystones + o.keystones, skills + o.skills
     )
     operator fun contains(k: Keystone): Boolean = k in keystones
@@ -35,13 +35,15 @@ data class TreeNode(val id: String, val title: String, val text: String, val x: 
 data class TreeBuild(val name: String, val play: String, val skills: String, val gear: String, val ids: List<String>)
 
 /**
- * Five arms, designed with ChatGPT (docs/from_chatgpt/tree). Two points per level up to [MAX_POINTS], and 88 nodes to choose from,
+ * Five arms, designed with ChatGPT (docs/from_chatgpt/tree). One point per level up to [MAX_POINTS], and 88 nodes to choose from,
  * so nobody can have everything. A node opens when a node next to it is taken. The start is free.
  */
 object PassiveTree {
     const val START = "start"
     const val MAX_POINTS = 35
-    const val PER_LEVEL = 2
+    const val PER_LEVEL = 1
+    /** Keystones belong to what comes after Act 1. Whoever already has one keeps it. */
+    const val KEY_LEVEL = 11
     const val WIDTH = 1386
     const val HEIGHT = 1397
     /** This many kills in a row wake the nodes that speak of a row. */
@@ -49,40 +51,40 @@ object PassiveTree {
 
     val nodes: List<TreeNode> = listOf(
         TreeNode(START, "Ember", "Where every road begins.", 656, 716, TreeGain(), NodeSize.BIG),
-        TreeNode("b_s1", "Heavier Blows", "5% more damage", 656, 653, TreeGain(damage = 0.05f), arm = TreeArm.BLOWS),
+        TreeNode("b_s1", "Heavier Blows", "+10 Strength", 656, 653, TreeGain(strength = 10), arm = TreeArm.BLOWS),
         TreeNode("b_s2", "Quick Hands", "5% faster attacks", 656, 598, TreeGain(speed = 0.05f), arm = TreeArm.BLOWS),
-        TreeNode("b_s7", "Heavier Blows", "5% more damage", 656, 378, TreeGain(damage = 0.05f), arm = TreeArm.BLOWS),
+        TreeNode("b_s7", "Heavier Blows", "+10 Strength", 656, 378, TreeGain(strength = 10), arm = TreeArm.BLOWS),
         TreeNode("b_s8", "Keen Eye", "3% crit chance", 656, 323, TreeGain(crit = 0.03f), arm = TreeArm.BLOWS),
-        TreeNode("b_s3", "Heavier Blows", "5% more damage", 620, 548, TreeGain(damage = 0.05f), arm = TreeArm.BLOWS),
+        TreeNode("b_s3", "Heavier Blows", "+10 Strength", 620, 548, TreeGain(strength = 10), arm = TreeArm.BLOWS),
         TreeNode("b_s4", "Keen Eye", "3% crit chance", 597, 497, TreeGain(crit = 0.03f), arm = TreeArm.BLOWS),
         TreeNode("bare_anvil", "Bare Anvil", "Cleave gives 6 more heat when it hits just 1 enemy.", 607, 436, TreeGain(skills = setOf(TreeSkill.BARE_ANVIL)), NodeSize.BIG, TreeArm.BLOWS),
         TreeNode("b_s5", "Quick Hands", "5% faster attacks", 692, 548, TreeGain(speed = 0.05f), arm = TreeArm.BLOWS),
         TreeNode("b_s6", "Warm Grip", "Hits give 7% more heat", 715, 497, TreeGain(heat = 0.07f), arm = TreeArm.BLOWS),
         TreeNode("hooked_heel", "Hooked Heel", "Cleave drags enemies closer when it hits 3 or more.", 705, 436, TreeGain(skills = setOf(TreeSkill.HOOKED_HEEL)), NodeSize.BIG, TreeArm.BLOWS),
         TreeNode("b_s9", "Quick Hands", "5% faster attacks", 601, 269, TreeGain(speed = 0.05f), arm = TreeArm.BLOWS),
-        TreeNode("b_s10", "Heavier Blows", "5% more damage", 568, 217, TreeGain(damage = 0.05f), arm = TreeArm.BLOWS),
+        TreeNode("b_s10", "Heavier Blows", "+10 Strength", 568, 217, TreeGain(strength = 10), arm = TreeArm.BLOWS),
         TreeNode("twice_turned", "Twice Turned", "A white Cleave that hits just 1 enemy adds 2 folds.", 528, 163, TreeGain(skills = setOf(TreeSkill.TWICE_TURNED)), NodeSize.BIG, TreeArm.BLOWS),
         TreeNode("one_good_nail", "One Good Nail", "Your white quench deals twice as much to a lone enemy, but 75% less when it hits more.", 500, 39, TreeGain(keystones = setOf(Keystone.ONE_GOOD_NAIL)), NodeSize.KEY, TreeArm.BLOWS),
-        TreeNode("b_s11", "Heavier Blows", "5% more damage", 711, 269, TreeGain(damage = 0.05f), arm = TreeArm.BLOWS),
+        TreeNode("b_s11", "Heavier Blows", "+10 Strength", 711, 269, TreeGain(strength = 10), arm = TreeArm.BLOWS),
         TreeNode("b_s12", "Quick Hands", "5% faster attacks", 744, 217, TreeGain(speed = 0.05f), arm = TreeArm.BLOWS),
         TreeNode("back_teeth", "Back Teeth", "At white heat, Cleave deals 50% more to enemies close to you.", 784, 163, TreeGain(skills = setOf(TreeSkill.BACK_TEETH)), NodeSize.BIG, TreeArm.BLOWS),
         TreeNode("mill_of_blades", "Mill of Blades", "Cleave always goes all the way around and deals 60% more, but reaches 35% less.", 812, 39, TreeGain(keystones = setOf(Keystone.MILL_OF_BLADES)), NodeSize.KEY, TreeArm.BLOWS),
-        TreeNode("f_s1", "Spark Craft", "7% more spell damage", 716, 697, TreeGain(spell = 0.07f), arm = TreeArm.FIRE),
+        TreeNode("f_s1", "Spark Craft", "+10 Focus", 716, 697, TreeGain(focus = 10), arm = TreeArm.FIRE),
         TreeNode("f_s2", "Warm Grip", "Hits give 7% more heat", 768, 680, TreeGain(heat = 0.07f), arm = TreeArm.FIRE),
-        TreeNode("f_s7", "Spark Craft", "7% more spell damage", 977, 612, TreeGain(spell = 0.07f), arm = TreeArm.FIRE),
+        TreeNode("f_s7", "Spark Craft", "+10 Focus", 977, 612, TreeGain(focus = 10), arm = TreeArm.FIRE),
         TreeNode("f_s8", "Warm Grip", "Hits give 7% more heat", 1030, 595, TreeGain(heat = 0.07f), arm = TreeArm.FIRE),
-        TreeNode("f_s3", "Spark Craft", "7% more spell damage", 805, 630, TreeGain(spell = 0.07f), arm = TreeArm.FIRE),
+        TreeNode("f_s3", "Spark Craft", "+10 Focus", 805, 630, TreeGain(focus = 10), arm = TreeArm.FIRE),
         TreeNode("f_s4", "Quick Hands", "5% faster attacks", 846, 592, TreeGain(speed = 0.05f), arm = TreeArm.FIRE),
         TreeNode("spark_toll", "Spark Toll", "The first enemy each Bolt hits gives 8 more heat.", 907, 583, TreeGain(skills = setOf(TreeSkill.SPARK_TOLL)), NodeSize.BIG, TreeArm.FIRE),
         TreeNode("f_s5", "Fed Flame", "Burning deals 14% more", 827, 698, TreeGain(burn = 0.14f), arm = TreeArm.FIRE),
-        TreeNode("f_s6", "Spark Craft", "7% more spell damage", 883, 704, TreeGain(spell = 0.07f), arm = TreeArm.FIRE),
+        TreeNode("f_s6", "Spark Craft", "+10 Focus", 883, 704, TreeGain(focus = 10), arm = TreeArm.FIRE),
         TreeNode("dry_kindling", "Dry Kindling", "Flame Wave gives 10 more heat if it hits a burning enemy.", 937, 676, TreeGain(skills = setOf(TreeSkill.DRY_KINDLING)), NodeSize.BIG, TreeArm.FIRE),
-        TreeNode("f_s9", "Spark Craft", "7% more spell damage", 1064, 526, TreeGain(spell = 0.07f), arm = TreeArm.FIRE),
+        TreeNode("f_s9", "Spark Craft", "+10 Focus", 1064, 526, TreeGain(focus = 10), arm = TreeArm.FIRE),
         TreeNode("f_s10", "Keen Eye", "3% crit chance", 1104, 478, TreeGain(crit = 0.03f), arm = TreeArm.FIRE),
         TreeNode("copper_tips", "Copper Tips", "Orange and white Bolts deal 35% more to the first enemy they hit.", 1143, 423, TreeGain(skills = setOf(TreeSkill.COPPER_TIPS)), NodeSize.BIG, TreeArm.FIRE),
         TreeNode("scatter_rivets", "Scatter Rivets", "Bolt fires 2 more shots, but every shot stops at the first enemy.", 1251, 358, TreeGain(keystones = setOf(Keystone.SCATTER_RIVETS)), NodeSize.KEY, TreeArm.FIRE),
         TreeNode("f_s11", "Fed Flame", "Burning deals 14% more", 1098, 630, TreeGain(burn = 0.14f), arm = TreeArm.FIRE),
-        TreeNode("f_s12", "Spark Craft", "7% more spell damage", 1158, 645, TreeGain(spell = 0.07f), arm = TreeArm.FIRE),
+        TreeNode("f_s12", "Spark Craft", "+10 Focus", 1158, 645, TreeGain(focus = 10), arm = TreeArm.FIRE),
         TreeNode("wide_flue", "Wide Flue", "Orange and white Flame Waves cover half a circle.", 1222, 666, TreeGain(skills = setOf(TreeSkill.WIDE_FLUE)), NodeSize.BIG, TreeArm.FIRE),
         TreeNode("slow_roast", "Slow Roast", "Flame Wave burns three times as hard, but deals no damage when it hits.", 1348, 655, TreeGain(keystones = setOf(Keystone.SLOW_ROAST)), NodeSize.KEY, TreeArm.FIRE),
         TreeNode("q_s1", "Cold Water", "Your quench deals 7% more", 693, 767, TreeGain(quench = 0.07f), arm = TreeArm.QUENCH),
@@ -103,20 +105,20 @@ object PassiveTree {
         TreeNode("q_s12", "Wide Splash", "Your quench reaches 5% further", 878, 1172, TreeGain(quenchArea = 0.05f), arm = TreeArm.QUENCH),
         TreeNode("crack_line", "Crack Line", "An orange quench deals 60% more to enemies whose shell it breaks.", 878, 1239, TreeGain(skills = setOf(TreeSkill.CRACK_LINE)), NodeSize.BIG, TreeArm.QUENCH),
         TreeNode("undertow_trough", "Undertow Trough", "An orange quench pulls enemies in and deals twice as much, but a white quench deals nothing.", 927, 1355, TreeGain(keystones = setOf(Keystone.UNDERTOW_TROUGH)), NodeSize.KEY, TreeArm.QUENCH),
-        TreeNode("e_s1", "Thick Skin", "7% more life", 619, 767, TreeGain(life = 0.07f), arm = TreeArm.ENDURANCE),
-        TreeNode("e_s2", "Iron Ribs", "Take 3% less damage", 587, 811, TreeGain(armour = 0.03f), arm = TreeArm.ENDURANCE),
-        TreeNode("e_s7", "Thick Skin", "7% more life", 457, 989, TreeGain(life = 0.07f), arm = TreeArm.ENDURANCE),
-        TreeNode("e_s8", "Iron Ribs", "Take 3% less damage", 425, 1034, TreeGain(armour = 0.03f), arm = TreeArm.ENDURANCE),
-        TreeNode("e_s3", "Thick Skin", "7% more life", 586, 873, TreeGain(life = 0.07f), arm = TreeArm.ENDURANCE),
-        TreeNode("e_s4", "Iron Ribs", "Take 3% less damage", 575, 928, TreeGain(armour = 0.03f), arm = TreeArm.ENDURANCE),
+        TreeNode("e_s1", "Thick Skin", "+14 Stamina", 619, 767, TreeGain(stamina = 14), arm = TreeArm.ENDURANCE),
+        TreeNode("e_s2", "Iron Ribs", "+3% Resistance", 587, 811, TreeGain(resistance = 0.03f), arm = TreeArm.ENDURANCE),
+        TreeNode("e_s7", "Thick Skin", "+14 Stamina", 457, 989, TreeGain(stamina = 14), arm = TreeArm.ENDURANCE),
+        TreeNode("e_s8", "Iron Ribs", "+3% Resistance", 425, 1034, TreeGain(resistance = 0.03f), arm = TreeArm.ENDURANCE),
+        TreeNode("e_s3", "Thick Skin", "+14 Stamina", 586, 873, TreeGain(stamina = 14), arm = TreeArm.ENDURANCE),
+        TreeNode("e_s4", "Iron Ribs", "+3% Resistance", 575, 928, TreeGain(resistance = 0.03f), arm = TreeArm.ENDURANCE),
         TreeNode("braced_boots", "Braced Boots", "Take 15% less damage while your dash is not ready.", 532, 971, TreeGain(skills = setOf(TreeSkill.BRACED_BOOTS)), NodeSize.BIG, TreeArm.ENDURANCE),
-        TreeNode("e_s5", "Thick Skin", "7% more life", 528, 831, TreeGain(life = 0.07f), arm = TreeArm.ENDURANCE),
+        TreeNode("e_s5", "Thick Skin", "+14 Stamina", 528, 831, TreeGain(stamina = 14), arm = TreeArm.ENDURANCE),
         TreeNode("e_s6", "Slow Coals", "Your blade cools 10% slower", 480, 859, TreeGain(slowCool = 0.1f), arm = TreeArm.ENDURANCE),
         TreeNode("low_apron", "Low Apron", "Below half life, nothing can steal your heat.", 452, 913, TreeGain(skills = setOf(TreeSkill.LOW_APRON)), NodeSize.BIG, TreeArm.ENDURANCE),
-        TreeNode("e_s9", "Iron Ribs", "Take 3% less damage", 438, 1110, TreeGain(armour = 0.03f), arm = TreeArm.ENDURANCE),
-        TreeNode("e_s10", "Thick Skin", "7% more life", 434, 1172, TreeGain(life = 0.07f), arm = TreeArm.ENDURANCE),
+        TreeNode("e_s9", "Iron Ribs", "+3% Resistance", 438, 1110, TreeGain(resistance = 0.03f), arm = TreeArm.ENDURANCE),
+        TreeNode("e_s10", "Thick Skin", "+14 Stamina", 434, 1172, TreeGain(stamina = 14), arm = TreeArm.ENDURANCE),
         TreeNode("last_crease", "Last Crease", "A heavy blow leaves you 1 fold if you had 3 or more.", 434, 1239, TreeGain(skills = setOf(TreeSkill.LAST_CREASE)), NodeSize.BIG, TreeArm.ENDURANCE),
-        TreeNode("e_s11", "Thick Skin", "7% more life", 349, 1045, TreeGain(life = 0.07f), arm = TreeArm.ENDURANCE),
+        TreeNode("e_s11", "Thick Skin", "+14 Stamina", 349, 1045, TreeGain(stamina = 14), arm = TreeArm.ENDURANCE),
         TreeNode("e_s12", "Slow Coals", "Your blade cools 10% slower", 291, 1068, TreeGain(slowCool = 0.1f), arm = TreeArm.ENDURANCE),
         TreeNode("steam_jacket", "Steam Jacket", "When white heat runs out by itself, you heal 8% of your life.", 227, 1089, TreeGain(skills = setOf(TreeSkill.STEAM_JACKET)), NodeSize.BIG, TreeArm.ENDURANCE),
         TreeNode("shut_the_valve", "Shut the Valve", "White heat bursts by itself after 3 seconds and deals 120% more, and skills cost no heat. But you cannot quench.", 132, 1171, TreeGain(keystones = setOf(Keystone.SHUT_THE_VALVE)), NodeSize.KEY, TreeArm.ENDURANCE),
@@ -134,7 +136,7 @@ object PassiveTree {
         TreeNode("s_s10", "Quick Hands", "5% faster attacks", 154, 645, TreeGain(speed = 0.05f), arm = TreeArm.SPEED),
         TreeNode("open_road", "Open Road", "Every tenth kill in a row makes your dash ready.", 90, 666, TreeGain(skills = setOf(TreeSkill.OPEN_ROAD)), NodeSize.BIG, TreeArm.SPEED),
         TreeNode("s_s11", "Quick Hands", "5% faster attacks", 248, 526, TreeGain(speed = 0.05f), arm = TreeArm.SPEED),
-        TreeNode("s_s12", "Heavier Blows", "5% more damage", 208, 478, TreeGain(damage = 0.05f), arm = TreeArm.SPEED),
+        TreeNode("s_s12", "Heavier Blows", "+10 Strength", 208, 478, TreeGain(strength = 10), arm = TreeArm.SPEED),
         TreeNode("bell_runner", "Bell Runner", "With 10 or more kills in a row, Cleave and Flame Wave reach 30% further.", 169, 423, TreeGain(skills = setOf(TreeSkill.BELL_RUNNER)), NodeSize.BIG, TreeArm.SPEED),
         TreeNode("running_the_kiln", "Running the Kiln", "With 10 or more kills in a row you deal twice as much. Otherwise 30% less.", 61, 358, TreeGain(keystones = setOf(Keystone.RUNNING_THE_KILN)), NodeSize.KEY, TreeArm.SPEED)
     )
@@ -190,6 +192,7 @@ object PassiveTree {
     fun canTake(level: Int, taken: Set<String>, id: String, extra: Int = 0): Boolean {
         val node = byId[id] ?: return false
         if (id == START || id in taken || points(level, taken, extra) < 1) return false
+        if (node.size == NodeSize.KEY && level < KEY_LEVEL) return false
         // One keystone at a time: each of them is a way to play
         if (node.size == NodeSize.KEY && totals(taken).keystones.isNotEmpty()) return false
         return near(id).any { it == START || it in taken }

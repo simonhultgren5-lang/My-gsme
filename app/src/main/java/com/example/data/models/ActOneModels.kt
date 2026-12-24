@@ -256,12 +256,17 @@ object ActOneRules {
      * The first zone teaches, the others ask for more each time: how hard enemies hit and how much they take.
      * Imps only hit harder, because a horde should still fall like grass.
      */
-    val HARDER_HITS = listOf(1f, 1.7f, 2.3f, 2.5f)
-    val MORE_LIFE = listOf(1f, 1.15f, 1.3f, 1.4f)
-    const val BOSS_HARDER = 1.3f
-    const val BOSS_LONGER = 1.35f
-    const val FORGE_HARDER = 1.6f
+    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f)
+    /** Resistance that each zone takes away. */
+    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f)
+    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f)
+    const val BOSS_HARDER = 1.2f
+    const val BOSS_LONGER = 1.5f
+    const val FORGE_HARDER = 2.2f
     const val FORGE_LONGER = 1.25f
+
+    fun pressure(zone: ActOneZone, firing: Firing?): Float =
+        if (firing != null) FiringRules.PRESSURE + FiringRules.PRESSURE_PER_STEP * firing.step else PRESSURE[zone.ordinal]
 
     fun hardened(e: ArenaEnemy, zone: ActOneZone, forge: Boolean): ArenaEnemy {
         val boss = e.type == ArenaEnemyType.BOSS

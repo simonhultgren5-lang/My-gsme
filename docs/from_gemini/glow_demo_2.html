@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GLOW VFX Demo — Dark Fantasy ARPG</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #090a0d; color: #eae6df;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .wrap {
+    display: flex; flex-direction: column;
+    width: 100%; max-width: 440px; height: 100%;
+    margin: 0 auto; position: relative;
+  }
+  canvas {
+    flex: 1; width: 100%; display: block;
+    background: #121318; touch-action: none;
+  }
+  .hud {
+    background: #14161b; border-top: 1px solid #8c6a43;
+    padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 8px;
+    font-size: 13px;
+  }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row label { width: 78px; color: #b8b0a2; font-weight: 600; }
+  .row input[type=range] { flex: 1; accent-color: #e87b2d; height: 28px; }
+  .row .val { width: 32px; text-align: right; font-weight: 700; color: #e87b2d; }
+  .zones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  button {
+    appearance: none; border: 1px solid #4d3b26; background: #1c1f26;
+    color: #eae6df; font-size: 12px; font-weight: 600;
+    min-height: 36px; border-radius: 6px; cursor: pointer;
+  }
+  button.active { border-color: #e87b2d; background: #2c1c12; color: #e87b2d; }
+  button.hot { border-color: #e87b2d; background: #3b1e0d; color: #ffd2a6; }
+  button.cold { border-color: #6b7280; background: #1d222b; color: #cfd6e0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <div class="row">
+      <label for="sHeat">Heat (0-3)</label>
+      <input id="sHeat" type="range" min="0" max="3" step="1" value="2">
+      <span class="val" id="vHeat">2</span>
+    </div>
+    <div class="row">
+      <label for="sFolds">Folds (0-5)</label>
+      <input id="sFolds" type="range" min="0" max="5" step="1" value="2">
+      <span class="val" id="vFolds">2</span>
+    </div>
+    <div class="row">
+      <label for="sEnemies">Enemies</label>
+      <input id="sEnemies" type="range" min="0" max="40" step="1" value="24">
+      <span class="val" id="vEnemies">24</span>
+    </div>
+    <div class="zones" id="zoneBtns">
+      <button data-z="fields" class="active">Fields</button>
+      <button data-z="mine">Mine</button>
+      <button data-z="village">Village</button>
+      <button data-z="depths">Depths</button>
+      <button data-z="ashford">Ashford</button>
+    </div>
+    <div class="actions">
+      <button class="hot" id="btnKillHot">Kill Enemy (Hot)</button>
+      <button class="cold" id="btnKillCold">Kill Enemy (Cold)</button>
+    </div>
+  </div>
+</div>
+
+<script id="glow">
+(function(global) {
+  "use strict";
+
+  const GLOW = {
+    quality: 2, // 0 = low, 1 = mid, 2 = high
+    _sprites: null,
+    _deaths: [],
+    _MAX_DEATHS: 60,
+    _ashSeed: null
+  };
+
+  function makeCanvas(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    return c;
+  }
+
+  function bakeRadial(size, stops) {
+    const c = makeCanvas(size, size);
+    const ctx = c.getContext("2d");
+    const r = size / 2;
+    const g = ctx.createRadialGradient(r, r, 0, r, r, r);
+    for (let i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  function bakeRing(size, colorInner, colorOuter) {
+    const c = makeCanvas(size, size);
+    const ctx = c.getContext("2d");
+    const r = size / 2;
+    const g = ctx.createRadialGradient(r, r, r * 0.55, r, r, r);
+    g.addColorStop(0.0, "rgba(0,0,0,0)");
+    g.addColorStop(0.55, colorInner);
+    g.addColorStop(0.75, colorOuter);
+    g.addColorStop(1.0, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  function bakeFlame(w, h) {
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, h, 0, 0);
+    g.addColorStop(0.0, "rgba(255,235,170,0.95)");
+    g.addColorStop(0.35, "rgba(255,140,40,0.85)");
+    g.addColorStop(0.75, "rgba(210,55,15,0.45)");
+    g.addColorStop(1.0, "rgba(90,15,5,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.5, 2);
+    ctx.quadraticCurveTo(w * 0.92, h * 0.55, w * 0.5, h - 2);
+    ctx.quadraticCurveTo(w * 0.08, h * 0.55, w * 0.5, 2);
+    ctx.fill();
+    return c;
+  }
+
+  function bakeSpark() {
+    const c = makeCanvas(24, 6);
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, 3, 24, 3);
+    g.addColorStop(0, "rgba(255,140,30,0)");
+    g.addColorStop(0.7, "rgba(255,200,110,0.9)");
+    g.addColorStop(1, "rgba(255,250,220,1)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 1, 24, 4);
+    return c;
+  }
+
+  function ensureSprites() {
+    if (GLOW._sprites) return GLOW._sprites;
+    GLOW._sprites = {
+      redSoft: bakeRadial(128, [[0,"rgba(230,65,25,0.55)"],[0.45,"rgba(180,35,10,0.22)"],[1,"rgba(0,0,0,0)"]]),
+      orangeSoft: bakeRadial(128, [[0,"rgba(255,145,45,0.65)"],[0.45,"rgba(220,75,15,0.25)"],[1,"rgba(0,0,0,0)"]]),
+      whiteSoft: bakeRadial(128, [[0,"rgba(255,245,220,0.75)"],[0.3,"rgba(255,175,85,0.40)"],[0.65,"rgba(235,95,25,0.12)"],[1,"rgba(0,0,0,0)"]]),
+      warmRing: bakeRing(128, "rgba(255,155,55,0.45)", "rgba(255,80,20,0)"),
+      whiteRing: bakeRing(128, "rgba(255,245,205,0.55)", "rgba(255,150,45,0)"),
+      ember: bakeRadial(32, [[0,"rgba(255,245,200,1)"],[0.4,"rgba(255,120,30,0.65)"],[1,"rgba(0,0,0,0)"]]),
+      ash: bakeRadial(24, [[0,"rgba(210,200,190,0.55)"],[0.6,"rgba(120,115,110,0.25)"],[1,"rgba(0,0,0,0)"]]),
+      mist: bakeRadial(128, [[0,"rgba(180,195,210,0.18)"],[0.6,"rgba(120,135,150,0.08)"],[1,"rgba(0,0,0,0)"]]),
+      flame: bakeFlame(40, 72),
+      spark: bakeSpark()
+    };
+    return GLOW._sprites;
+  }
+
+  function hash(n) {
+    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  }
+
+  // 1. GLOW.blade(g,x,y,z,stage,folds,t)
+  GLOW.blade = function(g, x, y, z, stage, folds, t) {
+    if (stage <= 0) return;
+    const S = ensureSprites();
+    const f = Math.max(0, Math.min(5, folds | 0));
+    const pulse = 0.92 + 0.08 * Math.sin(t * (3.5 + stage * 1.6));
+    const jx = stage >= 3 ? (Math.sin(t * 53) * 1.8 * z) : 0;
+    const jy = stage >= 3 ? (Math.cos(t * 61) * 1.2 * z) : 0;
+
+    const spr = stage === 1 ? S.redSoft : stage === 2 ? S.orangeSoft : S.whiteSoft;
+    const ring = stage >= 3 ? S.whiteRing : S.warmRing;
+    const rx = (56 + stage * 22 + f * 6) * z * pulse;
+    const ry = rx * 0.56;
+    const alpha = Math.min(0.95, 0.28 + stage * 0.16 + f * 0.045);
+
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    g.globalAlpha = alpha * 0.72;
+    g.drawImage(spr, x + jx - rx, y + jy - ry, rx * 2, ry * 2);
+
+    if (GLOW.quality >= 1) {
+      g.globalAlpha = alpha * 0.5;
+      const rr = rx * (0.72 + 0.06 * Math.sin(t * 5));
+      g.drawImage(ring, x + jx - rr, y + jy - rr * 0.56, rr * 2, rr * 1.12);
+    }
+
+    const sparks = GLOW.quality === 0 ? 2 : 3 + stage + Math.floor(f * 0.5);
+    g.globalAlpha = alpha;
+    for (let i = 0; i < sparks; i++) {
+      const a = t * (1.8 + stage * 0.6) + i * (Math.PI * 2 / sparks);
+      const rad = (24 + stage * 10 + (i % 2) * 12) * z;
+      const px = x + Math.cos(a) * rad;
+      const py = y + Math.sin(a) * rad * 0.56 - ((t * 36 + i * 19) % 34) * z;
+      const sz = (10 + stage * 2) * z;
+      g.drawImage(S.ember, px - sz * 0.5, py - sz * 0.5, sz, sz);
+    }
+    g.restore();
+  };
+
+  // 2. GLOW.fire(g,x,y,z,t,seed)
+  GLOW.fire = function(g, x, y, z, t, seed) {
+    const S = ensureSprites();
+    const flk = 0.85 + 0.15 * Math.sin(t * 11 + seed * 7.3) * Math.cos(t * 6.7 + seed * 2.1);
+
+    g.save();
+    g.globalCompositeOperation = "lighter";
+
+    // Floor glow
+    const rx = 58 * z * flk;
+    g.globalAlpha = 0.42 * flk;
+    g.drawImage(S.orangeSoft, x - rx, y - rx * 0.56, rx * 2, rx * 1.12);
+
+    // Flame tongues
+    const tongues = GLOW.quality === 0 ? 1 : 3;
+    for (let i = 0; i < tongues; i++) {
+      const ph = t * (4.2 + i * 0.9) + seed * 3.1 + i * 2.1;
+      const w = (26 + i * 4) * z * (0.9 + 0.15 * Math.sin(ph));
+      const h = (52 + (i === 1 ? 14 : 0)) * z * (0.85 + 0.2 * Math.cos(ph * 1.3));
+      const ox = (i - 1) * 7 * z + Math.sin(ph) * 2.5 * z;
+      g.globalAlpha = i === 1 ? 0.85 : 0.55;
+      g.drawImage(S.flame, x + ox - w * 0.5, y - h + 6 * z, w, h);
+    }
+
+    // Rising sparks
+    const spCount = GLOW.quality === 0 ? 2 : 5;
+    for (let i = 0; i < spCount; i++) {
+      const life = ((t * 1.35 + i * 0.37 + seed * 0.19) % 1);
+      const sx = x + Math.sin(seed + i * 4.7 + life * 6) * 18 * z;
+      const sy = y - life * 84 * z;
+      const sz = (1 - life * 0.65) * 10 * z;
+      g.globalAlpha = (1 - life) * 0.95;
+      g.drawImage(S.ember, sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+    }
+    g.restore();
+  };
+
+  // 3. GLOW.cracks(g,x,y,z,k,t)
+  GLOW.cracks = function(g, x, y, z, k, t) {
+    if (k <= 0.01) return;
+    const S = ensureSprites();
+    const kk = Math.max(0, Math.min(1, k));
+    const pulse = 0.85 + 0.15 * Math.sin(t * (10 + kk * 28));
+    const cy = y - 34 * z;
+
+    g.save();
+    g.globalCompositeOperation = "lighter";
+
+    const r = (22 + kk * 26) * z * pulse;
+    g.globalAlpha = 0.25 + kk * 0.55;
+    g.drawImage(kk > 0.72 ? S.whiteSoft : S.orangeSoft, x - r, cy - r, r * 2, r * 2);
+
+    const lines = GLOW.quality === 0 ? 3 : 5;
+    g.strokeStyle = kk > 0.75 ? "rgba(255,245,210,0.95)" : "rgba(255,145,45,0.85)";
+    g.lineWidth = (1.5 + kk * 1.5) * z;
+    g.beginPath();
+    for (let i = 0; i < lines; i++) {
+      const a = i * (Math.PI * 2 / lines) + 0.4;
+      const len = (10 + kk * 22) * z;
+      g.moveTo(x, cy);
+      g.lineTo(x + Math.cos(a + 0.2) * len * 0.55, cy + Math.sin(a + 0.2) * len * 0.55);
+      g.lineTo(x + Math.cos(a) * len, cy + Math.sin(a) * len);
+    }
+    g.stroke();
+    g.restore();
+  };
+
+  // 4. GLOW.die(x,y,z,hot) & GLOW.step(g,dt)
+  GLOW.die = function(x, y, z, hot) {
+    if (GLOW._deaths.length >= GLOW._MAX_DEATHS) GLOW._deaths.shift();
+    const count = GLOW.quality === 0 ? 6 : 12;
+    const pts = [];
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = (hot ? 65 : 35) + Math.random() * (hot ? 80 : 45);
+      pts.push({
+        x: x + (Math.random() - 0.5) * 14 * z,
+        y: y - (10 + Math.random() * 44) * z,
+        vx: Math.cos(a) * sp * z,
+        vy: (Math.sin(a) * sp * 0.6 - 50) * z,
+        sz: (hot ? 12 : 9) * z * (0.6 + Math.random() * 0.7)
+      });
+    }
+    GLOW._deaths.push({
+      x, y, z, hot: !!hot,
+      t: 0, dur: hot ? 1.15 : 1.0,
+      pts
+    });
+  };
+
+  GLOW.step = function(g, dt) {
+    const S = ensureSprites();
+    const list = GLOW._deaths;
+    if (!list.length) return;
+
+    g.save();
+    g.globalCompositeOperation = "lighter";
+
+    for (let i = list.length - 1; i >= 0; i--) {
+      const d = list[i];
+      d.t += dt;
+      if (d.t >= d.dur) { list.splice(i, 1); continue; }
+      const p = d.t / d.dur;
+      const inv = 1 - p;
+
+      // Body flare cooling orange -> dark red
+      if (p < 0.65) {
+        const fp = p / 0.65;
+        const r = (d.hot ? 68 : 46) * d.z * (0.7 + fp * 0.6);
+        g.globalAlpha = (1 - fp) * (d.hot ? 0.85 : 0.6);
+        g.drawImage(fp < 0.35 && d.hot ? S.whiteSoft : fp < 0.5 ? S.orangeSoft : S.redSoft,
+          d.x - r, d.y - 30 * d.z - r * 0.7, r * 2, r * 1.4);
+      }
+
+      // Rising ash/sparks
+      const damp = Math.pow(0.25, dt);
+      for (let j = 0; j < d.pts.length; j++) {
+        const pt = d.pts[j];
+        pt.vx *= damp;
+        pt.vy = pt.vy * damp - 28 * d.z * dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        g.globalAlpha = inv * (d.hot ? 0.95 : 0.7);
+        g.drawImage(p < 0.55 ? S.ember : S.ash, pt.x - pt.sz * 0.5, pt.y - pt.sz * 0.5, pt.sz, pt.sz);
+      }
+    }
+    g.restore();
+  };
+
+  // 5. GLOW.air(g,w,h,camX,camY,t,zone)
+  const ZONE_CFG = {
+    fields:  { count: 22, vx: 18,  vy: -6,  spr: "ash",  alpha: 0.35, tint: "rgba(180,165,130,0.06)" },
+    mine:    { count: 26, vx: 8,   vy: -14, spr: "ember",alpha: 0.38, tint: "rgba(255,110,35,0.05)" },
+    village: { count: 28, vx: 26,  vy: -22, spr: "ember",alpha: 0.48, tint: "rgba(215,90,30,0.07)" },
+    depths:  { count: 18, vx: 6,   vy: -4,  spr: "mist", alpha: 0.32, tint: "rgba(80,115,150,0.07)" },
+    ashford: { count: 32, vx: 34,  vy: -12, spr: "ash",  alpha: 0.52, tint: "rgba(165,150,145,0.08)" }
+  };
+
+  GLOW.air = function(g, w, h, camX, camY, t, zone) {
+    const S = ensureSprites();
+    const cfg = ZONE_CFG[zone] || ZONE_CFG.fields;
+    const count = GLOW.quality === 0 ? Math.floor(cfg.count * 0.45) : GLOW.quality === 1 ? Math.floor(cfg.count * 0.75) : cfg.count;
+    const spr = S[cfg.spr];
+
+    g.save();
+    g.fillStyle = cfg.tint;
+    g.fillRect(0, 0, w, h);
+
+    g.globalCompositeOperation = cfg.spr === "ember" ? "lighter" : "source-over";
+    for (let i = 0; i < count; i++) {
+      const par = 0.4 + hash(i + 1) * 0.8;
+      let px = (hash(i * 3.1) * w + t * cfg.vx * par - camX * par) % w;
+      let py = (hash(i * 7.3) * h + t * cfg.vy * par - camY * par) % h;
+      if (px < 0) px += w;
+      if (py < 0) py += h;
+      const sz = (cfg.spr === "mist" ? 72 : cfg.spr === "ember" ? 9 : 12) * (0.6 + par * 0.6);
+      g.globalAlpha = cfg.alpha * (0.5 + 0.5 * Math.sin(t * 1.8 + i));
+      g.drawImage(spr, px - sz * 0.5, py - sz * 0.5, sz, sz);
+    }
+    g.restore();
+  };
+
+  global.GLOW = GLOW;
+})(window);
+</script>
+
+<script>
+(() => {
+  const canvas = document.getElementById("c");
+  const g = canvas.getContext("2d");
+
+  let W = 0, H = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = canvas.clientWidth;
+    H = canvas.clientHeight;
+    canvas.width = Math.max(1, Math.floor(W * DPR));
+    canvas.height = Math.max(1, Math.floor(H * DPR));
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  let heat = 2, folds = 2, enemyCount = 24, zone = "fields";
+  const enemies = [];
+  const fires = [
+    { rx: 0.16, ry: 0.25, seed: 1 },
+    { rx: 0.84, ry: 0.24, seed: 2 },
+    { rx: 0.14, ry: 0.72, seed: 3 },
+    { rx: 0.86, ry: 0.74, seed: 4 },
+    { rx: 0.50, ry: 0.15, seed: 5 }
+  ];
+
+  function rebuildEnemies() {
+    enemies.length = 0;
+    for (let i = 0; i < 40; i++) {
+      const a = i * 2.39996;
+      const rad = 0.16 + ((i % 7) * 0.048);
+      enemies.push({
+        rx: 0.5 + Math.cos(a) * rad * 0.9,
+        ry: 0.52 + Math.sin(a) * rad * 0.75,
+        phase: Math.random() * 6.28
+      });
+    }
+  }
+  rebuildEnemies();
+
+  // UI hooks
+  document.getElementById("sHeat").addEventListener("input", e => {
+    heat = Number(e.target.value);
+    document.getElementById("vHeat").textContent = heat;
+  });
+  document.getElementById("sFolds").addEventListener("input", e => {
+    folds = Number(e.target.value);
+    document.getElementById("vFolds").textContent = folds;
+  });
+  document.getElementById("sEnemies").addEventListener("input", e => {
+    enemyCount = Number(e.target.value);
+    document.getElementById("vEnemies").textContent = enemyCount;
+  });
+  document.getElementById("zoneBtns").addEventListener("click", e => {
+    const b = e.target.closest("button[data-z]");
+    if (!b) return;
+    zone = b.dataset.z;
+    document.querySelectorAll("#zoneBtns button").forEach(x => x.classList.toggle("active", x === b));
+  });
+
+  function killRandom(hot) {
+    if (enemyCount <= 0) return;
+    const idx = Math.floor(Math.random() * enemyCount);
+    const e = enemies[idx];
+    GLOW.die(e.rx * W, e.ry * H, 0.85, hot);
+  }
+  document.getElementById("btnKillHot").addEventListener("click", () => killRandom(true));
+  document.getElementById("btnKillCold").addEventListener("click", () => killRandom(false));
+
+  function drawFloor() {
+    g.fillStyle = "#16171d";
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(255,255,255,0.04)";
+    g.lineWidth = 1;
+    const step = 46;
+    for (let x = 0; x < W; x += step) {
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
+    }
+    for (let y = 0; y < H; y += step * 0.65) {
+      g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+    }
+  }
+
+  function drawFigure(x, y, z, isHero) {
+    g.save();
+    g.fillStyle = "rgba(0,0,0,0.45)";
+    g.beginPath();
+    g.ellipse(x, y, 16 * z, 9 * z, 0, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = isHero ? "#2c313c" : "#1c1a20";
+    g.strokeStyle = isHero ? "#8c6a43" : "#443a48";
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.roundRect(x - 10 * z, y - 56 * z, 20 * z, 48 * z, 6 * z);
+    g.fill(); g.stroke();
+
+    g.fillStyle = isHero ? "#d9c8b4" : "#3a323c";
+    g.beginPath();
+    g.arc(x, y - 66 * z, 10 * z, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const t = now / 1000;
+
+    drawFloor();
+
+    // Fires
+    for (let i = 0; i < fires.length; i++) {
+      const f = fires[i];
+      GLOW.fire(g, f.rx * W, f.ry * H, 0.9, t, f.seed);
+    }
+
+    // Hero light + figure
+    const hx = W * 0.5, hy = H * 0.54;
+    GLOW.blade(g, hx, hy, 1.0, heat, folds, t);
+    drawFigure(hx, hy, 1.0, true);
+
+    // Enemies + strike cracks
+    for (let i = 0; i < enemyCount; i++) {
+      const e = enemies[i];
+      const ex = e.rx * W;
+      const ey = e.ry * H;
+      drawFigure(ex, ey, 0.82, false);
+      const k = ((t * 0.55 + e.phase) % 1);
+      if (k > 0.55) GLOW.cracks(g, ex, ey, 0.82, (k - 0.55) / 0.45, t);
+    }
+
+    // Dying bodies
+    GLOW.step(g, dt);
+
+    // Atmospheric parallax layer
+    GLOW.air(g, W, H, Math.sin(t * 0.25) * 40, Math.cos(t * 0.2) * 20, t, zone);
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

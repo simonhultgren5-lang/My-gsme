@@ -48,7 +48,7 @@ class FiringTest {
     @Test fun eachStepIsHotterAndTheFlawsAreThere() {
         fun boss(step: Int) = lit(step = step, zone = ActOneZone.FORGE_DEPTHS).enemies.first { it.type == ArenaEnemyType.BOSS }
         assertEquals(1.12f * 1.12f, boss(3).maxHp / boss(1).maxHp, 0.01f)
-        assertEquals(1.07f * 1.07f, boss(3).damage / boss(1).damage, 0.01f)
+        assertEquals(FiringRules.DAMAGE_PER_STEP * FiringRules.DAMAGE_PER_STEP, boss(3).damage / boss(1).damage, 0.01f)
         val plain = lit()
         assertTrue(lit(FiringFlaw.FULL_KILN).enemies.size > plain.enemies.size * 1.12f)
         assertTrue("Fuller with every step", lit(step = 10).enemies.size > plain.enemies.size * 1.2f)

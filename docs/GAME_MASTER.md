@@ -43,9 +43,22 @@ This replaces older status notes further down.
 - Full freedom to remove what does not help. All agents must learn before they build.
 - Everything done is written in this file.
 
-**Rule until the new plan is ready:** no new systems on top. Find out what to keep, rebuild or delete first.
+**The plan is `docs/GAME_PLAN.md`.** Its power table (what each act may hold) goes before everything else.
 
-**Favours and weight, 24 Dec 14:00** (newest)
+**Fixed rule (owner, 24 Dec 14:03):** whenever something new is added, the old systems (tree, shop, forge, bag, enemies) are changed so that everything fits together.
+
+**Stats, a steady curve and a slower tree, 24 Dec 14:30** (newest)
+- **Seven stats** (`StatRules.kt`, tests in `StatTest.kt`): Strength, Focus, Stamina, Resistance, Life leech, Crit chance, Heat gain. They come from level (+1 each), gear and the tree. Cooldown never touches Cleave, Dash or Quench. The quench can crit.
+- **Random lines on gear:** Plain 1, Marked 2, Living 3. The range is always shown, 3 of 100 rolls are perfect. Act 1 gives the first range, the great forge the second. Items from old saves get lines made from their own id, so they stay the same.
+- **Places take resistance away:** 0, 5, 10 and 15% in Act 1, 17.5 to 45% in the great forge.
+- **Curve:** enemy life never falls with level, called enemies hit as hard as the one who called them.
+- **The tree is slower** (owner 14:16: no endgame in Act 1): 1 point per level, so at most 15 in Act 1 with all six favours. Keystones open at level 11. Whoever already has more keeps it, but starting over follows the new rule.
+- **Pages:** Stats (from the bag), lines with range and comparison on every item card, which stat helps on every skill.
+- **Fixed:** a tap that opened a menu could also press the button that appeared under the finger, and so remove Cleave.
+- **Bots:** four builds that dodge clear Act 1 with 0 or 1 death, the same builds without dodging die 4 to 12 times. The great forge: 12 steps with 6 and 15 deaths, nearly all from step 7 on. Nobody has played it by hand yet.
+- Waiting for later steps: six unique weapons (`docs/from_chatgpt/weapons`), eight currency pictures, bag and vault sketch (`docs/from_gemini/bag_vault.html`).
+
+**Favours and weight, 24 Dec 14:00**
 - **Six favours from the neighbours** (`FavourRules.kt`, screens in `web/village.js`). Each asks for another way to play one zone, counted within one visit, and pays 1 point for the tree, shards and experience: Toby 40 kills in a row, Maren 5 places without being hurt, Knut 5 shells with an orange release, Orvar 8 enemies in one release, Signe 2 menders while 4 others stand, Britta a dash through 6 attacks. The tree still ends at 35 points. Progress stands under the row of kills. Rule: a side quest changes what the thumbs do; never "kill 10" or "collect 5".
 - **Weight in the movement** (`lean`, `weigh` in `web/figures.js`): he leans into a start and back when he stops, steps into each blow, sinks after a dash, and the last stride fades into standing. Struck enemies give way.
 - Portraits of the six neighbours came from ChatGPT on 24 Dec and are in (`web/art/people`). Close-ups of the 3D figures do not work: all of them have beards.
@@ -53,7 +66,7 @@ This replaces older status notes further down.
 
 **Ashford, the Five Arms and the voice of the steel, 23 Dec 17:00**
 - **Ashford is a place to walk in** (owner 15:58). Map in `Village.kt`, everything that stands there and everybody who lives there in `web/village.js`, houses rendered by `tools/world/ashford.py`, people by `tools/sprites/folk.py`. Walk to Edric, Bram and Hilda and tap Talk. Five neighbours and Britta the dog have lines from Gemini that change with the story. Walking out through the gate opens the choice of zones. The house positions stand in both files, so change both.
-- **The passive tree is now the Five Arms** (owner 15:58, designed with ChatGPT, `docs/from_chatgpt/tree`): Blows, Fire and Bolts, Quench, Endurance, Speed and hordes. 88 nodes, two points for each level, at most 35, so nobody can have everything. 20 strong nodes each change one rule and 8 keystones change how one fights; only one keystone at a time. Rules in `TreeRules.kt`, one test for every node in `PassiveTreeTest.kt`. Old trees give all their points back.
+- **The passive tree is now the Five Arms** (owner 15:58, designed with ChatGPT, `docs/from_chatgpt/tree`): Blows, Fire and Bolts, Quench, Endurance, Speed and hordes. 88 nodes, one point for each level (two until 24 Dec), at most 35, so nobody can have everything. 20 strong nodes each change one rule and 8 keystones change how one fights; only one keystone at a time. Rules in `TreeRules.kt`, one test for every node in `PassiveTreeTest.kt`. Old trees give all their points back.
 - "Ways to play": eight finished builds that can be followed node by node. The keystone comes first in each, after 11 points.
 - White heat now holds its full time, also while the hero only walks.
 - **Damage numbers show how hot the blow was**: bone, red, cracked orange, white gold, and steel with orange light for a quench.

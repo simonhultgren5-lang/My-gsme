@@ -98,7 +98,7 @@ object TreeRules {
     fun jacket(p: ArenaPlayer): Float = if (p has TreeSkill.STEAM_JACKET) p.maxHp * JACKET_HEAL else 0f
 
     // --- Being hit ---
-    fun takes(p: ArenaPlayer): Float = if (p has TreeSkill.BRACED_BOOTS && p.dashCd > 0f) BOOTS_TAKES else 1f
+    fun takes(p: ArenaPlayer): Float = (1f - StatRules.shield(p)) * if (p has TreeSkill.BRACED_BOOTS && p.dashCd > 0f) BOOTS_TAKES else 1f
     fun keepsHeat(p: ArenaPlayer): Boolean = p has TreeSkill.LOW_APRON && p.hp < p.maxHp * 0.5f
     /** What is left of the folds after a heavy blow. */
     fun foldsAfterHeavy(p: ArenaPlayer): Int = if (p has TreeSkill.LAST_CREASE && p.folds >= CREASE_NEEDS) 1 else 0

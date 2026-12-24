@@ -18,6 +18,48 @@ Akterna är till för att levla. Endgame är där spelet verkligen börjar.
 
 Känslan: långsamt och tydligt först. Hela horder på ett slag sist.
 
+## Kraften genom hela spelet
+
+Bestämt av Simon 24 december: endgame-känslan får inte komma i akt 1. Allt nytt måste passa in här. Siffrorna är mål och otestade.
+
+| | Akt 1 | Akt 2 | Akt 3 | Endgame |
+|---|---|---|---|---|
+| **Level** | 1–10 | 10–20 | 20–30 | 30+ |
+| **Känsla** | Smed med ett svärd | Får en stil | Bygget sitter ihop | Galet starkt |
+| **Hur hårt man slår** | 1 → 3 gånger | upp till 8 | upp till 20 | 60 och uppåt |
+| **Trädet** | En gren, högst 15 poäng | Första keystone | Två grenar | Fullt, 35 poäng |
+| **Gear och gems** | Common, uncommon, någon rare. En epic från Warden | Rare, epic | Epic, en legendary från slutbossen | Legendary, unika, perfekta spann |
+| **Gemhål per föremål** | 2 | 3 | 3 | 4 |
+| **Abilities** | 3, kort Bladestorm sist | 4 | 4, starkare | 4 med unika gems |
+
+- Varje akt öppnar något nytt, inte bara högre siffror.
+- Inga legendaries eller unika i akt 1. Tills akt 2 och 3 finns faller de i stora smedjan.
+- Hållen Bladestorm och kedjor av explosioner hör till endgame.
+- När något nytt läggs till görs de gamla systemen om så att allt hänger ihop.
+
+### Hur bra varje nivå är
+
+100 är en common på samma level.
+
+| | Styrka | Innehåll |
+|---|---|---|
+| **Common** | 100 | 1 stat |
+| **Uncommon** | 108 | 2 stats |
+| **Rare** (Marked i dag) | 118 | 2 stats + egenskap |
+| **Epic** (Living i dag) | 130 | 3 stats + starkare egenskap |
+| **Legendary** | 140 | 3 stats + ändrar en regel |
+| **Unik** | 125 | 3 stats + egen kraft, modell och effekt |
+
+| Passiv gem | Cooldown | Strength, Focus, Stamina | Crit | Resistance |
+|---|---|---|---|---|
+| **Common** | 1–1,5 % | 2–4 | 0,5–1 % | 1–2 % |
+| **Uncommon** | 1,5–2 % | 4–7 | 1–1,5 % | 2–3 % |
+| **Rare** | 2–3 % | 6–10 | 1,5–2,5 % | 3–5 % |
+| **Epic** | 3–4 % | 9–14 | 2–3,5 % | 4–7 % |
+
+- **Ability-gems:** common 100, uncommon 106, rare 112, epic 120 i skada. Legendary slår som epic och ändrar en regel. Unik är en egen attack.
+- **Ett föremål i endgame har 4 hål:** en ability och tre supports eller passiva gems i valfri blandning. All cooldown tillsammans har taket 25 % och rör aldrig Cleave, Dash eller Quench.
+
 ## Stats
 
 | Stat | Varje poäng eller rad | Gräns |
@@ -32,7 +74,7 @@ Känslan: långsamt och tydligt först. Hela horder på ett slag sist.
 
 - **Cooldown gäller aldrig Cleave, Dash eller Quench.** Vår beräkning visar att spelet går sönder där: upp till dubbel skada på level 17.
 - **Resistance är en enda stat i akt 1.** Från akt 2 delas den i slag, eld och mörker, när fienderna verkligen gör sådan skada.
-- **Trädet:** noder för skada, magi, liv och skydd blir Strength, Focus, Stamina och Resistance. Du får 2 poäng per level till level 10 och sedan 1, så trädet är fullt vid level 27. Taket är 35 poäng, så man kan aldrig få allt.
+- **Trädet:** noder för skada, magi, liv och skydd blir Strength, Focus, Stamina och Resistance. Du får 1 poäng per level och 1 för varje tjänst åt grannarna, alltså högst 15 i akt 1. Taket är 35 poäng, så man kan aldrig få allt.
 
 ## Slumpade stats på all gear
 
@@ -59,7 +101,7 @@ Varje rad slumpas, och du ser alltid spannet: **"Crit chance 7 % (1–10)"**. En
 
 - **Vapen, handskar, rustning och amulett** bär varsin ability. Dash och Quench har egna knappar.
 - **Alla länkade supports fungerar alltid.** Färgen på bladet ger en av dem extra kraft: röd den första, orange den andra, vit den tredje.
-- **Lösa hål är passiva.** Där sitter runor med en stat eller en liten regel.
+- **Hålen är fria** (nytt 24 december): support eller passiv gem i valfri blandning. Tabellen nedan är äldre än den om kraften ovan, som gäller.
 
 | | Länkar | Lösa hål |
 |---|---|---|
@@ -146,18 +188,26 @@ Stora smedjan blir platsen där du tänder dina maps. **Gjutformar** är våra m
 - **Du kan aldrig fastna.** Hilda gjuter alltid en form på din högsta klarade nivå minus ett.
 - **Fart:** du blir snabbare ju fler du dödar i rad, bytet plockas upp när du springer förbi och du behöver aldrig gå tillbaka.
 
-## Andra föremål
+## Currency
 
-Sex sorter. De ligger i en egen ficka och tar ingen plats i väskan.
+Pengar som gör något. Shards betalar, resten är smedens saker. Bilder finns i `docs/from_chatgpt/currency`. De ligger i en egen ficka och tar ingen plats i väskan.
 
-| Föremål | Vad det gör |
-|---|---|
-| **Slag** | Gör en form farligare och rikare |
-| **Bellows Dust** | Höjer en form en nivå, eller spräcker den |
-| **Hilda's Mark** | Slumpar om en rad på ett föremål |
-| **Rune Chisel** | Byter en runas siffror |
-| **Ability Scroll** | Höjer en ability ett steg, högst fem |
-| **Warden's Seal** | Öppnar vägen till en boss |
+| Föremål | Vad det gör | Börjar falla |
+|---|---|---|
+| **Shards** | Betalar Hilda och Bram | Akt 1 |
+| **Whetstone** | Common blir uncommon: en stat till | Akt 1 |
+| **Hilda's Mark** | Slumpar om en rad. Man väljer sedan gammal eller ny | Akt 1, sent |
+| **Trait Brand** | Uncommon blir rare: man väljer egenskapen | Akt 2 |
+| **Rune Chisel** | Slumpar om en gems siffra. Man väljer sedan gammal eller ny | Akt 2 |
+| **Ability Scroll** | Höjer en ability ett steg, högst fem | Akt 3 |
+| **Slag** | Gör en map farligare och rikare | Endgame |
+| **Bellows Dust** | Höjer en map en nivå | Endgame |
+| **Warden's Seal** | Öppnar vägen till en boss | Endgame |
+
+- **Ett föremål kan aldrig förstöras.** Slumpen får ge ett sämre förslag, aldrig ett sämre föremål.
+- **Mark och Chisel ger aldrig den högsta siffran.** Det perfekta måste man hitta.
+- **Högst två sorters material per jobb**, och bara det som går att använda just nu visas.
+- Allt man smälter ger shards, och en liten chans till en Whetstone.
 
 ## Väska och valv
 

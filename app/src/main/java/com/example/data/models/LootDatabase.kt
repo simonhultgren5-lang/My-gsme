@@ -1,5 +1,6 @@
 package com.example.data.models
 
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
@@ -221,10 +222,14 @@ object LootBalanceConfig {
 
     /** Enemy health follows the hero's expected hit, with extra toughness early. */
     fun enemyHpScale(level: Int): Float {
-        val l = level.coerceIn(1, 100)
+        // After level 10 the early toughness would fade faster than the hero grows, so a steady rise takes over
+        if (level > 10) return enemyHpScale(10) * LATE_LIFE.pow(minOf(level, 100) - 10)
+        val l = level.coerceAtLeast(1)
         val early = (1f - (l - 1) / 29f).coerceIn(0f, 1f)
         return expectedHit(l) / expectedHit(1) * (1f + 1.8f * early)
     }
+
+    private const val LATE_LIFE = 1.06f
 
     fun enemyDamageScale(level: Int): Float = (166f + 16f * (level.coerceIn(1, 100) - 1)) / 166f
 }

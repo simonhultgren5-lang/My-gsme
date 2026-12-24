@@ -29,7 +29,7 @@ class FavourTest {
         assertEquals(1, FavourRules.points(paid.act))
         assertEquals(s.shards + 25, paid.shards)
         assertEquals("Only once", paid, ArenaEngine.handInFavour(paid, Favour.TOBYS_BET))
-        assertEquals(5, PassiveTree.points(3, emptySet(), FavourRules.points(paid.act)))
+        assertEquals(3, PassiveTree.points(3, emptySet(), FavourRules.points(paid.act)))
         assertEquals("The tree still ends at 35", 35, PassiveTree.points(60, emptySet(), 6))
     }
     @Test fun favoursAreSaved() {
