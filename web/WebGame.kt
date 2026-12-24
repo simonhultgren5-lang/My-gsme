@@ -81,6 +81,23 @@ object Game {
             "traits" to ShopRules.otherTraits(i).js { t -> val o: dynamic = trait(t, i.living); o.name = ShopRules.withTrait(i, t).name; o.price = ShopRules.TRAIT_PRICE; o.found = t in s.foundTraits; o }
         )
     }
+    /** What changes on the hero if he wears this: what it means, not only what it says. */
+    fun compare(id: String): dynamic {
+        val i = (s.groundLoot.mapNotNull { it.item } + s.choice.map { it.item } + s.backpack + s.stock.map { it.item }).firstOrNull { it.id == id } ?: return null
+        val now = s.player
+        val then = now.withGear(ItemRules.wear(s.equipped, i).first)
+        fun blow(p: ArenaPlayer) = ((p.weaponMinDamage + p.weaponMaxDamage) / 2f + p.heroDamage) * (1f + p.critChance * (p.critMultiplier - 1f))
+        fun spell(p: ArenaPlayer) = p.spellPower * (1f + p.critChance * (p.critMultiplier - 1f))
+        fun row(title: String, a: Float, b: Float): dynamic = obj("title" to title, "pct" to (if (a <= 0f) 0f else (b / a - 1f) * 100f))
+        return arrayOf(
+            row("Blows", blow(now), blow(then)), row("Spells", spell(now), spell(then)), row("Quench", blow(now) * (1f + now.quenchBonus), blow(then) * (1f + then.quenchBonus)),
+            row("Speed", now.attackSpeedMult, then.attackSpeedMult), row("Life", now.maxHp, then.maxHp),
+            // How much he can take: less from each blow means more of it
+            row("Toughness", 1f / (1f - StatRules.shield(now)), 1f / (1f - StatRules.shield(then))),
+            row("Heat", StatRules.heat(now.stats), StatRules.heat(then.stats)), row("Leech", 1f + StatRules.leech(now.stats) * 20f, 1f + StatRules.leech(then.stats) * 20f)
+        )
+    }
+
     private fun paid(work: () -> ArenaState): Int { val before = s.shards; s = work(); return s.shards - before }
 
     /** The floor plan. It never changes during a visit, so the page asks for it once. */
@@ -208,6 +225,28 @@ object Game {
         }
     }
 
+    /** One cold hit, and the seconds until the skill is ready again. */
+    private fun hit(k: SkillGemId): Int {
+        val p = s.player
+        val base = when (k) {
+            SkillGemId.CLEAVE -> (p.weaponMinDamage + p.weaponMaxDamage) / 2f + p.heroDamage
+            SkillGemId.BOLT -> p.spellPower * GemRules.BOLT_SPELL_MULT
+            SkillGemId.FLAME_WAVE -> p.spellPower * GemRules.FLAME_WAVE_SPELL_MULT
+        }
+        return (base * s.gems.modsFor(k).more).toInt()
+    }
+
+    private fun ready(k: SkillGemId): String {
+        val p = s.player
+        val cut = if (k == SkillGemId.CLEAVE) 1f else 1f - StatRules.cooldownCut(p.stats)
+        val base = when (k) {
+            SkillGemId.CLEAVE -> p.cleaveMaxCd
+            SkillGemId.BOLT -> p.boltMaxCd
+            SkillGemId.FLAME_WAVE -> p.flameMaxCd
+        }
+        return (base * s.gems.modsFor(k).cooldownMult * cut / p.attackSpeedMult.coerceAtLeast(1f)).asDynamic().toFixed(2) as String
+    }
+
     /** One line for each colour of the blade, straight from the rules. */
     private fun heats(move: (HeatStage) -> HeatMove): Array<dynamic> =
         HeatStage.entries.toList().js { obj("st" to it.ordinal, "name" to it.name.lowercase().replaceFirstChar { c -> c.uppercase() }, "text" to SkillHeat.describe(move(it))) }
@@ -222,7 +261,7 @@ object Game {
             "boons" to emptyArray<dynamic>(), "costs" to obj(),
             "skills" to SkillGemId.entries.js { k ->
                 obj(
-                    "id" to k.name, "title" to k.title, "text" to k.description, "heats" to heats { SkillHeat.move(k, it) }, "lvl" to k.unlockLevel, "on" to (k in s.gems.skills),
+                    "id" to k.name, "title" to k.title, "text" to k.description, "hit" to hit(k), "ready" to ready(k), "heats" to heats { SkillHeat.move(k, it) }, "lvl" to k.unlockLevel, "on" to (k in s.gems.skills),
                     "tags" to k.tags.map { it.label }.toTypedArray(),
                     "supports" to SupportGemId.entries.filter { GemRules.fits(k, it) }.js { u ->
                         obj("id" to u.name, "title" to u.title, "text" to u.description, "lvl" to 1, "owned" to (u in s.gems.owned), "on" to (u in s.gems.supportsOf(k)), "owner" to s.gems.ownerOf(u)?.title)
@@ -262,6 +301,7 @@ object Game {
             "worn" to EquipmentSlot.entries.toList().js { sl -> obj("slot" to sl.label, "item" to s.equipped[sl]?.let { item(it) }) },
             "bag" to s.backpack.js { item(it) },
             "drops" to s.collectedLoot.js { item(it) },
+            "spares" to ItemRules.spareCopies(s.equipped.values, s.backpack).size,
             "traits" to TraitId.entries.js { t -> 
                 val o: dynamic = trait(t, false)
                 o.slot = t.slot.label

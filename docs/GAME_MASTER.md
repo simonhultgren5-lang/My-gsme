@@ -47,7 +47,13 @@ This replaces older status notes further down.
 
 **Fixed rule (owner, 24 Dec 14:03):** whenever something new is added, the old systems (tree, shop, forge, bag, enemies) are changed so that everything fits together.
 
-**Stats, a steady curve and a slower tree, 24 Dec 14:30** (newest)
+**The casting: gear, abilities and gems on one screen, 24 Dec 15:20** (newest)
+- **`web/cast.js`** replaces the old bag and skill screens (owner 15:01). A crucible, four moulds, and steel that runs to each item, its ability and its gems. Weapon holds Cleave, gloves Arcane Bolt, amulet Flame Wave, cuirass Dash. Drag a gem or an item, or tap it. Learnt abilities switch themselves on.
+- **One item card everywhere** (`facts`, `verdict` in `web/menus.js`): bag, Bram, beams in the zones and the end screen. It says first what gets better and worse if he wears it (`compare` in `WebGame.kt`), then the stats with range, then the trait and what he gives up. "You wear" flips to the worn one.
+- Still the old gem rules: one copy of each support, one or two places by level. Rarities, passive gems and own places come next, then the vault.
+- Kept for later: `docs/from_chatgpt/forgefx.js` (its quench wave and numbers are good, its wings are not used), `docs/from_gemini/loot_demo.html` for the six rarities.
+
+**Stats, a steady curve and a slower tree, 24 Dec 14:30**
 - **Seven stats** (`StatRules.kt`, tests in `StatTest.kt`): Strength, Focus, Stamina, Resistance, Life leech, Crit chance, Heat gain. They come from level (+1 each), gear and the tree. Cooldown never touches Cleave, Dash or Quench. The quench can crit.
 - **Random lines on gear:** Plain 1, Marked 2, Living 3. The range is always shown, 3 of 100 rolls are perfect. Act 1 gives the first range, the great forge the second. Items from old saves get lines made from their own id, so they stay the same.
 - **Places take resistance away:** 0, 5, 10 and 15% in Act 1, 17.5 to 45% in the great forge.
