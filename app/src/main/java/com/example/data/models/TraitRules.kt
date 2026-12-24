@@ -226,12 +226,17 @@ object TraitRules {
     fun dashHeat(p: ArenaPlayer, enemies: List<ArenaEnemy>, shots: List<ArenaProjectile>, hazards: List<MobHazard> = emptyList()): Float {
         val crossing = if (TreeSkill.HOT_CROSSING in p.tree) TreeRules.CROSSING_HEAT else 0f
         if ((!p.has(TraitId.FLINT_STEP) && crossing <= 0f) || p.dashTimer <= 0f || p.flintCd > 0f) return 0f
+        return if (!crosses(p, enemies, shots, hazards)) 0f else crossing + if (!p.has(TraitId.FLINT_STEP)) 0f else if (p.living(TraitId.FLINT_STEP)) FLINT_HEAT_LIVING else FLINT_HEAT
+    }
+
+    /** The hero is inside somebody's warning or beside a shot. */
+    fun crosses(p: ArenaPlayer, enemies: List<ArenaEnemy>, shots: List<ArenaProjectile>, hazards: List<MobHazard> = emptyList()): Boolean {
         val ring = enemies.any { e ->
             val shape = e.move.shape
             if (e.move == MobMove.NONE) e.telegraphTimer > 0f && hypot(e.x - p.x, e.y - p.y) <= e.telegraphRadius
             else shape != null && (e.telegraphTimer > 0f || e.moveTimer > 0f) && Shapes.holds(shape, e.telX, e.telY, e.telA, e.telLen, e.telWide, p.x, p.y)
         } || hazards.any { it.holds(p.x, p.y) }
         val shot = shots.any { !it.fromPlayer && hypot(it.x - p.x, it.y - p.y) <= 0.15f + it.radius }
-        return if (!ring && !shot) 0f else crossing + if (!p.has(TraitId.FLINT_STEP)) 0f else if (p.living(TraitId.FLINT_STEP)) FLINT_HEAT_LIVING else FLINT_HEAT
+        return ring || shot
     }
 }

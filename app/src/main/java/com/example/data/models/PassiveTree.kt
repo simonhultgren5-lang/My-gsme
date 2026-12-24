@@ -176,7 +176,8 @@ object PassiveTree {
     private val byId = nodes.associateBy { it.id }
     private fun near(id: String): List<String> = links.mapNotNull { (a, b) -> if (a == id) b else if (b == id) a else null }
 
-    fun points(level: Int, taken: Set<String>): Int = (minOf((level - 1) * PER_LEVEL, MAX_POINTS) - clean(taken).size).coerceAtLeast(0)
+    /** [extra]: points the neighbours gave for their favours. */
+    fun points(level: Int, taken: Set<String>, extra: Int = 0): Int = (minOf((level - 1) * PER_LEVEL + extra, MAX_POINTS) - clean(taken).size).coerceAtLeast(0)
 
     /** Drops unknown nodes and nodes that no longer hang together with the start. */
     fun clean(taken: Set<String>): Set<String> {
@@ -186,9 +187,9 @@ object PassiveTree {
         return seen - START
     }
 
-    fun canTake(level: Int, taken: Set<String>, id: String): Boolean {
+    fun canTake(level: Int, taken: Set<String>, id: String, extra: Int = 0): Boolean {
         val node = byId[id] ?: return false
-        if (id == START || id in taken || points(level, taken) < 1) return false
+        if (id == START || id in taken || points(level, taken, extra) < 1) return false
         // One keystone at a time: each of them is a way to play
         if (node.size == NodeSize.KEY && totals(taken).keystones.isNotEmpty()) return false
         return near(id).any { it == START || it in taken }

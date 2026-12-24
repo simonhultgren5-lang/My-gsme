@@ -178,7 +178,8 @@ data class ActOneProgress(
     val clearedZones: Set<ActOneZone> = emptySet(),
     val acceptedQuests: Set<ActOneQuest> = emptySet(),
     val doneQuests: Set<ActOneQuest> = emptySet(),
-    val services: Set<VillageService> = emptySet()
+    val services: Set<VillageService> = emptySet(),
+    val favours: Map<Favour, FavourState> = emptyMap()
 ) {
     val isComplete: Boolean get() = ActOneZone.entries.all { it in clearedZones }
 

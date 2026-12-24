@@ -2,6 +2,8 @@ package com.example.data.repository
 
 import android.content.Context
 import com.example.data.models.PassiveTree
+import com.example.data.models.Favour
+import com.example.data.models.FavourState
 import com.example.data.models.ActOneProgress
 import com.example.data.models.ActOneZone
 import com.example.data.models.EquipmentSlot
@@ -132,6 +134,7 @@ class InventoryRepository(context: Context? = null) {
                 put("accepted", nameArray(loadout.act.acceptedQuests.map { it.name }))
                 put("done", nameArray(loadout.act.doneQuests.map { it.name }))
                 put("services", nameArray(loadout.act.services.map { it.name }))
+                put("favours", JSONObject().also { o -> loadout.act.favours.forEach { (f, st) -> o.put(f.name, st.name) } })
             })
             return root.toString()
         }
@@ -239,7 +242,9 @@ class InventoryRepository(context: Context? = null) {
                 names(obj.optJSONArray("accepted")),
                 names(obj.optJSONArray("done")),
                 names(obj.optJSONArray("services"))
-            )
+            ).copy(favours = obj.optJSONObject("favours").let { o ->
+                Favour.entries.mapNotNull { f -> FavourState.entries.firstOrNull { it.name == o?.optString(f.name) }?.let { f to it } }.toMap()
+            })
 
         private fun ownedSupports(root: JSONObject, level: Int): Set<SupportGemId> {
             val saved = root.optJSONArray("ownedSupports") ?: return GemRules.ownedByLevel(level)

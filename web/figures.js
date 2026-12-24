@@ -40,7 +40,15 @@ let a0=0,a1=1;if(o.top!==undefined)a0=clamp((Y-o.top-y)/hh,0,1);if(o.low!==undef
 const cut=[im,f[0],f[1]+f[3]*a0,f[2],f[3]*(a1-a0),x,y+hh*a0,w,hh*(a1-a0)];if(n.startsWith('hero'))(WORLD.hero=WORLD.hero||[]).push(cut);g.drawImage(...cut);
 if(o.mix){const nx=F[(i+1)%F.length],r=k*F.length-Math.floor(k*F.length);g.save();g.globalAlpha*=r;g.drawImage(im,nx[0],nx[1],nx[2],nx[3],X+(nx[4]-s.m.cell/2)*q,Y+(nx[5]-s.m.cell*(.5+FOOT/zoom))*q,nx[2]*q,nx[3]*q);g.restore()}
 const up=o.flash?.8:o.bright||0;if(up){const a=g.globalAlpha;g.globalCompositeOperation='lighter';g.globalAlpha=a*up;g.drawImage(...cut);g.globalAlpha=a;g.globalCompositeOperation='source-over'}return true}
-function foe(e,m){const n=FIG[e.type],X=sx(e.x,e.y);let Y=sy(e.x,e.y);const dx=X-(m.px??X),dy=Y-(m.py??Y);m.px=X;m.py=Y;
+/** Weight: a body leans into a start, back when it stops, and gives way when it is struck. x: lean to the side, y: stretch, dx,dy: a step. */
+const lean=(X,Y,l)=>{g.translate(X+(l.dx||0),Y+(l.dy||0));g.transform(1,0,-l.x,l.y||1,0,0);g.translate(-X,-Y)};
+const heroLean={x:0,y:1,dx:0,dy:0,X:0,Y:0,fast:0,slow:0,up:0,vy:0,was:0};
+function weigh(wx,wy,struck){const L=heroLean,q=1/Math.max(DT,.004),s=(wx-wy)*q;L.fast+=(s-L.fast)*(1-Math.exp(-22*DT));L.slow+=(s-L.slow)*(1-Math.exp(-6*DT));const want=V.p.dash>0?0:clamp((L.fast-L.slow)*.13+L.fast*.035,-.2,.2);L.x+=(want-L.x)*(1-Math.exp(-20*DT));
+// a spring for the height: down when he plants his feet to strike or lands from the dash, then up again
+if(struck)L.vy-=.95;if(L.was>0&&!(V.p.dash>0))L.vy-=1.7;L.was=V.p.dash;for(let i=0;i<2;i++){L.vy+=(-(L.up)*420-L.vy*19)*DT/2;L.up+=L.vy*DT/2}L.y=1+clamp(L.up,-.09,.06);
+const k=H.atk>0?1-H.atk/H.dur:1,push=k<1?Math.sin(Math.PI*Math.min(1,k*1.5))*5.5*Z:0;L.dx=H.fx*push;L.dy=H.fy*push*K}
+function foe(e,m){const X=sx(e.x,e.y),Y=sy(e.x,e.y);if(e.flash>.1&&!(m.was>.1)){const p=V.p,a=X-sx(p.x,p.y);m.rec=1;m.side=clamp(a/(26*Z),-1,1)}m.was=e.flash;if(!(m.rec>.02))return foe0(e,m);m.rec*=Math.exp(-9*DT);const w=e.type==='BOSS'?.05:e.type==='BRUTE'?.13:.3;g.save();lean(X,Y,{x:m.side*w*m.rec,y:1-.10*m.rec*(e.type==='BOSS'?.3:1)});const r=foe0(e,m);g.restore();return r}
+function foe0(e,m){const n=FIG[e.type],X=sx(e.x,e.y);let Y=sy(e.x,e.y);const dx=X-(m.px??X),dy=Y-(m.py??Y);m.px=X;m.py=Y;
 const p=V.p,tx=sx(p.x,p.y)-X,ty=(sy(p.x,p.y)-Y)/K;if(m.d==null)m.d=Math.floor(R(0,8));if(!e.sleep&&!(e.stun>0)){const a=(e.face!==undefined?Math.atan2(Math.cos(e.face)-Math.sin(e.face),Math.cos(e.face)+Math.sin(e.face)):Math.atan2(tx,ty))/(TAU/8);let q=a-m.d;q-=Math.round(q/8)*8;if(Math.abs(q)>.62)m.d=dirOf(tx,ty)}
 {const k=Math.exp(-10*DT);m.go=(m.go||0)*k+(Math.hypot(e.x-(m.wx??e.x),e.y-(m.wy??e.y))>.06*DT?1-k:0)}m.wx=e.x;m.wy=e.y;
 const o={shade:1,flash:e.flash>.1,size:(e.size||1)*(e.type==='BOSS'&&e.rage?1.08:1),img:e.type==='BRUTE'&&!e.shell?SHEETS.brute&&SHEETS.brute.open:null},loop={...o,loop:1};
@@ -55,7 +63,11 @@ return m.go>.4?figure(n,'run',m.d,m.walk/(42*(STRIDE[n]||.25)*(e.size||1)),X,Y,l
 function fallen(q){const n=FIG[q.type],s=SHEETS[n];if(!s||!s.img)return false;const big=q.type==='BOSS',L=big?1.3:.6,k=q.t/L,out=big?6:4.5;q.t+=DT;if(q.t>out)return true;const e=1-Math.pow(1-Math.min(1,k),3),x=q.x+q.vx*e*(big?.02:.22),y=q.y+q.vy*e*(big?.02:.22);
 g.globalAlpha=q.t>out-1?out-q.t:1;figure(n,'death',q.d||0,Math.min(.999,k),sx(x,y),sy(x,y),{flash:q.t<.06,size:(q.size||1)*(big&&q.rage?1.08:1),img:q.type==='BRUTE'?s.open:null});g.globalAlpha=1;if(q.burn>0&&q.t<1.4)flameOn(sx(x,y),sy(x,y),(big?70:26)*Z*(1-q.t/1.5));return true}
 let heroDown=0,heroDir=1;
-function heroFigure(X,Y,flash){const p=V.p,st=p.stage;{let a=Math.atan2(H.fx,H.fy)/(TAU/8)-heroDir;a-=Math.round(a/8)*8;heroDir+=a*(1-Math.exp(-22*DT))}const d=heroDir;let act='idle',k=T*.45,o={loop:1,mix:1},dd=d,legs=null;const gait=H.walk;
+function heroFigure(X,Y,flash){const L=heroLean;L.X=X;L.Y=Y;g.save();lean(X,Y,L);const r=heroFigure0(X,Y,flash);
+// from running to standing the last stride fades out, instead of one picture replacing the other
+if(H.moving){H.lastRun=T;H.lastK=H.walk;H.lastD=heroDir}else if(r&&T-H.lastRun<.12&&!(H.atk>0)&&!(V.p.dash>0)&&V.phase==='PLAYING'){const keep=WORLD.hero,a=1-(T-H.lastRun)/.12,k=H.lastK+(1-a)*.05;g.globalAlpha=a;for(const n of suit())figure(n,'run',H.lastD,k,X,Y,{loop:1});g.globalAlpha=1;WORLD.hero=keep}
+g.restore();return r}
+function heroFigure0(X,Y,flash){const p=V.p,st=p.stage;{let a=Math.atan2(H.fx,H.fy)/(TAU/8)-heroDir;a-=Math.round(a/8)*8;heroDir+=a*(1-Math.exp(-22*DT))}const d=heroDir;let act='idle',k=T*.45,o={loop:1,mix:1},dd=d,legs=null;const gait=H.walk;
 if(V.phase==='DEFEAT'){heroDown+=DT;act='death';k=Math.min(.999,heroDown/.7);o={}}else{heroDown=0;
 if(p.storm>0){act='attack';k=.45;o={};dd=p.spin/(TAU/8)}
 else if(p.dash>0){act='roll';k=1-p.dash/.18;o={}}

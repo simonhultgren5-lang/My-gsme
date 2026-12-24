@@ -44,6 +44,8 @@ object Game {
     fun step(dt: Double, mx: Double, my: Double) { s = ArenaEngine.step(s, dt.toFloat(), mx.toFloat(), my.toFloat()) }
     fun cast(name: String) { SkillGemId.entries.firstOrNull { it.name == name }?.let { s = ArenaEngine.castSkill(s, it) } }
     fun dash(mx: Double, my: Double) { s = ArenaEngine.triggerDash(s, mx.toFloat(), my.toFloat()) }
+    fun favour(id: String) { s = ArenaEngine.acceptFavour(s, Favour.valueOf(id)) }
+    fun favourDone(id: String) { s = ArenaEngine.handInFavour(s, Favour.valueOf(id)) }
     fun treeTake(id: String) { s = ArenaEngine.takePassive(s, id) }
     fun treeClear() { if (s.village || s.actRun == null) s = ArenaEngine.setPassives(s, emptySet()) }
     fun treeBack(id: String) { s = ArenaEngine.giveBackPassive(s, id) }
@@ -121,7 +123,8 @@ object Game {
                 }
                 obj("id" to k.name, "cd" to left, "max" to max * s.gems.modsFor(k).cooldownMult / p.attackSpeedMult)
             },
-            "treeDot" to (PassiveTree.points(p.level, s.passives) > 0), "maxFolds" to HeatRules.maxFolds(p),
+            "favours" to FavourRules.here(s).js { f -> obj("title" to f.title, "goal" to f.goal, "n" to (s.favour.counts[f] ?: 0), "need" to f.need) },
+            "treeDot" to (PassiveTree.points(p.level, s.passives, FavourRules.points(s.act)) > 0), "maxFolds" to HeatRules.maxFolds(p),
             "gemDot" to GemRules.hasSomethingToPlace(s.gems, p.level),
             "enemies" to s.enemies.filter { s.map == null || kotlin.math.abs(it.x - p.x) + kotlin.math.abs(it.y - p.y) < 3.2f }.js { e ->
                 obj(
@@ -195,12 +198,12 @@ object Game {
             },
             "dash" to obj("title" to "Dash", "heats" to heats { SkillHeat.dash.getValue(it) }),
             "tree" to obj(
-                "points" to PassiveTree.points(lv, s.passives), "used" to s.passives.size, "max" to PassiveTree.MAX_POINTS, "w" to PassiveTree.WIDTH, "h" to PassiveTree.HEIGHT,
+                "points" to PassiveTree.points(lv, s.passives, FavourRules.points(s.act)), "used" to s.passives.size, "max" to PassiveTree.MAX_POINTS, "w" to PassiveTree.WIDTH, "h" to PassiveTree.HEIGHT,
                 "arms" to TreeArm.entries.filter { it != TreeArm.NONE }.js { obj("id" to it.name, "title" to it.title) },
                 "builds" to PassiveTree.builds.js { b -> obj("name" to b.name, "play" to b.play, "skills" to b.skills, "gear" to b.gear, "ids" to b.ids.toTypedArray()) },
                 "nodes" to PassiveTree.nodes.js { n ->
                     obj("id" to n.id, "title" to n.title, "text" to n.text, "x" to n.x, "y" to n.y, "size" to n.size.name, "arm" to n.arm.name, "on" to (n.id == PassiveTree.START || n.id in s.passives),
-                        "can" to PassiveTree.canTake(lv, s.passives, n.id), "back" to PassiveTree.canGiveBack(s.passives, n.id))
+                        "can" to PassiveTree.canTake(lv, s.passives, n.id, FavourRules.points(s.act)), "back" to PassiveTree.canGiveBack(s.passives, n.id))
                 },
                 "links" to PassiveTree.links.js { arrayOf(it.first, it.second).asDynamic() }
             ),
@@ -208,6 +211,10 @@ object Game {
             "zones" to ActOneZone.entries.js { z ->
                 obj("id" to z.name, "title" to z.title, "goal" to z.goalText, "from" to z.levels.first, "to" to z.levels.last,
                     "open" to (z in ActOneRules.openZones(s.act)), "done" to (z in s.act.clearedZones))
+            },
+            "favours" to Favour.entries.filter { (it in s.act.favours || it in FavourRules.open(s.act)) }.js { f ->
+                obj("id" to f.name, "title" to f.title, "giver" to f.giver, "zone" to f.zone.title, "zoneId" to f.zone.name, "ask" to f.ask, "goal" to f.goal, "thanks" to f.thanks, "state" to (s.act.favours[f]?.name ?: "OPEN"),
+                    "reward" to "1 point for the tree, ${f.reward.shards} shards, ${f.reward.xp} experience")
             },
             "quests" to ActOneQuest.entries.filter { it in ActOneRules.availableQuests(s.act) || it in s.act.acceptedQuests }.js { q ->
                 obj("id" to q.name, "title" to q.title, "giver" to q.giver, "text" to q.text, "taken" to (q in s.act.acceptedQuests), "ready" to ActOneRules.canHandIn(s.act, q),

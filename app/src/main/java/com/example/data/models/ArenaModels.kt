@@ -321,6 +321,8 @@ data class ArenaState(
     /** Act progress that is saved, and the zone being played now (null in the village). */
     val act: ActOneProgress = ActOneProgress(),
     val actRun: ActOneRun? = null,
+    /** What the neighbours asked for, counted on this visit. */
+    val favour: FavourCount = FavourCount(),
     val map: ActMap? = null,
     val chests: List<ArenaChest> = emptyList(),
     val clearedRooms: Set<Int> = emptySet(),

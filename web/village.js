@@ -30,7 +30,9 @@ let hubMenu=null,bubble=null,nearest=null,hubAt=0;
 /** How far the story has come: 0 arrival, 1 the mine is free, 2 the Warden is dead, 3 the great forge has burned. */
 const chapter=m=>m.firing.done?3:m.actDone?2:(m.zones.find(z=>z.id==='OLD_MINE')||{}).done?1:0;
 const lives=f=>!f.who||here(hubMenu).some(q=>q.id===f.who);
-const wants=f=>f.who&&(!met.has(f.who)||hubMenu.quests.some(k=>k.giver.includes(f.name)&&(k.ready||!k.taken)));
+/** What a neighbour asks for, if anything. */
+const favourOf=(f,m=hubMenu)=>(m.favours||[]).find(q=>q.giver===f.name);
+const wants=f=>f.who?(!met.has(f.who)||hubMenu.quests.some(k=>k.giver.includes(f.name)&&(k.ready||!k.taken))):(q=>!!q&&(q.state==='OPEN'||q.state==='MET'))(favourOf(f));
 /** Home. The first time the pictures are fetched behind the painting of the village. */
 function goHome(after){G.rest();runNo++;fresh();save();hubMenu=G.menu();bubble=null;nearest=null;FX.clear();for(const f of FOLK){f.px=f.x;f.py=f.y;f.leg=0;f.dir=null;f.wait=0}travel({id:'ASHFORD',title:'Ashford',goal:hubMenu.actDone&&!hubMenu.quests.length?forgeWords(hubMenu.firing):hubMenu.hint},after)}
 function hubSheets(){return FOLK.map(f=>fetchSheet(f.id)).every(s=>!s||s.img)}
@@ -42,11 +44,11 @@ if(bubble&&(T>bubble.t||Math.hypot(bubble.f.px-p.x,bubble.f.py-p.y)>.75))bubble=
 if(p.y<-1.86&&Math.abs(p.x)<.42&&!kind)hubExit()}
 /** Out through the gate: the next zone, or the choice of all of them. One step back, so that closing does not open it again. */
 function hubExit(){open('road')}
-function hubAct(){const f=nearest;if(!f)return;if(f.who){who=f.who;atCounter=false;sfx('LOOT_COMMON');open('talk');return}bubble={f,s:TALK[f.id][chapter(hubMenu)],t:T+5};sfx('STEP')}
+function hubAct(){const f=nearest;if(!f)return;if(f.who){who=f.who;atCounter=false;sfx('LOOT_COMMON');open('talk');return}const q=favourOf(f);if(q&&(q.state==='OPEN'||q.state==='MET')){who=f.id;thanked=null;sfx('LOOT_COMMON');open('favour');return}bubble={f,s:q&&q.state==='TAKEN'?`${q.goal}. In ${q.zone}.`:TALK[f.id][chapter(hubMenu)],t:T+5};sfx('STEP')}
 function folkItems(){return FOLK.filter(lives).map(f=>[f.px+f.py,()=>{const X=sx(f.px,f.py),Y=sy(f.px,f.py),l=f.look||f.face||[0,1];let a=Math.atan2(l[0]-l[1],l[0]+l[1])/(TAU/8);if(f.dir==null)f.dir=a;let q=a-f.dir;q-=Math.round(q/8)*8;f.dir+=q*(1-Math.exp(-7*DT));
 blob(X,Y,(f.dog?20:17)*Z*(f.size||1),.95);figure(f.id,f.moving?'run':'idle',f.dir,f.moving?f.gait/((f.dog?.42:.40)*(f.size||1)):T*.42+f.x*3,X,Y,{loop:1,mix:f.moving?0:1,shade:1,size:f.size||1})}])}
 /** Names, marks and what they say. Drawn over everything. */
-function hubTalk(){for(const f of FOLK){if(!lives(f))continue;const X=sx(f.px,f.py),Y=sy(f.px,f.py)-(f.dog?34:88)*Z*(f.size||1),on=nearest===f;if(wants(f)){const b=Math.sin(T*3.4)*3;ell(X,Y-22+b,11,11,'#1a0d04');ell(X,Y-22+b,9.5,9.5,'#ffab58');g.textAlign='center';g.font='900 15px system-ui';g.fillStyle='#1a0d04';g.fillText('!',X,Y-17+b)}
+function hubTalk(){for(const f of FOLK){if(!lives(f))continue;const X=sx(f.px,f.py),Y=sy(f.px,f.py)-(f.dog?34:88)*Z*(f.size||1),on=nearest===f;if(wants(f)){const b=Math.sin(T*3.4)*3;const r=f.who?11:8.5;ell(X,Y-22+b,r,r,'#1a0d04');ell(X,Y-22+b,r-1.5,r-1.5,f.who?'#ffab58':'#e8dcc0');g.textAlign='center';g.font=`900 ${f.who?15:12}px system-ui`;g.fillStyle='#1a0d04';g.fillText('!',X,Y-(f.who?17:18)+b)}
 if(on||f.who){g.textAlign='center';g.font=`700 ${on?15:13}px Cinzel,Georgia,serif`;g.lineWidth=3;g.strokeStyle='#05040a';g.strokeText(f.name,X,Y);g.fillStyle=on?'#ffe2b0':'#cbb994';g.fillText(f.name,X,Y)}}
 if(!hubMenu.actDone||hubMenu.firing.open){const X=sx(0,-2),Y=sy(0,-2)-118*Z;g.textAlign='center';g.font='700 14px Cinzel,Georgia,serif';g.lineWidth=3;g.strokeStyle='#05040a';g.strokeText('The road',X,Y);g.fillStyle='#ffd9a0';g.fillText('The road',X,Y)}
 if(bubble){const f=bubble.f,W=Math.min(250,sw-40);g.font='500 15px Georgia,serif';const words=bubble.s.split(' '),L=[''];for(const w of words){const t=(L[L.length-1]+' '+w).trim();if(g.measureText(t).width>W-26)L.push(w);else L[L.length-1]=t}
@@ -57,3 +59,11 @@ if(nearest)o.push({x:sw-74,y:sh-120,r:46,f:hubAct,icon:'talk$',glyph:nearest.dog
 /** Shards under the map, and what to do next along the bottom. */
 function hubHud(){const m=hubMenu;g.textAlign='left';g.font='700 15px Cinzel,Georgia,serif';g.lineWidth=3;g.strokeStyle='#05040a';const s=String(m.shards),im=pics.shard;if(im&&im.width)g.drawImage(im,54,TOP+64,20,20);g.strokeText(s,78,TOP+80);g.fillStyle='#ffd27a';g.fillText(s,78,TOP+80);
 if(!nearest){const t=m.actDone&&!m.quests.length?'Ask Hilda about the great forge':m.hint;g.textAlign='center';g.font='600 15px system-ui';g.lineWidth=4;g.strokeText(t,sw/2,sh-34);g.fillStyle='#e9dcc4';g.fillText(t,sw/2,sh-34)}}
+
+let thanked=null;
+/** Until a neighbour has a portrait (web/art/people/<id>.webp), the painting of the village stands behind the name. */
+const faceOf=f=>pic(ICON[f.id]?f.id:'village',f.name);
+/** A neighbour asks for a favour, or gives thanks for one. */
+function favourScreen(m){const f=FOLK.find(f=>f.id===who),q=thanked||favourOf(f,m),job={maren:'Weaver',toby:'Edric’s grandson',orvar:'Cooper',signe:'Healer',knut:'Mason',britta:'Dog'}[f.id],done=q.state==='MET',leave=()=>{thanked=null;hubMenu=null;close()};
+return h('div',{cls:'screen talk'},h('div',{cls:'face'},faceOf(f),h('div',{},h('h1',{},f.name),txt(job,'kind'))),h('div',{cls:'body'},h('p',{cls:'said'},f.dog?(thanked||done?q.thanks:q.ask):'“'+(thanked||done?q.thanks:q.ask)+'”'),thanked?h('div',{cls:'card on'},h('h2',{},'1 point for the tree'),h('p',{},'Spend it whenever you like.')):h('div',{cls:'card on'},h('h2',{},q.title),h('p',{style:'color:var(--ink)'},done?'Done.':`${q.goal}, in one visit to ${q.zone}.`),h('p',{},'Reward: '+q.reward))),
+h('div',{cls:'foot'},h('button',{cls:thanked?'main':'',on:leave},thanked||done?'Leave':'Not now'),thanked?h('button',{on:()=>{thanked=null;hubMenu=null;open('tree')}},'Open the tree'):h('button',{cls:'main',on:()=>{if(done){thanked=q;G.favourDone(q.id);sfx('LEVEL_UP');save();render()}else{G.favour(q.id);sfx('FORGE');save();leave()}}},done?'Take the reward':'I will')))}

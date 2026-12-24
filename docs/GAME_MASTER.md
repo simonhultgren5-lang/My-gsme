@@ -45,7 +45,13 @@ This replaces older status notes further down.
 
 **Rule until the new plan is ready:** no new systems on top. Find out what to keep, rebuild or delete first.
 
-**Ashford, the Five Arms and the voice of the steel, 23 Dec 17:00** (newest)
+**Favours and weight, 24 Dec 14:00** (newest)
+- **Six favours from the neighbours** (`FavourRules.kt`, screens in `web/village.js`). Each asks for another way to play one zone, counted within one visit, and pays 1 point for the tree, shards and experience: Toby 40 kills in a row, Maren 5 places without being hurt, Knut 5 shells with an orange release, Orvar 8 enemies in one release, Signe 2 menders while 4 others stand, Britta a dash through 6 attacks. The tree still ends at 35 points. Progress stands under the row of kills. Rule: a side quest changes what the thumbs do; never "kill 10" or "collect 5".
+- **Weight in the movement** (`lean`, `weigh` in `web/figures.js`): he leans into a start and back when he stops, steps into each blow, sinks after a dash, and the last stride fades into standing. Struck enemies give way.
+- Portraits of the six neighbours are ordered from ChatGPT. Put them as `web/art/people/<id>.webp` (460x515) and they show by themselves. Until then the village painting is shown. Close-ups of the 3D figures do not work: all of them have beards.
+- Gemini: only the song for the Burned Village. The side quests are done here.
+
+**Ashford, the Five Arms and the voice of the steel, 23 Dec 17:00**
 - **Ashford is a place to walk in** (owner 15:58). Map in `Village.kt`, everything that stands there and everybody who lives there in `web/village.js`, houses rendered by `tools/world/ashford.py`, people by `tools/sprites/folk.py`. Walk to Edric, Bram and Hilda and tap Talk. Five neighbours and Britta the dog have lines from Gemini that change with the story. Walking out through the gate opens the choice of zones. The house positions stand in both files, so change both.
 - **The passive tree is now the Five Arms** (owner 15:58, designed with ChatGPT, `docs/from_chatgpt/tree`): Blows, Fire and Bolts, Quench, Endurance, Speed and hordes. 88 nodes, two points for each level, at most 35, so nobody can have everything. 20 strong nodes each change one rule and 8 keystones change how one fights; only one keystone at a time. Rules in `TreeRules.kt`, one test for every node in `PassiveTreeTest.kt`. Old trees give all their points back.
 - "Ways to play": eight finished builds that can be followed node by node. The keystone comes first in each, after 11 points.

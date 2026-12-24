@@ -7,6 +7,8 @@ import com.example.data.models.FiringFlaw
 import com.example.data.models.FiringPrize
 import com.example.data.models.FiringRules
 import com.example.data.models.HordeRules
+import com.example.data.models.Favour
+import com.example.data.models.FavourRules
 import com.example.data.models.PassiveTree
 import com.example.data.models.TreeRules
 import com.example.data.models.MobRank
@@ -91,7 +93,7 @@ object ArenaEngine {
         val next = stepCore(ready, dtRaw, moveX, moveY)
         // Scavenger in the passive tree: a share more of every find, rounded by chance so small piles count too
         val more = (next.shards - ready.shards) * next.player.tree.shards
-        return if (more > 0f) next.copy(shards = next.shards + (more + Random.nextFloat()).toInt()) else next
+        return FavourRules.watch(state, if (more > 0f) next.copy(shards = next.shards + (more + Random.nextFloat()).toInt()) else next)
     }
 
     /** Burning, echoes and gem cooldowns. Runs before the main step, which handles the deaths. */
@@ -1057,7 +1059,7 @@ object ArenaEngine {
 
     /** Quench: all heat leaves the weapon in one burst. */
     fun triggerQuench(state: ArenaState): ArenaState =
-        if (state.phase != ArenaPhase.PLAYING || !HeatRules.canQuench(state.player)) state else SkillHeat.afterglow(state, burst(state))
+        if (state.phase != ArenaPhase.PLAYING || !HeatRules.canQuench(state.player)) state else FavourRules.watch(state, SkillHeat.afterglow(state, burst(state)))
 
     /** [auto] is a burst set off by a trait. It calls nothing that could set off another one. */
     private fun burst(state: ArenaState, power: Float = 1f, auto: Boolean = false): ArenaState {
@@ -1371,7 +1373,7 @@ object ArenaEngine {
     }
 
     fun takePassive(state: ArenaState, id: String): ArenaState =
-        if (PassiveTree.canTake(state.player.level, state.passives, id)) setPassives(state, state.passives + id) else state
+        if (PassiveTree.canTake(state.player.level, state.passives, id, FavourRules.points(state.act))) setPassives(state, state.passives + id) else state
 
     fun giveBackPassive(state: ArenaState, id: String): ArenaState =
         if (PassiveTree.canGiveBack(state.passives, id)) setPassives(state, state.passives - id) else state
@@ -1441,6 +1443,11 @@ object ArenaEngine {
 
     fun acceptQuest(state: ArenaState, quest: ActOneQuest): ArenaState =
         state.copy(act = ActOneRules.acceptQuest(state.act, quest))
+
+    fun acceptFavour(state: ArenaState, favour: Favour): ArenaState = state.copy(act = FavourRules.accept(state.act, favour))
+
+    fun handInFavour(state: ArenaState, favour: Favour): ArenaState =
+        FavourRules.handIn(state.act, favour)?.let { giveReward(state.copy(act = it), favour.reward) } ?: state
 
     fun handInQuest(state: ArenaState, quest: ActOneQuest): ArenaState {
         val result = ActOneRules.handInQuest(state.act, quest)
