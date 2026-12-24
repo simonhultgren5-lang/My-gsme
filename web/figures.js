@@ -1,16 +1,16 @@
 // Figures drawn from 3D models (tools/sprites). Eight directions: 0 faces the viewer, then turning towards screen right.
 const SHEETS={/*SHEETS*/},FOOT=.42*Math.cos(34.06*Math.PI/180),UP=Math.cos(34.06*Math.PI/180);
 // how tall each figure stands on the screen, and how much room it has in its cell
-const TALLNESS={hero:[84,2],imp:[46,2.3],brute:[80,2],warlock:[62,2.3],warden:[124,2.5],shield:[58,2.9],mender:[58,2.9],hilda:[80,2],bram:[78,2],edric:[77,2],maren:[74,2],signe:[75,2],orvar:[82,2],knut:[82,2],toby:[76,2],britta:[62,3]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden',SHIELDBEARER:'shield',MENDER:'mender'};
+const TALLNESS={hero:[84,2],imp:[55,2.3],brute:[80,2],warlock:[62,2.3],warden:[124,2.5],shield:[58,2.9],mender:[58,2.9],hilda:[80,2],bram:[78,2],edric:[77,2],maren:[74,2],signe:[75,2],orvar:[82,2],knut:[82,2],toby:[76,2],britta:[62,3]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden',SHIELDBEARER:'shield',MENDER:'mender'};
 const HEATCOL=['#c9d2e0','#ff5a24','#ff9a2e','#fff1cf'];
 /** Pictures are fetched when they are first needed. */
 function fetchSheet(n){const s=SHEETS[n];if(!s||s.asked)return s;s.asked=1;const i=new Image();i.onerror=()=>{s.asked=0};i.onload=async()=>{s.img=i;try{s.img=await createImageBitmap(i)}catch{}const paint=(c,a)=>{const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const q=k.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=c;q.fillRect(0,0,k.width,k.height);return k};
-s.paint=paint;if(n==='brute')s.open=paint('#6a2412',.3)};i.src=s.src;return s}
-const suit=()=>['hero_'+(V.p.body||1),'weapon_'+(V.p.arms||1)];
+s.paint=paint;if(n.endsWith('_hot'))s.heat=HEATCOL.map((c,j)=>j?paint(c,1):null);if(n==='brute')s.open=paint('#6a2412',.3)};i.src=s.src;return s}
+const suit=()=>['hero_'+(V.p.body||1),'weapon_'+(V.p.arms||1)];// weapon_n_hot: the same pictures, but only the part of the steel that glows
 /** Asks for the hero's own sheets first, then the enemies. True when a fight can be drawn. */
-function sheetsReady(){const own=suit().map(fetchSheet),all=Object.values(FIG).map(fetchSheet);return[...own,...all].every(s=>!s||s.img)}
+function sheetsReady(){const own=[...suit(),suit()[1]+'_hot'].map(fetchSheet),all=Object.values(FIG).map(fetchSheet);return[...own,...all].every(s=>!s||s.img)}
 /** How far one full turn of the legs carries each figure, in world units. Measured on the models, so that a foot on the floor stays on its spot. */
-const STRIDE={hero:.51,imp:.21,brute:.275,warden:.44,shield:.12,mender:.12};
+const STRIDE={hero:.51,imp:.35,brute:.24,warden:.53,shield:.21,mender:.28};
 /** The shape of one frame in black, kept, so that a figure throws its own shadow. */
 const SHAPES=new Map();
 function shapeOf(n,f){const key=n+f[0]+'.'+f[1];let k=SHAPES.get(key);if(k)return k;if(SHAPES.size>500)SHAPES.delete(SHAPES.keys().next().value);k=document.createElement('canvas');k.width=Math.max(1,f[2]>>2);k.height=Math.max(1,f[3]>>2);const q=k.getContext('2d');q.drawImage(SHEETS[n].img,f[0],f[1],f[2],f[3],0,0,k.width,k.height);q.globalCompositeOperation='source-in';q.fillStyle='#050308';q.fillRect(0,0,k.width,k.height);SHAPES.set(key,k);return k}
@@ -69,8 +69,7 @@ else if(H.moving){act='run';k=gait;o={loop:1}}}
 let[body,arms]=suit();fetchSheet(body);fetchSheet(arms);const worn=(n,k)=>SHEETS[n]&&SHEETS[n].img?n:[1,2,3].map(i=>k+i).find(n=>SHEETS[n]&&SHEETS[n].img)||n;body=worn(body,'hero_');arms=worn(arms,'weapon_');const b=SHEETS[arms];WORLD.hero=null;
 if(legs){if(!SHEETS[body].img)return false;act='strike';figure(body,'legs',legs[0],legs[1],X,Y,{loop:1,shade:1});figure(body,act,dd,k,X,Y,{...o,shade:1,flash})}
 else if(!figure(body,act,dd,k,X,Y,{...o,shade:1,flash}))return false;figure(arms,act,dd,k,X,Y,{...o,bright:.12});
-if(b&&b.paint&&b.img&&st>0&&!b.heat)b.heat=HEATCOL.map((c,j)=>j?b.paint(c,1):null);
-if(b&&b.heat&&st>0){g.globalCompositeOperation=st>2?'source-over':'lighter';g.globalAlpha=st===1?.75:1;figure(arms,act,dd,k,X,Y,{...o,img:b.heat[st]});if(st>1){g.globalCompositeOperation='lighter';g.globalAlpha=.45+.2*Math.sin(T*20);figure(arms,act,dd,k,X,Y,{...o,img:b.heat[2],size:1.05})}g.globalAlpha=1;g.globalCompositeOperation='source-over'}return true}
+const hot=st>0&&fetchSheet(arms+'_hot');if(hot&&hot.heat){g.globalCompositeOperation='lighter';const a=g.globalAlpha;g.globalAlpha=a*(st===1?.8:.95);figure(arms,act,dd,k,X,Y,{...o,img:hot.heat[st]});if(st>1){g.globalAlpha=a*(st>2?.6+.25*Math.sin(T*18):.35);figure(arms,act,dd,k,X,Y,{...o,img:hot.heat[st>2?3:2]})}g.globalAlpha=a;g.globalCompositeOperation='source-over'}return true}
 
 // ---------- White Heat ----------
 let lastAim=null,quenched=null,seenQ=0,seenF=0,seenLost=0,word=null;const QNAME=['','Breath','Crack','Release'];

@@ -10,6 +10,7 @@ from mathutils import Matrix, Vector
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../docs/from_chatgpt/hero/')
 K, CX, BX, SX, GROUND = 1 / 403, 216, 897, 548, 883   # metres per pixel, middle of the front, back and side view, soles
 flip = lambda pts: [(2 * CX - x, y) for x, y in pts]
+SPLIT = dict(spine=(400, 540), shoulder=(268, 320), elbow=(398, 452), hip=(555, 600), knee=(712, 764), ankle=(822, 842)); SHARE, BELT, SPREAD, HUNCH, FACE, SHINE, HOT, EMBER = .80, 486, 9, 0, 0, 1, 46, (1, 1, 1)  # where the bones meet; the hips' share; the belt; room under the arms; how far it bends forward
 SETS = {1: 'start_rags', 2: 'forge_plate', 3: 'slag_warden', 4: 'white_heat'}
 
 J = dict(hips=(216, 560, 0), chest=(216, 440, 0), neck=(216, 258, 0),
@@ -40,11 +41,11 @@ class Paint:
     def __init__(s, n, tmp):
         from scipy import ndimage as nd
         s.nd = nd; s.tmp = tmp; os.makedirs(tmp, exist_ok=True); s.n = n
-        s.a = np.array(Image.open(ART + SETS[n] + '.webp').convert('RGB')).astype(np.float32); bg = np.median(s.a[:60, :60].reshape(-1, 3), 0)
+        s.a = np.array(Image.open(ART + (SETS[n] + '.webp').replace('foes_', '../foes/')).convert('RGB')).astype(np.float32); bg = np.median(s.a[:60, :60].reshape(-1, 3), 0)
         near = (np.abs(s.a - bg).max(2) < 20); lab, _ = nd.label(near); edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])); s.fg = nd.binary_erosion(~(np.isin(lab, edge[edge > 0])), iterations=3); s.core = nd.binary_erosion(s.fg, iterations=10)
         x = s.a / 255; hi, lo = x.max(2), x.min(2); s.v = hi; s.s = (hi - lo) / np.maximum(hi, 1e-4)
         r, g, b = x[..., 0], x[..., 1], x[..., 2]; s.h = np.where(hi == r, 60 * (g - b) / np.maximum(hi - lo, 1e-4), 90)
-        hot = (s.h > 2) & (s.h < 46) & (s.v > .82) & (s.s > .62) | (s.h > 15) & (s.h < 62) & (s.v > .97) & (s.s > .3)
+        hot = (s.h > 2) & (s.h < HOT) & (s.v > .82) & (s.s > .62) | (s.h > 15) & (s.h < 62) & (s.v > .97) & (s.s > .3)
         s.glow = nd.gaussian_filter(hot.astype(np.float32), 1.0); s.count = 0
     def cut(s, pts, mask=None, alpha=False, box=None):
         """Paint within an outline, spread outwards so that nothing grey can show. Returns the box and two files."""
@@ -55,15 +56,18 @@ class Paint:
         idx = s.nd.distance_transform_edt(~m, return_distances=False, return_indices=True); f = s.a[idx[0], idx[1]][y0:y1, x0:x1]; gl = s.glow[idx[0], idx[1]][y0:y1, x0:x1]
         s.count += 1; a, b = (f'{s.tmp}/{s.n}_{s.count}{k}.png' for k in 'ab'); im = Image.fromarray(f.astype(np.uint8))
         if alpha: im.putalpha(Image.fromarray((s.nd.binary_closing(m, iterations=2)[y0:y1, x0:x1] * 255).astype(np.uint8)))
-        im.save(a); Image.fromarray((f * np.clip(gl, 0, 1)[..., None]).astype(np.uint8)).save(b); return (x0, y0, x1, y1), a, b
+        im.save(a); Image.fromarray((f * np.clip(gl, 0, 1)[..., None] * EMBER).astype(np.uint8)).save(b); return (x0, y0, x1, y1), a, b
 
 def build(bpy, sc, arm, C, lin, piv):
-    n = C['smith']; body_only = bool(C.get('weapon'))
+    beast = C.get('beast')
+    if beast:  # a creature after its own picture: same bones, other measures
+        import beasts; q = beasts.SHAPES[beast]; globals().update(q['measure']); SETS[0] = 'foes_' + beast
+    n = C.get('smith', 0); body_only = bool(C.get('weapon'))
     for o in sc.objects:
         if o.type == 'MESH': o.hide_render = True
     paint = Paint(n, C.get('tmp', '/tmp/smith')); parts = []
     A0 = arm.matrix_world.copy(); rest = {b.name: A0 @ b.matrix_local for b in arm.data.bones}; ROOT = np.array(rest['Root'].translation)
-    POW = float(os.environ.get('GLOW', 1.9)); LIGHT = float(os.environ.get('LIGHT', 1.9))
+    POW = float(os.environ.get('GLOW', 2.6 if beast == 'cinder_imp' else 1.9)); LIGHT = float(os.environ.get('LIGHT', 1.9)) * SHINE
     def material(cut, alpha=False, rough=.8, metal=.0, light=1):
         box, a, b = cut; m = bpy.data.materials.new('smith'); m.use_nodes = True; nt = m.node_tree; p = nt.nodes['Principled BSDF']; t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(a); t.extension = 'EXTEND'
         mul = nt.nodes.new('ShaderNodeVectorMath'); mul.operation = 'SCALE'; mul.inputs['Scale'].default_value = LIGHT * light; nt.links.new(t.outputs[0], mul.inputs[0]); nt.links.new(mul.outputs[0], p.inputs['Base Color'])
@@ -88,7 +92,7 @@ def build(bpy, sc, arm, C, lin, piv):
                 for li in poly.loop_indices: lay.data[li].uv = uvs(k, v[me.loops[li].vertex_index])
         for p in me.polygons: p.use_smooth = smooth
         if bevel: b = o.modifiers.new('b', 'BEVEL'); b.width = bevel; b.segments = 2
-        parts.append(dict(o=o, v=world(v), w=weights, kind=kind)); return o
+        parts.append(dict(o=o, v=world(v), w={b: np.asarray(x, float) for b, x in weights.items()}, kind=kind)); return o
     def spread(cuts):
         """Corner of a part to its place in the paint: 0 front, 1 back, 2 the left side."""
         def uv(k, p):
@@ -124,24 +128,26 @@ def build(bpy, sc, arm, C, lin, piv):
         if score < 0: faces[:] = [tuple(reversed(f)) for f in faces]
     ramp = lambda y, a, b: np.clip((y - a) / (b - a), 0, 1)
     only = lambda bone: (lambda v: {bone: np.ones(len(v))})
-    def spine(v): k = ramp(v[:, 1], 400, 540); return {'chest': 1 - k, 'hips': k}
+    def spine(v): k = ramp(v[:, 1], *SPLIT['spine']); return {'chest': 1 - k, 'hips': k}
     def limb(s):
-        def f(v): up = .4 * (1 - ramp(v[:, 1], 268, 320)); k = ramp(v[:, 1], 398, 452); return {'chest': up, 'ua' + s: (1 - k) * (1 - up), 'la' + s: k * (1 - up)}
+        def f(v): up = .4 * (1 - ramp(v[:, 1], *SPLIT['shoulder'])); k = ramp(v[:, 1], *SPLIT['elbow']); return {'chest': up, 'ua' + s: (1 - k) * (1 - up), 'la' + s: k * (1 - up)}
         return f
     def leg(s):
-        def f(v): h = .5 * (1 - ramp(v[:, 1], 555, 600)); k = ramp(v[:, 1], 712, 764); q = ramp(v[:, 1], 822, 842); return {'hips': h, 'ul' + s: (1 - k) * (1 - h), 'll' + s: k * (1 - q), 'foot' + s: k * q}
+        def f(v): h = .5 * (1 - ramp(v[:, 1], *SPLIT['hip'])); k = ramp(v[:, 1], *SPLIT['knee']); q = ramp(v[:, 1], *SPLIT['ankle']); return {'hips': h, 'ul' + s: (1 - k) * (1 - h), 'll' + s: k * (1 - q), 'foot' + s: k * q}
         return f
-    covered = {1: 'L', 2: 'LR', 3: 'LR', 4: 'LR'}[n]
+    covered = {1: 'L'}.get(n, 'LR')
     cloth = (paint.s > .45) & ((paint.h > 30) & (paint.h < 60) if n == 1 else (paint.h < 11.5)) & (paint.v > .2); cloth |= (paint.glow > .3) & (np.arange(1024)[:, None] > 640) & (n > 2); cloth = paint.nd.binary_closing(cloth, iterations=3); lab, k = paint.nd.label(cloth); cloth = np.isin(lab, 1 + np.flatnonzero(np.bincount(lab.ravel())[1:] > 900))
+    if beast: q['make'](loft, flip, only, spine, limb, leg)
     # --- the body ---
-    loft('body', SPINE, SPINE_D, spine, front=SPINE[:8] + SPINE[10:], use_side=False, rows=30, seg=28, power=2.7)
-    for s, m in (('R', lambda p: p), ('L', flip)):
-        cov = s in covered; low = [(x, max(y, 372 if n == 3 else 352)) for x, y in ARM] if cov else ARM
-        loft('arm' + s, m(ARM), ARM_D, limb(s), front=m(low), side=[(SX + f, max(y, 378)) for y, f, b in ARM_D] + [(SX + b - 8, max(y, 378)) for y, f, b in reversed(ARM_D)], rows=28, seg=18, grow=1.02, mask=~cloth, light=.8)
-        loft('fist' + s, m(FIST), FIST_D, only('hand' + s), rows=12, seg=14, power=2.5, light=.8)
-        legf = m([(x, max(y, 772 if n == 3 else 704)) for x, y in LEG]); legs_ = [(SX + f, max(y, 772 if n == 3 else 715)) for y, f, b in LEG_D] + [(SX + b - 14, max(y, 772 if n == 3 else 715)) for y, f, b in reversed(LEG_D)]
-        loft('leg' + s, m(LEG), LEG_D, leg(s), front=legf, side=legs_, rows=34, seg=18)
-    h, hd = HEADS[n]; loft('head', h, hd, only('head'), rows=22, seg=22, power=2.4, grow=1.06)
+    if not beast:
+        loft('body', SPINE, SPINE_D, spine, front=SPINE[:8] + SPINE[10:], use_side=False, rows=30, seg=28, power=2.7)
+        for s, m in (('R', lambda p: p), ('L', flip)):
+            cov = s in covered; low = [(x, max(y, 372 if n == 3 else 352)) for x, y in ARM] if cov else ARM
+            loft('arm' + s, m(ARM), ARM_D, limb(s), front=m(low), side=[(SX + f, max(y, 378)) for y, f, b in ARM_D] + [(SX + b - 8, max(y, 378)) for y, f, b in reversed(ARM_D)], rows=28, seg=18, grow=1.02, mask=~cloth, light=.8)
+            loft('fist' + s, m(FIST), FIST_D, only('hand' + s), rows=12, seg=14, power=2.5, light=.8)
+            legf = m([(x, max(y, 772 if n == 3 else 704)) for x, y in LEG]); legs_ = [(SX + f, max(y, 772 if n == 3 else 715)) for y, f, b in LEG_D] + [(SX + b - 14, max(y, 772 if n == 3 else 715)) for y, f, b in reversed(LEG_D)]
+            loft('leg' + s, m(LEG), LEG_D, leg(s), front=legf, side=legs_, rows=34, seg=18)
+        h, hd = HEADS[n]; loft('head', h, hd, only('head'), rows=22, seg=22, power=2.4, grow=1.06)
     def tube(name, path, radii, bone, mat, seg=9):
         """A bent horn or a chain: rings along a path of (x, y, depth)."""
         v, faces = [], []; P = np.array(path, float)
@@ -154,7 +160,12 @@ def build(bpy, sc, arm, C, lin, piv):
     def slab(name, x0, x1, y0, y1, d0, d1, bone, mat, bevel=.008, c=None):
         v = np.array([(x, y, d) for x in (x0, x1) for y in (y0, y1) for d in (d0, d1)], float); f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]; fix(v, f); add(name, v, f, {bone: np.ones(8)}, [mat], bevel=bevel, uvs=c and spread([c]), pick=lambda no: 0)
     # --- what each armour adds ---
-    if not body_only:
+    HELD = []; q0 = q if beast else {}
+    if beast:
+        def hold(box, size, grip, thick, bone, spot, B, neck=1., glow=2, shine=1.5):
+            em = bpy.data.objects.new('held', None); sc.collection.objects.link(em); weapon(bpy, sc, lin, 0, em, cut=paint_cut(paint, box), size=size, grip=grip, thick=thick, neck=neck, shine=shine); B = np.array(B, float); HELD.append((em, bone, spot, B / np.linalg.norm(B, axis=0)))
+        q['extras'](dict(hold=hold, loft=loft, tube=tube, slab=slab, flip=flip, only=only, plain=plain, paint=paint, material=material, parts=parts))
+    if not body_only and not beast:
         if n == 1:
             P = [(286, 240), (298, 237), (340, 250), (366, 292), (376, 333), (350, 334), (318, 320), (282, 296), (278, 262)]
             loft('pad', P, [(237, -14, 34), (262, -42, 66), (300, -52, 76), (334, -44, 72)], lambda v: {'chest': np.full(len(v), .45), 'uaL': np.full(len(v), .55)}, rows=14, seg=20, metal=.55, rough=.38, grow=1.08, top=True)
@@ -205,14 +216,24 @@ def build(bpy, sc, arm, C, lin, piv):
     for s, q in (('L', 1), ('R', -1)):
         Q['ua' + s] = turn(at['la' + s] - at['ua' + s], (q, 0, 0)); Q['la' + s] = turn(at['hand' + s] - at['la' + s], (q, 0, 0)); Q['hand' + s] = Q['la' + s]
         Q['ul' + s] = turn(at['ll' + s] - at['ul' + s], (q * .10, 0, -1)); Q['ll' + s] = turn(at['foot' + s] - at['ll' + s], (q * .03, 0, -1))
-    hips0 = np.array(rest['Hips'].translation); feet0 = min(rest['Foot.L'].translation.z, rest['Foot.R'].translation.z); LEG_SHARE = .80; state = {}
+    hips0 = np.array(rest['Hips'].translation); feet0 = min(rest['Foot.L'].translation.z, rest['Foot.R'].translation.z); LEG_SHARE = SHARE; LEAN = np.array(Matrix.Rotation(math.radians(HUNCH), 3, 'X')); state = {}
     def move(act, t):
         apart = act in ('legs', 'strike'); act = {'legs': 'run', 'strike': 'attack'}.get(act, act)  # legs that run under a body that strikes
         A = A0; pb = arm.pose.bones; pose = {k: A @ pb[b].matrix for k, b in BONES.items()}; root = np.array((A @ pb['Root'].matrix).translation) - ROOT;
         if os.environ.get('SAY'): print('ROOT', root, 'hips', np.array(pose['hips'].translation) - hips0 - root, 'turn', np.round(M3(A @ pb['Root'].matrix) @ M3(rest['Root']).T, 2).tolist())
         R = {k: M3(pose[k]) @ rest3[k].T @ Q[k] for k in BONES}
+        LIFT = beast and q0.get('lift', {}).get(act)
+        if LIFT:
+            top, end, bow, both = LIFT; k = min(1, t / .36); w = top * k * k * (3 - 2 * k); b = -bow * .5 * k
+            if t > .5: k = min(1, (t - .5) / .14); w = top + (end - top) * k * k; b = -bow * .5 + bow * 1.5 * k
+            rx = lambda a: np.array(Matrix.Rotation(math.radians(a), 3, 'X'))
+            for k in ('chest', 'head'): R[k] = R['hips'] @ rx(b) @ R['hips'].T @ R[k]
+            for s in 'LR' if both else 'R': R['ua' + s] = R['chest'] @ rx(-w); R['la' + s] = R['chest'] @ rx(-w - 14); R['hand' + s] = R['la' + s]
         for s, q in (('L', 1), ('R', -1)):  # thick arms and thighs need more room than the thin model had
-            ax = R['chest'] @ np.array((0, 1., 0)); out = np.array(Matrix.Rotation(math.radians(-q * 9), 3, Vector(ax))); R['ua' + s] = out @ R['ua' + s]; R['la' + s] = np.array(Matrix.Rotation(math.radians(-q * 4), 3, Vector(ax))) @ R['la' + s]
+            ax = R['chest'] @ np.array((0, 1., 0)); out = np.array(Matrix.Rotation(math.radians(-q * SPREAD), 3, Vector(ax))); R['ua' + s] = out @ R['ua' + s]; R['la' + s] = np.array(Matrix.Rotation(math.radians(-q * 4), 3, Vector(ax))) @ R['la' + s]
+        if HUNCH or FACE:
+            for k in R:
+                if k[:2] not in ('hi', 'ul', 'll', 'fo'): R[k] = R['hips'] @ (np.array(Matrix.Rotation(math.radians(-HUNCH - FACE), 3, 'X')) @ LEAN if k == 'head' else LEAN) @ R['hips'].T @ R[k]
         T = {'hips': at['hips'] + (np.array(pose['hips'].translation) - hips0 - root) * LEG_SHARE}; mid = (R['hips'] + R['chest']) / 2; T['chest'] = T['hips'] + mid @ (at['chest'] - at['hips'])
         def link(k, up): T[k] = T[up] + R[up] @ (at[k] - at[up])
         link('head', 'chest')
@@ -226,40 +247,52 @@ def build(bpy, sc, arm, C, lin, piv):
         for p in parts:
             v = p['v']
             if p['kind'] in swing:
-                a = -swing[p['kind']]; pivot = np.array((0, 0, (GROUND - 486) * K)); c, s = math.cos(a), math.sin(a); w = v - pivot; k = np.clip(-w[:, 2] / .4, 0, 1); rot = np.stack([w[:, 0], c * w[:, 1] - s * w[:, 2], s * w[:, 1] + c * w[:, 2]], 1); v = pivot + rot + np.stack([0 * k, .02 * np.sin(ph + v[:, 0] * 9) * k, 0 * k], 1)
+                a = -swing[p['kind']]; pivot = np.array((0, 0, (GROUND - BELT) * K)); c, s = math.cos(a), math.sin(a); w = v - pivot; k = np.clip(-w[:, 2] / .4, 0, 1); rot = np.stack([w[:, 0], c * w[:, 1] - s * w[:, 2], s * w[:, 1] + c * w[:, 2]], 1); v = pivot + rot + np.stack([0 * k, .02 * np.sin(ph + v[:, 0] * 9) * k, 0 * k], 1)
             elif p['kind'] == 'cloak':
                 k = np.clip((1.566 - v[:, 2]) / 1.1, 0, 1); u = v[:, 0]; v = v + np.stack([np.sin(ph + k * 2.4) * .03 * k + np.sign(u) * .05 * k * (act == 'run'), lift * k ** 1.3 + np.sin(ph - k * 3.4 + u * 3) * (.05 if act == 'run' else .016) * k + np.cos(u * 60) * .014 * k ** .5, lift * .36 * k * k], 1)
             out = np.zeros_like(v)
             for b, w in p['w'].items(): out += w[:, None] * (T[b] + (v - at[b]) @ R[b].T)
             new.append(out); low = min(low, out[:, 2].min())
             if p['o'].name.startswith('leg'): feet = min(feet, out[:, 2].min())
+        if feet == 9: feet = 0  # no legs: it floats
         air = max(0, min(pose['footL'].translation.z, pose['footR'].translation.z) - feet0 - root[2]) * .7; drop = low if act in ('roll', 'death') else feet - air; ground = np.array((0, 0, -drop))
         if apart: ground = np.array((-T['hips'][0], -T['hips'][1], at['hips'][2] - .02 - T['hips'][2] if act == 'attack' else -drop))
         for p, out in zip(parts, new): p['o'].data.vertices.foreach_set('co', (out + ground).astype(np.float32).ravel()); p['o'].data.update()
+        for em, bone, spot, B in HELD: em.matrix_world = piv.matrix_world @ Matrix.Translation(Vector(T[bone] + R[bone] @ (world(np.array([spot], float))[0] - at[bone]) + ground)) @ Matrix((R[bone] @ B).tolist()).to_4x4()
         state['hand'] = piv.matrix_world @ Vector(T['handR'] + R['handR'] @ (world(np.array([[60, 552, -26]]))[0] - at['handR']) + ground)
     C['hand'] = state
     if body_only: return move
     return move
 
-def weapon(bpy, sc, lin, kind, parent, tmp='/tmp/smith'):
+def paint_cut(paint, box):
+    x0, y0, x1, y1 = box; return Image.fromarray(np.dstack([paint.a, paint.fg * 255.]).astype(np.uint8)[y0:y1, x0:x1])
+
+def weapon(bpy, sc, lin, kind, parent, tmp='/tmp/smith', cut=None, size=1, grip=.2, thick=None, neck=1., shine=1.5):
     """A weapon cut out of its own icon: the outline becomes a solid piece and the picture is laid on both sides. Up the handle is z."""
     import cv2
-    im = Image.open(ART + f'../gear/weapon_{kind}.webp').convert('RGBA'); a = np.array(im.getchannel('A')) > 90; ys, xs = np.nonzero(a); p = np.stack([xs, ys], 1).astype(float); w, e = np.linalg.eigh(np.cov((p - p.mean(0)).T)); d = e[:, 1]; d = d if d[1] < 0 else -d
+    im = cut or Image.open(ART + f'../gear/weapon_{kind}.webp').convert('RGBA'); kind = kind or f'{id(im)}'
+    if not cut: a = np.array(im.getchannel('A')) > 90; ys, xs = np.nonzero(a); p = np.stack([xs, ys], 1).astype(float); w, e = np.linalg.eigh(np.cov((p - p.mean(0)).T)); d = e[:, 1]; d = d if d[1] < 0 else -d
+    else: d = (0, -1)
     im = im.rotate(math.degrees(math.atan2(d[0], -d[1])), Image.BICUBIC, expand=True); im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 90 else 0).getbbox()); W, H = im.size
-    size, grip = {1: (1.32, .11), 2: (1.4, .24), 3: (1.24, .22)}[kind]; k = size / H; px = np.array(im); m = (px[..., 3] > 120).astype(np.uint8); from scipy import ndimage as nd
+    size, grip = {1: (1.32, .11), 2: (1.4, .24), 3: (1.24, .22)}.get(kind, (size, grip)); k = size / H; px = np.array(im); m = (px[..., 3] > 120).astype(np.uint8); from scipy import ndimage as nd
     core = nd.binary_erosion(m, iterations=5); idx = nd.distance_transform_edt(~core, return_distances=False, return_indices=True); f = px[..., :3][idx[0], idx[1]]; os.makedirs(tmp, exist_ok=True); Image.fromarray(f).save(f'{tmp}/w{kind}a.png')
     x = f / 255.; hot = (x[..., 0] > .8) & (x[..., 2] < .35); Image.fromarray((f * nd.gaussian_filter(hot.astype(float), 1)[..., None]).astype(np.uint8)).save(f'{tmp}/w{kind}b.png')
-    mat = bpy.data.materials.new('w'); mat.use_nodes = True; nt = mat.node_tree; b = nt.nodes['Principled BSDF']; t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f'{tmp}/w{kind}a.png'); t.extension = 'EXTEND'; s = nt.nodes.new('ShaderNodeVectorMath'); s.operation = 'SCALE'; s.inputs['Scale'].default_value = {1: 3.4, 2: 2.6, 3: 2.3}[kind]
+    mat = bpy.data.materials.new('w'); mat.use_nodes = True; nt = mat.node_tree; b = nt.nodes['Principled BSDF']; t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f'{tmp}/w{kind}a.png'); t.extension = 'EXTEND'; s = nt.nodes.new('ShaderNodeVectorMath'); s.operation = 'SCALE'; s.inputs['Scale'].default_value = {1: 3.4, 2: 2.6, 3: 2.3}.get(kind, shine)
     nt.links.new(t.outputs[0], s.inputs[0]); nt.links.new(s.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .42; b.inputs['Metallic'].default_value = .25
     g = nt.nodes.new('ShaderNodeTexImage'); g.image = bpy.data.images.load(f'{tmp}/w{kind}b.png'); nt.links.new(g.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 2
+    if os.environ.get('HOT'):  # only the steel that glows, white on black: render.py turns light into see-through
+        top = H * (1 - grip) * k; z0, z1 = {1: (.10, .34), 2: (top - H * .36 * k - .02, top - H * .24 * k), 3: (top - H * .38 * k, top - H * .28 * k)}.get(kind, (0, .2)); nt.links.remove(b.inputs['Base Color'].links[0]); nt.links.remove(b.inputs['Emission Color'].links[0]); b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Specular IOR Level'].default_value = 0; b.inputs['Metallic'].default_value = 0
+        tc = nt.nodes.new('ShaderNodeTexCoord'); se = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], se.inputs[0]); mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = z0; mr.inputs['From Max'].default_value = z1; nt.links.new(se.outputs[2], mr.inputs['Value'])
+        bw = nt.nodes.new('ShaderNodeRGBToBW'); nt.links.new(t.outputs[0], bw.inputs[0]); ma = nt.nodes.new('ShaderNodeMapRange'); ma.inputs['From Max'].default_value = .16; ma.inputs['To Min'].default_value = .16; ma.inputs['To Max'].default_value = .95; nt.links.new(bw.outputs[0], ma.inputs['Value'])
+        mu = nt.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; nt.links.new(mr.outputs[0], mu.inputs[0]); nt.links.new(ma.outputs[0], mu.inputs[1]); b.inputs['Emission Color'].default_value = (1, 1, 1, 1); nt.links.new(mu.outputs[0], b.inputs['Emission Strength'])
     # the heavy end is thick, the handle is thin
-    neck = {1: H, 2: H * .36, 3: H * .36}[kind]; thick = {1: (.022, .022), 2: (.034, .026), 3: (.135, .03)}[kind]
+    neck = {1: H, 2: H * .36, 3: H * .36}.get(kind, H * neck); thick = {1: (.022, .022), 2: (.034, .026), 3: (.135, .03)}.get(kind, thick)
     for part, half in enumerate(thick):
         q = m.copy(); q[int(neck):] = 0 if part == 0 else q[int(neck):]
         if part == 1:
-            if kind == 1: continue
+            if kind == 1 or neck == H: continue
             q[:int(neck * .75)] = 0
-        if part == 0 and kind == 1: q = m.copy()
+        if part == 0 and (kind == 1 or neck == H): q = m.copy()
         cs, _ = cv2.findContours(q, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); c = cv2.approxPolyDP(max(cs, key=cv2.contourArea), 3.0, True)[:, 0].astype(float); n = len(c); v = [((u - W / 2) * k, -half, (H * (1 - grip) - w_) * k) for u, w_ in c] + [((u - W / 2) * k, half, (H * (1 - grip) - w_) * k) for u, w_ in c]
         me = bpy.data.meshes.new('w'); me.from_pydata(v, [], [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)]); me.update(); import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me)
         lay = me.uv_layers.new(name='uv')

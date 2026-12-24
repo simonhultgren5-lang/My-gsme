@@ -326,7 +326,7 @@ function loop(t){const dt=Math.min(.04,(t-last)/1000||.016);last=t;T+=dt;DT=dt;
 if(!kind){grace=Math.max(0,grace-dt);if(!grace){control();G.step(dt,mx,my)}fresh();if(inHub())hubStep();bossCard();const s=V.sfx;if(s&&s.id!==lastSfx){lastSfx=s.id;sfx(s.name)}hearHeat();if(!inHub())VOICES.step();
 if(V.phase!=='PLAYING'){save();endAt=endAt||T;if(T-endAt>.7){endAt=0;open('end')}}else endAt=0;
 if(T-saved>3){saved=T;save();for(const k in mem)if(T-mem[k].seen>2)delete mem[k]}}
-draw();pace(t);requestAnimationFrame(loop)}
+pace(t);draw();requestAnimationFrame(loop)}// a new sharpness empties the picture, so it is chosen before the drawing
 let endAt=0;requestAnimationFrame(loop);
 </script>
 </body>

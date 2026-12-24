@@ -47,19 +47,14 @@ This replaces older status notes further down.
 
 **Fixed rule (owner, 24 Dec 14:03):** whenever something new is added, the old systems (tree, shop, forge, bag, enemies) are changed so that everything fits together.
 
-**Stopped half way, 24 Dec 16:00 (owner is nearly out of credits). Start here next time:**
-1. **The new hero is modelled but not in the game.** `tools/sprites/smith.py` builds him from the concept pictures (three armours, three weapons cut from their icons); `render.py` draws all 16 directions in one picture. Looks right in every move. Left to do:
-   - `bpy` 5.1.0 (`pip install bpy==5.1.0`). Bake `hero_1..3` and `weapon_1..3` at 192 (`bake.sh`), about an hour in all.
-   - Striking on the run takes legs and red cloak apart by colour (`partOf` in `figures.js`). That fails on the new skin and cloak. Draw two new moves instead: `legs` (run, legs only) and `strike` (attack without legs).
-   - Then build, photograph a real fight, run the tests, publish.
-2. New gear icons lie in `web/icons` but are not published.
-3. **Smoothness, read in the code, not measured:** Dash and Quench have no input buffer (skills have 0.3 s); steam moves `v/60` per picture; Flame Wave throws 3 sparks per picture and swings also count pictures; up to 420 loose sparks removed with `splice`; loot beams and the life bar make new gradients each picture; the shake is random. Already there: capped time, smooth camera, hit stop, knockback, flash, weight.
-   - **Gemini wrote the fixes: `docs/from_gemini/smooth_modules.txt`** (read, not run). Fit before use: `V` is a snapshot, so after `G.quench()` compare `quenches` against the last value seen, not in the same call; in our game `grow` is a factor, `late` is a time, `star` is tested with `!== undefined` and `k` is strength; call `emitter()` once before the loop, never in its condition, and give each emitter its own rest.
-4. HUD after `docs/from_chatgpt/ui_arena_demo.html`: portrait, thin heat bar, riveted buttons, the worn weapon on Cleave.
-   - **All six enemies are drawn from the front, left side and back:** `docs/from_chatgpt/foes`. Build them the way `smith.py` builds the hero. The Warden's back view has a cut through his right hand (x 1280-1290): paint that hand from the front view. The brute and the warlock are dark: check them on a dark floor.
-   - **HUD code from Gemini: `docs/from_gemini/hud_demo.html`** (read, not run; everything in `window.HUD`). To fit: the time left at white (`V.p.white`) is not shown and must be; the stick wants pixels, ours gives -1 to 1; `face_1..3` do not exist yet, cut them from the hero pictures.
-   - **All 32 enemy and loot sounds: `docs/from_chatgpt/sounds`** (measured, not listened to, not in the game). `drop_legendary` is weaker than the rest (-24 dB against -19): raise it about 4 dB. The pack is complete.
-5. Five decisions from the owner on `docs/research/builds_som_binder_ihop.md`.
+**24 Dec 21:06, version `1798142808-60d4`: the smith, the enemies, the frame and the voices are in the game.**
+- **Hero:** `tools/sprites/smith.py`, three armours and three weapons after the concept pictures. `legs` and `strike` are own moves, so he runs and strikes at once. `weapon_n_hot` holds only the glowing steel. bpy 5.1.0; no denoiser (faster and crisper); 16 directions in one picture.
+- **All six enemies:** `tools/sprites/beasts.py`, measured in `docs/from_chatgpt/foes`, moved by the hero's bones. The Warden and the Warlock lift their arms by hand (`lift`).
+- **HUD:** `web/hud.js` (from Gemini). At white the heat bar shows the time left. **Voices:** `web/voices.js`, 30 sounds; `drop_legendary` and `drop_unique` wait for the endgame.
+- **Smoothness:** Dash and Quench take a press 0.15 s early, sparks from a pool of 240, steam and sparks count time and not pictures, shake with direction, loot light painted once.
+- **Fixed:** the whole screen blinked black for one picture when the phone fell behind and the sharpness was lowered.
+- **Tested:** touch test, all four zones, the bot plays the whole act (0 deaths, no errors). Speed on a computer without a graphics card: old 46-57, new 48-52 pictures a second. Not tried on a phone, sounds not listened to.
+- **Next:** the owner's five decisions on `docs/research/builds_som_binder_ihop.md`; then the tree's paths, spreading Act 1 out, rarities, passive gems, currency, and the quench forms with Bladestorm first. The boss card still shows the old Warden: a man, not the furnace giant.
 
 **The casting: gear, abilities and gems on one screen, 24 Dec 15:20** (newest)
 - **`web/cast.js`** replaces the old bag and skill screens (owner 15:01). A crucible, four moulds, and steel that runs to each item, its ability and its gems. Weapon holds Cleave, gloves Arcane Bolt, amulet Flame Wave, cuirass Dash. Drag a gem or an item, or tap it. Learnt abilities switch themselves on.

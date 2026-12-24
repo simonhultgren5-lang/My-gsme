@@ -115,9 +115,9 @@ def seat():
     if X.determinant() < 0: cols[T] = -cols[T]; X = Matrix(cols).transposed()
     g = (lo + hi) / 2; g[L] = hi[L] - .1 * dm[L] if flip else lo[L] + .1 * dm[L]; sw.matrix_world = Matrix.Translation(M @ Vector((0, pb.length * .5, 0))) @ (X * (1.05 / dm[L])).to_4x4() @ Matrix.Translation(-g); bpy.context.view_layer.update()
 gear_step = None
-if 'foe' in C:
+if 'foe' in C and 'beast' not in C:
     import foes; gear_step = foes.build(bpy, sc, arm, C, lin, piv)
-if 'smith' in C:
+if 'smith' in C or 'beast' in C:
     import smith; body_step = smith.build(bpy, sc, arm, C, lin, piv); gear_step = body_step
     if C.get('weapon'):
         import gear; hold = gear.build(bpy, sc, arm, C, lin, piv)
@@ -132,9 +132,9 @@ if os.environ.get('BLADE'):
             if o.name == 'Sword': o.data.materials.clear(); o.data.materials.append(m)
             else: o.is_holdout = True
 PICK = os.environ.get('PICK'); PICK = PICK and PICK.split(',')  # only these frames, for a look: act:direction:frame,...
-if 'smith' in C and not PICK:
+if ('smith' in C or 'beast' in C) and not PICK:
     # All directions in one picture: sixteen of him on a wide floor, far enough apart that no shadow reaches the next. Four times as fast.
-    from PIL import Image
+    from PIL import Image, ImageChops
     src = [o for o in sc.objects if o.type == 'MESH' and not o.hide_render]; G = 4; cell = h * zoom; twins = []; base = co.location.copy()
     for d in range(G * G):
         twins.append([(o, o.copy()) for o in src])
@@ -145,7 +145,7 @@ if 'smith' in C and not PICK:
     if os.environ.get('SAMPLES'): cy.samples = int(os.environ['SAMPLES'])
     for act, (clip, nf) in C['acts'].items():
         if os.environ.get('ONLY') and act not in os.environ['ONLY'].split(','): continue
-        nd = 8 if act in ('hit', 'death') else 16
+        nd = 8 if act in ('hit', 'death') else C.get('dirs', 8)
         for d in range(16):
             for o, q in twins[d]: q.hide_render = d >= nd or act == 'legs' and not o.name.startswith('leg') or act == 'strike' and o.name.startswith('leg')
         for f in range(nf):
@@ -154,6 +154,7 @@ if 'smith' in C and not PICK:
                 P = Matrix.Translation(((d % G - 1.5) * cell, (1.5 - d // G) * cell / math.sin(el), 0)) @ Matrix.Rotation(math.tau * d / nd, 4, 'Z')
                 for o, q in twins[d]: q.matrix_world = P @ o.matrix_world
             r.filepath = tmp + '.png'; bpy.ops.render.render(write_still=True); im = Image.open(tmp + '.png'); im.load()
+            if os.environ.get('HOT'): im = im.convert('RGBA'); L = Image.merge('RGB', im.split()[:3]).convert('L'); im = Image.merge('RGBA', [L.point(lambda v: 255)] * 3 + [ImageChops.multiply(L, im.getchannel('A'))])
             for d in range(nd): x, y = d % G * size, d // G * size; im.crop((x, y, x + size, y + size)).save(os.path.join(out, f'{act}_{d}_{f:02d}.png')); n += 1
     os.remove(tmp + '.png'); print('FRAMES', n, 'each', round((time.time() - t0) / n, 2)); sys.exit()
 t0 = time.time(); n = 0

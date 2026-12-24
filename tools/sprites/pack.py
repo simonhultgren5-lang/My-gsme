@@ -17,6 +17,10 @@ for n, i, b, _ in it:
     pos[n] = (x, y, i.width, i.height, b[0], b[1]); x += i.width + 2; h = max(h, i.height)
 sh = Image.new('RGBA', (W, y + h))
 for n, i, _, _ in it: sh.paste(i, pos[n][:2])
+if os.path.isdir(src.rstrip('/') + '_hot'):  # the glowing steel, laid out exactly like the weapon itself
+    hs = Image.new('RGBA', (W, y + h), (255, 255, 255, 0))
+    for n, i, b, _ in it: hs.paste(Image.open(f"{src.rstrip('/')}_hot/{n}.png").crop(b), pos[n][:2])
+    hs.save(out + '_hot.webp', quality=10, alpha_quality=70, method=6); open(out + '_hot.json', 'w').write('{}')
 own = os.path.basename(out).startswith(('hero', 'weapon'))
 sh.save(out + '.webp', quality=80 if own else 74, alpha_quality=100 if own else 40, method=6); acts = {}  # the enemies have large flat areas: a rougher edge saves a third
 names = [os.path.basename(f)[:-4] for f in glob.glob(src + '/*.png')]
