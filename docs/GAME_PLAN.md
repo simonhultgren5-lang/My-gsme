@@ -112,6 +112,26 @@ Varje rad slumpas, och du ser alltid spannet: **"Crit chance 7 % (1–10)"**. En
 
 **Fjärde ability: Bladestorm.** Den kommer i slutet av akt 1. Senare kommer Shockwave och de fyra bästa av Firepot, Nailwind Reel, Cinderstay, Heelbrand, Rivetwake och Slagstitch.
 
+## Form-gems: Quench byter form
+
+**Bestämt av Simon 24 december 15:23:** man har en form åt gången, och varje akt låser upp en ny. Formen är hjärtat i ett bygge. Grunden kom från Gemini, `docs/from_gemini/form_gems.md`.
+
+| När | Form | Vad Quench blir | Nackdel |
+|---|---|---|---|
+| Akt 1 | Ingen | Den vanliga smällen | |
+| Akt 2 | **Bladestorm** | En storm som snurrar så länge värmen räcker | Ingen Dash under tiden |
+| Akt 3 | **Järnring** | Brinnande pålar stänger in fienderna, vid vit exploderar de inåt | Skyttar utanför når in |
+| Endgame | **Spricka, Städ, Gnista** | En linje framåt, ett enda tungt slag, en blixt som hoppar | Var sin svaghet |
+
+- **Ingen ny knapp.** Bladestorm är alltså en form och ingen egen ability. Där planen längre ner säger annat gäller det här.
+- **Formen följer värmen:** röd, orange och vit gör olika saker, och vecken gör den större.
+- **Stödgems ändrar formen**, så samma form kan bli flera byggen.
+- **Byta** gör man gratis i The Casting, men inte mitt i en strid.
+- **Quench får ingen väntetid.** Den kostar redan värme.
+- **Inga nya stats** (Weapon Damage, Elemental Damage, Attack Speed).
+- **Måste stämma med:** Far Quench, Boil Over, Held Breath, Undertow Trough, Shut the Valve och One Good Nail.
+- Tills akt 2 och 3 finns låses formerna upp i stora smedjan, så att de går att prova.
+
 ## Byggen som växer i lager
 
 Ett bygge ska inte vara klart från början. **Varje del låser upp nästa.**
