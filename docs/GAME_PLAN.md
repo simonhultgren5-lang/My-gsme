@@ -167,6 +167,21 @@ Grund: `docs/from_chatgpt/ACT-2.md`. Idéer: `docs/from_chatgpt/act2/ideas.txt`.
 
 Ett helt underjordiskt rike av järn, upphängt i kedjor över ett hav av smält metall. Kommer direkt ur slutet på akt 2, och passar The Forge Within och The Hollow Smith.
 
+## Fler platser för gear (Simons idé 24 december 22:02, mitt förslag)
+
+I dag finns fyra: vapen, rustning, handskar, amulett. Tre nya öppnas en i taget, så att varje akt ger något:
+
+| När | Ny plats | Vad den bär |
+|---|---|---|
+| Akt 2, start | **Stövlar** | Dash flyttar hit från rustningen, och får egna hål |
+| Akt 2, efter Old Hinge | **Hjälm** | Passiva gems och skydd |
+| Akt 3 | **Ring** | Ingen ability. En stark egenskap |
+
+- Rustningen får liv och Resistance som sin sak när Dash flyttar.
+- **Den totala kraften ska vara densamma.** Raderna sprids på fler föremål, annars spricker kraft-tabellen.
+- Högst sju platser. Fler blir för mycket att jämföra i mobilen.
+- Gamla sparfiler: Dash följer med till stövlarna, inget försvinner.
+
 ## Byggen som växer i lager
 
 Ett bygge ska inte vara klart från början. **Varje del låser upp nästa.**
