@@ -55,6 +55,10 @@ Uses a pre-allocated **250-particle ring buffer** (zero per-frame allocations).
 * `STORMS.burst(x, y, r, stage, z)` — Enemy explosion (up to 25 chained) with per-instance scale, angle, and random delay.
 * `STORMS.step(g, dt)` — Updates and draws shocks, dashes, bursts, and the shared particle buffer.
 
+### E. `bladestorm_wings.html` — Blade Storm Lava Wings (`<script id="storms_wings">` → `window.STORMS`)
+* `STORMS.drawLavaWings(g, hx, hy, z, stage, t, spinK, active, dt)` — Glowing volcanic lava wings behind the hero's shoulders that breathe, drip molten drops when idle, and expand/flap wildly while flinging embers during Blade Storm.
+* `STORMS.lavaBurst(x, y, z, stage)` — Violent outward wing flash and molten droplet burst.
+
 ---
 
 ## 2. Mobile UI Screens (Portrait)
@@ -85,6 +89,6 @@ Shared palette: background `#0c0d10`, panels `#14161b`, bronze lines `#8c6a43`, 
 
 ## 4. Recommended Integration Order for the Agent
 1. Load `GLOW`, `POWERS`, `LEGENDS`, and `STORMS` by copying each `<script id="...">` block into the game engine (they have zero cross-dependencies and only require a 2D canvas context `g`).
-2. Render in order per frame: `Floor` → `GLOW.fire` / `GLOW.blade` / `POWERS.drop` / `POWERS.kiln` → `Entities + GLOW.cracks` → `LEGENDS.aura` → `STORMS.spin` → `GLOW.step` / `POWERS.step` / `LEGENDS.step` / `STORMS.step` → `GLOW.air`.
+2. Render in order per frame: `Floor` → `GLOW.fire` / `GLOW.blade` / `POWERS.drop` / `POWERS.kiln` → `STORMS.drawLavaWings` → `Entities + GLOW.cracks` → `LEGENDS.aura` → `STORMS.spin` → `GLOW.step` / `POWERS.step` / `LEGENDS.step` / `STORMS.step` → `GLOW.air`.
 3. Wire live hero stats and inventory arrays into `HERO_DATA` (`stats.html`) and `state` (`bag_vault.html`).
 4. Import the JSON constants from `emberforge_balance_plan.md` into the combat and loot formulas.
