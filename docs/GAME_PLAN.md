@@ -211,6 +211,9 @@ Pengar som gör något. Shards betalar, resten är smedens saker. Bilder finns i
 
 ## Väska och valv
 
+**Skiss 24 december:** `docs/sketches/bag_and_gems.html`. Väska och gems är en enda skärm: utrustningen med sina länkade hål överst, väskan med 40 platser under. Man drar en gem till ett hål, eller trycker på den och sedan på ett grönt hål. Ability är rund, support sexkantig, passiv en romb. Texten under varje kedja säger vad den gör. Simon väljer mellan A (fyra rader) och B (hjälten i mitten).
+
+
 - **Väskan** går från 12 till 40 platser. Ett föremål per ruta, automatisk sortering, och allt skräp smälts med ett tryck.
 - **Valvet i Ashford** får 4 flikar med 50 platser var, och sökning på plats, stat och kraft.
 - **Ljus på marken** bara för det som kan vara bättre än ditt, eller är unikt.
