@@ -54,6 +54,7 @@ This replaces older status notes further down.
    - Then build, photograph a real fight, run the tests, publish.
 2. New gear icons lie in `web/icons` but are not published.
 3. **Smoothness, read in the code, not measured:** Dash and Quench have no input buffer (skills have 0.3 s); steam moves `v/60` per picture; Flame Wave throws 3 sparks per picture and swings also count pictures; up to 420 loose sparks removed with `splice`; loot beams and the life bar make new gradients each picture; the shake is random. Already there: capped time, smooth camera, hit stop, knockback, flash, weight.
+   - **Gemini wrote the fixes: `docs/from_gemini/smooth_modules.txt`** (read, not run). Fit before use: `V` is a snapshot, so after `G.quench()` compare `quenches` against the last value seen, not in the same call; in our game `grow` is a factor, `late` is a time, `star` is tested with `!== undefined` and `k` is strength; call `emitter()` once before the loop, never in its condition, and give each emitter its own rest.
 4. HUD after `docs/from_chatgpt/ui_arena_demo.html`: portrait, thin heat bar, riveted buttons, the worn weapon on Cleave.
 5. Five decisions from the owner on `docs/research/builds_som_binder_ihop.md`.
 
