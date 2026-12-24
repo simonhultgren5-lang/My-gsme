@@ -47,6 +47,8 @@ This replaces older status notes further down.
 
 **Fixed rule (owner, 24 Dec 14:03):** whenever something new is added, the old systems (tree, shop, forge, bag, enemies) are changed so that everything fits together.
 
+**24 Dec 22:15: one look for every screen** (owner 22:03: "Vi behöver bättre ui"). The last block in `web/ui.css` decides: hammered iron, bronze edges, embers, one frame for items. Cinzel lies inside the page (`web/fonts`, OFL), because the page could not fetch it before. Gear, Stats and Tree share one row of tabs (`heroNav`). The road shows pictures of the places. People fill the screen and speak from a plate. New screens must use these, never the plain blue-grey.
+
 **24 Dec 22:00: Bladestorm, Act 1 spread out, all of Act 2's art and sound is in the repo.**
 - **Act 1 is small on purpose now** (owner 15:34, 21:11): supports, traits and tree nodes carry an act and open later (`GemModels`, `TraitRules`, `PassiveTree.opensAt`). Old saves keep everything. The five decisions are in, except map life and the new texts for Backdraft, Afterglow and Cold Core.
 - **Forms of Quench** (`StormRules.kt`, `web/storm.js`, `StormTest.kt`): opens when the Warden is dead. Bladestorm spends the heat over 1.2, 1.8 or 2.6 s, 1.7 times a burst for whoever stands in it all the time, 40% less damage taken, no blows and no Dash, second press keeps the heat that is left. Far Quench throws it. Quench has one place for a gem in the crucible: Kindle, Widen, Chill or Force.

@@ -1,0 +1,272 @@
+EMBERFORGE — ENDGAME ITEM SET SYSTEM
+
+I have attached a concept image showing eight complete endgame equipment sets for Emberforge. Use this image as the visual reference for the system described below.
+
+These are eight different equipment sets for the SAME playable hero. They are not different characters, classes, enemies or bosses.
+
+The player is always the same stocky, bearded blacksmith. His appearance, armour, weapons and visual effects change depending on the equipment he wears.
+
+IMPORTANT:
+Item sets are exclusive to endgame. They must never drop during the campaign.
+
+IMAGE LAYOUT
+
+TOP ROW, FROM LEFT TO RIGHT:
+
+1. HEART OF THE FURNACE
+Build: Fire damage and Heat generation.
+Appearance: Heavy black iron armour, glowing furnace chest, two burning shoulder chimneys and a molten hammer.
+
+2/4: Generate 25% more Heat.
+3/4: White Heat creates a burning aura around the hero.
+4/4: Reaching five folds activates lava wings. Quench consumes the wings and releases two additional fire waves.
+
+Obtained from the endgame version of the Forge Warden.
+
+2. CHAINS OF THE DROWNED
+Build: Crowd control and melee combat.
+Appearance: Rusted iron, salt-covered shoulders, turquoise details, yellow cloth and massive living chains.
+
+2/4: Every fifth direct melee hit pulls nearby enemies closer.
+3/4: Quench creates a collapsing ring of chains.
+4/4: Two animated chains grow from the hero's back and periodically strike nearby enemies.
+
+Obtained from the endgame version of Old Hinge.
+
+3. CROWN OF THE ASHEN KING
+Build: Critical strikes and explosions.
+Appearance: Broken iron crown, black armour with gold edges, burning sword and a torn ember cloak.
+
+2/4: Critical hits apply Ash Marks.
+3/4: Three Ash Marks trigger an explosion.
+4/4: Quench detonates all remaining Ash Marks and releases burning projectiles toward surviving enemies.
+
+Obtained from the Ash King endgame encounter.
+
+4. BLOOD OF THE BLACKSMITH
+Build: Lifesteal, survival and aggressive melee combat.
+Appearance: Dark crimson armour, glowing red heart, blood-covered axes and drifting red mist.
+
+2/4: Excess healing is stored as Blood Energy.
+3/4: Blood Energy absorbs part of incoming damage.
+4/4: Quench consumes Blood Energy to release a blood wave that damages enemies and restores health.
+
+Obtained from endgame Blood Trials.
+
+BOTTOM ROW, FROM LEFT TO RIGHT:
+
+5. THE HOLLOW REFLECTION
+Build: Shadow copies and repeated attacks.
+Appearance: Polished silver armour, mirror-like surfaces, crystal blade and a translucent spectral copy behind the hero.
+
+2/4: Every fourth manually activated attack is repeated by a shadow.
+3/4: Shadow attacks inherit compatible support gems at reduced effectiveness.
+4/4: White Quench summons two temporary spectral copies for six seconds.
+
+Obtained by defeating the hero's reflection in a hidden endgame mirror encounter.
+
+6. THE LAST MOUNTAIN
+Build: Tank, physical damage and damage absorption.
+Appearance: Extremely heavy black stone armour, enormous shoulders, cracked basalt and a gigantic stone hammer.
+
+2/4: Taking damage generates Stone Layers.
+3/4: At maximum Stone Layers, the next direct attack fractures the ground.
+4/4: Quench transforms the hero into a massive stone giant for eight seconds.
+
+Obtained from an endgame survival event against waves of stone creatures.
+
+7. WINGS OF THE FIRST FLAME
+Build: Blade Storm, mobility and fire damage.
+Appearance: Enormous animated volcanic wings, molten armour, glowing cracks and burning curved blades.
+
+2/4: Blade Storm pulls nearby enemies inward.
+3/4: Blade Storm periodically throws burning blades outward.
+4/4: At White Heat, the wings fully unfold and create a second rotating firestorm around the hero.
+
+Obtained by defeating the First Flame at Step 12 of the Great Forge.
+
+8. THE UNFINISHED GOD
+Build: Ultimate high-risk endgame transformation.
+Appearance: White-hot armour seams, floating golden crown, six floating iron fragments and a white-hot weapon.
+
+2/4: Maximum folds increase from five to seven.
+3/4: At seven folds, a portion of incoming damage is converted into Heat.
+4/4: Quench at seven folds activates a divine transformation for ten seconds. Active attacks gain enhanced effects. The transformation drains health and has a fixed internal cooldown of 45 seconds.
+
+Obtained by defeating a secret endgame boss unlocked through eight divine fragments collected from endgame challenges.
+
+This should be the rarest and most prestigious set in Emberforge.
+
+--------------------------------------------------
+
+EQUIPMENT RULES
+
+Each set consists of exactly four individual equipment pieces:
+
+- Weapon
+- Gloves
+- Cuirass
+- Amulet
+
+There are eight sets with four pieces each, for a total of 32 individual set items.
+
+Crowns, helmets, shoulder armour, cloaks, wings and other cosmetic elements are visual extensions of existing equipment and set bonuses. Do not introduce additional equipment slots.
+
+Each individual set item must have:
+- Unique item ID
+- Unique item name
+- Set ID
+- Equipment slot
+- Rolled stats
+- Individual equipment icon
+- Visual appearance
+- Description
+- Existing gem socket functionality
+- Set bonus information
+- Drop source
+
+Every endgame equipment piece retains one ability socket and three free sockets for support or passive gems.
+
+Set items must work with all existing equipment, gem, passive tree, Heat, Quench and combat systems.
+
+SET BONUS RULES
+
+1/4: Individual item properties.
+2/4: First set bonus.
+3/4: Second set bonus.
+4/4: Complete set bonus and visual transformation.
+
+All unlocked bonuses stack.
+
+Players can combine two different 2/4 sets to create hybrid builds.
+
+Equipping or removing equipment must immediately update appearance, stats and active bonuses.
+
+Each individual equipment piece should change the corresponding part of the hero's appearance. The full transformation activates only when all four matching pieces are equipped.
+
+--------------------------------------------------
+
+ENDGAME ACQUISITION
+
+The Great Forge contains 12 progression steps.
+
+Steps 1–2: Set fragments and crafting materials.
+Steps 3–4: Heart of the Furnace.
+Step 5: Chains of the Drowned.
+Step 6: Blood of the Blacksmith.
+Step 7: The Last Mountain.
+Step 8: Crown of the Ashen King.
+Steps 9–10: The Hollow Reflection.
+Steps 11–12: Wings of the First Flame.
+After Step 12: The Unfinished God secret encounter.
+
+Suggested initial drop rates:
+
+Normal enemies: 0%
+Elite enemies: 0.1%
+Minibosses: 2%
+Endgame events: 5%
+Endgame bosses: 15%
+Maximum difficulty bosses: 30%
+Secret final boss: 50%
+
+Use dedicated loot tables so players can target specific sets.
+
+BAD LUCK PROTECTION
+
+- Every eligible set boss drops 3–5 matching set fragments.
+- 40 fragments can craft one chosen piece from that set.
+- Duplicate set items can be dismantled into 10 matching fragments.
+- After eight consecutive eligible boss kills without a set drop, the ninth guarantees one.
+- Guaranteed drops prioritize missing pieces.
+- Save progress permanently between sessions.
+
+SET ITEM QUALITY
+
+Each set piece can exist in four quality tiers:
+
+1. Set
+2. Tempered Set
+3. Ascended Set
+4. Perfect Set
+
+Higher quality improves individual stat ranges and cosmetic details.
+
+Set bonuses remain identical across quality tiers. Players should be able to enjoy a complete build before obtaining perfect equipment.
+
+--------------------------------------------------
+
+VISUAL IDENTITY
+
+Set items use emerald-green and gold rarity styling.
+
+When a set item drops:
+- The ground briefly cracks.
+- An emerald-green light pillar appears.
+- Small golden metal fragments orbit the item.
+- A heavy metallic sound plays.
+- The set emblem appears above the drop.
+- The collection progress is displayed.
+
+When completing a set for the first time, play a short transformation effect showing the armour awakening.
+
+The transformation must remain visible during gameplay.
+
+Create original individual equipment icons matching the attached concept image.
+
+--------------------------------------------------
+
+SET COLLECTION MENU
+
+Add a dedicated Sets tab inside the existing equipment interface.
+
+Display:
+- All eight sets.
+- Full character appearance preview.
+- Collected and missing pieces.
+- Currently equipped pieces.
+- Active and inactive bonuses.
+- Drop locations.
+- Required progression.
+- Fragment count.
+- Crafting requirements.
+- Best owned quality.
+- Collection progress.
+
+Allow players to preview complete sets before obtaining them.
+
+Missing pieces should appear as dark silhouettes.
+Collected pieces should display their original artwork.
+Equipped pieces should have a golden highlight.
+
+--------------------------------------------------
+
+TECHNICAL AND BALANCE REQUIREMENTS
+
+- Mobile-first portrait gameplay.
+- Preserve the existing art style.
+- Preserve existing save data.
+- Preserve all current working systems.
+- Reuse the existing equipment and combat architecture.
+- Do not create a separate character system.
+- Do not replace the existing gem system.
+- Do not change Dash recovery.
+- Respect the existing 25% cooldown reduction cap.
+- Cooldown reduction must never affect Cleave, Dash or Quench.
+- No infinite attack loops.
+- No permanent invulnerability.
+- No permanent crowd control.
+- Set-generated attacks cannot recursively trigger themselves.
+- Limit particles and simultaneous summoned entities.
+- Keep enemy warning indicators visible.
+- Optimize for mid-range Android phones.
+- All numerical values are initial balancing suggestions.
+
+Inspect the existing project before making changes.
+Implement the system in the actual game, including equipment, drops, crafting, visual transformations, collection UI and save persistence.
+
+Do not simply create a design document or a decorative mockup. Make the system functional, integrated and playable.
+
+The attached image is the target visual direction for all eight completed equipment sets.
+
+The ultimate goal is that players can recognize a build simply by looking at the hero, and that completing an equipment set feels like a major achievement worth grinding for.

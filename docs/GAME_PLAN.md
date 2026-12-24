@@ -182,6 +182,17 @@ I dag finns fyra: vapen, rustning, handskar, amulett. Tre nya öppnas en i taget
 - Högst sju platser. Fler blir för mycket att jämföra i mobilen.
 - Gamla sparfiler: Dash följer med till stövlarna, inget försvinner.
 
+## Set: åtta kompletta utrustningar i endgame (idé 24 december 22:07, från ChatGPT)
+
+Allt om dem: `docs/from_chatgpt/sets/sets.txt`, bilden `eight_sets.webp`. Bara endgame, faller aldrig i akterna. Fyra delar var (vapen, handskar, rustning, amulett), bonus vid 2, 3 och 4 delar. Stövlar, hjälm och ring hör aldrig till ett set, så man har alltid tre egna val.
+
+- **Byggs i den här ordningen, ett i taget:** 1 Heart of the Furnace, 2 Wings of the First Flame (får lavavingarna och Bladestorm), 3 Chains of the Drowned (Old Hinge), 4 Crown of the Ashen King, 5 Blood of the Blacksmith, 6 The Hollow Reflection, 7 The Last Mountain, 8 The Unfinished God.
+- **Vingarna hör till ett set, inte två.** Heart of the Furnace får skorstenarna i lågor i stället.
+- **Ändras:** två halva set samtidigt är tillåtet, men de räknas in i kraft-tabellen. Stenjätten och gudaformen får ingen odödlighet. Åtta fragment plus 40 fragment blir en enda sorts fragment. Fyra kvaliteter på set stryks först, eftersom raderna redan slumpas med perfekt som högst.
+- **Sju folds** (The Unfinished God) krockar med noden som ger fler folds. Taket är sju totalt.
+- **Drop:** måltavla per boss, 40 fragment ger en vald del, och nionde bossen utan set ger säkert en.
+- **Krav innan:** rarities, maps med bossar och de nya bossarna. Varje set kräver en egen hjältemodell från tre håll.
+
 ## Byggen som växer i lager
 
 Ett bygge ska inte vara klart från början. **Varje del låser upp nästa.**
