@@ -54,7 +54,7 @@ object FiringRules {
     /** Three different ways to take the next step. Every third step gives Living steel, and the last one leads to the Warden. */
     fun cards(done: Int, random: Random = Random): List<Firing> {
         val step = (done + 1).coerceAtMost(STEPS)
-        val zones = if (step == STEPS) List(3) { ActOneZone.FORGE_DEPTHS } else ActOneZone.entries.shuffled(random).take(3)
+        val zones = if (step == STEPS) List(3) { ActOneZone.FORGE_DEPTHS } else ActOneZone.entries.filter { it.act == 1 }.shuffled(random).take(3)
         val prizes = if (step % 3 == 0) List(3) { FiringPrize.LIVING } else (FiringPrize.entries - FiringPrize.LIVING).shuffled(random)
         val seen = mutableSetOf<Set<FiringFlaw>>()
         return zones.mapIndexed { i, zone ->

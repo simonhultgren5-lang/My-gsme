@@ -20,4 +20,4 @@ for(const q of deaths){if(q.t>1.5)continue;const X=sx(q.x,q.y),Y=sy(q.x,q.y)-9*Z
 g.globalAlpha=1;const p=V.p,row=V.combo||0,k=V.key==='RUNNING_THE_KILN'&&row>=10?1:Math.min(.55,Math.floor(row/10)*.12);if(k>0&&V.phase==='PLAYING')POWERS.kiln(g,sx(p.x,p.y),sy(p.x,p.y),Z,k,T);
 g.save();g.translate(-camX,-camY);POWERS.step(g,DT);g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 /** Fires throw sparks that rise and die. */
-function glowFires(){if(!LV)return;for(const r of LV.rooms)if(onScreen(r))for(const l of r.posts)if(Math.random()<DT*3.2)FX.put({x:l[0]+R(-.02,.02),y:l[1]+R(-.02,.02),z:46*Z,vx:R(-.05,.09),vy:R(-.07,.03),vz:R(38,85),L:R(.6,1.3),s:R(2,4.2),drag:.985,c:Math.random()<.25?'gold':'ember'})}
+function glowFires(){if(!LV||SALT.wet())return;for(const r of LV.rooms)if(onScreen(r))for(const l of r.posts)if(Math.random()<DT*3.2)FX.put({x:l[0]+R(-.02,.02),y:l[1]+R(-.02,.02),z:46*Z,vx:R(-.05,.09),vy:R(-.07,.03),vz:R(38,85),L:R(.6,1.3),s:R(2,4.2),drag:.985,c:Math.random()<.25?'gold':'ember'})}

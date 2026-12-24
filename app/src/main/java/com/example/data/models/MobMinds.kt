@@ -86,6 +86,8 @@ object MobMinds {
                 val to = a + Shapes.turn(behind - a).coerceIn(-0.6f, 0.6f) + lean
                 e.copy(mood = calm, mind = m.near(to, WARLOCK_RANGE, 0.9f))
             }
+            // Keeps the length of its rope between itself and the hero, and comes in when he hangs on it
+            ArenaEnemyType.TUGMUSSEL -> e.copy(mood = calm, mind = m.near(a + gap(t, e, a) * 0.5f, if (m.moveCd > 0f) 0.5f else 0.72f, 0.95f))
             ArenaEnemyType.SHIELDBEARER -> {
                 val ward = ward(e, pack)
                 if (ward == null) e.copy(mood = calm, mind = m.near(a + gap(t, e, a) * 0.4f, 0.24f))

@@ -28,6 +28,11 @@ private fun wave(
     kind
 )
 
+/** The creatures of the Salt Stair. Shoats run like imps, the panback charges like a brute and the needlewife shoots like a warlock, so they share their rules. */
+private fun salt(shoats: Int, panbacks: Int = 0, needles: Int = 0, mussels: Int = 0, kind: PackKind = PackKind.PACK) = ActWave(
+    mapOf(ArenaEnemyType.IMP to shoats, ArenaEnemyType.BRUTE to panbacks, ArenaEnemyType.WARLOCK to needles, ArenaEnemyType.TUGMUSSEL to mussels).filterValues { it > 0 }, kind
+)
+
 private fun swarm(imps: Int, warlocks: Int = 0) = wave(imps = imps, warlocks = warlocks, kind = PackKind.SWARM)
 private fun horde(imps: Int, brutes: Int = 1) = wave(imps = imps, brutes = brutes, kind = PackKind.HORDE)
 private fun ambush(imps: Int, warlocks: Int = 0, brutes: Int = 0) = wave(imps = imps, brutes = brutes, warlocks = warlocks, kind = PackKind.AMBUSH)
@@ -116,7 +121,27 @@ enum class ActOneZone(
             guard(shields = 2, warlocks = 2, menders = 1, imps = 7, brutes = 1), wave(imps = 4, boss = 1)
         ),
         firstClearReward = ActReward(shards = 85)
+    ),
+
+    // --- Act 2, the Salt Stair ---
+    WHITE_FORD(
+        title = "The White Ford",
+        levels = 10..13,
+        theme = ArenaDungeon.FROSTSPIRE_SANCTUM,
+        goalType = ActGoalType.CLEAR,
+        goalText = "Follow the prints upstream.",
+        waves = listOf(
+            salt(9), salt(7, mussels = 1), salt(12, needles = 1, kind = PackKind.SWARM),
+            salt(8, panbacks = 1), salt(9, mussels = 2), salt(13, needles = 1, kind = PackKind.SWARM),
+            salt(8, needles = 2, mussels = 1), salt(11, panbacks = 1, mussels = 1, kind = PackKind.HORDE), salt(9, mussels = 3, kind = PackKind.AMBUSH),
+            salt(8, panbacks = 1, needles = 2), salt(14, mussels = 1, kind = PackKind.SWARM), salt(9, needles = 2, mussels = 2),
+            salt(12, panbacks = 2, needles = 1, kind = PackKind.HORDE), salt(9, panbacks = 1, needles = 2, mussels = 3)
+        ),
+        firstClearReward = ActReward(shards = 95)
     );
+
+    /** Which act the zone belongs to. */
+    val act: Int get() = if (ordinal <= FORGE_DEPTHS.ordinal) 1 else 2
 
     val totalEnemies: Int get() = waves.sumOf { it.total }
 
@@ -166,6 +191,13 @@ enum class ActOneQuest(
         text = "The imps crawl out of the great forge below. Slay the Warden that keeps it burning.",
         zone = ActOneZone.FORGE_DEPTHS,
         reward = ActReward(shards = 100, xp = 250)
+    ),
+    SALT_IN_THE_WELL(
+        title = "Salt in the Well",
+        giver = "Hilda the Smith",
+        text = "There is salt in the well, and the stream tastes of the sea. Something has walked off with the sluice gate up on the white mountain. Its prints have eight legs. Follow them.",
+        zone = ActOneZone.WHITE_FORD,
+        reward = ActReward(shards = 110, xp = 420)
     );
 
     companion object {
@@ -181,7 +213,7 @@ data class ActOneProgress(
     val services: Set<VillageService> = emptySet(),
     val favours: Map<Favour, FavourState> = emptyMap()
 ) {
-    val isComplete: Boolean get() = ActOneZone.entries.all { it in clearedZones }
+    val isComplete: Boolean get() = ActOneZone.entries.all { it.act > 1 || it in clearedZones }
 
     companion object {
         /** For a save made before Act 1 existed: the act starts from the beginning, but crafting stays open. */
@@ -237,7 +269,7 @@ sealed interface ActOneStep {
     }
 
     data object ActComplete : ActOneStep {
-        override val hint get() = "Act 1 complete"
+        override val hint get() = "The path up the Salt Stair is not open yet"
     }
 }
 
@@ -256,10 +288,10 @@ object ActOneRules {
      * The first zone teaches, the others ask for more each time: how hard enemies hit and how much they take.
      * Imps only hit harder, because a horde should still fall like grass.
      */
-    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f)
+    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f, 2.8f)
     /** Resistance that each zone takes away. */
-    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f)
-    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f)
+    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f, 0.20f)
+    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f, 2.3f)
     const val BOSS_HARDER = 1.2f
     const val BOSS_LONGER = 1.5f
     const val FORGE_HARDER = 2.2f

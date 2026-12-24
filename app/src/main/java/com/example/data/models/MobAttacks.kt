@@ -59,14 +59,19 @@ object MobAttacks {
                 t.dice.nextFloat() < 0.6f || dist > 0.95f || t.hazards.count { it.kind == HazardKind.PIT } > 1 -> begin(e, MobMove.SHOT, a, shotLength(t, e, a))
                 else -> begin(e, MobMove.PIT, a, MobMove.PIT.reach * e.size, p.x, p.y)
             }
+            ArenaEnemyType.TUGMUSSEL -> when {
+                dist < 0.20f * e.size -> begin(e, MobMove.CLAW, a, MobMove.CLAW.reach * e.size)
+                dist > 1f || dist < 0.32f || m.moveCd > 0f || p.pull != null || !t.sees(e.x, e.y, p.x, p.y) -> null
+                else -> begin(e, MobMove.HOOK, a, shotLength(t, e, a, MobMove.HOOK.reach)).copy(mind = m.copy(moveCd = 3.6f))
+            }
             ArenaEnemyType.SHIELDBEARER -> if (dist < 0.24f * e.size) begin(e, MobMove.BASH, a, MobMove.BASH.reach * e.size) else null
             else -> null
         }
     }
 
-    private fun shotLength(t: MobTurn, e: ArenaEnemy, a: Float): Float {
+    private fun shotLength(t: MobTurn, e: ArenaEnemy, a: Float, reach: Float = MobMove.SHOT.reach): Float {
         var d = 0.1f
-        while (d < MobMove.SHOT.reach && t.map?.blocksShot(e.x + cos(a) * d, e.y + sin(a) * d) != true) d += 0.06f
+        while (d < reach && t.map?.blocksShot(e.x + cos(a) * d, e.y + sin(a) * d) != true) d += 0.06f
         return d
     }
 
@@ -92,15 +97,17 @@ object MobAttacks {
         val fixed = e.move == MobMove.ASH_STEP || e.move == MobMove.PIT || e.move == MobMove.MEND
         if (!fixed) e = e.copy(telX = e.x, telY = e.y)
         // The aimed shot follows the hero until just before it leaves
-        if (e.move == MobMove.SHOT && e.telegraphTimer > 0.3f) {
+        if (e.move == MobMove.SHOT && e.telegraphTimer > 0.3f || e.move == MobMove.HOOK && e.telegraphTimer > 0.42f) {
             val a = atan2(p.y - e.y, p.x - e.x)
-            e = e.copy(telA = a, face = a, telLen = shotLength(t, e, a))
+            e = e.copy(telA = a, face = a, telLen = shotLength(t, e, a, e.move.reach))
         }
         val left = e.telegraphTimer - dt
         if (e.move == MobMove.RAIN) Warden.volley(t, e, left)
         if (left > 0f) return e.copy(telegraphTimer = left)
         return blow(t, e.copy(telegraphTimer = 0f), dt)
     }
+
+    private fun p0(t: MobTurn) = t.player
 
     private fun blow(t: MobTurn, e: ArenaEnemy, dt: Float): ArenaEnemy {
         val thief = MobPower.HEAT_THIEF in e.powers
@@ -111,6 +118,11 @@ object MobAttacks {
             MobMove.SHOT -> t.projectiles.add(
                 ArenaProjectile(t.nextId++, false, e.x, e.y, cos(e.telA) * 1.25f, sin(e.telA) * 1.25f, e.damage, 1.8f, 0.042f)
             )
+            MobMove.HOOK -> if (p0(t).let { it.invulnTimer <= 0f && it.dashTimer <= 0f } && Shapes.holds(TelShape.LANE, e.x, e.y, e.telA, e.telLen, e.telWide + 0.03f, t.player.x, t.player.y)) {
+                t.player = t.player.copy(pull = Pull(e.id, e.x, e.y, Pull.SECONDS))
+                t.texts.add(ArenaFloatingText(t.nextId++, t.player.x, t.player.y - 0.16f, "Hooked", isCrit = true))
+                t.shake = maxOf(t.shake, 5f)
+            }
             MobMove.PIT -> t.danger(HazardKind.PIT, TelShape.CIRCLE, e.telX, e.telY, e.telLen, 0.9f, e.damage * move.power)
             MobMove.MEND -> {
                 val i = t.enemies.indexOfFirst { it.id == e.mind.patient && it.hp > 0f }

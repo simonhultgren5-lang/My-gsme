@@ -50,6 +50,7 @@ import com.example.data.models.TraitId
 import com.example.data.models.TraitRules
 import com.example.data.models.withGear
 import com.example.data.models.PendingEcho
+import com.example.data.models.Pull
 import com.example.data.models.ShotRules
 import com.example.data.models.ShopRules
 import com.example.data.models.SkillGemId
@@ -361,7 +362,17 @@ object ArenaEngine {
         player = HeatRules.cooled(player, dt)
 
         // Move player
-        val (vx, vy) = if (player.dashTimer > 0f) {
+        // On a rope: it reels him in until he is close, it runs out, or its owner falls
+        player.pull?.let { r ->
+            val left = r.left - dt
+            val owner = state.enemies.firstOrNull { it.id == r.by && it.hp > 0f && it.staggerTimer <= 0f }
+            player = player.copy(pull = if (left <= 0f || owner == null || hypot(owner.x - player.x, owner.y - player.y) < Pull.STOPS) null else r.copy(x = owner.x, y = owner.y, left = left))
+        }
+        val rope = player.pull
+        val (vx, vy) = if (player.dashTimer <= 0f && rope != null) {
+            val d = hypot(rope.x - player.x, rope.y - player.y).coerceAtLeast(0.01f)
+            Pair((rope.x - player.x) / d * Pull.SPEED, (rope.y - player.y) / d * Pull.SPEED)
+        } else if (player.dashTimer > 0f) {
             Pair(player.dashDirX * 2.55f, player.dashDirY * 2.55f)
         } else {
             val mag = hypot(moveX, moveY)
@@ -704,7 +715,7 @@ object ArenaEngine {
                     if (living) livingGiven = true
                     val spots = LootRules.beamSpots(e.x, e.y) { x, y -> state.walk(e.x, e.y, x, y) }
                     val fine = state.actRun?.firing?.prize == FiringPrize.FINE_STEEL
-                    LootRules.pair(state.foundTraits, living, act = LootRules.act(state.actRun?.firing), tier = LootRules.tier(state.actRun?.firing != null)).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
+                    LootRules.pair(state.foundTraits, living, act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun) > 1)).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
                         loot.add(ArenaGroundLoot(nextId++, at.first, at.second, item = item, pair = pair))
                     }
                     soundEvent = ArenaSoundEvent(nextId++, if (living) RarityTier.MYTHIC else RarityTier.UNIQUE)
@@ -712,7 +723,7 @@ object ArenaEngine {
                 val pile = LootRules.pile(e)
                 if (pile > 0) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, shards = pile))
                 if (e.gem != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, gem = e.gem))
-                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(act = LootRules.act(state.actRun?.firing), tier = LootRules.tier(state.actRun?.firing != null))))
+                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun) > 1))))
                 if (e.gem != null || e.surprise) soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE)
             } else {
                 survivingEnemies.add(e)
@@ -1079,7 +1090,8 @@ object ArenaEngine {
             // The second press lets it go early. What has not burned yet stays in the blade.
             storm != null -> if (StormRules.canStop(storm)) endStorm(state) else state
             !HeatRules.canQuench(state.player) -> state
-            else -> FavourRules.watch(state, SkillHeat.afterglow(state, if (state.gems.form == QuenchForm.BLADESTORM) startStorm(state) else burst(state)))
+            // Any quench snaps the rope
+            else -> FavourRules.watch(state, SkillHeat.afterglow(state, if (state.gems.form == QuenchForm.BLADESTORM) startStorm(state) else burst(state)).let { it.copy(player = it.player.copy(pull = null)) })
         }
     }
 
@@ -1367,6 +1379,7 @@ object ArenaEngine {
         return state.copy(
             player = p.copy(
                 dashTimer = 0.18f,
+                pull = null,
                 dashStage = HeatRules.stage(p.heat),
                 dashHits = emptySet(),
                 invulnTimer = 0.34f,
@@ -1531,7 +1544,7 @@ object ArenaEngine {
         val p = state.player
         return state.copy(
             phase = ArenaPhase.PLAYING,
-            player = p.copy(x = at.cx, y = at.cy, hp = p.maxHp, invulnTimer = 1.5f, dashTimer = 0f, hurtFlash = 0f, heat = 0f, whiteTimer = 0f, folds = 0, storm = null),
+            player = p.copy(x = at.cx, y = at.cy, hp = p.maxHp, invulnTimer = 1.5f, dashTimer = 0f, hurtFlash = 0f, heat = 0f, whiteTimer = 0f, folds = 0, storm = null, pull = null),
             // Whoever is left goes back to sleep at full health
             enemies = map.spawns.indices.mapNotNull { i ->
                 state.enemies.firstOrNull { it.id == i + 1L }?.let(MobRules::asleep)
@@ -1560,7 +1573,7 @@ object ArenaEngine {
             .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }
         return base.copy(
             player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f, flaws = firing?.flaws.orEmpty(), pressure = ActOneRules.pressure(zone, firing)),
-            enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned, act = LootRules.act(firing)).let { if (firing != null) FiringRules.hide(it, firing, MobBrain.dice) else it },
+            enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned, act = LootRules.act(run)).let { if (firing != null) FiringRules.hide(it, firing, MobBrain.dice) else it },
             actRun = run,
             map = map,
             chests = map.chests.map { ArenaChest(it.first, it.second) },

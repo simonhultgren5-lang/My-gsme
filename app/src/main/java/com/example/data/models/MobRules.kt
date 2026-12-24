@@ -105,7 +105,8 @@ object MobRules {
 
     private val first = listOf("Kiln", "Slag", "Soot", "Cinder", "Rust", "Char", "Ember", "Grate", "Tallow", "Clinker", "Smoke", "Anvil")
     private val second = listOf("Maw", "Knuckle", "Tongue", "Hook", "Widow", "Gnasher", "Crown", "Splinter", "Hound", "Grin", "Tooth", "Lantern")
-    fun name(dice: Random): String = first.random(dice) + " " + second.random(dice)
+    private val salt = listOf("Brine", "Salt", "Tide", "Silt", "Shell", "Rope", "Pale", "Winch", "Reed", "Kelp", "Drown", "Ebb")
+    fun name(dice: Random, act: Int = 1): String = (if (act == 2) salt else first).random(dice) + " " + second.random(dice)
 
     /** Swings cannot stop these. */
     fun standsFirm(e: ArenaEnemy): Boolean =
@@ -146,7 +147,7 @@ object MobRules {
             val at = map.spawns.indices.filter { map.spawns[it].pack == pack && map.spawns[it].type != ArenaEnemyType.MENDER }
             val type = at.map { map.spawns[it].type }.distinct().random(dice)
             val count = if (zone.ordinal == 0) 1 else if (hasBoss && n == 0) 3 else 2
-            leaders[at.first { map.spawns[it].type == type }] = Triple(pack, rollPowers(type, zone.ordinal, count, dice), name(dice))
+            leaders[at.first { map.spawns[it].type == type }] = Triple(pack, rollPowers(type, zone.ordinal, count, dice), name(dice, zone.act))
         }
         // About one room in three has a pack that shares a power
         val shared = rooms.filter { it !in eliteRooms }.shuffled(dice).take((map.fightRooms.size / 3).coerceAtLeast(1)).associate { room ->

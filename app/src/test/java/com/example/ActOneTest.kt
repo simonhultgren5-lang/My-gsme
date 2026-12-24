@@ -182,7 +182,7 @@ class ActOneTest {
 
     @Test
     fun onlyTheLastWaveOfTheActHasTheWarden() {
-        val allWaves = ActOneZone.entries.flatMap { it.waves }
+        val allWaves = ActOneZone.entries.filter { it.act == 1 }.flatMap { it.waves }
         assertEquals(1, allWaves.count { ArenaEnemyType.BOSS in it.enemies })
         assertEquals(1, allWaves.last().enemies[ArenaEnemyType.BOSS])
         assertEquals(ArenaEnemyType.BOSS, allWaves.last().spawnOrder().last())
@@ -190,7 +190,7 @@ class ActOneTest {
 
         assertTrue("Early packs are small", ActOneZone.ASHFORD_FIELDS.waves.take(2).all { it.total <= 4 })
         assertTrue(ActOneZone.ASHFORD_FIELDS.waves.all { it.enemies.keys == setOf(ArenaEnemyType.IMP) })
-        assertEquals((1..10).toList(), ActOneZone.entries.flatMap { it.levels })
+        assertEquals((1..10).toList(), ActOneZone.entries.filter { it.act == 1 }.flatMap { it.levels })
     }
 
     @Test
@@ -211,7 +211,7 @@ class ActOneTest {
                 .sumOf { it.xpReward.toDouble() }.toFloat() * ActOneRules.KILL_XP_MULT
             xp += quest.zone.firstClearReward.xp + quest.reward.xp
         }
-        assertEquals(10, levelAt(xp))
+        assertEquals(11, levelAt(xp))
     }
 
     @Test

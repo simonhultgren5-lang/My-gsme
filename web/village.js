@@ -59,7 +59,7 @@ function hubButtons(){const o=[{x:sw-86,y:TOP+126,r:19,f:()=>open('pause'),icon:
 if(nearest)o.push({x:sw-74,y:sh-120,r:46,f:hubAct,icon:'talk$',glyph:nearest.chest?2:nearest.dog?4:3,name:nearest.chest?'Open':nearest.dog?'Pat':'Talk',talk:1});return o}
 /** Shards under the map, and what to do next along the bottom. */
 function hubHud(){const m=hubMenu;g.textAlign='left';g.font='700 15px Cinzel,Georgia,serif';g.lineWidth=3;g.strokeStyle='#05040a';const s=String(m.shards),im=pics.shard;if(im&&im.width)g.drawImage(im,54,TOP+64,20,20);g.strokeText(s,78,TOP+80);g.fillStyle='#ffd27a';g.fillText(s,78,TOP+80);
-if(!nearest){const t=m.actDone&&!m.quests.length?'Ask Hilda about the great forge':m.hint;g.textAlign='center';g.font='600 15px system-ui';g.lineWidth=4;g.strokeText(t,sw/2,sh-34);g.fillStyle='#e9dcc4';g.fillText(t,sw/2,sh-34)}}
+if(!nearest){const t=m.actDone&&!m.quests.length&&m.zones.every(z=>z.done)?'Ask Hilda about the great forge':m.hint;g.textAlign='center';g.font='600 15px system-ui';g.lineWidth=4;g.strokeText(t,sw/2,sh-34);g.fillStyle='#e9dcc4';g.fillText(t,sw/2,sh-34)}}
 
 let thanked=null;
 /** Until a neighbour has a portrait (web/art/people/<id>.webp), the painting of the village stands behind the name. */

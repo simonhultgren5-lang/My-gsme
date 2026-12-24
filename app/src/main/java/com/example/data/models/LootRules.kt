@@ -46,6 +46,8 @@ object LootRules {
      * and what belongs there is found on its steps.
      */
     fun act(firing: Firing?): Int = if (firing == null) 1 else act(firing.step)
+    /** What a zone may give: its own act, or the step of the great forge. */
+    fun act(run: ActOneRun?): Int = if (run?.firing != null) act(run.firing) else run?.zone?.act ?: 1
     fun act(step: Int): Int = if (step <= 0) 1 else if (step < 5) 2 else if (step < 9) 3 else 4
 
     /** The great forge gives better stats than the act, and later acts will come in between. */

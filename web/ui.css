@@ -178,3 +178,6 @@ h2{color:#f7e3bf}
 .vault{grid-template-rows:auto auto 1.35fr auto 1fr!important}.vault .top{padding-bottom:10px}.shelves{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 14px 0}.shelves button{display:grid;gap:0;justify-items:center;min-height:52px;padding:5px 4px;border-radius:7px 7px 0 0;border-bottom:0;color:#b7a58b}.shelves small{font:400 12px system-ui,sans-serif;color:var(--ash)}.shelves .on{background:linear-gradient(#6b3d1a,#2b1a10);color:#ffe0ae;border-color:#ffb04a}
 .vault .body{padding:12px 14px}.vault .upper{margin:0 8px;border:1px solid var(--bronze);background:radial-gradient(100% 60% at 50% 0,#2e1d12,#0e0a08);box-shadow:inset 0 6px 16px #000a}.vault .grid{grid-template-columns:repeat(5,1fr);gap:9px}.vault .grid .it,.vault .hollow{border-radius:4px}
 .vault .mid{display:flex;gap:8px;align-items:center;padding:10px 14px 4px}.vault .mid h2{flex:1}.vault .mid h2 small{font:600 13px system-ui,sans-serif;color:var(--ash);margin-left:9px}.vault .mid button{min-height:44px;padding:6px 14px;font-size:14px}.vault .lower{padding-bottom:calc(14px + env(safe-area-inset-bottom))}.over{outline:2px solid #ffb04a;outline-offset:-2px}
+
+.act{margin:18px 0 8px;text-align:center;color:#a9c6d2;font:700 17px Cinzel,Georgia,serif}
+.zone.high{background-position:center 52%}

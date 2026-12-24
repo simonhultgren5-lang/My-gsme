@@ -153,6 +153,7 @@ Hela listan: `docs/from_chatgpt/campaign_ideas.txt`. Min sortering:
 
 Grund: `docs/from_chatgpt/ACT-2.md`. Idéer: `docs/from_chatgpt/act2/ideas.txt`. Bilder i `docs/from_chatgpt/act2`, musik i `docs/from_gemini/music`. Mitt urval, Simon kan ändra:
 
+- **Läget 24 december 23:42:** The White Ford går att spela, med Tugmussel, Panback, Needlewife och småsvin. Kvar i den zonen: saltskorpor som gömmer saker. Sedan The Mirror Pans med Underwing och ångdammarna.
 - **Zoner:** The White Ford (dränkt äppelträdgård), The Mirror Pans, The Rope Mile, The Empty Sluice. Nells sluss är platsen att vila på.
 - **En ny sak per zon:** ford = salt som går sönder av tunga slag och visar gömda saker. Pans = turkosa dammar där Quench ger en ångsmäll, och spegelbilder som avslöjar Underwing. Rope Mile = gul duk visar den säkra vägen, och ibland har någon flyttat den. Sluice = vattnet stiger.
 - **Fiender:** Tugmussel (Dash bryter repet), Panback (rusar in i väggen och tappar saltet), Underwing (syns först som spegelbild), Needlewife (strupen sväller före skottet).

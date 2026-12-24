@@ -109,6 +109,6 @@ class StatTest {
         val zones = ActOneZone.entries.map { ActOneRules.pressure(it, null) }
         assertEquals(zones.sorted(), zones)
         fun step(n: Int) = ActOneRules.pressure(ActOneZone.OLD_MINE, Firing(n, ActOneZone.OLD_MINE, emptySet(), FiringPrize.entries.first()))
-        assertTrue(step(1) > zones.last() && step(12) > step(1) && step(12) <= 0.5f)
+        assertTrue(step(1) > ActOneRules.pressure(ActOneZone.FORGE_DEPTHS, null) && step(12) > step(1) && step(12) <= 0.5f)
     }
 }

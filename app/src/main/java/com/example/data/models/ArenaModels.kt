@@ -27,7 +27,14 @@ enum class ArenaEnemyType(
     /** Blocks from the front. Walk around it, or quench. */
     SHIELDBEARER("Shieldbearer", 88f, 13f, 0.36f, 0.085f, 24f),
     /** Heals the others. Any blow stops it. */
-    MENDER("Mender", 58f, 8f, 0.36f, 0.070f, 24f)
+    MENDER("Mender", 58f, 8f, 0.36f, 0.070f, 24f),
+    /** Throws its rope tongue and reels the hero in. The rope does no harm, but the pack is waiting. */
+    TUGMUSSEL("Tugmussel", 74f, 10f, 0.30f, 0.080f, 28f)
+}
+
+/** A rope between the hero and whoever threw it. */
+data class Pull(val by: Long, val x: Float, val y: Float, val left: Float) {
+    companion object { const val SECONDS = 0.7f; const val SPEED = 1.9f; const val STOPS = 0.2f }
 }
 
 data class ArenaPlayer(
@@ -91,6 +98,8 @@ data class ArenaPlayer(
     val quenchCd: Float = 0f,
     val quenches: Int = 0,
     val lastQuench: HeatStage = HeatStage.COLD,
+    /** Caught on a rope: where it leads and how long it still pulls. */
+    val pull: Pull? = null,
     /** Bladestorm, while it whirls. */
     val storm: Storm? = null,
     // Item traits: which are worn (true for the Living one), and what they count

@@ -138,7 +138,7 @@ object Game {
                 "body" to (s.equipped[EquipmentSlot.CUIRASS]?.look ?: 1), "arms" to (s.equipped[EquipmentSlot.WEAPON]?.look ?: 1),
                 "level" to p.level, "hurt" to p.hurtFlash, "dash" to p.dashTimer, "dashSt" to p.dashStage.ordinal, "storm" to maxOf(p.bladestormTimer, p.storm?.takeIf { it.x == null }?.left ?: 0f), "spin" to (p.storm?.let { (it.total - it.left) * 15f } ?: p.spinAngleRad),
                 "heat" to p.heat, "stage" to HeatRules.stage(p.heat).ordinal, "white" to p.whiteTimer / HeatRules.whiteSeconds(p), "quenches" to p.quenches, "folds" to p.folds, "lastFolds" to p.lastFolds, "foldsLost" to p.foldsLost,
-                "lastQuench" to p.lastQuench.ordinal, "quenchR" to TraitRules.quenchRadius(p) * s.gems.formMods().areaMult, "form" to s.gems.form.name,
+                "lastQuench" to p.lastQuench.ordinal, "quenchR" to TraitRules.quenchRadius(p) * s.gems.formMods().areaMult, "form" to s.gems.form.name, "pull" to p.pull?.let { obj("x" to it.x, "y" to it.y) },
                 "whirl" to p.storm?.let { obj("left" to it.left, "total" to it.total, "r" to it.radius, "stage" to it.stage.ordinal, "far" to (it.x != null), "x" to (it.x ?: p.x), "y" to (it.y ?: p.y)) }, "quenchX" to aim.first, "quenchY" to aim.second,
                 "strikes" to TraitRules.strikes(p), "coal" to TraitRules.coalGlows(p), "cold" to p.coldBlows, "legend" to p.activeLegendaries.size,
                 "dashCd" to p.dashCd, "dashMax" to maxOf(p.dashMaxCd / p.attackSpeedMult, 0.75f), "tier" to (s.equipped[EquipmentSlot.CUIRASS]?.kind?.rarity?.ordinal ?: 0)
@@ -302,7 +302,7 @@ object Game {
             "hint" to ActOneRules.nextStep(s.act).hint,
             "zones" to ActOneZone.entries.js { z ->
                 obj("id" to z.name, "title" to z.title, "goal" to z.goalText, "from" to z.levels.first, "to" to z.levels.last,
-                    "open" to (z in ActOneRules.openZones(s.act)), "done" to (z in s.act.clearedZones))
+                    "open" to (z in ActOneRules.openZones(s.act)), "done" to (z in s.act.clearedZones), "act" to z.act)
             },
             "favours" to Favour.entries.filter { (it in s.act.favours || it in FavourRules.open(s.act)) }.js { f ->
                 obj("id" to f.name, "title" to f.title, "giver" to f.giver, "zone" to f.zone.title, "zoneId" to f.zone.name, "ask" to f.ask, "goal" to f.goal, "thanks" to f.thanks, "state" to (s.act.favours[f]?.name ?: "OPEN"),
