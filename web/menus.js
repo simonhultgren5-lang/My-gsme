@@ -23,7 +23,8 @@ const statPic=id=>pic('stat_'+(id==='resistance'?'resilience':id));
 /** Everything about one item, next to what is worn. */
 let showWorn=false;
 /** The answer first: what gets better and what gets worse if he wears it. */
-function verdict(i){const L=(G.compare(i.id)||[]).map(q=>({t:q.title,p:Math.round(q.pct)})).filter(q=>q.p).sort((a,b)=>Math.abs(b.p)-Math.abs(a.p));return h('div',{cls:'verdict'},L.length?L.map(q=>h('span',{cls:q.p>0?'up':'down'},h('b',{},(q.p>0?'+':'−')+Math.abs(q.p)+'%'),q.t)):h('p',{},'As good as the one you wear.'))}
+function verdict(i){const L=(G.compare(i.id)||[]).map(q=>({t:q.title,p:Math.round(q.pct)})).filter(q=>q.p).sort((a,b)=>Math.abs(b.p)-Math.abs(a.p));if(!L.length)return h('div',{cls:'verdict'},h('p',{},'As good as the one you wear.'));
+const side=(up,t)=>{const l=L.filter(q=>q.p>0===up);return h('div',{cls:(up?'up':'down')+(l.length?'':' none')},h('h3',{},t),l.length?l.map(q=>h('span',{},h('b',{},(up?'+':'−')+Math.abs(q.p)+'%'),q.t,h('i',{},up?'▲':'▼'))):h('span',{},'Nothing'))};return h('div',{cls:'verdict two'},side(true,'You gain'),side(false,'You lose'))}
 function facts(i,m){const w=wornIn(m,i.slot),cmp=w&&w.id!==i.id,q=cmp&&showWorn?w:i,mine=q!==i;
 return[cmp?h('div',{cls:'flip'},[[false,'This one'],[true,'You wear']].map(([v,t])=>h('button',{cls:showWorn===v?'on':'',on:()=>{showWorn=v;const c=document.querySelector('#peek.on .facts')||menu.querySelector('.facts');if(c)c.replaceChildren(...facts(i,m)[1].childNodes);document.querySelectorAll('.flip button').forEach((b,n)=>b.className=(n===1)===v?'on':'')}},t))):null,
 h('div',{cls:'facts'},h('div',{cls:'who'},frame(q),h('div',{cls:'grow'},h('h2',{cls:q.kind},q.name),txt(`${KINDS[q.kind]} ${q.slot.toLowerCase()}`,'kind '+q.kind),h('div',{cls:'big'},q.num.value,h('small',{},q.num.label.toLowerCase())))),cmp?mine?h('div',{cls:'verdict'},h('p',{},'This is what you have on now.')):verdict(i):null,

@@ -156,3 +156,11 @@ h2{color:#f7e3bf}
 .stage>.tag{font-size:12px;letter-spacing:0}.num,.who .big{font-size:20px}.ware .num{font-size:18px}
 .cast .it.MARKED{box-shadow:inset 0 0 0 1px #000,0 2px 5px #000!important}
 .zone.next{background-position:center 12%}
+/* gain and loss side by side, bronze corners on every plate (after ChatGPT's card, 24 Dec) */
+.verdict.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.verdict.two>div{border:1px solid #3f6b48;border-radius:6px;background:linear-gradient(#1c3a24,#121a13 38%);padding:0 10px 9px;display:grid;align-content:start;gap:5px}.verdict.two>.down{border-color:#7a3a32;background:linear-gradient(#481d19,#1d1210 38%)}.verdict.two h3{margin:0 -10px 3px;padding:7px 10px;font-size:14px;color:#8fe0a0;border-bottom:1px solid #3f6b4880}.verdict.two .down h3{color:#ff9d90;border-color:#7a3a3280}
+.verdict.two span,.verdict.two .down span{display:flex;gap:7px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font-size:15px}.verdict.two b{font-size:16px;color:#8fe0a0}.verdict.two .down b{color:#ff9d90}.verdict.two i{margin-left:auto;font-style:normal;font-size:12px;color:#6fce85}.verdict.two .down i{color:#f0766a}.verdict.two .none{opacity:.5}
+.pair .verdict.two{grid-template-columns:1fr;gap:6px}.pair .verdict.two .none{display:none}
+.box,.pair .card,#peek .card,.talk .body{--c:#c99242;background-image:linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(#211915,#0f0b09);background-repeat:no-repeat;background-size:20px 3px,3px 20px,20px 3px,3px 20px,20px 3px,3px 20px,20px 3px,3px 20px,100% 100%;background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%,0 0;border-radius:3px}
+.box.dawn{background-size:auto,cover;background-position:center top}
+.who>.it{border-radius:6px;outline:1px solid #c99242;outline-offset:3px}.who{padding:4px 0 0 4px}
+.box,.pair .card,#peek .card,.talk .body{box-shadow:0 0 0 1px #000,0 10px 34px #000b}.pair .verdict.two i{display:none}
