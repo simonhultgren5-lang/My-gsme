@@ -25,7 +25,7 @@ function verdict(i){const L=(G.compare(i.id)||[]).map(q=>({t:q.title,p:Math.roun
 function facts(i,m){const w=wornIn(m,i.slot),cmp=w&&w.id!==i.id,q=cmp&&showWorn?w:i,mine=q!==i;
 return[cmp?h('div',{cls:'flip'},[[false,'This one'],[true,'You wear']].map(([v,t])=>h('button',{cls:showWorn===v?'on':'',on:()=>{showWorn=v;const c=document.querySelector('#peek.on .facts')||menu.querySelector('.facts');if(c)c.replaceChildren(...facts(i,m)[1].childNodes);document.querySelectorAll('.flip button').forEach((b,n)=>b.className=(n===1)===v?'on':'')}},t))):null,
 h('div',{cls:'facts'},h('div',{cls:'who'},frame(q),h('div',{cls:'grow'},h('h2',{cls:q.kind},q.name),txt(`${KINDS[q.kind]} ${q.slot.toLowerCase()}`,'kind '+q.kind),h('div',{cls:'big'},q.num.value,h('small',{},q.num.label.toLowerCase())))),cmp?mine?h('div',{cls:'verdict'},h('p',{},'This is what you have on now.')):verdict(i):null,
-q.lines.length?h('div',{cls:'rows'},q.lines.map(l=>h('div',{cls:l.perfect?'best':''},statPic(l.id),h('b',{},l.value),h('span',{},l.title),h('i',{},h('u',{style:`width:${Math.max(5,Math.round(l.k*100))}%`})),h('small',{},l.perfect?'Perfect':`${l.from.replace('%','')}–${l.to}`)))):null,
+q.lines.length?h('div',{cls:'rows'},q.lines.map(l=>h('div',{cls:l.perfect?'best':''},statPic(l.id),h('b',{},l.value),h('div',{cls:'mid'},h('span',{},l.title),h('i',{},h('u',{style:`width:${Math.max(5,Math.round(l.k*100))}%`}))),h('small',{},l.perfect?'Perfect':`${l.from.replace('%','')}–${l.to}`)))):null,
 traitLine(q.trait,q.kind)||null,cmp&&!mine&&w.trait&&(!i.trait||i.trait.id!==w.trait.id)?h('p',{cls:'lose'},'You give up ',h('b',{},w.trait.title),'.'):null)]}
 const peekBox=document.getElementById('peek');let peekId=null;
 /** Standing at a beam: the card shows what lies there. */

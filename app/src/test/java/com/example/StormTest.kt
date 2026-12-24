@@ -34,7 +34,7 @@ class StormTest {
             val n = 40
             val storm = (1..n).map { ArenaEngine.triggerQuench(state(heat, ArenaEnemyType.IMP)).run(3f) { held(it) }.lost() }.average()
             val burst = (1..n).map { ArenaEngine.triggerQuench(state(heat, ArenaEnemyType.IMP, form = QuenchForm.PLAIN)).run(3f) { held(it) }.lost() }.average()
-            assertTrue("$stage storm $storm burst $burst", storm > burst * 1.15 && storm < burst * 1.6)
+            assertTrue("$stage storm $storm burst $burst", storm > burst * 1.45 && storm < burst * 1.95)
         }
     }
 
@@ -101,6 +101,11 @@ class StormTest {
         val s = state(95f, ArenaEnemyType.IMP, at = 0.8f).let { it.copy(player = it.player.copy(facingX = 1f, facingY = 0f, traits = mapOf(TraitId.FAR_QUENCH to false))) }
         val storm = ArenaEngine.triggerQuench(s).player.storm!!
         assertEquals(0.8f, storm.x!!, 0.01f)
+    }
+
+    @Test fun theBladesCatchPartOfEveryBlow() {
+        val p = state(95f, ArenaEnemyType.IMP)
+        assertEquals(TreeRules.takes(p.player) * StormRules.TAKES, TreeRules.takes(ArenaEngine.triggerQuench(p).player), 0.001f)
     }
 
     @Test fun enemiesTakeNothingFromAStormThatHasNoHeat() {

@@ -47,6 +47,14 @@ This replaces older status notes further down.
 
 **Fixed rule (owner, 24 Dec 14:03):** whenever something new is added, the old systems (tree, shop, forge, bag, enemies) are changed so that everything fits together.
 
+**24 Dec 22:00: Bladestorm, Act 1 spread out, all of Act 2's art and sound is in the repo.**
+- **Act 1 is small on purpose now** (owner 15:34, 21:11): supports, traits and tree nodes carry an act and open later (`GemModels`, `TraitRules`, `PassiveTree.opensAt`). Old saves keep everything. The five decisions are in, except map life and the new texts for Backdraft, Afterglow and Cold Core.
+- **Forms of Quench** (`StormRules.kt`, `web/storm.js`, `StormTest.kt`): opens when the Warden is dead. Bladestorm spends the heat over 1.2, 1.8 or 2.6 s, 1.7 times a burst for whoever stands in it all the time, 40% less damage taken, no blows and no Dash, second press keeps the heat that is left. Far Quench throws it. Quench has one place for a gem in the crucible: Kindle, Widen, Chill or Force.
+- **Bots in the great forge:** plain burst 12 steps with 9 and 13 deaths. Bladestorm: easy in hordes, weak against the Warden late (one bot stopped at step 10, one passed 11). A person can change form for free. Nobody has played it by hand.
+- **Item card:** bars under their names, clear green and red (Gemini's study `docs/from_gemini/item_card.html`).
+- **Act 2, The Salt Stair:** figures, grounds, props, boss scene and 25 sounds in `docs/from_chatgpt/act2`; two songs in `docs/from_gemini/music` (`salt_loop`, `hinge_loop`); effects in `docs/from_gemini/salt_effects.html` (use ripple, steam, shatter, rain; build pools and the wave ourselves). Choices in GAME_PLAN. Next: the five enemies in 3D, then the first zone.
+- The whole plan as a PDF for the owner: "Emberforge hela planen.pdf".
+
 **24 Dec 21:06, version `1798142808-60d4`: the smith, the enemies, the frame and the voices are in the game.**
 - **Hero:** `tools/sprites/smith.py`, three armours and three weapons after the concept pictures. `legs` and `strike` are own moves, so he runs and strikes at once. `weapon_n_hot` holds only the glowing steel. bpy 5.1.0; no denoiser (faster and crisper); 16 directions in one picture.
 - **All six enemies:** `tools/sprites/beasts.py`, measured in `docs/from_chatgpt/foes`, moved by the hero's bones. The Warden and the Warlock lift their arms by hand (`lift`).

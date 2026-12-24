@@ -111,3 +111,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .pair .verdict{align-content:start;justify-content:center;gap:5px}.pair .verdict span{font-size:14px;padding:4px 9px;white-space:nowrap}.pair .verdict b{font-size:15px}.tabs .melt{white-space:nowrap;padding:0 6px}
 .seat.core{width:64px;height:64px;margin:-32px 0 0 -32px}.seat.core img{width:46px;height:46px;filter:drop-shadow(0 0 6px #2a0c04) drop-shadow(0 1px 2px #000)}
 .forms{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}.forms button{display:flex;align-items:center;gap:8px;min-height:60px;text-align:start;padding:6px 10px}.forms img{width:42px;height:42px;object-fit:contain}.forms small{display:block;font-weight:400;opacity:.7}.forms .on{border-color:var(--gold)}
+/* the item card: bars under their names, so words never meet a bar (after Gemini's study) */
+.rows>div{grid-template-columns:28px 58px 1fr 66px;min-height:50px}.rows .mid{display:grid;gap:6px;min-width:0}.rows .mid i{height:7px;border-radius:4px;box-shadow:0 0 0 1px #ffffff0d}.rows u{background:linear-gradient(90deg,#d46b1e,#ffad42)}
+.verdict span{border:1px solid #58c47673;background:#30844838;color:#9df0b1}.verdict span.down{border-color:#e05a4c73;background:#a8302838;color:#ffa79d}
+.sheet{border-top-color:#c99242}

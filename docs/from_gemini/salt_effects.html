@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Emberforge — SALT Visual Effects</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#d8e3e6;color:#1d2b30;font-family:Georgia,serif;overflow:hidden;display:flex;justify-content:center;align-items:center}
+  #wrap{position:relative;width:100%;max-width:440px;height:100%;max-height:920px;background:#e4ecef;overflow:hidden;box-shadow:0 0 40px rgba(20,40,48,.3)}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;font-size:12px}
+  .badge{background:rgba(255,255,255,.78);padding:5px 9px;border-radius:4px;border:1px solid rgba(40,95,108,.22);color:#1d3a42;font-variant-numeric:tabular-nums}
+  #hud{position:absolute;left:0;right:0;bottom:0;padding:10px 8px 14px;background:linear-gradient(to top,rgba(232,240,242,.95) 62%,rgba(232,240,242,0));display:flex;flex-direction:column;gap:6px}
+  .row{display:flex;gap:6px}
+  button{flex:1;min-height:46px;padding:6px 4px;font-family:Georgia,serif;font-size:12px;font-weight:bold;border-radius:6px;border:1px solid #6b9aa3;background:#f4f9fa;color:#1b3b44;cursor:pointer}
+  button:active{transform:scale(.95);background:#dcecef}
+  button.active{background:#2d7d8a;border-color:#1c5660;color:#fff}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="top">
+    <span class="badge" id="ms">Frame: 0.00 ms</span>
+    <span class="badge" id="info">Tap floor to trigger</span>
+  </div>
+  <div id="hud">
+    <div class="row">
+      <button class="modeBtn active" data-m="ripple">Ripple</button>
+      <button class="modeBtn" data-m="steam">Steam</button>
+      <button class="modeBtn" data-m="shatter">Shatter</button>
+    </div>
+    <div class="row">
+      <button id="btnWave">Wave</button>
+      <button id="btnRain" class="active">Rain: ON</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var K = 0.56;
+  var S = 168;
+  var camX = 0, camY = 0;
+
+  // Fixed pool sizes (allocated once at startup)
+  var MAX_RIPPLES = 32;
+  var MAX_STEAMS  = 12;
+  var MAX_PUFFS   = 60;
+  var MAX_SHARDS  = 84; // 6 simultaneous shatters * 14 pieces
+  var MAX_RAIN    = 70;
+  var MAX_SPLASH  = 40;
+
+  // Pre-baked offscreen sprites (no shadowBlur, no filter, no getImageData, no per-frame gradients)
+  var sprites = {
+    pool: null,
+    caustic: null,
+    steamPuff: null,
+    dustPuff: null,
+    shard: null,
+    drop: null,
+    splash: null,
+    foam: null
+  };
+  var baked = false;
+
+  function makeCanvas(w, h) {
+    var cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    return cv;
+  }
+
+  function bakeSprites() {
+    if (baked) return;
+    baked = true;
+
+    // 1. Shallow turquoise pool with white salt rim & bright sky reflection
+    var pc = makeCanvas(192, 192), px = pc.getContext("2d");
+    px.translate(96, 96);
+    // Outer white salt crust rim
+    var rimG = px.createRadialGradient(0, 0, 56, 0, 0, 92);
+    rimG.addColorStop(0.0, "rgba(255,255,255,0)");
+    rimG.addColorStop(0.35, "rgba(246,250,250,0.92)");
+    rimG.addColorStop(0.75, "rgba(255,255,255,0.98)");
+    rimG.addColorStop(1.0, "rgba(235,244,246,0)");
+    px.fillStyle = rimG;
+    px.beginPath(); px.arc(0, 0, 92, 0, Math.PI * 2); px.fill();
+    // Shallow turquoise basin
+    var watG = px.createRadialGradient(-14, -18, 6, 0, 0, 74);
+    watG.addColorStop(0.0, "rgba(182,246,246,0.92)");
+    watG.addColorStop(0.55, "rgba(64,196,204,0.88)");
+    watG.addColorStop(0.88, "rgba(38,154,168,0.82)");
+    watG.addColorStop(1.0, "rgba(235,250,250,0)");
+    px.fillStyle = watG;
+    px.beginPath(); px.arc(0, 0, 74, 0, Math.PI * 2); px.fill();
+    // Soft bright sky reflection
+    var skyG = px.createRadialGradient(-18, -22, 2, -18, -22, 36);
+    skyG.addColorStop(0.0, "rgba(255,255,255,0.62)");
+    skyG.addColorStop(0.6, "rgba(220,250,255,0.22)");
+    skyG.addColorStop(1.0, "rgba(255,255,255,0)");
+    px.fillStyle = skyG;
+    px.beginPath(); px.arc(-18, -22, 36, 0, Math.PI * 2); px.fill();
+    sprites.pool = pc;
+
+    // 2. Slow caustic light pattern
+    var cc = makeCanvas(128, 128), cx = cc.getContext("2d");
+    cx.translate(64, 64);
+    cx.strokeStyle = "rgba(255,255,255,0.42)";
+    cx.lineWidth = 2.5;
+    for (var i = 0; i < 6; i++) {
+      var a = (i / 6) * Math.PI * 2;
+      cx.beginPath();
+      cx.arc(Math.cos(a) * 18, Math.sin(a) * 18, 22, a - 0.8, a + 0.8);
+      cx.stroke();
+    }
+    sprites.caustic = cc;
+
+    // 3. Steam puff (soft white)
+    var sc = makeCanvas(64, 64), sx = sc.getContext("2d");
+    var sg = sx.createRadialGradient(32, 32, 2, 32, 32, 30);
+    sg.addColorStop(0.0, "rgba(255,255,255,0.88)");
+    sg.addColorStop(0.45, "rgba(235,248,250,0.52)");
+    sg.addColorStop(1.0, "rgba(220,242,246,0)");
+    sx.fillStyle = sg;
+    sx.fillRect(0, 0, 64, 64);
+    sprites.steamPuff = sc;
+
+    // 4. Salt dust puff
+    var dc = makeCanvas(48, 48), dx = dc.getContext("2d");
+    var dg = dx.createRadialGradient(24, 24, 2, 24, 24, 22);
+    dg.addColorStop(0.0, "rgba(255,255,255,0.75)");
+    dg.addColorStop(0.55, "rgba(240,246,248,0.38)");
+    dg.addColorStop(1.0, "rgba(230,240,244,0)");
+    dx.fillStyle = dg;
+    dx.fillRect(0, 0, 48, 48);
+    sprites.dustPuff = dc;
+
+    // 5. White salt crystal shard
+    var shc = makeCanvas(24, 24), shx = shc.getContext("2d");
+    shx.translate(12, 12);
+    shx.fillStyle = "#ffffff";
+    shx.strokeStyle = "#8cb8c2";
+    shx.lineWidth = 1.2;
+    shx.beginPath();
+    shx.moveTo(0, -10);
+    shx.lineTo(7, -2);
+    shx.lineTo(4, 9);
+    shx.lineTo(-5, 7);
+    shx.lineTo(-8, -3);
+    shx.closePath();
+    shx.fill();
+    shx.stroke();
+    sprites.shard = shc;
+
+    // 6. Silver rain drop
+    var rc = makeCanvas(12, 36), rx = rc.getContext("2d");
+    var rg = rx.createLinearGradient(0, 0, 0, 36);
+    rg.addColorStop(0.0, "rgba(220,242,250,0)");
+    rg.addColorStop(0.5, "rgba(232,248,255,0.65)");
+    rg.addColorStop(1.0, "rgba(255,255,255,0.92)");
+    rx.fillStyle = rg;
+    rx.fillRect(5, 0, 2, 36);
+    sprites.drop = rc;
+
+    // 7. Tiny floor rain splash ring
+    var spc = makeCanvas(24, 24), spx = spc.getContext("2d");
+    spx.strokeStyle = "rgba(255,255,255,0.85)";
+    spx.lineWidth = 1.5;
+    spx.beginPath(); spx.arc(12, 12, 9, 0, Math.PI * 2); spx.stroke();
+    sprites.splash = spc;
+
+    // 8. Foam puff for wave crest
+    var fc = makeCanvas(40, 40), fx = fc.getContext("2d");
+    var fg = fx.createRadialGradient(20, 20, 2, 20, 20, 18);
+    fg.addColorStop(0.0, "rgba(255,255,255,0.95)");
+    fg.addColorStop(0.6, "rgba(218,248,250,0.62)");
+    fg.addColorStop(1.0, "rgba(180,238,244,0)");
+    fx.fillStyle = fg;
+    fx.fillRect(0, 0, 40, 40);
+    sprites.foam = fc;
+  }
+
+  // Projection: floor (x, y) -> screen (sx, sy)
+  function projX(x, y) { return (x - y) * S - camX; }
+  function projY(x, y) { return (x + y) * S * K - camY; }
+
+  // Fixed Pools
+  var ripples = new Array(MAX_RIPPLES);
+  var rCursor = 0;
+  for (var ri = 0; ri < MAX_RIPPLES; ri++) ripples[ri] = { active: false, x: 0, y: 0, t: 0, dur: 0.7, size: 1 };
+
+  var steams = new Array(MAX_STEAMS);
+  var stCursor = 0;
+  for (var sti = 0; sti < MAX_STEAMS; sti++) steams[sti] = { active: false, x: 0, y: 0, t: 0, dur: 0.9, r: 0.5 };
+
+  var puffs = new Array(MAX_PUFFS);
+  var pfCursor = 0;
+  for (var pfi = 0; pfi < MAX_PUFFS; pfi++) puffs[pfi] = { active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rot: 0, vrot: 0, t: 0, dur: 0.9, s: 24, dust: false };
+
+  var shards = new Array(MAX_SHARDS);
+  var shCursor = 0;
+  for (var shi = 0; shi < MAX_SHARDS; shi++) shards[shi] = { active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rot: 0, vrot: 0, t: 0, dur: 0.8, s: 12, bounced: false };
+
+  var drops = new Array(MAX_RAIN);
+  for (var di = 0; di < MAX_RAIN; di++) {
+    drops[di] = { x: Math.random(), y: Math.random(), spd: 0.85 + Math.random() * 0.45, len: 0.8 + Math.random() * 0.45 };
+  }
+
+  var splashes = new Array(MAX_SPLASH);
+  var spCursor = 0;
+  for (var spi = 0; spi < MAX_SPLASH; spi++) splashes[spi] = { active: false, x: 0, y: 0, t: 0, dur: 0.22 };
+
+  var timeNow = 0;
+
+  // 1. SALT.pool(ctx, x, y, r)
+  function pool(ctx, x, y, r) {
+    bakeSprites();
+    var sx = projX(x, y);
+    var sy = projY(x, y);
+    var rx = r * S;
+    var ry = rx * K;
+
+    ctx.save();
+    ctx.drawImage(sprites.pool, sx - rx * 1.18, sy - ry * 1.18, rx * 2.36, ry * 2.36);
+
+    // Slow rotating caustic light pattern clipped flat to the pool
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale(1, K);
+    ctx.rotate(timeNow * 0.22 + x * 0.7);
+    ctx.globalAlpha = 0.42;
+    var cs = rx * 1.45;
+    ctx.drawImage(sprites.caustic, -cs * 0.5, -cs * 0.5, cs, cs);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  // 2. SALT.ripple(x, y, size)
+  function ripple(x, y, size) {
+    bakeSprites();
+    var rp = ripples[rCursor];
+    rCursor = (rCursor + 1) % MAX_RIPPLES;
+    rp.active = true;
+    rp.x = x; rp.y = y;
+    rp.t = 0; rp.dur = 0.7;
+    rp.size = size || 0.45;
+  }
+
+  // 3. SALT.steam(x, y, r)
+  function steam(x, y, r) {
+    bakeSprites();
+    var sr = r || 0.55;
+    var st = steams[stCursor];
+    stCursor = (stCursor + 1) % MAX_STEAMS;
+    st.active = true;
+    st.x = x; st.y = y;
+    st.t = 0; st.dur = 0.9;
+    st.r = sr;
+
+    // Thick steam puffs that rise, turn, and clear fast (never hide enemies > 0.3s)
+    for (var i = 0; i < 8; i++) {
+      var pf = puffs[pfCursor];
+      pfCursor = (pfCursor + 1) % MAX_PUFFS;
+      var a = (i / 8) * Math.PI * 2 + Math.random() * 0.4;
+      var d = sr * (0.15 + Math.random() * 0.45);
+      pf.active = true;
+      pf.x = x + Math.cos(a) * d;
+      pf.y = y + Math.sin(a) * d;
+      pf.z = 4;
+      pf.vx = Math.cos(a) * 0.28;
+      pf.vy = Math.sin(a) * 0.28;
+      pf.vz = 95 + Math.random() * 55;
+      pf.rot = Math.random() * Math.PI * 2;
+      pf.vrot = (Math.random() < 0.5 ? -1 : 1) * (1.2 + Math.random() * 1.4);
+      pf.t = 0; pf.dur = 0.85;
+      pf.s = 36 + Math.random() * 20;
+      pf.dust = false;
+    }
+  }
+
+  // 4. SALT.shatter(x, y, angle)
+  function shatter(x, y, angle) {
+    bakeSprites();
+    var ang = angle || 0;
+    // 14 white crystal pieces
+    for (var i = 0; i < 14; i++) {
+      var sh = shards[shCursor];
+      shCursor = (shCursor + 1) % MAX_SHARDS;
+      var spread = ang + (Math.random() - 0.5) * 1.05;
+      var spd = 0.9 + Math.random() * 1.3;
+      sh.active = true;
+      sh.x = x; sh.y = y; sh.z = 4;
+      sh.vx = Math.cos(spread) * spd;
+      sh.vy = Math.sin(spread) * spd;
+      sh.vz = 110 + Math.random() * 110;
+      sh.rot = Math.random() * Math.PI * 2;
+      sh.vrot = (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 6);
+      sh.t = 0; sh.dur = 0.8;
+      sh.s = 10 + Math.random() * 8;
+      sh.bounced = false;
+    }
+    // Small white dust cloud
+    for (var d = 0; d < 4; d++) {
+      var pf = puffs[pfCursor];
+      pfCursor = (pfCursor + 1) % MAX_PUFFS;
+      var da = ang + (Math.random() - 0.5) * 0.9;
+      pf.active = true;
+      pf.x = x + Math.cos(da) * 0.08;
+      pf.y = y + Math.sin(da) * 0.08;
+      pf.z = 6;
+      pf.vx = Math.cos(da) * 0.35;
+      pf.vy = Math.sin(da) * 0.35;
+      pf.vz = 28 + Math.random() * 20;
+      pf.rot = Math.random() * Math.PI * 2;
+      pf.vrot = (Math.random() - 0.5) * 1.5;
+      pf.t = 0; pf.dur = 0.55;
+      pf.s = 26 + Math.random() * 14;
+      pf.dust = true;
+    }
+  }
+
+  // 5. SALT.rain(ctx, width, height, dt)
+  function rain(ctx, width, height, dt) {
+    bakeSprites();
+    var step = Math.min(0.05, dt || 0.016);
+
+    ctx.save();
+    // Angled silver rain (<= 70 drops)
+    ctx.globalAlpha = 0.65;
+    for (var i = 0; i < MAX_RAIN; i++) {
+      var d = drops[i];
+      d.x -= step * 0.24 * d.spd;
+      d.y += step * 1.35 * d.spd;
+      if (d.y > 1.05 || d.x < -0.05) {
+        // Tiny splash on the floor where it lands
+        if (d.y > 0.15 && d.y < 1.02) {
+          var sp = splashes[spCursor];
+          spCursor = (spCursor + 1) % MAX_SPLASH;
+          sp.active = true;
+          sp.x = Math.random() * width;
+          sp.y = (0.18 + Math.random() * 0.7) * height;
+          sp.t = 0; sp.dur = 0.22;
+        }
+        d.x = Math.random() * 1.25;
+        d.y = -0.05;
+      }
+      var rx = d.x * width;
+      var ry = d.y * height;
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.rotate(0.18);
+      ctx.drawImage(sprites.drop, -3, -18 * d.len, 6, 36 * d.len);
+      ctx.restore();
+    }
+
+    // Floor rain splashes
+    for (var j = 0; j < MAX_SPLASH; j++) {
+      var sl = splashes[j];
+      if (!sl.active) continue;
+      sl.t += step;
+      if (sl.t >= sl.dur) { sl.active = false; continue; }
+      var u = sl.t / sl.dur;
+      var rad = 4 + u * 10;
+      ctx.globalAlpha = (1 - u) * 0.72;
+      ctx.drawImage(sprites.splash, sl.x - rad, sl.y - rad * K, rad * 2, rad * 2 * K);
+    }
+    ctx.restore();
+  }
+
+  // 6. SALT.wave(ctx, x1, y1, x2, y2, k) — foaming water wall with 1 clear gap
+  function wave(ctx, x1, y1, x2, y2, k) {
+    bakeSprites();
+    if (k < 0 || k > 1) return;
+    var sx1 = projX(x1, y1), sy1 = projY(x1, y1);
+    var sx2 = projX(x2, y2), sy2 = projY(x2, y2);
+    var dx = sx2 - sx1, dy = sy2 - sy1;
+    var len = Math.hypot(dx, dy) || 1;
+    var nx = dx / len, ny = dy / len;
+    var fade = k < 0.1 ? k / 0.1 : (k > 0.88 ? (1 - k) / 0.12 : 1);
+
+    // Clear gap for the hero around u = 0.45..0.60
+    var gapStart = 0.44, gapEnd = 0.60;
+    var segs = 18;
+
+    ctx.save();
+    ctx.globalAlpha = fade;
+
+    // Two solid turquoise water segments split by the gap
+    function drawSeg(u0, u1) {
+      var ax = sx1 + dx * u0, ay = sy1 + dy * u0;
+      var bx = sx1 + dx * u1, by = sy1 + dy * u1;
+      var h = 28;
+      ctx.fillStyle = "rgba(44,186,198,0.78)";
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.lineTo(bx, by - h);
+      ctx.lineTo(ax, ay - h);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.92)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay - h);
+      ctx.lineTo(bx, by - h);
+      ctx.stroke();
+    }
+    drawSeg(0, gapStart);
+    drawSeg(gapEnd, 1);
+
+    // Foam puffs along crest outside the gap
+    for (var i = 0; i <= segs; i++) {
+      var u = i / segs;
+      if (u > gapStart && u < gapEnd) continue;
+      var fx = sx1 + dx * u;
+      var fy = sy1 + dy * u - 26 + Math.sin(timeNow * 8 + i) * 3;
+      var fs = 22 + (i % 2) * 8;
+      ctx.drawImage(sprites.foam, fx - fs * 0.5, fy - fs * 0.5, fs, fs);
+    }
+
+    // Subtle gap floor markers so player reads the safe spot immediately
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(sx1 + dx * gapStart, sy1 + dy * gapStart + 4);
+    ctx.lineTo(sx1 + dx * gapStart + nx * 8, sy1 + dy * gapStart - 10);
+    ctx.moveTo(sx1 + dx * gapEnd, sy1 + dy * gapEnd + 4);
+    ctx.lineTo(sx1 + dx * gapEnd - nx * 8, sy1 + dy * gapEnd - 10);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function update(dt) {
+    var step = Math.min(0.05, dt || 0.016);
+    timeNow += step;
+
+    for (var i = 0; i < MAX_RIPPLES; i++) {
+      var rp = ripples[i];
+      if (!rp.active) continue;
+      rp.t += step;
+      if (rp.t >= rp.dur) rp.active = false;
+    }
+
+    for (var si = 0; si < MAX_STEAMS; si++) {
+      var st = steams[si];
+      if (!st.active) continue;
+      st.t += step;
+      if (st.t >= st.dur) st.active = false;
+    }
+
+    var drag = Math.pow(0.18, step);
+    for (var pi = 0; pi < MAX_PUFFS; pi++) {
+      var pf = puffs[pi];
+      if (!pf.active) continue;
+      pf.t += step;
+      if (pf.t >= pf.dur) { pf.active = false; continue; }
+      pf.x += pf.vx * step;
+      pf.y += pf.vy * step;
+      pf.z += pf.vz * step;
+      pf.vx *= drag; pf.vy *= drag;
+      pf.rot += pf.vrot * step;
+    }
+
+    for (var hi = 0; hi < MAX_SHARDS; hi++) {
+      var sh = shards[hi];
+      if (!sh.active) continue;
+      sh.t += step;
+      if (sh.t >= sh.dur) { sh.active = false; continue; }
+      sh.x += sh.vx * step;
+      sh.y += sh.vy * step;
+      sh.vz -= 520 * step;
+      sh.z += sh.vz * step;
+      sh.rot += sh.vrot * step;
+      if (sh.z <= 0) {
+        sh.z = 0;
+        if (!sh.bounced) {
+          sh.bounced = true;
+          sh.vz = Math.abs(sh.vz) * 0.42;
+          sh.vx *= 0.5; sh.vy *= 0.5;
+          sh.vrot *= 0.55;
+        }
+      }
+    }
+  }
+
+  function drawFloor(ctx) {
+    bakeSprites();
+    ctx.save();
+
+    // Ripples flat on the floor
+    for (var i = 0; i < MAX_RIPPLES; i++) {
+      var rp = ripples[i];
+      if (!rp.active) continue;
+      var u = rp.t / rp.dur;
+      var sx = projX(rp.x, rp.y);
+      var sy = projY(rp.x, rp.y);
+      var rad = rp.size * S * (0.25 + u * 1.15);
+      ctx.globalAlpha = (1 - u) * 0.85;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.4 * (1 - u * 0.6);
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, rad, rad * K, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      if (u > 0.16) {
+        var rad2 = rad * 0.68;
+        ctx.globalAlpha = (1 - u) * 0.55;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, rad2, rad2 * K, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // Fast white ring along the floor from steam release
+    for (var si = 0; si < MAX_STEAMS; si++) {
+      var st = steams[si];
+      if (!st.active) continue;
+      var su = Math.min(1, st.t / 0.32);
+      if (st.t > 0.4) continue;
+      var ssx = projX(st.x, st.y);
+      var ssy = projY(st.x, st.y);
+      var srad = st.r * S * (0.2 + su * 1.35);
+      ctx.globalAlpha = (1 - st.t / 0.4) * 0.92;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 6 * (1 - su * 0.7);
+      ctx.beginPath();
+      ctx.ellipse(ssx, ssy, srad, srad * K, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawAir(ctx) {
+    bakeSprites();
+    ctx.save();
+
+    // Steam & dust puffs (fade out quickly so enemies stay readable after ~0.3s)
+    for (var i = 0; i < MAX_PUFFS; i++) {
+      var pf = puffs[i];
+      if (!pf.active) continue;
+      var u = pf.t / pf.dur;
+      var px = projX(pf.x, pf.y);
+      var py = projY(pf.x, pf.y) - pf.z;
+      var sz = pf.s * (0.75 + u * 0.95);
+      // Peak visibility before 0.25s, rapidly drops opacity to preserve combat clarity
+      var alpha = pf.dust
+        ? (1 - u) * 0.65
+        : (u < 0.22 ? (u / 0.22) * 0.78 : Math.max(0, (1 - (u - 0.22) / 0.78) * 0.48));
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(pf.rot);
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(pf.dust ? sprites.dustPuff : sprites.steamPuff, -sz * 0.5, -sz * 0.5, sz, sz);
+      ctx.restore();
+    }
+
+    // White salt crystal shards
+    for (var hi = 0; hi < MAX_SHARDS; hi++) {
+      var sh = shards[hi];
+      if (!sh.active) continue;
+      var hu = sh.t / sh.dur;
+      var hx = projX(sh.x, sh.y);
+      var hy = projY(sh.x, sh.y) - sh.z;
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(sh.rot);
+      ctx.globalAlpha = Math.min(1, (1 - hu) * 1.6);
+      ctx.drawImage(sprites.shard, -sh.s * 0.5, -sh.s * 0.5, sh.s, sh.s);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function setCamera(x, y, scale) {
+    camX = x; camY = y;
+    if (scale) S = scale;
+  }
+
+  window.SALT = {
+    pool: pool,
+    ripple: ripple,
+    steam: steam,
+    shatter: shatter,
+    rain: rain,
+    wave: wave,
+    update: update,
+    drawFloor: drawFloor,
+    drawAir: drawAir,
+    _setCamera: setCamera
+  };
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  var canvas = document.getElementById("c");
+  var ctx = canvas.getContext("2d");
+  var msEl = document.getElementById("ms");
+  var W = 390, H = 760, DPR = 1;
+  var S = 168, K = 0.56;
+  var camX = -W * 0.5, camY = -H * 0.42;
+
+  var mode = "ripple";
+  var rainOn = true;
+  var waveActive = false;
+  var waveK = 0;
+
+  // Static terrace pools
+  var pools = [
+    { x: 0.0, y: 0.0, r: 0.72 },
+    { x: -0.9, y: -0.75, r: 0.52 },
+    { x: 0.85, y: 0.7, r: 0.48 }
+  ];
+
+  function resize() {
+    var r = canvas.parentElement.getBoundingClientRect();
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(240, Math.round(r.width));
+    H = Math.max(360, Math.round(r.height));
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    camX = -W * 0.5;
+    camY = -H * 0.42;
+    SALT._setCamera(camX, camY, S);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function screenToWorld(sx, sy) {
+    var a = (sx + camX) / S;
+    var b = (sy + camY) / (S * K);
+    return { x: (a + b) * 0.5, y: (b - a) * 0.5 };
+  }
+
+  // Controls
+  var mBtns = document.querySelectorAll(".modeBtn");
+  for (var i = 0; i < mBtns.length; i++) {
+    mBtns[i].addEventListener("click", function(ev) {
+      for (var j = 0; j < mBtns.length; j++) mBtns[j].classList.remove("active");
+      ev.currentTarget.classList.add("active");
+      mode = ev.currentTarget.getAttribute("data-m");
+    });
+  }
+
+  document.getElementById("btnWave").addEventListener("click", function() {
+    waveActive = true;
+    waveK = 0;
+  });
+
+  document.getElementById("btnRain").addEventListener("click", function(e) {
+    rainOn = !rainOn;
+    e.currentTarget.classList.toggle("active", rainOn);
+    e.currentTarget.textContent = "Rain: " + (rainOn ? "ON" : "OFF");
+  });
+
+  canvas.addEventListener("pointerdown", function(ev) {
+    var r = canvas.getBoundingClientRect();
+    var w = screenToWorld(ev.clientX - r.left, ev.clientY - r.top);
+    if (mode === "ripple") SALT.ripple(w.x, w.y, 0.48);
+    else if (mode === "steam") SALT.steam(w.x, w.y, 0.58);
+    else if (mode === "shatter") SALT.shatter(w.x, w.y, Math.random() * Math.PI * 2);
+  });
+
+  var last = performance.now();
+  var msAccum = 0, msFrames = 0;
+
+  function frame(now) {
+    var t0 = performance.now();
+    var dt = Math.min(0.05, (now - last) * 0.001);
+    last = now;
+
+    SALT.update(dt);
+    if (waveActive) {
+      waveK += dt * 0.42;
+      if (waveK >= 1) { waveActive = false; waveK = 0; }
+    }
+
+    ctx.save();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    // Bright sunlit white salt terrace floor
+    ctx.fillStyle = "#eaf0f2";
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle terrace step lines
+    ctx.strokeStyle = "rgba(155,186,196,0.28)";
+    ctx.lineWidth = 1.5;
+    for (var l = -3; l <= 3; l++) {
+      var lx1 = (l - -3) * S - camX, ly1 = (l + -3) * S * K - camY;
+      var lx2 = (l - 3) * S - camX,  ly2 = (l + 3) * S * K - camY;
+      ctx.beginPath(); ctx.moveTo(lx1, ly1); ctx.lineTo(lx2, ly2); ctx.stroke();
+    }
+
+    // Pools
+    for (var p = 0; p < pools.length; p++) {
+      SALT.pool(ctx, pools[p].x, pools[p].y, pools[p].r);
+    }
+
+    SALT.drawFloor(ctx);
+
+    if (waveActive) {
+      var wy = -1.6 + waveK * 3.2;
+      SALT.wave(ctx, -1.5, wy, 1.5, wy - 0.6, waveK);
+    }
+
+    SALT.drawAir(ctx);
+
+    if (rainOn) SALT.rain(ctx, W, H, dt);
+
+    ctx.restore();
+
+    var frameMs = performance.now() - t0;
+    msAccum += frameMs;
+    msFrames++;
+    if (msFrames >= 15) {
+      msEl.textContent = "Frame: " + (msAccum / msFrames).toFixed(2) + " ms";
+      msAccum = 0; msFrames = 0;
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

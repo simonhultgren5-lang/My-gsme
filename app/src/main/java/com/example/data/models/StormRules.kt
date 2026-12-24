@@ -3,7 +3,7 @@ package com.example.data.models
 /** What Quench turns into. The hero has one form at a time, and each act opens a new one. */
 enum class QuenchForm(val title: String, val text: String) {
     PLAIN("Burst", "All the heat leaves at once. You are free the moment it is over."),
-    BLADESTORM("Bladestorm", "The heat becomes blades that whirl around you while you walk. No blows and no Dash until it ends. Press again to stop and keep the heat that is left.")
+    BLADESTORM("Bladestorm", "The heat becomes blades that whirl around you while you walk. You take 40% less damage, but cannot strike or Dash. Press again to stop and keep the heat that is left.")
 }
 
 /** A whirl that is running. Everything about it was decided when it began. */
@@ -34,10 +34,12 @@ data class Storm(
 object StormRules {
     const val TICK = 0.2f
     /** Everything it deals from start to end, against a plain burst of the same colour. */
-    const val WHOLE = 1.35f
+    const val WHOLE = 1.7f
     /** It cannot be stopped before this, so that starting and stopping is never a trick. */
     const val LEAST = 0.4f
     const val PUSH = 0.35f
+    /** The blades catch part of every blow, in return for the Dash. */
+    const val TAKES = 0.6f
     /** Burns from a storm add up. This makes the whole come to what the gem says. */
     const val BURN = 0.7f
 
