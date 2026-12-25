@@ -260,6 +260,9 @@ h2{color:#f7e3bf}
 .wpips i{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:#0a0807;border-color:#4a3d30}.wpips .f{background:#0a0807;border:1px solid var(--g)}.wpips .f img{width:16px;height:16px}.wpips{gap:4px;margin-top:3px}
 .wd .wlist button{border-radius:3px}.wd .wlist .on{background:linear-gradient(90deg,#7a2c0c,#7a2c0c30);box-shadow:inset 0 0 0 1px #c98042}.wpick,.wd button.wpick{border-radius:3px;border:1px solid #3d3128;border-left:3px solid var(--g);background:linear-gradient(90deg,color-mix(in srgb,var(--g) 20%,#120d09),#120d09 60%)}
 .wcard{padding:9px 12px;gap:3px}.wcard .whead h2{font-size:14px;line-height:1.12}.wcard .whead small{display:block;line-height:1.2}.wcard .wart{width:46px;height:46px}.wcard .wnum{margin:0;line-height:1}.wcard .wnum i{margin-left:auto;font-size:14px}.wcard .wrule{grid-template-columns:24px 1fr;gap:8px}.wcard .wrule img{width:24px;height:24px}.wcard p{line-height:1.27}.wcard>.wscroll{gap:4px;padding-bottom:10px;-webkit-mask:linear-gradient(#000 calc(100% - 12px),#0000);mask:linear-gradient(#000 calc(100% - 12px),#0000)}.wcard .wrows>div{padding-top:1px;padding-bottom:1px}.wcard .wrows>div::before{top:8px}.wd .wcard .wacts button{min-height:42px}
+.wover{position:fixed;z-index:6;top:50%;right:0;left:auto;margin:0;width:min(330px,46%);height:min(100%,470px);max-height:none;background:none;grid-template-columns:minmax(0,1fr);overflow:visible}.wover::after{display:none}.wover .wcard{margin:5px;background-color:#100c0a}.wover .money,.wd .pay .money{color:inherit}.wd .wacts small{align-self:center;color:var(--ash);font-size:13px;line-height:1.2}
+.wpeek{position:relative;top:0;transform:none;right:auto;width:100%;height:auto;max-height:calc(100vh - 12px);display:block}.wpeek .wcard{height:auto;max-height:calc(100vh - 14px);margin:0}
+#menu.mid:has(.wpair){padding:3px}.wpair{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);max-width:860px;gap:0 8px;padding:6px 12px 8px}.wpair header{grid-column:1/-1;display:flex;align-items:baseline;justify-content:center;gap:14px;padding:5px 0}.wpair .wcard{margin:0;height:100%}
 @media(min-aspect-ratio:6/5){
 .screen{max-width:1100px}.top{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:8px}.top.signed{padding:calc(5px + env(safe-area-inset-top)) 10px 7px}.sign{max-width:360px;width:100%;margin:0 auto;padding:4px 20px}.sign h1{font-size:18px}.sign p{font-size:12px}
 .sheet{left:auto;right:0;top:0;bottom:0;margin:0;width:min(420px,52%);max-width:none;max-height:none;border-radius:0;border:0;border-left:2px solid var(--gold);align-content:start;animation:none}
@@ -271,12 +274,13 @@ h2{color:#f7e3bf}
 .box{width:min(560px,100%);grid-template-columns:1fr 1fr;padding:16px}.box>:not(button){grid-column:1/-1}.box.dawn,.box:has(.pair){width:min(760px,100%)}.box button:only-of-type{grid-column:1/-1}
 .title{max-width:none;padding:calc(20px + env(safe-area-inset-top)) 24px 18px;background-size:cover;background-position:center 16%}.title h1{font-size:46px}.title>div{gap:8px}.title button{min-height:48px}
 .scene,.boss{max-width:none;background-position:center 30%}.scene{padding-bottom:22px}.scene>div{max-width:620px;margin:0 auto;gap:8px}.scene h1,.boss h1{font-size:30px}.boss>div{padding:50px 22px 20px}
-#peek{top:6px;width:min(560px,60%)}#peek .card{max-height:calc(100vh - 12px)}
+#peek{top:6px;width:min(330px,46%)}#peek .card{max-height:calc(100vh - 12px)}
 .screen>.body>.grid{grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:12px}.screen .foot{padding:6px 14px calc(7px + env(safe-area-inset-bottom))}.screen .foot button{min-height:44px;padding:4px 8px;font-size:14px}.keeper{padding-bottom:7px}.keeper>img{width:44px;height:44px}.keeper~.body{padding-top:10px;gap:9px}.body:has(>.ware){grid-template-columns:1fr 1fr}.body:has(>.ware)>:not(.ware){grid-column:1/-1}
 .talk .face{right:52%}.talk .body,.talk .foot{margin-left:40%}.talk .foot{margin-right:12px;padding:0 0 8px}.talk .body{padding:8px 12px}.talk .body .card>.row>img,.talk .body .card .row p{display:none}
 .scene{background-blend-mode:normal}.scene>div{padding:14px 20px;background:radial-gradient(closest-side,#070504d9,#07050480 70%,#0000)}
 .box{grid-template-columns:1fr 1fr 1fr;width:min(680px,100%);gap:10px;padding:14px}.box p{font-size:14px}.box:has(.pair){grid-template-columns:1fr 1fr}
 }
+@media(min-aspect-ratio:6/5){.box>.grid{grid-template-columns:repeat(auto-fit,72px)!important;justify-content:center}.box.center{gap:8px}.boss{max-width:none;background-size:cover!important;background-position:50% 66%!important;animation:show 1.2s ease-out both!important}@keyframes show{0%{opacity:0;background-position:50% 74%}}}
 @media(min-aspect-ratio:6/5) and (max-width:720px){.wbag .money{display:none}.wd .wacts button{padding:0 8px;font-size:13px}.wnum span{font-size:13px}}
 
 </style>
@@ -35045,10 +35049,10 @@ if(Math.random()<.12){f.strokeStyle='#0008';f.lineWidth=.004;f.beginPath();let a
 f.strokeStyle='#ff7a2a44';f.lineWidth=.012;for(const r of[.3,.23]){f.beginPath();f.arc(0,0,r,0,TAU);f.stroke()}
 for(let i=0;i<8;i++){const a=i*TAU/8;f.beginPath();f.moveTo(Math.cos(a)*.23,Math.sin(a)*.23);f.lineTo(Math.cos(a)*.3,Math.sin(a)*.3);f.stroke()}
 for(const[x,y,c]of[[-1,0,look[3][2]],[0,-1,look[4][2]]]){const q=f.createRadialGradient(x,y,0,x,y,.6);q.addColorStop(0,`rgba(${c},.4)`);q.addColorStop(1,`rgba(${c},0)`);f.fillStyle=q;f.fillRect(-1.05,-1.05,2.1,2.1)}}
-let QUAL=2,WD=false;
+let QUAL=2,WD=false,MID=.47;
 /** The floors are painted for one size, so a turned phone needs new ones. */
 function turned(){const was=S,w=WD;size();if(S!==was&&LV){for(const r of LV.rooms.concat(LV.halls))r.c=null;while(WORLD.prepare()>0);camX=(V.p.x-V.p.y)*S;camY=(V.p.x+V.p.y)*S*K}if(w!==WD&&kind&&kind!=='load'&&kind!=='boss')render()}
-function size(){dpr=Math.min(QUAL,devicePixelRatio||1);sw=innerWidth;sh=innerHeight;WD=sw>sh*1.2;cv.width=sw*dpr;cv.height=sh*dpr;dk.width=sw/2;dk.height=sh/2;S=clamp(Math.min(sw*.43,sh*.27),130,250);Z=S/150;paintFloor()}
+function size(){dpr=Math.min(QUAL,devicePixelRatio||1);sw=innerWidth;sh=innerHeight;WD=sw>sh*1.2;/* sideways he stands lower, so what comes from above is seen under the bars */MID=WD?.55:.47;cv.width=sw*dpr;cv.height=sh*dpr;dk.width=sw/2;dk.height=sh/2;S=clamp(Math.min(sw*.43,sh*.27),130,250);Z=S/150;paintFloor()}
 let shown,LV=null,started=0;
 function fresh(){V=G.view();const key=V.zone+'|'+runNo;if(key!==shown){shown=key;LV=G.level();deaths.length=0;for(const k in mem)delete mem[k];LV?plan():paintFloor();camX=(V.p.x-V.p.y)*S;camY=(V.p.x+V.p.y)*S*K}}
 let runNo=0;const deaths=[],drops=[];
@@ -35101,7 +35105,7 @@ addEventListener('resize',turned);size();
 const isFull=()=>!!document.fullscreenElement||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches,canFull=()=>!!document.fullscreenEnabled&&!isFull();
 function fullScreen(){if(!canFull())return;try{document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch{}}
 document.addEventListener('click',e=>{if(matchMedia('(pointer:coarse)').matches&&e.target.closest('.title button.main'))fullScreen()},true);
-const sx=(x,y)=>sw/2+(x-y)*S-camX,sy=(x,y)=>sh*.47+(x+y)*S*K-camY;
+const sx=(x,y)=>sw/2+(x-y)*S-camX,sy=(x,y)=>sh*MID+(x+y)*S*K-camY;
 
 // ---------- sound ----------
 let ac,lastSfx='',mix,dust;
@@ -35282,6 +35286,11 @@ if(st===3||p.folds)for(let i=0,n=V.maxFolds||5;i<n;i++){const a=-Math.PI/2+(i-(n
 // the anvil glows with the blade
 const im=pics[p.form==='BLADESTORM'?'quench_bladestorm':'quench_plain'];if(im&&im.width){g.save();g.beginPath();g.arc(b.x,b.y,b.r-6,0,TAU);g.clip();const q=b.r*.74;if(st){g.globalAlpha=.8;g.drawImage(glowOf(c),b.x-b.r,b.y-b.r,b.r*2,b.r*2)}g.globalAlpha=st?1:.5;g.drawImage(im,b.x-q,b.y-q-5,q*2,q*2);g.globalAlpha=1;g.restore()}}
 function drawWord(){if(!word)return;word.t+=DT;const k=word.t/1.1;if(k>=1){word=null;return}const X=sx(V.p.x,V.p.y),Y=sy(V.p.x,V.p.y)-(86+k*26)*Z;g.globalAlpha=Math.min(1,(1-k)*2);g.textAlign='center';g.font='700 '+(20+(1-Math.min(1,k*6))*14)+'px Cinzel,Georgia,serif';g.lineWidth=5;g.strokeStyle='#05040a';g.strokeText(word.s,X,Y);g.fillStyle=word.c;g.fillText(word.s,X,Y);g.globalAlpha=1}
+
+/** Behind a boss, a brute or a pillar he shines through, so that he is never lost in his own fight. */
+let through=0;function heroThrough(){const p=V.p,d=p.x+p.y,X=sx(p.x,p.y),Y=sy(p.x,p.y),over=(x,y,w,h)=>x+y>d+.01&&Math.abs(sx(x,y)-X)<w*Z&&sy(x,y)-Y<h*Z;
+const hid=p.hp>0&&V.phase==='PLAYING'&&(V.enemies.some(e=>!e.sleep&&(e.type==='BOSS'?over(e.x,e.y,58,125):e.type==='BRUTE'&&over(e.x,e.y,24,62)))||(LV&&LV.pillars||[]).some(q=>over(q.x,q.y,24,78)));
+through+=((hid?1:0)-through)*(1-Math.exp(-12*DT));const L=WORLD.last;if(through<.04||!L)return;g.save();lean(heroLean.X,heroLean.Y,heroLean);g.globalAlpha=through*.7;for(const c of L)g.drawImage(...c);g.restore()}
 
 /* What the enemies and the loot sound like (docs/from_chatgpt/sounds). Nothing here changes the game: it listens to what happened since the last picture. */
 const VOICES=(()=>{const said={};let foes=null,loot=null,zone=null,shots=0;
@@ -36733,7 +36742,7 @@ else if(!e.sleep&&d>.10){if(here().mirror)ring(e.x,e.y,.09*(e.type==='IMP'?.8:1.
 for(const c of V.crusts||[]){const o=lump[c.id]=lump[c.id]||{n:c.n,gone:c.gone,hit:-9};if(c.n>o.n){o.hit=T;shatter(c.x,c.y,c.gone?26:6,c.gone?1.25:.7);c.gone?(VOICES.say('boar_salt_break',1,.05),learn.did('crust')):VOICES.say('step_salt_'+(1+(Math.random()*3|0)),1,.05)}o.n=c.n;o.gone=c.gone}
 for(const q of V.baths||[]){const o=bath[q.id]=bath[q.id]||{dry:q.dry};if(q.dry>o.dry+.3){boom(q);learn.did('bath')}o.dry=q.dry;if(!q.dry&&Math.random()<DT*2.2&&steam.length<60){const a=R(0,TAU),r=q.r*Math.sqrt(Math.random())*.8;steam.push({x:q.x+Math.cos(a)*r,y:q.y+Math.sin(a)*r,z:2,v:R(12,24),s:R(8,14),t:0,L:R(1.2,2.2),a:.3})}}
 if(p.pull&&!pulled){shatter(p.x,p.y,5,.6);ring(p.x,p.y,.3,.9);learn.did('rope')}if(p.pull)held=T;if(p.pull&&Math.random()<DT*26)ring(p.x,p.y,.13,.7);pulled=!!p.pull;
-if(Math.random()<DT*(here().rain?22:2.5))ring((camX+R(0,sw)-sw/2)/S/2+(camY+R(0,sh)-sh*.47)/S/K/2,(camY+R(0,sh)-sh*.47)/S/K/2-(camX+R(0,sw)-sw/2)/S/2,R(.03,.06),.45)}
+if(Math.random()<DT*(here().rain?22:2.5))ring((camX+R(0,sw)-sw/2)/S/2+(camY+R(0,sh)-sh*MID)/S/K/2,(camY+R(0,sh)-sh*MID)/S/K/2-(camX+R(0,sw)-sw/2)/S/2,R(.03,.06),.45)}
 // --- the mirror: every figure is noted when it is drawn, and hangs upside down under its own feet in the next picture ---
 let now=[],me=[],cam=[0,0],mute=0;const log=[];let odd=0,next=30;
 const seen=(c,Y,hero)=>{if(mute||now.length>120||!wet()||!here().mirror)return;(hero?me:now).push(c,Y)};
@@ -38914,6 +38923,7 @@ var BOOTS_FX = (function () {
   }
 
   var api = {
+    flame: function (n) { return ensureSprites().flames[n]; },
     wetStep: wetStep,
     coalTrail: coalTrail,
     lastStep: lastStep,
@@ -39850,7 +39860,8 @@ poly(M('#7a6470','#3e2f3d','#171018'),x-19,y-38-b,x+19,y-38-b,x+13,y-12,x-13,y-1
 for(const q of[-1,1]){line(f?'#ffe2c4':'#3a2c38',9,x+q*18,y-34-b,x+q*23,y-20-b+s*q);ell(x+q*23,y-15-b+s*q,6.5,6.5,f?'#ffe2c4':'#54424f');poly(M('#8a7480','#4a3a48','#1b131c'),x+q*11,y-44-b,x+q*24,y-39-b,x+q*21,y-29-b,x+q*10,y-32-b)}
 poly(M('#8a7480','#463644','#181019'),x-7,y-38-b,x-8,y-48-b,x+8,y-48-b,x+7,y-38-b);line('#ffd24a',2,x-4,y-43-b,x-1.5,y-43-b);line('#ffd24a',2,x+1.5,y-43-b,x+4,y-43-b)}
 const ART={get IMP(){return imp},get BRUTE(){return brute},get WARLOCK(){return warlock},get BOSS(){return warden}};
-function flameOn(x,y,h){for(let i=-1;i<2;i++){const f=Math.sin(T*13+i*2.1+x)*.2+.9,X=x+i*h*.3;poly('#ff5e14dd',X-h*.13,y,X+Math.sin(T*8+i)*3,y-h*f*(i?.7:1),X+h*.13,y);if(i<1)poly('#ffe39a',X-h*.06,y,X,y-h*.5*f,X+h*.06,y)}}
+/** Painted flames (Grok's, from the boots) on everything that burns. h: how high they reach. */
+function flameOn(x,y,h){const a=g.globalAlpha;for(let i=-1;i<2;i++){const im=BOOTS_FX.flame((i+4+(x*.13|0))%3),f=.88+.14*Math.sin(T*11+i*2.1+x*.05),H1=h*(i?.86:1.25)*f,W1=H1*.67;g.save();g.translate(x+i*h*.3,y+(i?0:h*.04));g.rotate(Math.sin(T*6+i*1.7+x*.03)*.12);g.globalAlpha=a*.92;g.drawImage(im,-W1/2,-H1*.92,W1,H1);g.restore()}}
 function enemy(e){const m=mem[e.id]=mem[e.id]||{x:e.x,y:e.y,walk:R(0,9),slam:0,tel:0};m.walk+=Math.hypot(e.x-m.x,e.y-m.y)*42;m.x=e.x;m.y=e.y;m.seen=T;
 if(m.tel>0&&e.tel<=0)m.slam=.3;m.tel=e.tel;m.slam=Math.max(0,m.slam-DT);
 const o={x:0,y:0,r:9,hp:1,max:1,flash:e.flash,walk:m.walk,wind:0,rise:0,aim:Math.PI/2,rage:e.rage,slam:m.slam,glow:0};hero={x:sx(V.p.x,V.p.y)/Z,y:0};
@@ -39905,7 +39916,7 @@ d.globalCompositeOperation='source-over';d.clearRect(0,0,dk.width,dk.height);d.f
 const L=(x,y,r)=>{x/=2;y/=2;r/=2;const q=d.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'#000');q.addColorStop(1,'#0000');d.fillStyle=q;d.fillRect(x-r,y-r,r*2,r*2)};
 if(LV){for(const r of LV.rooms)if(onScreen(r))for(const q of r.posts)L(sx(...q),sy(...q)-20,S*(.62+.03*Math.sin(T*9+q[0]*7)));for(const c of v.chests)if(!c.open)L(sx(c.x,c.y),sy(c.x,c.y),S*.5)}else{for(const q of POST)L(sx(...q),sy(...q)-30,S*1.1);L(sx(0,-1),sy(0,-1),S*1.1);L(sx(-1,0),sy(-1,0),S)}L(sx(p.x,p.y),sy(p.x,p.y)-14,S*(1.62+.03*Math.sin(T*7)+.02*Math.sin(T*17)));for(const l of v.loot)L(sx(l.x,l.y),sy(l.x,l.y),S*.4);for(const w of v.flames)L(sx(w.x,w.y),sy(w.x,w.y),S*1.4);
 if(quenched)L(sx(quenched.x,quenched.y),sy(quenched.x,quenched.y),S*(1.6+quenched.st*.5));g.drawImage(dk,0,0,sw,sh);drawSteam()}
-glowBodies();STORM.glow();ABILITIES.over();
+heroThrough();glowBodies();STORM.glow();ABILITIES.over();
 // loot
 DROPS.watch();
 for(const l of v.loot){if(l.kind==='SHARDS'||l.kind==='GEM'){const X=sx(l.x,l.y),Y=sy(l.x,l.y),gem=l.kind==='GEM',im=pics[gem?l.gem:'shard'],pop=Math.min(1,(l.age||0)*4),r=(l.ability?21:gem?14:Math.min(13,8+(l.n||1)*.4))*pop,yy=Y-r*.8-Math.sin(pop*Math.PI)*22*Z;const gc=gem?DROPS.color(l.grade):0;if(gem){g.globalCompositeOperation='lighter';g.drawImage(beamOf(gc,'aa'),X-(l.ability?7:3),Y-(l.ability?230:110)*pop,l.ability?14:6,(l.ability?230:110)*pop);g.globalCompositeOperation='source-over';ell(X,yy,r*1.3,r*1.3,'#07080acc');g.strokeStyle=gc;g.lineWidth=2;g.beginPath();g.arc(X,yy,r*1.3,0,TAU);g.stroke();g.font='700 13px Cinzel,Georgia,serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#05040a';g.strokeText(l.name,X,Y+18);g.fillStyle=gc;g.fillText(l.name,X,Y+18)}else{oval(l.x,l.y,.025,'#9ad0ff44')}if(im&&im.complete&&im.width)g.drawImage(im,X-r,yy-r,r*2,r*2);continue}
@@ -40018,7 +40029,7 @@ q.trait?h('div',{cls:'rule '+q.kind},h('p',{},h('b',{},q.trait.title+': '),q.tra
 cmp?mine?h('div',{cls:'verdict'},h('p',{},'This is what you have on now.')):verdict(i):null,cmp&&!mine&&w.trait&&(!i.trait||i.trait.id!==w.trait.id)?h('p',{cls:'lose'},'You give up ',h('b',{},w.trait.title),'.'):null)]}
 const peekBox=document.getElementById('peek');let peekId=null;
 /** Standing at a beam: the card shows what lies there. */
-function peek(id){if(id===peekId)return;peekId=id;if(!id){peekBox.className='';peekBox.replaceChildren();return}showWorn=false;const i=G.lootItem(id);if(!i)return;peekBox.replaceChildren(h('div',{cls:'card'},facts(i,G.menu()),h('div',{cls:'row'},h('p',{cls:'grow'},'The other one melts into shards.'),h('button',{cls:'main',on:()=>takeIt(i)},'Take'))));peekBox.className='on'}
+function peek(id){if(id===peekId)return;peekId=id;if(!id){peekBox.className='';peekBox.replaceChildren();return}showWorn=false;const i=G.lootItem(id);if(!i)return;if(WD){peekBox.replaceChildren(wideOver(i,G.menu(),[h('small',{},'The other one melts into shards.'),h('button',{cls:'main grow',on:()=>takeIt(i)},'Take')],'wpeek'));peekBox.className='on';return}peekBox.replaceChildren(h('div',{cls:'card'},facts(i,G.menu()),h('div',{cls:'row'},h('p',{cls:'grow'},'The other one melts into shards.'),h('button',{cls:'main',on:()=>takeIt(i)},'Take'))));peekBox.className='on'}
 function takeIt(i){G.take(i.id);sfx(['LIVING','LEGENDARY','UNIQUE'].includes(i.kind)?'LOOT_MYTHIC':'LOOT_RARE');fresh();save();if(kind)render();else peek(null)}
 /** The hero in numbers. A tap on a stat tells what it does and where it comes from. */
 let statOn=null;
@@ -40057,14 +40068,14 @@ const tapItem=id=>()=>{if(tooSoon())return;picked=id;told='';render()},closeShee
 function deal(ok,words,sound){dealt=performance.now();picked=null;told=ok?words:'';if(ok)sfx(sound);save();render()}
 const payButton=(m,price,word,on)=>h('button',{cls:'main pay',off:m.shards<price,on},m.shards<price?`Costs ${price}. You need ${price-m.shards} more.`:[word,money(price)]);
 const shopHead=(m,q,s)=>h('div',{cls:'top keeper'},pic(q.id,q.name),h('div',{cls:'grow'},h('h1',{},q.name),h('p',{},s)),money(m.shards));
-const shopPage=(m,q,s,body,sheet)=>[pageOf(shopHead(m,q,s),[h('p',{cls:'told',role:'status'},told||(q.id==='smith'?'Pick something to work on.':'Tap a thing to look closer.')),...body],h('button',{on:()=>counter(false)},'Back')),sheet?h('button',{cls:'shade','aria-label':'Close',on:closeSheet}):null,sheet?h('div',{cls:'sheet deal'},sheet):null];
+const shopPage=(m,q,s,body,sheet)=>[pageOf(shopHead(m,q,s),[h('p',{cls:'told',role:'status'},told||(q.id==='smith'?'Pick something to work on.':'Tap a thing to look closer.')),...body],h('button',{on:()=>counter(false)},'Back')),sheet?h('button',{cls:'shade','aria-label':'Close',on:closeSheet}):null,sheet?sheet.nodeType?sheet:h('div',{cls:'sheet deal'},sheet):null];
 /** Bram: four things to buy, and the bag to sell from. */
 function shopScreen(m,q){const g=m.stock.find(i=>i.id===picked),i=m.bag.find(i=>i.id===picked);
 return shopPage(m,q,'New goods after each zone',[h('h2',{},'For sale'),
 m.stock.length?m.stock.map(i=>h('button',{cls:'ware'+(i.special?' special':''),on:tapItem(i.id)},frame(i),h('span',{},i.special?txt('Best in the pack','tag'):null,h('b',{},i.name),numLine(i)),money(i.price))):h('p',{},'All sold. Clear a zone and he finds more.'),
 h('h2',{},'Sell from your bag'),m.bag.length?h('div',{cls:'grid'},m.bag.map(i=>frame(i,{sel:i.id===picked,on:tapItem(i.id)}))):h('p',{},'Your bag is empty.')],
-g?[facts(g,m),h('div',{cls:'row'},h('button',{on:closeSheet},'Close'),payButton(m,g.price,'Buy',()=>deal(G.buy(g.id),`${g.name} is in your bag.`,'LOOT_RARE')))]:
-i?[facts(i,m),i.locked?h('p',{},'Locked. Unlock it in the bag to sell it.'):null,h('div',{cls:'row'},h('button',{on:closeSheet},'Close'),h('button',{cls:'main pay',off:i.locked,on:()=>{const n=G.sell(i.id);deal(n,`Sold for ${n} shards.`,'LOOT_MAGIC')}},'Sell',money(m.sellFor)))]:null)}
+g?WD?wideOver(g,m,[h('button',{on:closeSheet},'Close'),payButton(m,g.price,'Buy',()=>deal(G.buy(g.id),`${g.name} is in your bag.`,'LOOT_RARE'))]):[facts(g,m),h('div',{cls:'row'},h('button',{on:closeSheet},'Close'),payButton(m,g.price,'Buy',()=>deal(G.buy(g.id),`${g.name} is in your bag.`,'LOOT_RARE')))]:
+i?WD?wideOver(i,m,[h('button',{on:closeSheet},'Close'),h('button',{cls:'main pay grow',off:i.locked,on:()=>{const n=G.sell(i.id);deal(n,`Sold for ${n} shards.`,'LOOT_MAGIC')}},i.locked?'Locked':['Sell',money(m.sellFor)])]):[facts(i,m),i.locked?h('p',{},'Locked. Unlock it in the bag to sell it.'):null,h('div',{cls:'row'},h('button',{on:closeSheet},'Close'),h('button',{cls:'main pay',off:i.locked,on:()=>{const n=G.sell(i.id);deal(n,`Sold for ${n} shards.`,'LOOT_MAGIC')}},'Sell',money(m.sellFor)))]:null)}
 /** Hilda: every choice shows what it is now, what it becomes and what it costs. */
 function forgeScreen(m,q){const worn=m.worn.map(w=>w.item).filter(Boolean),i=[...worn,...m.bag].find(i=>i.id===picked),f=i&&G.forge(i.id),grid=l=>h('div',{cls:'grid'},l.map(i=>frame(i,{sel:i.id===picked,on:tapItem(i.id)})));
 return shopPage(m,q,'Her work never breaks an item',[h('h2',{},'You wear'),grid(worn),h('h2',{},'In your bag'),m.bag.length?grid(m.bag):h('p',{},'Your bag is empty.')],
@@ -40101,7 +40112,7 @@ h('div',{cls:'body upper','data-side':'vault'},h('div',{cls:'grid'},V0.map(cell)
 h('div',{cls:'mid'},h('h2',{cls:'grow'},'Bag',h('small',{},m.bag.length+'/'+m.bagMax)),h('button',{off:!V0.length,on:()=>{G.sortShelf(shelfOn);done('LOOT_COMMON')}},'Sort'),h('button',{off:!m.bag.length||full,on:()=>{G.storeAll(shelfOn);done('FORGE')}},'Store all')),
 h('div',{cls:'body lower','data-side':'bag'},h('div',{cls:'grid'},m.bag.map(cell),free(Math.max(10,Math.ceil(m.bag.length/5)*5)-m.bag.length)))),
 i?h('button',{cls:'shade','aria-label':'Close',on:()=>{picked=null;showWorn=false;render()}}):null,
-i?h('div',{cls:'sheet'},facts(i,m),h('div',{cls:'row acts'},h('button',{on:()=>{G.lock(i.id);save();render()}},i.locked?'Unlock':'Lock'),inBag?h('button',{cls:'main grow',off:full,on:()=>{G.store(i.id,shelfOn);done('LOOT_MAGIC')}},full?'This shelf is full':'Store'):[h('button',{cls:'grow',off:bagFull,on:()=>{G.fetch(i.id);done('LOOT_COMMON')}},'To the bag'),h('button',{cls:'main grow',off:bagFull,on:()=>{G.fetch(i.id);wearIt(i.id)}},'Wear')])):null]}
+i?((A)=>WD?wideOver(i,m,A):h('div',{cls:'sheet'},facts(i,m),h('div',{cls:'row acts'},A)))([h('button',{on:()=>{G.lock(i.id);save();render()}},i.locked?'Unlock':'Lock'),inBag?h('button',{cls:'main grow',off:full,on:()=>{G.store(i.id,shelfOn);done('LOOT_MAGIC')}},full?'This shelf is full':'Store'):[h('button',{cls:'grow',off:bagFull,on:()=>{G.fetch(i.id);done('LOOT_COMMON')}},'To the bag'),h('button',{cls:'main grow',off:bagFull,on:()=>{G.fetch(i.id);wearIt(i.id)}},'Wear')]]):null]}
 // sliding a thing between the shelf and the bag
 let slide=null;const slideOver=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&(e.closest('[data-shelf]')||e.closest('[data-side]'))};
 menu.addEventListener('pointerdown',e=>{if(kind!=='vault'||slide||e.target.closest('.sheet,.shade'))return;const c=e.target.closest('[data-thing]');if(c)slide={el:c,thing:c.dataset.thing,id:e.pointerId,x:e.clientX,y:e.clientY,t:setTimeout(()=>{if(!slide)return;slide.on=true;flying.replaceChildren(c.querySelector('img').cloneNode());flying.className='on';flying.style.transform=`translate(${slide.x-36}px,${slide.y-76}px)`;c.style.opacity=.25;try{navigator.vibrate&&navigator.vibrate(12)}catch{}},190)}});
@@ -40118,7 +40129,7 @@ return pageOf(headRow('The road','Cleared zones can be fought again.',back()),[.
 let greeted='';
 function bossCard(){const key=V.zone+runNo;if(greeted===key||!V.enemies.some(e=>e.type==='BOSS'&&!e.sleep))return;greeted=key;kind='boss';const crab=!!HINGE.boss();VOICES.say(crab?'hinge_wake':'warden_wake',1.2);const end=()=>{if(kind!=='boss')return;kind=null;menu.className='';menu.replaceChildren();grace=.25};menu.className='on';menu.replaceChildren(h('button',{cls:'boss','aria-label':'Continue',style:`background-image:url(${crab?ICON.scene_hinge:ICON.scene_warden})`,on:end},h('div',{},h('h1',{},crab?HINGE.card.name:'The Forge Warden'),h('p',{},crab?HINGE.card.say:'The heavy blow takes every fold. Step out of the ring.'))));setTimeout(end,2600)}
 function endScreen(m){const win=V.phase==='VICTORY',z=m.zones.find(q=>q.id===V.zone),left=win?m.choice.filter(i=>i.pair===m.choice[0].pair):[],home=()=>{fell=!win;news=win?V.zone:null;open('village')};
-const dawn=win&&z&&z.id==='FORGE_DEPTHS'&&(!m.firing.now||m.firing.now.step===m.firing.steps);return h('div',{cls:'box center'+(dawn?' dawn':''),style:dawn?`background-image:linear-gradient(#0000 24%,#120c08ee 62%),url(${ICON.scene_dawn})`:null},h('h1',{},m.firing.now&&win?`Step ${m.firing.now.step} done`:dawn?'Morning in Ashford':win?(z?z.title+' cleared':'Cleared'):'You fell'),h('p',{},(win?'':'What you killed stays dead. ')+`${V.kills} kills in ${Math.round(V.t)} seconds`),win&&V.zone==='WHITE_FORD'?h('p',{},'The prints go on, up to water as still as glass.'):win&&V.zone==='MIRROR_PANS'?h('p',{},'Behind you the sky lies still again. Ahead, ropes are humming in the wind.'):win&&V.zone==='ROPE_MILE'?h('p',{},'The last pole stands firm. Below it lies a gate as tall as a church, and no water at all.'):null,m.firing.now?hildaLine(win?wonSays(m.firing):HILDA.fall):null,win&&m.chest?h('p',{},m.firing.now?'The forge gave ':'The last chest held ',money(m.chest)):null,
+const dawn=win&&z&&z.id==='FORGE_DEPTHS'&&(!m.firing.now||m.firing.now.step===m.firing.steps);if(WD&&left.length)return widePair(left,m,[h('h1',{},m.firing.now?`Step ${m.firing.now.step} done`:(z?z.title:'Zone')+' cleared'),h('p',{},'Choose one. The other melts into shards.')]);return h('div',{cls:'box center'+(dawn?' dawn':''),style:dawn?`background-image:linear-gradient(#0000 24%,#120c08ee 62%),url(${ICON.scene_dawn})`:null},h('h1',{},m.firing.now&&win?`Step ${m.firing.now.step} done`:dawn?'Morning in Ashford':win?(z?z.title+' cleared':'Cleared'):'You fell'),h('p',{},(win?'':'What you killed stays dead. ')+`${V.kills} kills in ${Math.round(V.t)} seconds`),win&&V.zone==='WHITE_FORD'?h('p',{},'The prints go on, up to water as still as glass.'):win&&V.zone==='MIRROR_PANS'?h('p',{},'Behind you the sky lies still again. Ahead, ropes are humming in the wind.'):win&&V.zone==='ROPE_MILE'?h('p',{},'The last pole stands firm. Below it lies a gate as tall as a church, and no water at all.'):null,m.firing.now?hildaLine(win?wonSays(m.firing):HILDA.fall):null,win&&m.chest?h('p',{},m.firing.now?'The forge gave ':'The last chest held ',money(m.chest)):null,
 left.length?[h('h2',{},'Choose one'),h('div',{cls:'pair'},left.map(i=>h('div',{cls:'card'},frame(i),h('h3',{},i.name),txt(`${KINDS[i.kind]} ${i.slot.toLowerCase()}`,'kind '+i.kind),numLine(i),verdict(i),i.lines.map(l=>h('p',{cls:'mini'},h('b',{},l.value),` ${l.title.toLowerCase()}`,h('small',{},` ${l.from.replace('%','')}–${l.to}`))),[i.trait,i.also].filter(Boolean).map(t=>h('p',{},h('b',{},t.title+'. '),t.text)),h('button',{cls:'main',on:()=>takeIt(i)},'Take')))),h('p',{},'The other melts into shards.')]:null,
 !left.length&&m.drops&&m.drops.length?[h('h2',{},'You carried home'),h('div',{cls:'grid',style:'width:100%'},m.drops.slice(0,4).map(i=>frame(i)))]:null,
 h('div',{cls:'row',style:'width:100%'},win&&m.firing.now?h('button',{cls:'grow'+(left.length?'':' main'),off:left.length>0,on:()=>{fell=!win;news=win?V.zone:null;open('village',()=>open('forge'))}},'Go deeper'):null,win?null:h('button',{cls:'main grow',on:()=>{G.retry();fresh();save();close()}},'Get back up'),h('button',{cls:'grow'+(win&&!left.length&&!m.firing.now?' main':''),off:left.length>0,on:home},'To Ashford')))}
@@ -40294,7 +40305,7 @@ blob(X,Y,(f.dog?20:17)*Z*(f.size||1),.95);figure(f.id,f.moving?'run':'idle',f.di
 /** Names, marks and what they say. Drawn over everything. */
 function hubTalk(){for(const f of FOLK){if(!lives(f))continue;const X=sx(f.px,f.py),Y=sy(f.px,f.py)-(f.chest?46:f.dog?34:88)*Z*(f.size||1),on=nearest===f;if(!f.chest&&wants(f)){const b=Math.sin(T*3.4)*3;const r=f.who?11:8.5;ell(X,Y-22+b,r,r,'#1a0d04');ell(X,Y-22+b,r-1.5,r-1.5,f.who?'#ffab58':'#e8dcc0');g.textAlign='center';g.font=`900 ${f.who?15:12}px system-ui`;g.fillStyle='#1a0d04';g.fillText('!',X,Y-(f.who?17:18)+b)}
 if(on||f.who||f.chest){g.textAlign='center';g.font=`700 ${on?15:13}px Cinzel,Georgia,serif`;g.lineWidth=3;g.strokeStyle='#05040a';g.strokeText(f.name,X,Y);g.fillStyle=on?'#ffe2b0':'#cbb994';g.fillText(f.name,X,Y)}}
-if(!hubMenu.actDone||hubMenu.firing.open){const X=sx(0,-2),Y=sy(0,-2)-118*Z;g.textAlign='center';g.font='700 14px Cinzel,Georgia,serif';g.lineWidth=3;g.strokeStyle='#05040a';g.strokeText('The road',X,Y);g.fillStyle='#ffd9a0';g.fillText('The road',X,Y)}
+if(!hubMenu.actDone||hubMenu.firing.open){const X=sx(0,-2),Y=WD?Math.max(TOP+62,sy(0,-2)-118*Z):sy(0,-2)-118*Z;g.textAlign='center';g.font='700 14px Cinzel,Georgia,serif';g.lineWidth=3;g.strokeStyle='#05040a';g.strokeText('The road',X,Y);g.fillStyle='#ffd9a0';g.fillText('The road',X,Y)}
 if(bubble){const f=bubble.f,W=Math.min(250,sw-40);g.font='500 15px Georgia,serif';const words=bubble.s.split(' '),L=[''];for(const w of words){const t=(L[L.length-1]+' '+w).trim();if(g.measureText(t).width>W-26)L.push(w);else L[L.length-1]=t}
 const hh=L.length*20+18,X=clamp(sx(f.px,f.py),W/2+10,sw-W/2-10),Y=Math.max(TOP+80,sy(f.px,f.py)-(f.dog?62:112)*Z*(f.size||1)-hh);g.fillStyle='#120e0bee';g.strokeStyle='#a08657';g.lineWidth=1.5;g.beginPath();g.roundRect(X-W/2,Y,W,hh,5);g.fill();g.stroke();g.textAlign='center';g.fillStyle='#f0e4cd';L.forEach((l,i)=>g.fillText(l,X,Y+23+i*20))}}
 const STANDS={smith:'Hilda',merchant:'Bram',elder:'Edric'};
@@ -40383,13 +40394,13 @@ const change=(sign,t)=>h('i',{cls:sign>0?'up':sign<0?'down':'same'},sign?(sign>0
 const ruleRow=(t,lost)=>t?h('div',{cls:'wrule'+(lost?' off':'')},pic(t.icon),h('p',{},h('b',{},(lost?'You lose: ':'')+t.title+'. '),t.text)):null;
 const divide=()=>h('div',{cls:'wline','aria-hidden':'true'});
 /** One card for an item. What it does comes first, then every number beside how it changes, and last what he would give up. */
-function wideCard(i,m){const w=wornIn(m,i.slot),own=w&&w.id===i.id,cmp=w&&!own,has=t=>[i.trait,i.also].some(q=>q&&t&&q.text===t.text),pc=/%/.test(i.num.value)?'%':'';
+function wideCard(i,m,acts){const w=wornIn(m,i.slot),own=w&&w.id===i.id,cmp=w&&!own,has=t=>[i.trait,i.also].some(q=>q&&t&&q.text===t.text),pc=/%/.test(i.num.value)?'%':'';
 return h('aside',{cls:'wside wcard '+i.kind},h('div',{cls:'whead'},h('div',{cls:'grow'},h('h2',{},i.name),h('small',{},KINDS[i.kind]+' '+i.slot.toLowerCase()+(own?', you wear this':''))),h('div',{cls:'wart'},pic(i.icon,''))),h('div',{cls:'wnum'},h('b',{},i.num.value),h('span',{},i.num.label),cmp?change(Math.sign(i.num.delta),Math.abs(i.num.delta)+pc):null),divide(),
 h('div',{cls:'wscroll keep'},ruleRow(i.trait),ruleRow(i.also),i.trait&&i.lines.length?divide():null,
 h('div',{cls:'wrows'},i.lines.map(l=>h('div',{cls:l.perfect?'best':''},h('p',{},h('b',{},'+'+l.value),' '+l.title),cmp?change(l.sign,l.diff):h('i'),rolls?h('u',{},h('span',{},l.from),h('s',{style:`--w:${Math.max(4,l.k*100)}%`}),h('span',{},l.to)):null)),cmp?i.loses.map(l=>h('div',{cls:'gone'},h('p',{},'No '+l.title.toLowerCase()),change(-1,l.value))):null),
 cmp&&(!has(w.trait)&&w.trait||!has(w.also)&&w.also)?divide():null,cmp&&!has(w.trait)?ruleRow(w.trait,1):null,cmp&&!has(w.also)?ruleRow(w.also,1):null,
 i.lines.length?h('button',{cls:'wtext',on:()=>{rolls=!rolls;render()}},rolls?'Hide how good the rolls are':'Show how good the rolls are'):null),
-h('div',{cls:'wacts'},own?h('button',{cls:'grow',on:()=>{picked=null;render()}},'Close'):[h('button',{cls:'key'+(i.locked?' on':''),'aria-label':i.locked?'Unlock':'Lock',on:()=>{G.lock(i.id);save();render()}},pic('lock')),h('button',{off:i.locked,on:()=>{G.melt(i.id);sfx('BOSS_SLAM');picked=null;save();render()}},'Salvage +'+i.melt),h('button',{cls:'main grow',on:()=>wearIt(i.id)},'Wear')]))}
+h('div',{cls:'wacts'},acts||(own?h('button',{cls:'grow',on:()=>{picked=null;render()}},'Close'):[h('button',{cls:'key'+(i.locked?' on':''),'aria-label':i.locked?'Unlock':'Lock',on:()=>{G.lock(i.id);save();render()}},pic('lock')),h('button',{off:i.locked,on:()=>{G.melt(i.id);sfx('BOSS_SLAM');picked=null;save();render()}},'Salvage +'+i.melt),h('button',{cls:'main grow',on:()=>wearIt(i.id)},'Wear')])))}
 function wideGear(m){const all=[...m.bag,...m.worn.map(w=>w.item).filter(Boolean)],i=all.find(q=>q.id===picked),list=m.bag.filter(q=>!onlySlot||q.slot===onlySlot);
 const slot=s=>{const it=wornIn(m,s);return h('button',{cls:'wslot'+(onlySlot===s?' on':''),'aria-label':s,on:()=>{onlySlot=onlySlot===s?null:s;picked=onlySlot&&it?it.id:null;render()}},it?wideBox(it):h('div',{cls:'wi none'}),h('span',{},s))};
 return widePage(m,'wgear',h('div',{cls:'wdoll'},wideHim(),WSLOTS.map((l,n)=>h('div',{cls:'wcol '+(n?'r':'l')},l.map(slot)))),
@@ -40421,6 +40432,10 @@ return widePage(m,'wstat',h('div',{cls:'wdoll'},wideHim(),h('h1',{},'Level '+m.l
 h('div',{cls:'wlist wscroll keep'},m.stats.map(q=>h('button',{cls:q===s?'on':'',on:()=>{statOn=q.id;render()}},statPic(q.id),h('span',{},q.title),h('b',{},q.value)))),
 h('aside',{cls:'wside'},h('div',{cls:'wscroll'},h('div',{cls:'wbig'},h('b',{},s.value),s.title),h('p',{cls:'now'},s.now),h('p',{},s.text),h('h3',{},'Where it comes from'),h('div',{cls:'wfrom'},parts.map(([t,v])=>h('div',{},h('span',{},t),h('s',{style:`--w:${sum?n(v)/sum*100:0}%`}),h('b',{},v)))),s.max?h('p',{cls:'dim'},`It never goes above ${s.max}.`):null)))}
 const wideOf=k=>({bag:wideGear,gems:wideAbilities,stats:wideStats})[k];
+/** The same card wherever an item is looked at: in the shop, the vault, at a beam. */
+const wideOver=(i,m,acts,cls)=>h('div',{cls:'wd wover '+(cls||'')},wideCard(i,m,acts));
+/** Two finds and one to keep: both cards at once, with the words above them. */
+const widePair=(left,m,words)=>h('div',{cls:'wd wpair'},h('header',{},words),left.map(i=>wideCard(i,m,[h('button',{cls:'main grow',on:()=>takeIt(i)},'Take')])));
 
 // ---------- loop ----------
 let last=0,grace=0,saved=0,lastSave='';
