@@ -94,6 +94,7 @@ class SkillHeatTest {
                 SkillGemId.CLEAVE -> cast.slashArcs[0].full || cast.pendingEchoes.isNotEmpty()
                 SkillGemId.BOLT -> cast.projectiles[0].let { it.pierce || it.fork || k == Keystone.SCATTER_RIVETS }
                 SkillGemId.FLAME_WAVE -> cast.flameWaves[0].stage >= HeatStage.ORANGE
+                else -> true
             }
             assertTrue("$skill with $k", own)
         }

@@ -35,7 +35,7 @@ object AbilityRules {
     const val HOME = 0.30f
     const val HOOK_LENGTH = 0.95f
     const val HOOK_HALF = 0.09f
-    const val HOOK_HITS = 1.7f
+    const val HOOK_HITS = 2.1f
     /** So close to him the caught ones stop. */
     const val HOOK_STOPS = 0.2f
     const val HOOK_FURTHER = 1.3f

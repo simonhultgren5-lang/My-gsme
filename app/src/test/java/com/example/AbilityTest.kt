@@ -14,7 +14,7 @@ class AbilityTest {
     private fun arena(heat: Float, g: GemLoadout, vararg at: Pair<Float, Float>, type: ArenaEnemyType = ArenaEnemyType.IMP): ArenaState {
         val s = ArenaState.initial(HeroLoadout(heroLevel = 12, gems = g))
         return s.copy(player = s.player.copy(heat = heat, x = 0f, y = 0f, facingX = 1f, facingY = 0f, critChance = 0f, invulnTimer = 99f),
-            enemies = at.mapIndexed { i, (x, y) -> ArenaEnemy(id = 100L + i, type = type, x = x, y = y, hp = 1e6f, maxHp = 1e6f, awake = true, speed = 0f) })
+            enemies = at.mapIndexed { i, (x, y) -> ArenaEnemy(100L + i, type, x, y, 1e6f, 1e6f, 0f, 0f, awake = true) })
     }
     private fun ArenaState.run(t: Float): ArenaState { var s = this; repeat((t / 0.02f).toInt()) { s = ArenaEngine.step(s.copy(hitStopRemaining = 0f), 0.02f, 0f, 0f) }; return s }
     private fun ArenaState.lost(i: Int) = 1e6f - enemies.first { it.id == 100L + i }.hp
@@ -24,7 +24,7 @@ class AbilityTest {
         assertEquals("Nothing before it has rolled there", 0f, s.lost(0), 0f)
         val early = s.run(0.2f)
         assertTrue(early.lost(0) > 0f && early.lost(1) == 0f)
-        val late = s.run(0.6f)
+        val late = early.run(0.4f)
         assertTrue(late.lost(1) > 0f)
         assertEquals("Beside the wave", 0f, late.lost(2), 0f)
         assertEquals("Hit once", early.lost(0), late.lost(0), 0f)
@@ -58,11 +58,11 @@ class AbilityTest {
     }
 
     @Test fun theWhiteHookBurstsThePile() {
-        val s = arena(100f, gems(SkillGemId.BRINEHOOK), 0.8f to 0f, 0f to 0.25f)
-        val cast = ArenaEngine.castSkill(s, SkillGemId.BRINEHOOK)
-        val beside = cast.enemies.first { it.id == 101L }.hp
-        assertEquals(1e6f, beside, 0f)
-        assertTrue("The one that already stood there too", cast.run(0.6f).lost(1) > 0f)
+        val cast = ArenaEngine.castSkill(arena(100f, gems(SkillGemId.BRINEHOOK), 0.8f to 0f), SkillGemId.BRINEHOOK)
+        val bitten = cast.lost(0)
+        val flying = cast.run(0.3f)
+        assertEquals("Only the bite so far", bitten, flying.lost(0), 0f)
+        assertTrue("Then the pile bursts", flying.run(0.3f).lost(0) > bitten * 1.3f)
     }
 
     @Test fun abilitiesAreFoundInActTwoAndNeverInActOne() {

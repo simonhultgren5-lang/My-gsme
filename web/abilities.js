@@ -404,8 +404,8 @@ const ABILITIES=(function () {
     if (news <= 0) return; news -= DT;
     var a = Math.min(1, news * 2, (3.2 - news) * 4), s = V.skills[V.skills.length - 1];
     g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#05040a';
-    g.font = '700 15px Cinzel,Georgia,serif'; g.fillStyle = '#ffd9a0'; g.strokeText('NEW ABILITY', sw / 2, sh * .27); g.fillText('NEW ABILITY', sw / 2, sh * .27);
-    g.font = '13px system-ui'; g.fillStyle = '#e8dcc8'; g.lineWidth = 4; var t = 'Tap your bag to choose where it sits'; g.strokeText(t, sw / 2, sh * .27 + 22); g.fillText(t, sw / 2, sh * .27 + 22); g.restore();
+    g.font = '700 15px Cinzel,Georgia,serif'; g.fillStyle = '#ffd9a0'; g.strokeText('NEW ABILITY', sw * .44, sh * .17); g.fillText('NEW ABILITY', sw * .44, sh * .17);
+    g.font = '13px system-ui'; g.fillStyle = '#e8dcc8'; g.lineWidth = 4; var t = 'Open your bag to place it'; g.strokeText(t, sw * .44, sh * .17 + 22); g.fillText(t, sw * .44, sh * .17 + 22); g.restore();
   }
   return { watch: watch, words: words, floor: function () { SHOCKWAVE.draw(g, DT, T); }, over: function () { HOOK.draw(g, DT, T); } };
 })();

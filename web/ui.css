@@ -210,3 +210,5 @@ h2{color:#f7e3bf}
 /* gems: supports are round, passive gems are cut stones. The ring and the glow tell the grade */
 .stone.gem{border-radius:50%;background:radial-gradient(circle,var(--d),#0c0a0a 78%);box-shadow:inset 0 0 0 2px #0a0807,inset 0 0 0 3.5px var(--g),0 2px 4px #000}.stone.gem.PLAIN{box-shadow:inset 0 0 0 2px #0a0807,inset 0 0 0 3px #6d655c,0 2px 4px #000}.stone.gem.LIVING{box-shadow:inset 0 0 0 2px #0a0807,inset 0 0 0 4px var(--g),0 0 9px color-mix(in srgb,var(--g) 60%,#0000)}.stone.gem img{width:80%;height:80%}
 .from{grid-template-columns:repeat(4,1fr)!important}.from div{padding:8px 2px}
+.web{position:relative}.waybar{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;flex-direction:row-reverse;gap:8px;z-index:2;pointer-events:none}.waybar button{pointer-events:auto;min-height:44px;padding:0 14px;font-size:14px;width:auto}
+.web .waybar{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}

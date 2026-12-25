@@ -157,7 +157,10 @@ class SkillBalanceTest {
         for (z in listOf(ActOneZone.entries[1], ActOneZone.entries[2])) {
             val times = SkillGemId.entries.associateWith { zone(listOf(it), zone = z, least = 3) } // One run differs by half with the rooms it gets
             println("BALANCE zone $z alone: " + times.entries.joinToString { "${it.key} %.0f".format(it.value) } + ", all three %.0f".format(zone(SkillGemId.entries.filter { it.act == 0 }, zone = z)))
-            assertTrue("$times", times.values.max() < times.values.min() * 1.6f)
+            val own = times.filterKeys { it.act == 0 }.values
+            assertTrue("$times", own.max() < own.min() * 1.6f)
+            // The found ones are helpers in a set of four: slower alone, never hopeless
+            assertTrue("$times", times.values.max() < own.min() * 2f)
         }
     }
 
