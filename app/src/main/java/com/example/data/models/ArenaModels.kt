@@ -130,6 +130,8 @@ data class ArenaPlayer(
     val stillFor: Float = 0f,
     val needStop: Boolean = false,
     val slams: Int = 0,
+    /** Backdraft: how often the Dash has leapt back and fired a wave. */
+    val drafts: Int = 0,
     // Legendary active states. No item gives them in Act 1.
     val bladestormTimer: Float = 0f,
     val bladestormTickCd: Float = 0f,

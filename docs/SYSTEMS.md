@@ -33,7 +33,7 @@ White Heat is the heart: strike, heat, choose when to let go. A new thing belong
 **Live since 25 December 10:19:** 4 (fire on the floor follows the tree: The Long Bake with Slag Edge and Coal Walker needs 28 s for the Warden and 43 s for Old Hinge both before and after) and 5 (four side quests for Act 2, words by Grok, pay with a rare passive gem).
 
 ## Found by the check of all items, not decided
-- Old Hinge gives nothing of his own, the Warden gives a sure epic. - The best stat lines (`StatRules.TOP_TIER`) never drop, not even on step 12. - Bram's stat lines stay at Act 1. - No unique boots.
+- Old Hinge gives nothing of his own, the Warden gives a sure epic. - The best stat lines (`StatRules.TOP_TIER`) never drop, not even on step 12. - Bram's stat lines stay at Act 1. Unique boots are built and wait for yes on the numbers.
 Mended: Bram said 10 shards for everything but paid 3 to 60. A buy with a full bag went over 40. The second trait of a legendary was not counted as found, so Hilda could not make it. Texts said that Strength only helps Cleave.
 
 ## Proposed order (waits for the owner)

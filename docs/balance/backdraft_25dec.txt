@@ -1,0 +1,15 @@
+Backdraft Sabatons, measured 25 December 2026. Not in the game until Simon says yes.
+The player is a program. He dashes away from a warning, so these boots throw him the wrong way. A person aims at the threat and leaps out. These fights mostly show that mismatch, plus the wave.
+
+Wave, hero level 12, brute at 0.28, 40 rolls, no crit, blade red:
+  Backdraft wave          68
+  orange quench          336
+  The wave pays no heat and does not start the Shockwave wait. White still sends one wave.
+
+12 fights for each way and meeting, level 14, 13 points. Plain boots against Backdraft. Differences of a few percent say little.
+
+elite:  ordinary stays near 100% for most ways. Burning Road 100% -> 83%, Millrace 100% -> 91%.
+Warden: Long Bake clumsy 100% -> 75%, Millrace clumsy 91% -> 58%, Fifth Body ordinary 100% -> 91%.
+Hinge:  Shell Yard ordinary 100% -> 91%, life lost 34% -> 60%. Fifth Body life lost 65% -> 32%.
+
+A person who aims the Dash at the enemy will leap out and leave the wave on them. Nobody has tried that on a phone.

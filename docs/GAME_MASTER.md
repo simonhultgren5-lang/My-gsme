@@ -24,7 +24,7 @@ A new thing belongs in the game when it touches at least two of these: heat, Que
 | **Quench** | Two forms: Burst and Bladestorm (after the Warden) |
 | **Dash** | Lives in the boots, with one or two sockets of its own |
 | **Gems** | 12 supports and 8 passive gems, in four grades. They share the sockets: up to 3 for each ability |
-| **Gear** | Weapon, gloves, chest, amulet, boots (from Act 2). Common, uncommon, rare, epic, legendary, unique. 15 traits, 8 uniques |
+| **Gear** | Weapon, gloves, chest, amulet, boots (from Act 2). Common, uncommon, rare, epic, legendary, unique. 15 traits, 10 uniques |
 | **Stats** | Strength, Focus, Stamina, Resistance, Life leech, Crit chance, Heat gain. Never more than these seven |
 | **Tree** | Five arms, 8 keystones (one at a time), one point a level, at most 35. Ten ready ways to play |
 | **Ashford** | Bram buys and sells, Hilda makes items stronger, vault, 10 side quests from the neighbours |
@@ -44,7 +44,7 @@ A new thing belongs in the game when it touches at least two of these: heat, Que
 
 ## 5. What comes next
 1. **Drops:** something of his own from Old Hinge, better stat lines at the end of the great forge, Bram's goods from the act he is in.
-2. **Two unique boots:** Anvil-Heel Greaves and Backdraft Sabatons (`from_grok/uniques`).
+2. **Two unique boots:** Backdraft Sabatons and Anvil-Heel Greaves are built and wait for yes on the numbers (`from_grok/uniques`).
 3. **Great forge** with the zones of Act 2, and drops that follow how far he has come.
 4. **Two currencies:** Whetstone (one stat more) and Hilda's Mark (rolls one again).
 5. **New look for the menus** when Gemini's picture comes. A better small map, vault and road.

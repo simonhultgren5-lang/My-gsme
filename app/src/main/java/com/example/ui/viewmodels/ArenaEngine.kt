@@ -547,7 +547,8 @@ object ArenaEngine {
                 Pair(nx * speedFactor, ny * speedFactor)
             } else Pair(0f, 0f)
         }
-        val (heroX, heroY) = FloodRules.around(state, SaltRules.around(state, state.walk(player.x, player.y, player.x + vx * dt, player.y + vy * dt)))
+        val walked = FloodRules.around(state, SaltRules.around(state, state.walk(player.x, player.y, player.x + vx * dt, player.y + vy * dt)))
+        val (heroX, heroY) = if (player.dashTimer > 0f && TraitRules.backdraft(player)) TraitRules.heldDash(player.x, player.y, walked.first, walked.second, state.enemies) else walked
         player = player.copy(x = heroX, y = heroY)
         player = TraitRules.afterFeet(player, dt, hypot(moveX, moveY) > 0.08f || player.dashTimer > 0f || rope != null)
         val struck = TraitRules.dashHeat(player, state.enemies, state.projectiles, state.hazards)
@@ -727,6 +728,11 @@ object ArenaEngine {
         val mobs = MobTurn(state, player, enemies, projectiles, arcs, texts, particles, nextId, shake, MobBrain.dice)
         MobBrain.step(mobs, dt)
         player = mobs.player
+        if (player.dashTimer > 0f && TraitRules.backdraft(player)) {
+            val (sx, sy) = TraitRules.shutOut(player.x, player.y, enemies)
+            val (wx, wy) = state.walk(player.x, player.y, sx, sy)
+            player = player.copy(x = wx, y = wy)
+        }
         nextId = mobs.nextId
         shake = mobs.shake
         hitStop = maxOf(hitStop, mobs.hitStop)
@@ -1610,29 +1616,54 @@ object ArenaEngine {
         val dy = if (mag > 0.1f) moveY / mag else p.facingY
         if (TraitRules.slamReady(p)) return anvilSlam(state, dx, dy)
 
+        val back = TraitRules.backdraft(p)
+        val mx = if (back) -dx else dx
+        val my = if (back) -dy else dy
         val particles = state.particles.toMutableList()
         repeat(10) {
-            val a = atan2(-dy, -dx) + (Random.nextFloat() - 0.5f) * 1.2f
+            val a = atan2(-my, -mx) + (Random.nextFloat() - 0.5f) * 1.2f
             particles.add(ArenaParticle(p.x, p.y, cos(a) * 0.5f, sin(a) * 0.5f, 0.3f, 0.3f, 4.5f, ParticleColor.CYAN))
         }
 
-        return state.copy(
+        val dashed = state.copy(
             player = p.copy(
                 dashTimer = 0.18f,
                 pull = null,
                 dashStage = HeatRules.stage(p.heat),
                 dashHits = emptySet(),
                 invulnTimer = 0.34f,
-                dashDirX = dx,
-                dashDirY = dy,
+                dashDirX = mx,
+                dashDirY = my,
+                facingX = dx,
+                facingY = dy,
                 dashCd = (p.dashMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.75f),
                 stillFor = 0f,
-                needStop = TraitRules.anvil(p)
+                needStop = TraitRules.anvil(p),
+                drafts = if (back) p.drafts + 1 else p.drafts
             ).let { if (TraitRules.atLastMoment(p, state.enemies, state.projectiles, state.hazards)) TraitRules.lastStep(it) else it },
             particles = particles,
             soundEvent = ArenaSoundEvent(nextId++, RarityTier.COMMON, CombatSfx.DASH),
             nextId = nextId
         )
+        return if (back) bootWave(dashed, p.x, p.y, atan2(dy, dx)) else dashed
+    }
+
+    /**
+     * Backdraft: one Shockwave from the spot he left, in the way he aimed.
+     * It uses the blade's colour. It does not pay heat, start the Shockwave wait, or need the skill.
+     * White still sends one wave, not three: the boots are a Dash, not a second Shockwave button.
+     */
+    private fun bootWave(state: ArenaState, x: Float, y: Float, angle: Float): ArenaState {
+        val p = state.player
+        val mods = state.gems.modsFor(SkillGemId.SHOCKWAVE)
+        val stage = HeatRules.stage(p.heat)
+        val length = AbilityRules.WAVE_LENGTH * mods.areaMult * TreeRules.reach(state)
+        val half = AbilityRules.WAVE_HALF * mods.areaMult
+        val power = mods.more * TreeRules.dealt(state)
+        var id = state.nextId
+        fun wave(a: Float, share: Float = 1f) = Shock(id++, x, y, a, AbilityRules.free(state.map, x, y, a, length), half, stage, power * share, warms = true)
+        val waves = listOf(wave(angle)) + if (mods.backdraft) listOf(wave(angle + PI.toFloat(), mods.backPower)) else emptyList()
+        return state.copy(shocks = state.shocks + waves, shakeMagnitude = maxOf(state.shakeMagnitude, 8f), nextId = id)
     }
 
     /** Anvil-Heel: the charged Dash stays on the spot, hits around him and cracks shells. */

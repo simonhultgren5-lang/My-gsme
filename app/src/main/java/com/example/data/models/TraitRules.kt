@@ -93,7 +93,8 @@ enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String,
     LAMPLIGHTER("Lamplighter", EquipmentSlot.CUIRASS, "Every pile of shards you pick up heals 2% of your life."),
     BANKED_COAL("Banked Coal", EquipmentSlot.AMULET, "A white quench leaves your blade red instead of cold."),
     NIGHT_LEDGER("Night Ledger", EquipmentSlot.AMULET, "A white quench that hits only one enemy strikes it again for 35%."),
-    ANVIL_HEEL("Anvil-Heel Greaves", EquipmentSlot.BOOTS, "Stand still 1s: next Dash slams and breaks shells. Stop before you Dash again.");
+    ANVIL_HEEL("Anvil-Heel Greaves", EquipmentSlot.BOOTS, "Stand still 1s: next Dash slams and breaks shells. Stop before you Dash again."),
+    BACKDRAFT_SABATONS("Backdraft Sabatons", EquipmentSlot.BOOTS, "Dash leaps back and fires a Shockwave from where you stood. Cannot pass enemies.");
 
     constructor(title: String, slot: EquipmentSlot, rule: String) : this(title, slot, rule, rule, 2, true)
 
@@ -283,6 +284,60 @@ object TraitRules {
     fun anvil(p: ArenaPlayer): Boolean = p.has(TraitId.ANVIL_HEEL)
     fun mustStop(p: ArenaPlayer): Boolean = anvil(p) && p.needStop
     fun slamReady(p: ArenaPlayer): Boolean = anvil(p) && p.stillFor >= STILL_NEED
+    fun backdraft(p: ArenaPlayer): Boolean = p.has(TraitId.BACKDRAFT_SABATONS)
+
+    fun bodyReach(e: ArenaEnemy): Float = MobFeet.body(e) + MobFeet.HERO_ROOM
+
+    /** Backdraft: a Dash that would enter or cross a body stops at the near edge. */
+    fun heldDash(ox: Float, oy: Float, nx: Float, ny: Float, enemies: List<ArenaEnemy>): Pair<Float, Float> {
+        val dx = nx - ox
+        val dy = ny - oy
+        val span = dx * dx + dy * dy
+        if (span < 1e-10f) return nx to ny
+        var tHit = 1f
+        for (e in enemies) {
+            if (!e.awake || e.hp <= 0f || e.under) continue
+            val r = bodyReach(e)
+            val fx = ox - e.x
+            val fy = oy - e.y
+            val start = hypot(fx, fy)
+            val end = hypot(nx - e.x, ny - e.y)
+            if (start < r) {
+                if (end < start) tHit = 0f
+                continue
+            }
+            val b = 2f * (fx * dx + fy * dy)
+            val c = fx * fx + fy * fy - r * r
+            val disc = b * b - 4f * span * c
+            if (disc < 0f) continue
+            val t1 = (-b - kotlin.math.sqrt(disc)) / (2f * span)
+            if (t1 in 0f..1f && t1 < tHit) tHit = t1
+        }
+        if (tHit >= 1f) return nx to ny
+        val t = (tHit - 0.002f).coerceAtLeast(0f)
+        return ox + dx * t to oy + dy * t
+    }
+
+    /** After bodies have been pushed apart, the Backdraft Dash still yields: he steps back out. */
+    fun shutOut(x: Float, y: Float, enemies: List<ArenaEnemy>): Pair<Float, Float> {
+        var hx = x
+        var hy = y
+        repeat(3) {
+            for (e in enemies) {
+                if (!e.awake || e.hp <= 0f || e.under) continue
+                val dx = hx - e.x
+                val dy = hy - e.y
+                val d = hypot(dx, dy)
+                val need = bodyReach(e)
+                if (d >= need) continue
+                if (d < 0.004f) { hx -= need; continue }
+                val f = (need - d) / d
+                hx += dx * f
+                hy += dy * f
+            }
+        }
+        return hx to hy
+    }
 
     /** Standing still fills the slam. After a Dash he must stop before the next one. */
     fun afterFeet(p: ArenaPlayer, dt: Float, moving: Boolean): ArenaPlayer {

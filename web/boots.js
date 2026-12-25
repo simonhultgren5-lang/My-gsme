@@ -590,6 +590,18 @@ var BOOTS_FX = (function () {
     }
   }
 
+  function backdraft(x, y, ax, ay) {
+    ensureSprites();
+    var seed = nextSeed();
+    var mag = Math.hypot(ax, ay) || 1;
+    effects.push({ type: "draft", x: x, y: y, ux: ax / mag, uy: ay / mag, age: 0, dur: 0.38, seed: seed });
+    for (var i = 0; i < 8; i++) {
+      var r1 = hash01(seed * 13 + i * 7);
+      var r2 = hash01(seed * 19 + i * 11);
+      spawnParticle(4, x, y, 0.02, ax / mag * (0.35 + r2 * 0.4) + (r1 - 0.5) * 0.2, ay / mag * (0.35 + r2 * 0.4) + (r2 - 0.5) * 0.2, 0.4 + r1 * 0.3, 2.4, 0.94, 0.18, 0.03, 0, 0, 0, 2, 1);
+    }
+  }
+
   function anvilSlam(x, y) {
     ensureSprites();
     var seed = nextSeed();
@@ -1001,6 +1013,31 @@ var BOOTS_FX = (function () {
     };
   }
 
+  function drawDraftFloor(g, toScreen, e) {
+    var u = clamp01(e.age / e.dur);
+    var fade = 1 - easeOutQuad(u);
+    var reach = 0.12 + easeOutCubic(u) * 0.42;
+    var x2 = e.x + e.ux * reach;
+    var y2 = e.y + e.uy * reach;
+    var a = toScreen(e.x, e.y);
+    var b = toScreen(x2, y2);
+    g.save();
+    g.lineCap = "round";
+    g.lineWidth = 5;
+    g.strokeStyle = "rgba(28, 16, 10, " + (0.45 * fade).toFixed(3) + ")";
+    g.beginPath();
+    g.moveTo(a[0], a[1]);
+    g.lineTo(b[0], b[1]);
+    g.stroke();
+    g.lineWidth = 2.2;
+    g.strokeStyle = "rgba(255, 168, 72, " + (0.7 * fade).toFixed(3) + ")";
+    g.beginPath();
+    g.moveTo(a[0], a[1]);
+    g.lineTo(b[0], b[1]);
+    g.stroke();
+    g.restore();
+  }
+
   function drawSlamFloor(g, toScreen, e, spr) {
     var u = clamp01(e.age / e.dur);
     var scale = measureScale(toScreen, e.x, e.y);
@@ -1076,6 +1113,7 @@ var BOOTS_FX = (function () {
       else if (e.type === "coal") drawCoalFloor(g, toScreen, e, spr);
       else if (e.type === "last") drawLastFloor(g, toScreen, e, spr);
       else if (e.type === "slam") drawSlamFloor(g, toScreen, e, spr);
+      else if (e.type === "draft") drawDraftFloor(g, toScreen, e);
     }
   }
 
@@ -1341,6 +1379,7 @@ var BOOTS_FX = (function () {
     coalTrail: coalTrail,
     lastStep: lastStep,
     anvilSlam: anvilSlam,
+    backdraft: backdraft,
     step: step,
     drawFloor: drawFloor,
     drawAir: drawAir,
@@ -1352,10 +1391,11 @@ var BOOTS_FX = (function () {
   return api;
 })();
 /** Listens to the rules and calls the effects. Water: a ring at every step in it. Fire: laid when the dash is over, ending a little behind him. */
-const BOOTS=(()=>{let at=null,from=null,steps=-1,slams=-1,key='',spot=null;const ts=(x,y)=>[sx(x,y),sy(x,y)];
-function watch(){const p=V.p,k=V.zone+'|'+runNo;if(k!==key){key=k;BOOTS_FX.clear();at=[p.x,p.y];from=null;steps=p.steps;slams=p.slams||0;return}
+const BOOTS=(()=>{let at=null,from=null,steps=-1,slams=-1,drafts=-1,key='',spot=null;const ts=(x,y)=>[sx(x,y),sy(x,y)];
+function watch(){const p=V.p,k=V.zone+'|'+runNo;if(k!==key){key=k;BOOTS_FX.clear();at=[p.x,p.y];from=null;steps=p.steps;slams=p.slams||0;drafts=p.drafts||0;return}
 if(p.steps>steps&&spot)BOOTS_FX.lastStep(spot[0],spot[1],p.x,p.y,Math.max(1,Math.min(3,p.stage)));steps=p.steps;
 if((p.slams||0)>slams)BOOTS_FX.anvilSlam(p.x,p.y);slams=p.slams||0;
+if((p.drafts||0)>drafts)BOOTS_FX.backdraft(spot?spot[0]:p.x,spot?spot[1]:p.y,p.fx,p.fy);drafts=p.drafts||0;
 if(p.dash>0){if(!from)from=spot||[p.x,p.y]}else if(from){const dx=p.x-from[0],dy=p.y-from[1],d=Math.hypot(dx,dy);if(p.coalR>0&&d>.12){const q=(d-.07)/d;BOOTS_FX.coalTrail(from[0],from[1],from[0]+dx*q,from[1]+dy*q,p.coalR*2,2.5)}from=null}
 spot=[p.x,p.y];
 if(p.sure&&!(p.dash>0)&&Math.hypot(p.x-at[0],p.y-at[1])>.15){const mud=(V.mires||[]).some(q=>!(q.dry>0)&&Math.hypot(q.x-p.x,q.y-p.y)<q.r),wet=mud||V.deep||SALT.wet();if(wet)BOOTS_FX.wetStep(p.x,p.y,p.x-at[0],p.y-at[1],mud);at=[p.x,p.y]}
