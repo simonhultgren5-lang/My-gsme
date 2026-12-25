@@ -70,10 +70,14 @@ object MireRules {
             val sunk = p.sunk + dt / SINK_SECONDS
             if (sunk < 1f) p = p.copy(sunk = sunk)
             else {
-                val dx = p.x - here.x
-                val dy = p.y - here.y
+                // In the very middle there is no nearest side, so it lets him go the way he looks
+                val middle = hypot(p.x - here.x, p.y - here.y) < 0.02f
+                val dx = if (middle) p.facingX else p.x - here.x
+                val dy = if (middle) p.facingY else p.y - here.y
                 val d = hypot(dx, dy).coerceAtLeast(0.01f)
-                val (x, y) = out.map?.move(p.x, p.y, here.x + dx / d * (here.r + 0.1f), here.y + dy / d * (here.r + 0.1f)) ?: (p.x to p.y)
+                val ox = here.x + dx / d * (here.r + 0.1f)
+                val oy = here.y + dy / d * (here.r + 0.1f)
+                val (x, y) = out.map?.move(p.x, p.y, ox, oy) ?: (ox to oy)
                 val hurt = (p.maxHp * SWALLOW).roundToInt().toFloat()
                 p = p.copy(x = x, y = y, sunk = 0f, hp = (p.hp - hurt).coerceAtLeast(1f), hurtFlash = 0.3f, invulnTimer = maxOf(p.invulnTimer, 0.6f))
                 out = out.copy(floatingTexts = out.floatingTexts + ArenaFloatingText(out.nextId, x, y - 0.14f, "-${hurt.toInt()}", isCrit = true, style = 1), nextId = out.nextId + 1, shakeMagnitude = maxOf(out.shakeMagnitude, 8f))
