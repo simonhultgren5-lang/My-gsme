@@ -803,8 +803,12 @@ View your app in AI Studio: https://ai.studio/apps/2a07e987-310e-45d3-b220-9896e
 - Stone faces: 0.95 s warning in red, then a jet that throws everybody. The hero loses 7% life and 20 heat.
 - Harder than The Rope Mile by the same step as before: blows 3.1, life 2.6, pressure 0.27.
 - **Nell** comes to Ashford after The Rope Mile and gives the quest The Missing Gate.
-- Next: the boss Old Hinge at the top.
+- The boss Old Hinge waits at the top (see below).
 
 - **Workshop (25 Dec):** Grok built it, checked and fixed by Claude: `tools/workshop/app`. Tests run the real rules; edits in Bygg reach only the sketch arena until built in here.
 
 - **Your save (25 Dec):** pause menu, and the title screen for a new hero: save to a file, open a file, copy or paste as text. The hero played now is laid aside first (`emberforge_save_before_file`) and can be brought back. Code in `web/menus.js`.
+
+- **Old Hinge, the boss of Act 2 (25 Dec)** (`Hinge.kt`, `HingeTest.kt`, `web/hinge.js`, `tools/sprites/salt.py`): waits in the last room of The Empty Sluice. The sluice gate is his shell: orange or white cracks it and he is down 1.9 s, after 7 s he lifts it again. Pinch, salt press (heavy), chain that reels the hero in. At 70% the water climbs twice as fast, two Tugmussels come and three walls of brine roll, each with a gap; whoever knocks him down while he winches stops them. At 35% the gate breaks for good: faster, a rush, and every hit bites 25% deeper. Life 1.5 times the Warden's at the same level. First clear 140 shards.
+- Measured at 13 points with test players: ordinary player wins with every build measured (three of eight with the final life), 27-51 seconds, 27-46% of the life lost; a clumsy one 75-100%. Not played by a person.
+- **Act 3 material:** Bell Foundry effects from Grok, version 2 approved (`docs/from_grok/act3`). The boss is The Bellmother, first picture from Gemini (`docs/from_gemini/act3`); her chest must be covered. What Grok reads before each job: `docs/FOR_GROK.md`.

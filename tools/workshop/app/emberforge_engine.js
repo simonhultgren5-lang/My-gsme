@@ -91,23 +91,23 @@ var game = function (_) {
   initMetadataForClass(AbstractMutableCollection, 'AbstractMutableCollection', VOID, AbstractCollection, [Collection]);
   initMetadataForClass(IteratorImpl, 'IteratorImpl');
   initMetadataForClass(ListIteratorImpl, 'ListIteratorImpl', VOID, IteratorImpl);
-  initMetadataForClass(AbstractMutableList, 'AbstractMutableList', VOID, AbstractMutableCollection, [Collection, KtList]);
+  initMetadataForClass(AbstractMutableList, 'AbstractMutableList', VOID, AbstractMutableCollection, [KtList, Collection]);
   initMetadataForClass(AbstractMap, 'AbstractMap', VOID, VOID, [KtMap]);
   initMetadataForClass(AbstractMutableMap, 'AbstractMutableMap', VOID, AbstractMap, [KtMap]);
-  initMetadataForClass(AbstractMutableSet, 'AbstractMutableSet', VOID, AbstractMutableCollection, [Collection, KtSet]);
+  initMetadataForClass(AbstractMutableSet, 'AbstractMutableSet', VOID, AbstractMutableCollection, [KtSet, Collection]);
   initMetadataForCompanion(Companion_1);
   initMetadataForInterface(RandomAccess, 'RandomAccess');
-  initMetadataForClass(ArrayList, 'ArrayList', ArrayList_init_$Create$, AbstractMutableList, [Collection, KtList, RandomAccess]);
+  initMetadataForClass(ArrayList, 'ArrayList', ArrayList_init_$Create$, AbstractMutableList, [KtList, Collection, RandomAccess]);
   initMetadataForClass(HashMap, 'HashMap', HashMap_init_$Create$, AbstractMutableMap, [KtMap]);
-  initMetadataForClass(HashMapKeys, 'HashMapKeys', VOID, AbstractMutableSet, [Collection, KtSet]);
+  initMetadataForClass(HashMapKeys, 'HashMapKeys', VOID, AbstractMutableSet, [KtSet, Collection]);
   initMetadataForClass(HashMapValues, 'HashMapValues', VOID, AbstractMutableCollection, [Collection]);
-  initMetadataForClass(HashMapEntrySetBase, 'HashMapEntrySetBase', VOID, AbstractMutableSet, [Collection, KtSet]);
+  initMetadataForClass(HashMapEntrySetBase, 'HashMapEntrySetBase', VOID, AbstractMutableSet, [KtSet, Collection]);
   initMetadataForClass(HashMapEntrySet, 'HashMapEntrySet', VOID, HashMapEntrySetBase);
   initMetadataForClass(HashMapKeysDefault$iterator$1);
   initMetadataForClass(HashMapKeysDefault, 'HashMapKeysDefault', VOID, AbstractMutableSet);
   initMetadataForClass(HashMapValuesDefault$iterator$1);
   initMetadataForClass(HashMapValuesDefault, 'HashMapValuesDefault', VOID, AbstractMutableCollection);
-  initMetadataForClass(HashSet, 'HashSet', HashSet_init_$Create$, AbstractMutableSet, [Collection, KtSet]);
+  initMetadataForClass(HashSet, 'HashSet', HashSet_init_$Create$, AbstractMutableSet, [KtSet, Collection]);
   initMetadataForCompanion(Companion_2);
   initMetadataForClass(Itr, 'Itr');
   initMetadataForClass(KeysItr, 'KeysItr', VOID, Itr);
@@ -152,7 +152,7 @@ var game = function (_) {
   initMetadataForInterface(InternalMap, 'InternalMap');
   initMetadataForClass(InternalHashMap, 'InternalHashMap', InternalHashMap_init_$Create$, VOID, [InternalMap]);
   initMetadataForClass(LinkedHashMap, 'LinkedHashMap', LinkedHashMap_init_$Create$, HashMap, [KtMap]);
-  initMetadataForClass(LinkedHashSet, 'LinkedHashSet', LinkedHashSet_init_$Create$, HashSet, [Collection, KtSet]);
+  initMetadataForClass(LinkedHashSet, 'LinkedHashSet', LinkedHashSet_init_$Create$, HashSet, [KtSet, Collection]);
   initMetadataForClass(Exception, 'Exception', Exception_init_$Create$, Error);
   initMetadataForClass(RuntimeException, 'RuntimeException', RuntimeException_init_$Create$, Exception);
   initMetadataForClass(UnsupportedOperationException, 'UnsupportedOperationException', UnsupportedOperationException_init_$Create$, RuntimeException);
@@ -295,6 +295,8 @@ var game = function (_) {
   initMetadataForObject(DamageMath, 'DamageMath');
   initMetadataForClass(HeatStage, 'HeatStage', VOID, Enum);
   initMetadataForObject(HeatRules, 'HeatRules');
+  initMetadataForClass(BrineWalls, 'BrineWalls');
+  initMetadataForObject(Hinge, 'Hinge');
   initMetadataForObject(HordeRules, 'HordeRules');
   initMetadataForClass(ItemKind, 'ItemKind', VOID, Enum);
   initMetadataForClass(Item, 'Item');
@@ -667,6 +669,11 @@ var game = function (_) {
   function distinct(_this__u8e3s4) {
     return toList(toMutableSet(_this__u8e3s4));
   }
+  function last(_this__u8e3s4) {
+    if (_this__u8e3s4.j())
+      throw NoSuchElementException_init_$Create$_0('List is empty.');
+    return _this__u8e3s4.k(get_lastIndex_0(_this__u8e3s4));
+  }
   function sortedWith(_this__u8e3s4, comparator) {
     if (isInterface(_this__u8e3s4, Collection)) {
       if (_this__u8e3s4.l() <= 1)
@@ -814,11 +821,6 @@ var game = function (_) {
       return tmp;
     }
     return optimizeReadOnlyList(toMutableList_0(_this__u8e3s4));
-  }
-  function last(_this__u8e3s4) {
-    if (_this__u8e3s4.j())
-      throw NoSuchElementException_init_$Create$_0('List is empty.');
-    return _this__u8e3s4.k(get_lastIndex_0(_this__u8e3s4));
   }
   function toMutableSet(_this__u8e3s4) {
     var tmp;
@@ -7641,7 +7643,7 @@ var game = function (_) {
     ActOneZone_WHITE_FORD_instance = new ActOneZone('WHITE_FORD', 4, 'The White Ford', numberRangeToNumber(10, 13), ArenaDungeon_FROSTSPIRE_SANCTUM_getInstance(), ActGoalType_CLEAR_getInstance(), 'Follow the prints upstream.', listOf_0([salt(9), salt(7, VOID, VOID, 1), salt(12, VOID, 1, VOID, VOID, VOID, PackKind_SWARM_getInstance()), salt(8, 1), salt(9, VOID, VOID, 2), salt(13, VOID, 1, VOID, VOID, VOID, PackKind_SWARM_getInstance()), salt(8, VOID, 2, 1), salt(11, 1, VOID, 1, VOID, VOID, PackKind_HORDE_getInstance()), salt(9, VOID, VOID, 3, VOID, VOID, PackKind_AMBUSH_getInstance()), salt(8, 1, 2), salt(14, VOID, VOID, 1, VOID, VOID, PackKind_SWARM_getInstance()), salt(9, VOID, 2, 2), salt(12, 2, 1, VOID, VOID, VOID, PackKind_HORDE_getInstance()), salt(9, 1, 2, 3)]), new ActReward(95));
     ActOneZone_MIRROR_PANS_instance = new ActOneZone('MIRROR_PANS', 5, 'The Mirror Pans', numberRangeToNumber(11, 14), ArenaDungeon_FROSTSPIRE_SANCTUM_getInstance(), ActGoalType_CLEAR_getInstance(), 'Cross the pans. Watch the reflections.', listOf_0([salt(7, VOID, VOID, VOID, 1), salt(9, VOID, VOID, VOID, VOID, VOID, PackKind_SWARM_getInstance()), salt(6, VOID, VOID, VOID, 2), salt(8, VOID, 1, VOID, 1), salt(7, VOID, VOID, 1, 2), salt(12, VOID, VOID, VOID, 1, VOID, PackKind_SWARM_getInstance()), salt(6, VOID, 2, VOID, 2), salt(9, 1, VOID, VOID, 2), salt(8, VOID, 1, 1, 1), salt(0, VOID, VOID, VOID, 4, VOID, PackKind_AMBUSH_getInstance()), salt(12, VOID, 2, VOID, VOID, VOID, PackKind_SWARM_getInstance()), salt(8, 1, VOID, 1, 2), salt(9, VOID, 1, VOID, 3, VOID, PackKind_HORDE_getInstance()), salt(8, 1, 2, 1, 3)]), new ActReward(100));
     ActOneZone_ROPE_MILE_instance = new ActOneZone('ROPE_MILE', 6, 'The Rope Mile', numberRangeToNumber(12, 16), ArenaDungeon_FROSTSPIRE_SANCTUM_getInstance(), ActGoalType_CLEAR_getInstance(), 'Follow the yellow cloth. Not all of it.', listOf_0([salt(7, VOID, VOID, VOID, VOID, 1), salt(7, VOID, VOID, 2), salt(11, VOID, VOID, VOID, VOID, 3, PackKind_SWARM_getInstance()), salt(8, VOID, 2, 1), salt(10, 2, VOID, VOID, VOID, VOID, PackKind_HORDE_getInstance()), salt(5, VOID, VOID, VOID, VOID, 5, PackKind_AMBUSH_getInstance()), salt(12, VOID, 2, VOID, VOID, 2, PackKind_SWARM_getInstance()), salt(9, 1, 1, 2), salt(7, VOID, 3, 1, VOID, 2), salt(12, VOID, VOID, VOID, VOID, 4, PackKind_SWARM_getInstance()), salt(9, 2, VOID, 2), salt(12, 1, 2, VOID, VOID, 2, PackKind_HORDE_getInstance()), salt(6, VOID, 2, 3, VOID, 3, PackKind_AMBUSH_getInstance()), salt(10, 2, 3, 2, VOID, 3)]), new ActReward(110));
-    ActOneZone_EMPTY_SLUICE_instance = new ActOneZone('EMPTY_SLUICE', 7, 'The Empty Sluice', numberRangeToNumber(13, 17), ArenaDungeon_FROSTSPIRE_SANCTUM_getInstance(), ActGoalType_CLEAR_getInstance(), 'Climb to the empty gate.', listOf_0([salt(9), salt(8, 1), salt(13, VOID, 1, VOID, VOID, VOID, PackKind_SWARM_getInstance()), salt(8, VOID, VOID, 2), salt(12, VOID, VOID, VOID, VOID, 2, PackKind_SWARM_getInstance()), salt(8, 2, 1), salt(9, VOID, 3, VOID, VOID, VOID, PackKind_AMBUSH_getInstance()), salt(14, VOID, VOID, 1, VOID, VOID, PackKind_HORDE_getInstance()), salt(8, 1, VOID, 1, VOID, 2), salt(13, VOID, 2, VOID, VOID, VOID, PackKind_SWARM_getInstance()), salt(9, 2, VOID, VOID, VOID, 2), salt(9, VOID, 2, 2), salt(14, 1, VOID, VOID, VOID, 3, PackKind_HORDE_getInstance()), salt(11, 2, 3, 2, VOID, 2)]), new ActReward(120));
+    ActOneZone_EMPTY_SLUICE_instance = new ActOneZone('EMPTY_SLUICE', 7, 'The Empty Sluice', numberRangeToNumber(13, 17), ArenaDungeon_FROSTSPIRE_SANCTUM_getInstance(), ActGoalType_BOSS_getInstance(), 'Find what walks in the gate.', listOf_0([salt(9), salt(8, 1), salt(13, VOID, 1, VOID, VOID, VOID, PackKind_SWARM_getInstance()), salt(8, VOID, VOID, 2), salt(12, VOID, VOID, VOID, VOID, 2, PackKind_SWARM_getInstance()), salt(8, 2, 1), salt(9, VOID, 3, VOID, VOID, VOID, PackKind_AMBUSH_getInstance()), salt(14, VOID, VOID, 1, VOID, VOID, PackKind_HORDE_getInstance()), salt(8, 1, VOID, 1, VOID, 2), salt(13, VOID, 2, VOID, VOID, VOID, PackKind_SWARM_getInstance()), salt(9, 2, VOID, VOID, VOID, 2), salt(9, VOID, 2, 2), salt(14, 1, VOID, VOID, VOID, 3, PackKind_HORDE_getInstance()), new ActWave(mapOf_0([to(ArenaEnemyType_IMP_getInstance(), 5), to(ArenaEnemyType_BOSS_getInstance(), 1)]))]), new ActReward(140));
     if (Companion_instance_11 == null) {
       Companion_instance;
       new Companion_11();
@@ -10183,30 +10185,30 @@ var game = function (_) {
     return true;
   };
   function asLoadout($this) {
-    var tmp0_backpack = $this.pu_1;
-    var tmp1_vault = $this.qu_1;
-    var tmp2_equipped = $this.ru_1;
+    var tmp0_backpack = $this.qu_1;
+    var tmp1_vault = $this.ru_1;
+    var tmp2_equipped = $this.su_1;
     var tmp3_heroLevel = $this.ht_1.bj_1;
-    var tmp4_shards = $this.fv_1;
-    var tmp0 = $this.gv_1;
+    var tmp4_shards = $this.gv_1;
+    var tmp0 = $this.hv_1;
     // Inline function 'kotlin.comparisons.maxOf' call
-    var b = $this.ov_1;
+    var b = $this.pv_1;
     var tmp5_bestScore = Math.max(tmp0, b);
-    var tmp6_foundTraits = $this.su_1;
-    var tmp7_livingGiven = $this.tu_1;
-    var tmp8_dry = $this.uu_1;
-    var tmp9_choice = plus($this.vu_1, LootRules_getInstance().pw($this.lu_1));
+    var tmp6_foundTraits = $this.tu_1;
+    var tmp7_livingGiven = $this.uu_1;
+    var tmp8_dry = $this.vu_1;
+    var tmp9_choice = plus($this.wu_1, LootRules_getInstance().qw($this.mu_1));
     var tmp10_gems = $this.pt_1;
     var tmp11_xp = $this.ht_1.zi_1;
     var tmp12_act = $this.st_1;
     var tmp13_passives = $this.ot_1;
-    var tmp14_stock = $this.wu_1;
-    var tmp15_firing = $this.xu_1;
+    var tmp14_stock = $this.xu_1;
+    var tmp15_firing = $this.yu_1;
     return new HeroLoadout(tmp0_backpack, tmp1_vault, tmp2_equipped, tmp3_heroLevel, tmp4_shards, tmp5_bestScore, tmp10_gems, tmp11_xp, tmp12_act, tmp6_foundTraits, tmp7_livingGiven, tmp8_dry, tmp13_passives, tmp9_choice, tmp14_stock, tmp15_firing);
   }
   function Companion_15() {
   }
-  protoOf(Companion_15).qw = function (level) {
+  protoOf(Companion_15).rw = function (level) {
     // Inline function 'kotlin.comparisons.minOf' call
     // Inline function 'kotlin.math.pow' call
     var n = Math.min(level, 10) - 1 | 0;
@@ -10215,40 +10217,40 @@ var game = function (_) {
     var n_0 = coerceAtLeast(level - 10 | 0, 0);
     return tmp * Math.pow(1.12, n_0);
   };
-  protoOf(Companion_15).rw = function (loadout, dungeon) {
-    var level = loadout.vw_1;
-    var gems = GemRules_getInstance().ly(loadout.yw_1, level, GemRules_getInstance().ky(loadout.ax_1));
-    var tmp0_tree = PassiveTree_getInstance().az(loadout.ex_1);
-    var tmp1_gemStats = PassiveGems_getInstance().fz(gems);
-    var tmp2_xpToNext = this.qw(level);
-    var tmp3_xp = coerceIn(loadout.zw_1, 0.0, this.qw(level) - 1.0);
-    var player = withGear(new ArenaPlayer(VOID, VOID, VOID, VOID, VOID, VOID, tmp3_xp, tmp2_xpToNext, level, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_tree, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_gemStats), loadout.uw_1);
+  protoOf(Companion_15).sw = function (loadout, dungeon) {
+    var level = loadout.ww_1;
+    var gems = GemRules_getInstance().my(loadout.zw_1, level, GemRules_getInstance().ly(loadout.bx_1));
+    var tmp0_tree = PassiveTree_getInstance().bz(loadout.fx_1);
+    var tmp1_gemStats = PassiveGems_getInstance().gz(gems);
+    var tmp2_xpToNext = this.rw(level);
+    var tmp3_xp = coerceIn(loadout.ax_1, 0.0, this.rw(level) - 1.0);
+    var player = withGear(new ArenaPlayer(VOID, VOID, VOID, VOID, VOID, VOID, tmp3_xp, tmp2_xpToNext, level, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_tree, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_gemStats), loadout.vw_1);
     var tmp4_player = player.pl(VOID, VOID, VOID, VOID, player.yi_1);
-    var tmp5_backpack = VaultRules_instance.jz(loadout.sw_1, loadout.tw_1).m7_1;
-    var tmp6_vault = VaultRules_instance.jz(loadout.sw_1, loadout.tw_1).n7_1;
-    var tmp7_equipped = loadout.uw_1;
-    var tmp8_foundTraits = loadout.bx_1;
-    var tmp9_livingGiven = loadout.cx_1;
-    var tmp10_dry = loadout.dx_1;
-    var tmp11_choice = loadout.fx_1;
-    var tmp12_stock = loadout.gx_1;
-    var tmp13_firing = FiringRules_instance.uz(loadout.hx_1, loadout.ax_1);
-    var tmp14_passives = loadout.ex_1;
-    var tmp15_shards = loadout.ww_1;
-    var tmp16_bestScore = loadout.xw_1;
-    var tmp17_act = loadout.ax_1;
-    return new ArenaState(VOID, tmp4_player, VOID, VOID, VOID, VOID, VOID, VOID, tmp14_passives, gems, VOID, VOID, tmp17_act, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp5_backpack, tmp6_vault, tmp7_equipped, tmp8_foundTraits, tmp9_livingGiven, tmp10_dry, tmp11_choice, tmp12_stock, tmp13_firing, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp15_shards, tmp16_bestScore, VOID, VOID, dungeon, VOID, VOID, VOID, VOID, VOID, VOID, level);
+    var tmp5_backpack = VaultRules_instance.kz(loadout.tw_1, loadout.uw_1).m7_1;
+    var tmp6_vault = VaultRules_instance.kz(loadout.tw_1, loadout.uw_1).n7_1;
+    var tmp7_equipped = loadout.vw_1;
+    var tmp8_foundTraits = loadout.cx_1;
+    var tmp9_livingGiven = loadout.dx_1;
+    var tmp10_dry = loadout.ex_1;
+    var tmp11_choice = loadout.gx_1;
+    var tmp12_stock = loadout.hx_1;
+    var tmp13_firing = FiringRules_instance.vz(loadout.ix_1, loadout.bx_1);
+    var tmp14_passives = loadout.fx_1;
+    var tmp15_shards = loadout.xw_1;
+    var tmp16_bestScore = loadout.yw_1;
+    var tmp17_act = loadout.bx_1;
+    return new ArenaState(VOID, tmp4_player, VOID, VOID, VOID, VOID, VOID, VOID, tmp14_passives, gems, VOID, VOID, tmp17_act, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp5_backpack, tmp6_vault, tmp7_equipped, tmp8_foundTraits, tmp9_livingGiven, tmp10_dry, tmp11_choice, tmp12_stock, tmp13_firing, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp15_shards, tmp16_bestScore, VOID, VOID, dungeon, VOID, VOID, VOID, VOID, VOID, VOID, level);
   };
-  protoOf(Companion_15).vz = function (loadout, dungeon, $super) {
-    loadout = loadout === VOID ? Companion_instance_21.c10() : loadout;
+  protoOf(Companion_15).wz = function (loadout, dungeon, $super) {
+    loadout = loadout === VOID ? Companion_instance_21.d10() : loadout;
     dungeon = dungeon === VOID ? ArenaDungeon_MOLTEN_FOUNDRY_getInstance() : dungeon;
-    return $super === VOID ? this.rw(loadout, dungeon) : $super.rw.call(this, loadout, dungeon);
+    return $super === VOID ? this.sw(loadout, dungeon) : $super.sw.call(this, loadout, dungeon);
   };
   var Companion_instance_15;
   function Companion_getInstance_13() {
     return Companion_instance_15;
   }
-  function ArenaState(phase, player, enemies, projectiles, slashArcs, lightningArcs, voidRifts, flameWaves, passives, gems, pendingEchoes, lastSkill, act, actRun, favour, map, chests, clearedRooms, crusts, hotPools, mires, poles, wheels, mouths, water, hazards, links, floorBurnCd, heroTrack, attackGap, actReward, groundLoot, floatingTexts, particles, collectedLoot, backpack, vault, equipped, foundTraits, livingGiven, dry, choice, stock, firing, pools, village, dragged, shocks, hooks, levelUps, pickups, shards, bestScore, comboCount, comboTimer, dungeon, wave, maxWaves, waveBannerTimer, kills, score, elapsedSeconds, enemyLevel, hitStopRemaining, shakeMagnitude, soundEvent, nextId, latestPickup, pickupBannerTimer, activeBannerText, activeBannerTimer) {
+  function ArenaState(phase, player, enemies, projectiles, slashArcs, lightningArcs, voidRifts, flameWaves, passives, gems, pendingEchoes, lastSkill, act, actRun, favour, map, chests, clearedRooms, crusts, hotPools, mires, poles, wheels, mouths, water, walls, hazards, links, floorBurnCd, heroTrack, attackGap, actReward, groundLoot, floatingTexts, particles, collectedLoot, backpack, vault, equipped, foundTraits, livingGiven, dry, choice, stock, firing, pools, village, dragged, shocks, hooks, levelUps, pickups, shards, bestScore, comboCount, comboTimer, dungeon, wave, maxWaves, waveBannerTimer, kills, score, elapsedSeconds, enemyLevel, hitStopRemaining, shakeMagnitude, soundEvent, nextId, latestPickup, pickupBannerTimer, activeBannerText, activeBannerTimer) {
     phase = phase === VOID ? ArenaPhase_PLAYING_getInstance() : phase;
     player = player === VOID ? new ArenaPlayer() : player;
     enemies = enemies === VOID ? emptyList() : enemies;
@@ -10274,6 +10276,7 @@ var game = function (_) {
     wheels = wheels === VOID ? emptyList() : wheels;
     mouths = mouths === VOID ? emptyList() : mouths;
     water = water === VOID ? emptyMap() : water;
+    walls = walls === VOID ? null : walls;
     hazards = hazards === VOID ? emptyList() : hazards;
     links = links === VOID ? emptyList() : links;
     floorBurnCd = floorBurnCd === VOID ? 0.0 : floorBurnCd;
@@ -10345,57 +10348,58 @@ var game = function (_) {
     this.cu_1 = wheels;
     this.du_1 = mouths;
     this.eu_1 = water;
-    this.fu_1 = hazards;
-    this.gu_1 = links;
-    this.hu_1 = floorBurnCd;
-    this.iu_1 = heroTrack;
-    this.ju_1 = attackGap;
-    this.ku_1 = actReward;
-    this.lu_1 = groundLoot;
-    this.mu_1 = floatingTexts;
-    this.nu_1 = particles;
-    this.ou_1 = collectedLoot;
-    this.pu_1 = backpack;
-    this.qu_1 = vault;
-    this.ru_1 = equipped;
-    this.su_1 = foundTraits;
-    this.tu_1 = livingGiven;
-    this.uu_1 = dry;
-    this.vu_1 = choice;
-    this.wu_1 = stock;
-    this.xu_1 = firing;
-    this.yu_1 = pools;
-    this.zu_1 = village;
-    this.av_1 = dragged;
-    this.bv_1 = shocks;
-    this.cv_1 = hooks;
-    this.dv_1 = levelUps;
-    this.ev_1 = pickups;
-    this.fv_1 = shards;
-    this.gv_1 = bestScore;
-    this.hv_1 = comboCount;
-    this.iv_1 = comboTimer;
-    this.jv_1 = dungeon;
-    this.kv_1 = wave;
-    this.lv_1 = maxWaves;
-    this.mv_1 = waveBannerTimer;
-    this.nv_1 = kills;
-    this.ov_1 = score;
-    this.pv_1 = elapsedSeconds;
-    this.qv_1 = enemyLevel;
-    this.rv_1 = hitStopRemaining;
-    this.sv_1 = shakeMagnitude;
-    this.tv_1 = soundEvent;
-    this.uv_1 = nextId;
-    this.vv_1 = latestPickup;
-    this.wv_1 = pickupBannerTimer;
-    this.xv_1 = activeBannerText;
-    this.yv_1 = activeBannerTimer;
+    this.fu_1 = walls;
+    this.gu_1 = hazards;
+    this.hu_1 = links;
+    this.iu_1 = floorBurnCd;
+    this.ju_1 = heroTrack;
+    this.ku_1 = attackGap;
+    this.lu_1 = actReward;
+    this.mu_1 = groundLoot;
+    this.nu_1 = floatingTexts;
+    this.ou_1 = particles;
+    this.pu_1 = collectedLoot;
+    this.qu_1 = backpack;
+    this.ru_1 = vault;
+    this.su_1 = equipped;
+    this.tu_1 = foundTraits;
+    this.uu_1 = livingGiven;
+    this.vu_1 = dry;
+    this.wu_1 = choice;
+    this.xu_1 = stock;
+    this.yu_1 = firing;
+    this.zu_1 = pools;
+    this.av_1 = village;
+    this.bv_1 = dragged;
+    this.cv_1 = shocks;
+    this.dv_1 = hooks;
+    this.ev_1 = levelUps;
+    this.fv_1 = pickups;
+    this.gv_1 = shards;
+    this.hv_1 = bestScore;
+    this.iv_1 = comboCount;
+    this.jv_1 = comboTimer;
+    this.kv_1 = dungeon;
+    this.lv_1 = wave;
+    this.mv_1 = maxWaves;
+    this.nv_1 = waveBannerTimer;
+    this.ov_1 = kills;
+    this.pv_1 = score;
+    this.qv_1 = elapsedSeconds;
+    this.rv_1 = enemyLevel;
+    this.sv_1 = hitStopRemaining;
+    this.tv_1 = shakeMagnitude;
+    this.uv_1 = soundEvent;
+    this.vv_1 = nextId;
+    this.wv_1 = latestPickup;
+    this.xv_1 = pickupBannerTimer;
+    this.yv_1 = activeBannerText;
+    this.zv_1 = activeBannerTimer;
   }
-  protoOf(ArenaState).d10 = function () {
+  protoOf(ArenaState).e10 = function () {
     var tmp = LootRules_getInstance();
     // Inline function 'kotlin.collections.filter' call
-    var tmp0 = this.lu_1;
+    var tmp0 = this.mu_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s = tmp0.g();
@@ -10405,12 +10409,12 @@ var game = function (_) {
         destination.f(element);
       }
     }
-    return asLoadout(tmp.e10(this, destination));
+    return asLoadout(tmp.f10(this, destination));
   };
-  protoOf(ArenaState).f10 = function (phase, player, enemies, projectiles, slashArcs, lightningArcs, voidRifts, flameWaves, passives, gems, pendingEchoes, lastSkill, act, actRun, favour, map, chests, clearedRooms, crusts, hotPools, mires, poles, wheels, mouths, water, hazards, links, floorBurnCd, heroTrack, attackGap, actReward, groundLoot, floatingTexts, particles, collectedLoot, backpack, vault, equipped, foundTraits, livingGiven, dry, choice, stock, firing, pools, village, dragged, shocks, hooks, levelUps, pickups, shards, bestScore, comboCount, comboTimer, dungeon, wave, maxWaves, waveBannerTimer, kills, score, elapsedSeconds, enemyLevel, hitStopRemaining, shakeMagnitude, soundEvent, nextId, latestPickup, pickupBannerTimer, activeBannerText, activeBannerTimer) {
-    return new ArenaState(phase, player, enemies, projectiles, slashArcs, lightningArcs, voidRifts, flameWaves, passives, gems, pendingEchoes, lastSkill, act, actRun, favour, map, chests, clearedRooms, crusts, hotPools, mires, poles, wheels, mouths, water, hazards, links, floorBurnCd, heroTrack, attackGap, actReward, groundLoot, floatingTexts, particles, collectedLoot, backpack, vault, equipped, foundTraits, livingGiven, dry, choice, stock, firing, pools, village, dragged, shocks, hooks, levelUps, pickups, shards, bestScore, comboCount, comboTimer, dungeon, wave, maxWaves, waveBannerTimer, kills, score, elapsedSeconds, enemyLevel, hitStopRemaining, shakeMagnitude, soundEvent, nextId, latestPickup, pickupBannerTimer, activeBannerText, activeBannerTimer);
+  protoOf(ArenaState).g10 = function (phase, player, enemies, projectiles, slashArcs, lightningArcs, voidRifts, flameWaves, passives, gems, pendingEchoes, lastSkill, act, actRun, favour, map, chests, clearedRooms, crusts, hotPools, mires, poles, wheels, mouths, water, walls, hazards, links, floorBurnCd, heroTrack, attackGap, actReward, groundLoot, floatingTexts, particles, collectedLoot, backpack, vault, equipped, foundTraits, livingGiven, dry, choice, stock, firing, pools, village, dragged, shocks, hooks, levelUps, pickups, shards, bestScore, comboCount, comboTimer, dungeon, wave, maxWaves, waveBannerTimer, kills, score, elapsedSeconds, enemyLevel, hitStopRemaining, shakeMagnitude, soundEvent, nextId, latestPickup, pickupBannerTimer, activeBannerText, activeBannerTimer) {
+    return new ArenaState(phase, player, enemies, projectiles, slashArcs, lightningArcs, voidRifts, flameWaves, passives, gems, pendingEchoes, lastSkill, act, actRun, favour, map, chests, clearedRooms, crusts, hotPools, mires, poles, wheels, mouths, water, walls, hazards, links, floorBurnCd, heroTrack, attackGap, actReward, groundLoot, floatingTexts, particles, collectedLoot, backpack, vault, equipped, foundTraits, livingGiven, dry, choice, stock, firing, pools, village, dragged, shocks, hooks, levelUps, pickups, shards, bestScore, comboCount, comboTimer, dungeon, wave, maxWaves, waveBannerTimer, kills, score, elapsedSeconds, enemyLevel, hitStopRemaining, shakeMagnitude, soundEvent, nextId, latestPickup, pickupBannerTimer, activeBannerText, activeBannerTimer);
   };
-  protoOf(ArenaState).g10 = function (phase, player, enemies, projectiles, slashArcs, lightningArcs, voidRifts, flameWaves, passives, gems, pendingEchoes, lastSkill, act, actRun, favour, map, chests, clearedRooms, crusts, hotPools, mires, poles, wheels, mouths, water, hazards, links, floorBurnCd, heroTrack, attackGap, actReward, groundLoot, floatingTexts, particles, collectedLoot, backpack, vault, equipped, foundTraits, livingGiven, dry, choice, stock, firing, pools, village, dragged, shocks, hooks, levelUps, pickups, shards, bestScore, comboCount, comboTimer, dungeon, wave, maxWaves, waveBannerTimer, kills, score, elapsedSeconds, enemyLevel, hitStopRemaining, shakeMagnitude, soundEvent, nextId, latestPickup, pickupBannerTimer, activeBannerText, activeBannerTimer, $super) {
+  protoOf(ArenaState).h10 = function (phase, player, enemies, projectiles, slashArcs, lightningArcs, voidRifts, flameWaves, passives, gems, pendingEchoes, lastSkill, act, actRun, favour, map, chests, clearedRooms, crusts, hotPools, mires, poles, wheels, mouths, water, walls, hazards, links, floorBurnCd, heroTrack, attackGap, actReward, groundLoot, floatingTexts, particles, collectedLoot, backpack, vault, equipped, foundTraits, livingGiven, dry, choice, stock, firing, pools, village, dragged, shocks, hooks, levelUps, pickups, shards, bestScore, comboCount, comboTimer, dungeon, wave, maxWaves, waveBannerTimer, kills, score, elapsedSeconds, enemyLevel, hitStopRemaining, shakeMagnitude, soundEvent, nextId, latestPickup, pickupBannerTimer, activeBannerText, activeBannerTimer, $super) {
     phase = phase === VOID ? this.gt_1 : phase;
     player = player === VOID ? this.ht_1 : player;
     enemies = enemies === VOID ? this.it_1 : enemies;
@@ -10436,56 +10440,57 @@ var game = function (_) {
     wheels = wheels === VOID ? this.cu_1 : wheels;
     mouths = mouths === VOID ? this.du_1 : mouths;
     water = water === VOID ? this.eu_1 : water;
-    hazards = hazards === VOID ? this.fu_1 : hazards;
-    links = links === VOID ? this.gu_1 : links;
-    floorBurnCd = floorBurnCd === VOID ? this.hu_1 : floorBurnCd;
-    heroTrack = heroTrack === VOID ? this.iu_1 : heroTrack;
-    attackGap = attackGap === VOID ? this.ju_1 : attackGap;
-    actReward = actReward === VOID ? this.ku_1 : actReward;
-    groundLoot = groundLoot === VOID ? this.lu_1 : groundLoot;
-    floatingTexts = floatingTexts === VOID ? this.mu_1 : floatingTexts;
-    particles = particles === VOID ? this.nu_1 : particles;
-    collectedLoot = collectedLoot === VOID ? this.ou_1 : collectedLoot;
-    backpack = backpack === VOID ? this.pu_1 : backpack;
-    vault = vault === VOID ? this.qu_1 : vault;
-    equipped = equipped === VOID ? this.ru_1 : equipped;
-    foundTraits = foundTraits === VOID ? this.su_1 : foundTraits;
-    livingGiven = livingGiven === VOID ? this.tu_1 : livingGiven;
-    dry = dry === VOID ? this.uu_1 : dry;
-    choice = choice === VOID ? this.vu_1 : choice;
-    stock = stock === VOID ? this.wu_1 : stock;
-    firing = firing === VOID ? this.xu_1 : firing;
-    pools = pools === VOID ? this.yu_1 : pools;
-    village = village === VOID ? this.zu_1 : village;
-    dragged = dragged === VOID ? this.av_1 : dragged;
-    shocks = shocks === VOID ? this.bv_1 : shocks;
-    hooks = hooks === VOID ? this.cv_1 : hooks;
-    levelUps = levelUps === VOID ? this.dv_1 : levelUps;
-    pickups = pickups === VOID ? this.ev_1 : pickups;
-    shards = shards === VOID ? this.fv_1 : shards;
-    bestScore = bestScore === VOID ? this.gv_1 : bestScore;
-    comboCount = comboCount === VOID ? this.hv_1 : comboCount;
-    comboTimer = comboTimer === VOID ? this.iv_1 : comboTimer;
-    dungeon = dungeon === VOID ? this.jv_1 : dungeon;
-    wave = wave === VOID ? this.kv_1 : wave;
-    maxWaves = maxWaves === VOID ? this.lv_1 : maxWaves;
-    waveBannerTimer = waveBannerTimer === VOID ? this.mv_1 : waveBannerTimer;
-    kills = kills === VOID ? this.nv_1 : kills;
-    score = score === VOID ? this.ov_1 : score;
-    elapsedSeconds = elapsedSeconds === VOID ? this.pv_1 : elapsedSeconds;
-    enemyLevel = enemyLevel === VOID ? this.qv_1 : enemyLevel;
-    hitStopRemaining = hitStopRemaining === VOID ? this.rv_1 : hitStopRemaining;
-    shakeMagnitude = shakeMagnitude === VOID ? this.sv_1 : shakeMagnitude;
-    soundEvent = soundEvent === VOID ? this.tv_1 : soundEvent;
-    nextId = nextId === VOID ? this.uv_1 : nextId;
-    latestPickup = latestPickup === VOID ? this.vv_1 : latestPickup;
-    pickupBannerTimer = pickupBannerTimer === VOID ? this.wv_1 : pickupBannerTimer;
-    activeBannerText = activeBannerText === VOID ? this.xv_1 : activeBannerText;
-    activeBannerTimer = activeBannerTimer === VOID ? this.yv_1 : activeBannerTimer;
-    return $super === VOID ? this.f10(phase, player, enemies, projectiles, slashArcs, lightningArcs, voidRifts, flameWaves, passives, gems, pendingEchoes, lastSkill, act, actRun, favour, map, chests, clearedRooms, crusts, hotPools, mires, poles, wheels, mouths, water, hazards, links, floorBurnCd, heroTrack, attackGap, actReward, groundLoot, floatingTexts, particles, collectedLoot, backpack, vault, equipped, foundTraits, livingGiven, dry, choice, stock, firing, pools, village, dragged, shocks, hooks, levelUps, pickups, shards, bestScore, comboCount, comboTimer, dungeon, wave, maxWaves, waveBannerTimer, kills, score, elapsedSeconds, enemyLevel, hitStopRemaining, shakeMagnitude, soundEvent, nextId, latestPickup, pickupBannerTimer, activeBannerText, activeBannerTimer) : $super.f10.call(this, phase, player, enemies, projectiles, slashArcs, lightningArcs, voidRifts, flameWaves, passives, gems, pendingEchoes, lastSkill, act, actRun, favour, map, chests, clearedRooms, crusts, hotPools, mires, poles, wheels, mouths, water, hazards, links, floorBurnCd, heroTrack, attackGap, actReward, groundLoot, floatingTexts, particles, collectedLoot, backpack, vault, equipped, foundTraits, livingGiven, dry, choice, stock, firing, pools, village, dragged, shocks, hooks, levelUps, pickups, shards, bestScore, comboCount, comboTimer, dungeon, wave, maxWaves, waveBannerTimer, kills, score, elapsedSeconds, enemyLevel, hitStopRemaining, shakeMagnitude, soundEvent, nextId, latestPickup, pickupBannerTimer, activeBannerText, activeBannerTimer);
+    walls = walls === VOID ? this.fu_1 : walls;
+    hazards = hazards === VOID ? this.gu_1 : hazards;
+    links = links === VOID ? this.hu_1 : links;
+    floorBurnCd = floorBurnCd === VOID ? this.iu_1 : floorBurnCd;
+    heroTrack = heroTrack === VOID ? this.ju_1 : heroTrack;
+    attackGap = attackGap === VOID ? this.ku_1 : attackGap;
+    actReward = actReward === VOID ? this.lu_1 : actReward;
+    groundLoot = groundLoot === VOID ? this.mu_1 : groundLoot;
+    floatingTexts = floatingTexts === VOID ? this.nu_1 : floatingTexts;
+    particles = particles === VOID ? this.ou_1 : particles;
+    collectedLoot = collectedLoot === VOID ? this.pu_1 : collectedLoot;
+    backpack = backpack === VOID ? this.qu_1 : backpack;
+    vault = vault === VOID ? this.ru_1 : vault;
+    equipped = equipped === VOID ? this.su_1 : equipped;
+    foundTraits = foundTraits === VOID ? this.tu_1 : foundTraits;
+    livingGiven = livingGiven === VOID ? this.uu_1 : livingGiven;
+    dry = dry === VOID ? this.vu_1 : dry;
+    choice = choice === VOID ? this.wu_1 : choice;
+    stock = stock === VOID ? this.xu_1 : stock;
+    firing = firing === VOID ? this.yu_1 : firing;
+    pools = pools === VOID ? this.zu_1 : pools;
+    village = village === VOID ? this.av_1 : village;
+    dragged = dragged === VOID ? this.bv_1 : dragged;
+    shocks = shocks === VOID ? this.cv_1 : shocks;
+    hooks = hooks === VOID ? this.dv_1 : hooks;
+    levelUps = levelUps === VOID ? this.ev_1 : levelUps;
+    pickups = pickups === VOID ? this.fv_1 : pickups;
+    shards = shards === VOID ? this.gv_1 : shards;
+    bestScore = bestScore === VOID ? this.hv_1 : bestScore;
+    comboCount = comboCount === VOID ? this.iv_1 : comboCount;
+    comboTimer = comboTimer === VOID ? this.jv_1 : comboTimer;
+    dungeon = dungeon === VOID ? this.kv_1 : dungeon;
+    wave = wave === VOID ? this.lv_1 : wave;
+    maxWaves = maxWaves === VOID ? this.mv_1 : maxWaves;
+    waveBannerTimer = waveBannerTimer === VOID ? this.nv_1 : waveBannerTimer;
+    kills = kills === VOID ? this.ov_1 : kills;
+    score = score === VOID ? this.pv_1 : score;
+    elapsedSeconds = elapsedSeconds === VOID ? this.qv_1 : elapsedSeconds;
+    enemyLevel = enemyLevel === VOID ? this.rv_1 : enemyLevel;
+    hitStopRemaining = hitStopRemaining === VOID ? this.sv_1 : hitStopRemaining;
+    shakeMagnitude = shakeMagnitude === VOID ? this.tv_1 : shakeMagnitude;
+    soundEvent = soundEvent === VOID ? this.uv_1 : soundEvent;
+    nextId = nextId === VOID ? this.vv_1 : nextId;
+    latestPickup = latestPickup === VOID ? this.wv_1 : latestPickup;
+    pickupBannerTimer = pickupBannerTimer === VOID ? this.xv_1 : pickupBannerTimer;
+    activeBannerText = activeBannerText === VOID ? this.yv_1 : activeBannerText;
+    activeBannerTimer = activeBannerTimer === VOID ? this.zv_1 : activeBannerTimer;
+    return $super === VOID ? this.g10(phase, player, enemies, projectiles, slashArcs, lightningArcs, voidRifts, flameWaves, passives, gems, pendingEchoes, lastSkill, act, actRun, favour, map, chests, clearedRooms, crusts, hotPools, mires, poles, wheels, mouths, water, walls, hazards, links, floorBurnCd, heroTrack, attackGap, actReward, groundLoot, floatingTexts, particles, collectedLoot, backpack, vault, equipped, foundTraits, livingGiven, dry, choice, stock, firing, pools, village, dragged, shocks, hooks, levelUps, pickups, shards, bestScore, comboCount, comboTimer, dungeon, wave, maxWaves, waveBannerTimer, kills, score, elapsedSeconds, enemyLevel, hitStopRemaining, shakeMagnitude, soundEvent, nextId, latestPickup, pickupBannerTimer, activeBannerText, activeBannerTimer) : $super.g10.call(this, phase, player, enemies, projectiles, slashArcs, lightningArcs, voidRifts, flameWaves, passives, gems, pendingEchoes, lastSkill, act, actRun, favour, map, chests, clearedRooms, crusts, hotPools, mires, poles, wheels, mouths, water, walls, hazards, links, floorBurnCd, heroTrack, attackGap, actReward, groundLoot, floatingTexts, particles, collectedLoot, backpack, vault, equipped, foundTraits, livingGiven, dry, choice, stock, firing, pools, village, dragged, shocks, hooks, levelUps, pickups, shards, bestScore, comboCount, comboTimer, dungeon, wave, maxWaves, waveBannerTimer, kills, score, elapsedSeconds, enemyLevel, hitStopRemaining, shakeMagnitude, soundEvent, nextId, latestPickup, pickupBannerTimer, activeBannerText, activeBannerTimer);
   };
   protoOf(ArenaState).toString = function () {
-    return 'ArenaState(phase=' + this.gt_1.toString() + ', player=' + this.ht_1.toString() + ', enemies=' + toString_1(this.it_1) + ', projectiles=' + toString_1(this.jt_1) + ', slashArcs=' + toString_1(this.kt_1) + ', lightningArcs=' + toString_1(this.lt_1) + ', voidRifts=' + toString_1(this.mt_1) + ', flameWaves=' + toString_1(this.nt_1) + ', passives=' + toString_1(this.ot_1) + ', gems=' + this.pt_1.toString() + ', pendingEchoes=' + toString_1(this.qt_1) + ', lastSkill=' + toString_0(this.rt_1) + ', act=' + this.st_1.toString() + ', actRun=' + toString_0(this.tt_1) + ', favour=' + this.ut_1.toString() + ', map=' + toString_0(this.vt_1) + ', chests=' + toString_1(this.wt_1) + ', clearedRooms=' + toString_1(this.xt_1) + ', crusts=' + toString_1(this.yt_1) + ', hotPools=' + toString_1(this.zt_1) + ', mires=' + toString_1(this.au_1) + ', poles=' + toString_1(this.bu_1) + ', wheels=' + toString_1(this.cu_1) + ', mouths=' + toString_1(this.du_1) + ', water=' + toString_1(this.eu_1) + ', hazards=' + toString_1(this.fu_1) + ', links=' + toString_1(this.gu_1) + ', floorBurnCd=' + this.hu_1 + ', heroTrack=' + this.iu_1.toString() + ', attackGap=' + this.ju_1 + ', actReward=' + toString_0(this.ku_1) + ', groundLoot=' + toString_1(this.lu_1) + ', floatingTexts=' + toString_1(this.mu_1) + ', particles=' + toString_1(this.nu_1) + ', collectedLoot=' + toString_1(this.ou_1) + ', backpack=' + toString_1(this.pu_1) + ', vault=' + toString_1(this.qu_1) + ', equipped=' + toString_1(this.ru_1) + ', foundTraits=' + toString_1(this.su_1) + ', livingGiven=' + this.tu_1 + ', dry=' + this.uu_1 + ', choice=' + toString_1(this.vu_1) + ', stock=' + toString_1(this.wu_1) + ', firing=' + this.xu_1.toString() + ', pools=' + toString_1(this.yu_1) + ', village=' + this.zu_1 + ', dragged=' + toString_1(this.av_1) + ', shocks=' + toString_1(this.bv_1) + ', hooks=' + toString_1(this.cv_1) + ', levelUps=' + this.dv_1 + ', pickups=' + this.ev_1 + ', shards=' + this.fv_1 + ', bestScore=' + this.gv_1 + ', comboCount=' + this.hv_1 + ', comboTimer=' + this.iv_1 + ', dungeon=' + this.jv_1.toString() + ', wave=' + this.kv_1 + ', maxWaves=' + this.lv_1 + ', waveBannerTimer=' + this.mv_1 + ', kills=' + this.nv_1 + ', score=' + this.ov_1 + ', elapsedSeconds=' + this.pv_1 + ', enemyLevel=' + this.qv_1 + ', hitStopRemaining=' + this.rv_1 + ', shakeMagnitude=' + this.sv_1 + ', soundEvent=' + toString_0(this.tv_1) + ', nextId=' + this.uv_1.toString() + ', latestPickup=' + toString_0(this.vv_1) + ', pickupBannerTimer=' + this.wv_1 + ', activeBannerText=' + this.xv_1 + ', activeBannerTimer=' + this.yv_1 + ')';
+    return 'ArenaState(phase=' + this.gt_1.toString() + ', player=' + this.ht_1.toString() + ', enemies=' + toString_1(this.it_1) + ', projectiles=' + toString_1(this.jt_1) + ', slashArcs=' + toString_1(this.kt_1) + ', lightningArcs=' + toString_1(this.lt_1) + ', voidRifts=' + toString_1(this.mt_1) + ', flameWaves=' + toString_1(this.nt_1) + ', passives=' + toString_1(this.ot_1) + ', gems=' + this.pt_1.toString() + ', pendingEchoes=' + toString_1(this.qt_1) + ', lastSkill=' + toString_0(this.rt_1) + ', act=' + this.st_1.toString() + ', actRun=' + toString_0(this.tt_1) + ', favour=' + this.ut_1.toString() + ', map=' + toString_0(this.vt_1) + ', chests=' + toString_1(this.wt_1) + ', clearedRooms=' + toString_1(this.xt_1) + ', crusts=' + toString_1(this.yt_1) + ', hotPools=' + toString_1(this.zt_1) + ', mires=' + toString_1(this.au_1) + ', poles=' + toString_1(this.bu_1) + ', wheels=' + toString_1(this.cu_1) + ', mouths=' + toString_1(this.du_1) + ', water=' + toString_1(this.eu_1) + ', walls=' + toString_0(this.fu_1) + ', hazards=' + toString_1(this.gu_1) + ', links=' + toString_1(this.hu_1) + ', floorBurnCd=' + this.iu_1 + ', heroTrack=' + this.ju_1.toString() + ', attackGap=' + this.ku_1 + ', actReward=' + toString_0(this.lu_1) + ', groundLoot=' + toString_1(this.mu_1) + ', floatingTexts=' + toString_1(this.nu_1) + ', particles=' + toString_1(this.ou_1) + ', collectedLoot=' + toString_1(this.pu_1) + ', backpack=' + toString_1(this.qu_1) + ', vault=' + toString_1(this.ru_1) + ', equipped=' + toString_1(this.su_1) + ', foundTraits=' + toString_1(this.tu_1) + ', livingGiven=' + this.uu_1 + ', dry=' + this.vu_1 + ', choice=' + toString_1(this.wu_1) + ', stock=' + toString_1(this.xu_1) + ', firing=' + this.yu_1.toString() + ', pools=' + toString_1(this.zu_1) + ', village=' + this.av_1 + ', dragged=' + toString_1(this.bv_1) + ', shocks=' + toString_1(this.cv_1) + ', hooks=' + toString_1(this.dv_1) + ', levelUps=' + this.ev_1 + ', pickups=' + this.fv_1 + ', shards=' + this.gv_1 + ', bestScore=' + this.hv_1 + ', comboCount=' + this.iv_1 + ', comboTimer=' + this.jv_1 + ', dungeon=' + this.kv_1.toString() + ', wave=' + this.lv_1 + ', maxWaves=' + this.mv_1 + ', waveBannerTimer=' + this.nv_1 + ', kills=' + this.ov_1 + ', score=' + this.pv_1 + ', elapsedSeconds=' + this.qv_1 + ', enemyLevel=' + this.rv_1 + ', hitStopRemaining=' + this.sv_1 + ', shakeMagnitude=' + this.tv_1 + ', soundEvent=' + toString_0(this.uv_1) + ', nextId=' + this.vv_1.toString() + ', latestPickup=' + toString_0(this.wv_1) + ', pickupBannerTimer=' + this.xv_1 + ', activeBannerText=' + this.yv_1 + ', activeBannerTimer=' + this.zv_1 + ')';
   };
   protoOf(ArenaState).hashCode = function () {
     var result = this.gt_1.hashCode();
@@ -10513,13 +10518,13 @@ var game = function (_) {
     result = imul(result, 31) + hashCode_0(this.cu_1) | 0;
     result = imul(result, 31) + hashCode_0(this.du_1) | 0;
     result = imul(result, 31) + hashCode_0(this.eu_1) | 0;
-    result = imul(result, 31) + hashCode_0(this.fu_1) | 0;
+    result = imul(result, 31) + (this.fu_1 == null ? 0 : this.fu_1.hashCode()) | 0;
     result = imul(result, 31) + hashCode_0(this.gu_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.hu_1) | 0;
-    result = imul(result, 31) + this.iu_1.hashCode() | 0;
-    result = imul(result, 31) + getNumberHashCode(this.ju_1) | 0;
-    result = imul(result, 31) + (this.ku_1 == null ? 0 : this.ku_1.hashCode()) | 0;
-    result = imul(result, 31) + hashCode_0(this.lu_1) | 0;
+    result = imul(result, 31) + hashCode_0(this.hu_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.iu_1) | 0;
+    result = imul(result, 31) + this.ju_1.hashCode() | 0;
+    result = imul(result, 31) + getNumberHashCode(this.ku_1) | 0;
+    result = imul(result, 31) + (this.lu_1 == null ? 0 : this.lu_1.hashCode()) | 0;
     result = imul(result, 31) + hashCode_0(this.mu_1) | 0;
     result = imul(result, 31) + hashCode_0(this.nu_1) | 0;
     result = imul(result, 31) + hashCode_0(this.ou_1) | 0;
@@ -10527,38 +10532,39 @@ var game = function (_) {
     result = imul(result, 31) + hashCode_0(this.qu_1) | 0;
     result = imul(result, 31) + hashCode_0(this.ru_1) | 0;
     result = imul(result, 31) + hashCode_0(this.su_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.tu_1) | 0;
-    result = imul(result, 31) + this.uu_1 | 0;
-    result = imul(result, 31) + hashCode_0(this.vu_1) | 0;
+    result = imul(result, 31) + hashCode_0(this.tu_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.uu_1) | 0;
+    result = imul(result, 31) + this.vu_1 | 0;
     result = imul(result, 31) + hashCode_0(this.wu_1) | 0;
-    result = imul(result, 31) + this.xu_1.hashCode() | 0;
-    result = imul(result, 31) + hashCode_0(this.yu_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.zu_1) | 0;
-    result = imul(result, 31) + hashCode_0(this.av_1) | 0;
+    result = imul(result, 31) + hashCode_0(this.xu_1) | 0;
+    result = imul(result, 31) + this.yu_1.hashCode() | 0;
+    result = imul(result, 31) + hashCode_0(this.zu_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.av_1) | 0;
     result = imul(result, 31) + hashCode_0(this.bv_1) | 0;
     result = imul(result, 31) + hashCode_0(this.cv_1) | 0;
-    result = imul(result, 31) + this.dv_1 | 0;
+    result = imul(result, 31) + hashCode_0(this.dv_1) | 0;
     result = imul(result, 31) + this.ev_1 | 0;
     result = imul(result, 31) + this.fv_1 | 0;
     result = imul(result, 31) + this.gv_1 | 0;
     result = imul(result, 31) + this.hv_1 | 0;
-    result = imul(result, 31) + getNumberHashCode(this.iv_1) | 0;
-    result = imul(result, 31) + this.jv_1.hashCode() | 0;
-    result = imul(result, 31) + this.kv_1 | 0;
+    result = imul(result, 31) + this.iv_1 | 0;
+    result = imul(result, 31) + getNumberHashCode(this.jv_1) | 0;
+    result = imul(result, 31) + this.kv_1.hashCode() | 0;
     result = imul(result, 31) + this.lv_1 | 0;
-    result = imul(result, 31) + getNumberHashCode(this.mv_1) | 0;
-    result = imul(result, 31) + this.nv_1 | 0;
+    result = imul(result, 31) + this.mv_1 | 0;
+    result = imul(result, 31) + getNumberHashCode(this.nv_1) | 0;
     result = imul(result, 31) + this.ov_1 | 0;
-    result = imul(result, 31) + getNumberHashCode(this.pv_1) | 0;
-    result = imul(result, 31) + this.qv_1 | 0;
-    result = imul(result, 31) + getNumberHashCode(this.rv_1) | 0;
+    result = imul(result, 31) + this.pv_1 | 0;
+    result = imul(result, 31) + getNumberHashCode(this.qv_1) | 0;
+    result = imul(result, 31) + this.rv_1 | 0;
     result = imul(result, 31) + getNumberHashCode(this.sv_1) | 0;
-    result = imul(result, 31) + (this.tv_1 == null ? 0 : this.tv_1.hashCode()) | 0;
-    result = imul(result, 31) + this.uv_1.hashCode() | 0;
-    result = imul(result, 31) + (this.vv_1 == null ? 0 : this.vv_1.hashCode()) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.wv_1) | 0;
-    result = imul(result, 31) + (this.xv_1 == null ? 0 : getStringHashCode(this.xv_1)) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.yv_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.tv_1) | 0;
+    result = imul(result, 31) + (this.uv_1 == null ? 0 : this.uv_1.hashCode()) | 0;
+    result = imul(result, 31) + this.vv_1.hashCode() | 0;
+    result = imul(result, 31) + (this.wv_1 == null ? 0 : this.wv_1.hashCode()) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.xv_1) | 0;
+    result = imul(result, 31) + (this.yv_1 == null ? 0 : getStringHashCode(this.yv_1)) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.zv_1) | 0;
     return result;
   };
   protoOf(ArenaState).equals = function (other) {
@@ -10622,9 +10628,9 @@ var game = function (_) {
       return false;
     if (!equals(this.hu_1, other.hu_1))
       return false;
-    if (!this.iu_1.equals(other.iu_1))
+    if (!equals(this.iu_1, other.iu_1))
       return false;
-    if (!equals(this.ju_1, other.ju_1))
+    if (!this.ju_1.equals(other.ju_1))
       return false;
     if (!equals(this.ku_1, other.ku_1))
       return false;
@@ -10644,27 +10650,27 @@ var game = function (_) {
       return false;
     if (!equals(this.su_1, other.su_1))
       return false;
-    if (!(this.tu_1 === other.tu_1))
+    if (!equals(this.tu_1, other.tu_1))
       return false;
     if (!(this.uu_1 === other.uu_1))
       return false;
-    if (!equals(this.vu_1, other.vu_1))
+    if (!(this.vu_1 === other.vu_1))
       return false;
     if (!equals(this.wu_1, other.wu_1))
       return false;
-    if (!this.xu_1.equals(other.xu_1))
+    if (!equals(this.xu_1, other.xu_1))
       return false;
-    if (!equals(this.yu_1, other.yu_1))
+    if (!this.yu_1.equals(other.yu_1))
       return false;
-    if (!(this.zu_1 === other.zu_1))
+    if (!equals(this.zu_1, other.zu_1))
       return false;
-    if (!equals(this.av_1, other.av_1))
+    if (!(this.av_1 === other.av_1))
       return false;
     if (!equals(this.bv_1, other.bv_1))
       return false;
     if (!equals(this.cv_1, other.cv_1))
       return false;
-    if (!(this.dv_1 === other.dv_1))
+    if (!equals(this.dv_1, other.dv_1))
       return false;
     if (!(this.ev_1 === other.ev_1))
       return false;
@@ -10674,62 +10680,64 @@ var game = function (_) {
       return false;
     if (!(this.hv_1 === other.hv_1))
       return false;
-    if (!equals(this.iv_1, other.iv_1))
+    if (!(this.iv_1 === other.iv_1))
       return false;
-    if (!this.jv_1.equals(other.jv_1))
+    if (!equals(this.jv_1, other.jv_1))
       return false;
-    if (!(this.kv_1 === other.kv_1))
+    if (!this.kv_1.equals(other.kv_1))
       return false;
     if (!(this.lv_1 === other.lv_1))
       return false;
-    if (!equals(this.mv_1, other.mv_1))
+    if (!(this.mv_1 === other.mv_1))
       return false;
-    if (!(this.nv_1 === other.nv_1))
+    if (!equals(this.nv_1, other.nv_1))
       return false;
     if (!(this.ov_1 === other.ov_1))
       return false;
-    if (!equals(this.pv_1, other.pv_1))
+    if (!(this.pv_1 === other.pv_1))
       return false;
-    if (!(this.qv_1 === other.qv_1))
+    if (!equals(this.qv_1, other.qv_1))
       return false;
-    if (!equals(this.rv_1, other.rv_1))
+    if (!(this.rv_1 === other.rv_1))
       return false;
     if (!equals(this.sv_1, other.sv_1))
       return false;
     if (!equals(this.tv_1, other.tv_1))
       return false;
-    if (!equalsLong(this.uv_1, other.uv_1))
+    if (!equals(this.uv_1, other.uv_1))
       return false;
-    if (!equals(this.vv_1, other.vv_1))
+    if (!equalsLong(this.vv_1, other.vv_1))
       return false;
     if (!equals(this.wv_1, other.wv_1))
       return false;
-    if (!(this.xv_1 == other.xv_1))
+    if (!equals(this.xv_1, other.xv_1))
       return false;
-    if (!equals(this.yv_1, other.yv_1))
+    if (!(this.yv_1 == other.yv_1))
+      return false;
+    if (!equals(this.zv_1, other.zv_1))
       return false;
     return true;
   };
   function withGear(_this__u8e3s4, equipped) {
-    var c = LootBalanceConfig_instance.i11(_this__u8e3s4.bj_1, equipped);
-    var stats = StatRules_getInstance().y11(_this__u8e3s4.bj_1).h12(StatRules_getInstance().z11(equipped.g1())).h12(StatRules_getInstance().i12(_this__u8e3s4.lj_1)).h12(_this__u8e3s4.ak_1);
-    var blows = StatRules_getInstance().j12(stats);
-    var traits = TraitRules_instance.m13(equipped.g1());
+    var c = LootBalanceConfig_instance.j11(_this__u8e3s4.bj_1, equipped);
+    var stats = StatRules_getInstance().z11(_this__u8e3s4.bj_1).i12(StatRules_getInstance().a12(equipped.g1())).i12(StatRules_getInstance().j12(_this__u8e3s4.lj_1)).i12(_this__u8e3s4.ak_1);
+    var blows = StatRules_getInstance().k12(stats);
+    var traits = TraitRules_instance.n13(equipped.g1());
     // Inline function 'kotlin.math.roundToInt' call
-    var this_0 = c.n13_1 * blows;
+    var this_0 = c.o13_1 * blows;
     var tmp0_weaponMinDamage = roundToInt(this_0);
     // Inline function 'kotlin.math.roundToInt' call
-    var this_1 = c.o13_1 * blows;
+    var this_1 = c.p13_1 * blows;
     var tmp1_weaponMaxDamage = roundToInt(this_1);
-    var tmp2_heroDamage = c.p13_1 * blows;
-    var tmp3_attackPower = c.w13() * blows;
-    var tmp4_spellPower = c.q13_1 * StatRules_getInstance().x13(stats);
-    var tmp5_critChance = StatRules_getInstance().y13(c.r13_1, stats);
-    var tmp6_moveSpeed = (new ArenaPlayer()).pj_1 * (1.0 + _this__u8e3s4.lj_1.i14_1);
-    var tmp7_critMultiplier = c.s13_1;
-    var tmp8_attackSpeedMult = c.u13_1 + _this__u8e3s4.lj_1.a14_1;
-    var tmp9_quenchBonus = c.v13_1 + _this__u8e3s4.lj_1.e14_1;
-    var tmp10_maxHp = c.t13_1 * StatRules_getInstance().q14(stats);
+    var tmp2_heroDamage = c.q13_1 * blows;
+    var tmp3_attackPower = c.x13() * blows;
+    var tmp4_spellPower = c.r13_1 * StatRules_getInstance().y13(stats);
+    var tmp5_critChance = StatRules_getInstance().z13(c.s13_1, stats);
+    var tmp6_moveSpeed = (new ArenaPlayer()).pj_1 * (1.0 + _this__u8e3s4.lj_1.j14_1);
+    var tmp7_critMultiplier = c.t13_1;
+    var tmp8_attackSpeedMult = c.v13_1 + _this__u8e3s4.lj_1.b14_1;
+    var tmp9_quenchBonus = c.w13_1 + _this__u8e3s4.lj_1.f14_1;
+    var tmp10_maxHp = c.u13_1 * StatRules_getInstance().r14(stats);
     var tmp;
     // Inline function 'kotlin.collections.contains' call
     // Inline function 'kotlin.collections.containsKey' call
@@ -10853,12 +10861,12 @@ var game = function (_) {
   var $ENTRIES_2;
   function RarityTier(name, ordinal, label, dropWeight, affixCount, pillarIntensity, hitStopMs, feedbackCue) {
     Enum.call(this, name, ordinal);
-    this.t14_1 = label;
-    this.u14_1 = dropWeight;
-    this.v14_1 = affixCount;
-    this.w14_1 = pillarIntensity;
-    this.x14_1 = hitStopMs;
-    this.y14_1 = feedbackCue;
+    this.u14_1 = label;
+    this.v14_1 = dropWeight;
+    this.w14_1 = affixCount;
+    this.x14_1 = pillarIntensity;
+    this.y14_1 = hitStopMs;
+    this.z14_1 = feedbackCue;
   }
   function RarityTier_COMMON_getInstance() {
     static_init_9();
@@ -10919,6 +10927,9 @@ var game = function (_) {
     MobMove_RUSH_instance = new MobMove('RUSH', 14, TelShape_LANE_getInstance(), 1.0, 2.4, 0.13, 1.15, 0.8);
     MobMove_RAIN_instance = new MobMove('RAIN', 15, null, 2.4, 0.0, 0.0, 0.7, 0.6);
     MobMove_FLOOR_instance = new MobMove('FLOOR', 16, null, 1.0, 0.0, 0.0, 0.4, 0.4);
+    MobMove_PINCH_instance = new MobMove('PINCH', 17, TelShape_CONE_getInstance(), 0.8, 0.46, 0.75, 1.0, 0.8);
+    MobMove_PRESS_instance = new MobMove('PRESS', 18, TelShape_CONE_getInstance(), 1.1, 0.9, 0.9, 1.35, 1.7);
+    MobMove_WALLS_instance = new MobMove('WALLS', 19, null, 1.6, 0.0, 0.0, 0.8, 1.6);
     if (Companion_instance_16 == null) {
       Companion_instance;
       new Companion_16();
@@ -10941,37 +10952,40 @@ var game = function (_) {
   var MobMove_RUSH_instance;
   var MobMove_RAIN_instance;
   var MobMove_FLOOR_instance;
+  var MobMove_PINCH_instance;
+  var MobMove_PRESS_instance;
+  var MobMove_WALLS_instance;
   function Companion_16() {
-    this.z14_1 = 0.93;
-    this.a15_1 = 0.75;
-    this.b15_1 = 0.55;
-    this.c15_1 = 1.5;
-    this.d15_1 = 2.4;
-    this.e15_1 = 0.45;
-    this.f15_1 = 1.9;
-    this.g15_1 = 2.4;
-    this.h15_1 = 1.25;
-    this.i15_1 = 0.2;
-    this.j15_1 = 1.15;
-    this.k15_1 = 1.9;
+    this.a15_1 = 0.93;
+    this.b15_1 = 0.75;
+    this.c15_1 = 0.55;
+    this.d15_1 = 1.5;
+    this.e15_1 = 2.4;
+    this.f15_1 = 0.45;
+    this.g15_1 = 1.9;
+    this.h15_1 = 2.4;
+    this.i15_1 = 1.25;
+    this.j15_1 = 0.2;
+    this.k15_1 = 1.15;
+    this.l15_1 = 1.9;
   }
   var Companion_instance_16;
   function MobMove(name, ordinal, shape, windUp, reach, wide, power, rest) {
     Enum.call(this, name, ordinal);
-    this.n15_1 = shape;
-    this.o15_1 = windUp;
-    this.p15_1 = reach;
-    this.q15_1 = wide;
-    this.r15_1 = power;
-    this.s15_1 = rest;
+    this.o15_1 = shape;
+    this.p15_1 = windUp;
+    this.q15_1 = reach;
+    this.r15_1 = wide;
+    this.s15_1 = power;
+    this.t15_1 = rest;
   }
-  protoOf(MobMove).t15 = function () {
-    return this.equals(MobMove_SLAM_getInstance()) || this.equals(MobMove_RUSH_getInstance()) || this.equals(MobMove_CHARGE_getInstance());
-  };
   protoOf(MobMove).u15 = function () {
-    return this.equals(MobMove_LEAP_getInstance()) || this.equals(MobMove_CHARGE_getInstance()) || this.equals(MobMove_RUSH_getInstance());
+    return this.equals(MobMove_SLAM_getInstance()) || this.equals(MobMove_PRESS_getInstance()) || this.equals(MobMove_RUSH_getInstance()) || this.equals(MobMove_CHARGE_getInstance());
   };
   protoOf(MobMove).v15 = function () {
+    return this.equals(MobMove_LEAP_getInstance()) || this.equals(MobMove_CHARGE_getInstance()) || this.equals(MobMove_RUSH_getInstance());
+  };
+  protoOf(MobMove).w15 = function () {
     switch (this.j1_1) {
       case 2:
         return 2.4;
@@ -11010,55 +11024,54 @@ var game = function (_) {
     w = w === VOID ? 0.0 : w;
     life = life === VOID ? 0.0 : life;
     lifeMax = lifeMax === VOID ? 0.0 : lifeMax;
-    this.w15_1 = id;
-    this.x15_1 = kind;
-    this.y15_1 = shape;
-    this.z15_1 = x;
-    this.a16_1 = y;
-    this.b16_1 = r;
-    this.c16_1 = a;
-    this.d16_1 = len;
-    this.e16_1 = w;
-    this.f16_1 = wait;
-    this.g16_1 = waitMax;
-    this.h16_1 = life;
-    this.i16_1 = lifeMax;
-    this.j16_1 = damage;
+    this.x15_1 = id;
+    this.y15_1 = kind;
+    this.z15_1 = shape;
+    this.a16_1 = x;
+    this.b16_1 = y;
+    this.c16_1 = r;
+    this.d16_1 = a;
+    this.e16_1 = len;
+    this.f16_1 = w;
+    this.g16_1 = wait;
+    this.h16_1 = waitMax;
+    this.i16_1 = life;
+    this.j16_1 = lifeMax;
+    this.k16_1 = damage;
   }
-  protoOf(MobHazard).k16 = function () {
-    return this.f16_1 <= 0.0;
+  protoOf(MobHazard).l16 = function () {
+    return this.g16_1 <= 0.0;
   };
-  protoOf(MobHazard).l16 = function (px, py) {
-    return this.y15_1.j1_1 === 1 ? Shapes_instance.m16(this.y15_1, this.z15_1, this.a16_1, this.c16_1, this.d16_1, this.e16_1, px, py) : Shapes_instance.m16(this.y15_1, this.z15_1, this.a16_1, this.c16_1, this.b16_1, this.e16_1, px, py);
+  protoOf(MobHazard).m16 = function (px, py) {
+    return this.z15_1.j1_1 === 1 ? Shapes_instance.n16(this.z15_1, this.a16_1, this.b16_1, this.d16_1, this.e16_1, this.f16_1, px, py) : Shapes_instance.n16(this.z15_1, this.a16_1, this.b16_1, this.d16_1, this.c16_1, this.f16_1, px, py);
   };
-  protoOf(MobHazard).n16 = function (id, kind, shape, x, y, r, a, len, w, wait, waitMax, life, lifeMax, damage) {
+  protoOf(MobHazard).o16 = function (id, kind, shape, x, y, r, a, len, w, wait, waitMax, life, lifeMax, damage) {
     return new MobHazard(id, kind, shape, x, y, r, a, len, w, wait, waitMax, life, lifeMax, damage);
   };
-  protoOf(MobHazard).o16 = function (id, kind, shape, x, y, r, a, len, w, wait, waitMax, life, lifeMax, damage, $super) {
-    id = id === VOID ? this.w15_1 : id;
-    kind = kind === VOID ? this.x15_1 : kind;
-    shape = shape === VOID ? this.y15_1 : shape;
-    x = x === VOID ? this.z15_1 : x;
-    y = y === VOID ? this.a16_1 : y;
-    r = r === VOID ? this.b16_1 : r;
-    a = a === VOID ? this.c16_1 : a;
-    len = len === VOID ? this.d16_1 : len;
-    w = w === VOID ? this.e16_1 : w;
-    wait = wait === VOID ? this.f16_1 : wait;
-    waitMax = waitMax === VOID ? this.g16_1 : waitMax;
-    life = life === VOID ? this.h16_1 : life;
-    lifeMax = lifeMax === VOID ? this.i16_1 : lifeMax;
-    damage = damage === VOID ? this.j16_1 : damage;
-    return $super === VOID ? this.n16(id, kind, shape, x, y, r, a, len, w, wait, waitMax, life, lifeMax, damage) : $super.n16.call(this, id, kind, shape, x, y, r, a, len, w, wait, waitMax, life, lifeMax, damage);
+  protoOf(MobHazard).p16 = function (id, kind, shape, x, y, r, a, len, w, wait, waitMax, life, lifeMax, damage, $super) {
+    id = id === VOID ? this.x15_1 : id;
+    kind = kind === VOID ? this.y15_1 : kind;
+    shape = shape === VOID ? this.z15_1 : shape;
+    x = x === VOID ? this.a16_1 : x;
+    y = y === VOID ? this.b16_1 : y;
+    r = r === VOID ? this.c16_1 : r;
+    a = a === VOID ? this.d16_1 : a;
+    len = len === VOID ? this.e16_1 : len;
+    w = w === VOID ? this.f16_1 : w;
+    wait = wait === VOID ? this.g16_1 : wait;
+    waitMax = waitMax === VOID ? this.h16_1 : waitMax;
+    life = life === VOID ? this.i16_1 : life;
+    lifeMax = lifeMax === VOID ? this.j16_1 : lifeMax;
+    damage = damage === VOID ? this.k16_1 : damage;
+    return $super === VOID ? this.o16(id, kind, shape, x, y, r, a, len, w, wait, waitMax, life, lifeMax, damage) : $super.o16.call(this, id, kind, shape, x, y, r, a, len, w, wait, waitMax, life, lifeMax, damage);
   };
   protoOf(MobHazard).toString = function () {
-    return 'MobHazard(id=' + this.w15_1.toString() + ', kind=' + this.x15_1.toString() + ', shape=' + this.y15_1.toString() + ', x=' + this.z15_1 + ', y=' + this.a16_1 + ', r=' + this.b16_1 + ', a=' + this.c16_1 + ', len=' + this.d16_1 + ', w=' + this.e16_1 + ', wait=' + this.f16_1 + ', waitMax=' + this.g16_1 + ', life=' + this.h16_1 + ', lifeMax=' + this.i16_1 + ', damage=' + this.j16_1 + ')';
+    return 'MobHazard(id=' + this.x15_1.toString() + ', kind=' + this.y15_1.toString() + ', shape=' + this.z15_1.toString() + ', x=' + this.a16_1 + ', y=' + this.b16_1 + ', r=' + this.c16_1 + ', a=' + this.d16_1 + ', len=' + this.e16_1 + ', w=' + this.f16_1 + ', wait=' + this.g16_1 + ', waitMax=' + this.h16_1 + ', life=' + this.i16_1 + ', lifeMax=' + this.j16_1 + ', damage=' + this.k16_1 + ')';
   };
   protoOf(MobHazard).hashCode = function () {
-    var result = this.w15_1.hashCode();
-    result = imul(result, 31) + this.x15_1.hashCode() | 0;
+    var result = this.x15_1.hashCode();
     result = imul(result, 31) + this.y15_1.hashCode() | 0;
-    result = imul(result, 31) + getNumberHashCode(this.z15_1) | 0;
+    result = imul(result, 31) + this.z15_1.hashCode() | 0;
     result = imul(result, 31) + getNumberHashCode(this.a16_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.b16_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.c16_1) | 0;
@@ -11069,6 +11082,7 @@ var game = function (_) {
     result = imul(result, 31) + getNumberHashCode(this.h16_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.i16_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.j16_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.k16_1) | 0;
     return result;
   };
   protoOf(MobHazard).equals = function (other) {
@@ -11076,13 +11090,11 @@ var game = function (_) {
       return true;
     if (!(other instanceof MobHazard))
       return false;
-    if (!equalsLong(this.w15_1, other.w15_1))
-      return false;
-    if (!this.x15_1.equals(other.x15_1))
+    if (!equalsLong(this.x15_1, other.x15_1))
       return false;
     if (!this.y15_1.equals(other.y15_1))
       return false;
-    if (!equals(this.z15_1, other.z15_1))
+    if (!this.z15_1.equals(other.z15_1))
       return false;
     if (!equals(this.a16_1, other.a16_1))
       return false;
@@ -11104,26 +11116,28 @@ var game = function (_) {
       return false;
     if (!equals(this.j16_1, other.j16_1))
       return false;
+    if (!equals(this.k16_1, other.k16_1))
+      return false;
     return true;
   };
   function MobLink(x1, y1, x2, y2, kind, armed) {
-    this.p16_1 = x1;
-    this.q16_1 = y1;
-    this.r16_1 = x2;
-    this.s16_1 = y2;
-    this.t16_1 = kind;
-    this.u16_1 = armed;
+    this.q16_1 = x1;
+    this.r16_1 = y1;
+    this.s16_1 = x2;
+    this.t16_1 = y2;
+    this.u16_1 = kind;
+    this.v16_1 = armed;
   }
   protoOf(MobLink).toString = function () {
-    return 'MobLink(x1=' + this.p16_1 + ', y1=' + this.q16_1 + ', x2=' + this.r16_1 + ', y2=' + this.s16_1 + ', kind=' + this.t16_1 + ', armed=' + this.u16_1 + ')';
+    return 'MobLink(x1=' + this.q16_1 + ', y1=' + this.r16_1 + ', x2=' + this.s16_1 + ', y2=' + this.t16_1 + ', kind=' + this.u16_1 + ', armed=' + this.v16_1 + ')';
   };
   protoOf(MobLink).hashCode = function () {
-    var result = getNumberHashCode(this.p16_1);
-    result = imul(result, 31) + getNumberHashCode(this.q16_1) | 0;
+    var result = getNumberHashCode(this.q16_1);
     result = imul(result, 31) + getNumberHashCode(this.r16_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.s16_1) | 0;
-    result = imul(result, 31) + getStringHashCode(this.t16_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.u16_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.t16_1) | 0;
+    result = imul(result, 31) + getStringHashCode(this.u16_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.v16_1) | 0;
     return result;
   };
   protoOf(MobLink).equals = function (other) {
@@ -11131,23 +11145,23 @@ var game = function (_) {
       return true;
     if (!(other instanceof MobLink))
       return false;
-    if (!equals(this.p16_1, other.p16_1))
-      return false;
     if (!equals(this.q16_1, other.q16_1))
       return false;
     if (!equals(this.r16_1, other.r16_1))
       return false;
     if (!equals(this.s16_1, other.s16_1))
       return false;
-    if (!(this.t16_1 === other.t16_1))
+    if (!equals(this.t16_1, other.t16_1))
       return false;
     if (!(this.u16_1 === other.u16_1))
+      return false;
+    if (!(this.v16_1 === other.v16_1))
       return false;
     return true;
   };
   function Shapes() {
   }
-  protoOf(Shapes).m16 = function (shape, x, y, a, len, wide, px, py) {
+  protoOf(Shapes).n16 = function (shape, x, y, a, len, wide, px, py) {
     var dx = px - x;
     var dy = py - y;
     var tmp;
@@ -11181,7 +11195,7 @@ var game = function (_) {
             // Inline function 'kotlin.math.atan2' call
             var tmp$ret$7 = Math.atan2(dy, dx);
             // Inline function 'kotlin.math.abs' call
-            var x_0 = tmp_2.v16(tmp$ret$7 - a);
+            var x_0 = tmp_2.w16(tmp$ret$7 - a);
             tmp_1 = Math.abs(x_0) <= wide;
           }
           tmp_0 = tmp_1;
@@ -11218,7 +11232,7 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(Shapes).w16 = function (px, py, x1, y1, x2, y2) {
+  protoOf(Shapes).x16 = function (px, py, x1, y1, x2, y2) {
     var dx = x2 - x1;
     var dy = y2 - y1;
     var t = coerceIn(((px - x1) * dx + (py - y1) * dy) / coerceAtLeast_0(dx * dx + dy * dy, 1.0E-4), 0.0, 1.0);
@@ -11227,7 +11241,7 @@ var game = function (_) {
     var y = py - y1 - dy * t;
     return hypot(tmp0, y);
   };
-  protoOf(Shapes).v16 = function (a) {
+  protoOf(Shapes).w16 = function (a) {
     var r = a;
     while (r > 3.141592653589793)
       r = r - 2.0 * 3.141592653589793;
@@ -11322,6 +11336,18 @@ var game = function (_) {
   function MobMove_FLOOR_getInstance() {
     static_init_11();
     return MobMove_FLOOR_instance;
+  }
+  function MobMove_PINCH_getInstance() {
+    static_init_11();
+    return MobMove_PINCH_instance;
+  }
+  function MobMove_PRESS_getInstance() {
+    static_init_11();
+    return MobMove_PRESS_instance;
+  }
+  function MobMove_WALLS_getInstance() {
+    static_init_11();
+    return MobMove_WALLS_instance;
   }
   function HazardKind_PIT_getInstance() {
     static_init_12();
@@ -11426,17 +11452,17 @@ var game = function (_) {
   var $ENTRIES_3;
   function Favour(name, ordinal, title, giver, zone, kind, need, ask, goal, thanks) {
     Enum.call(this, name, ordinal);
-    this.z16_1 = title;
-    this.a17_1 = giver;
-    this.b17_1 = zone;
-    this.c17_1 = kind;
-    this.d17_1 = need;
-    this.e17_1 = ask;
-    this.f17_1 = goal;
-    this.g17_1 = thanks;
+    this.a17_1 = title;
+    this.b17_1 = giver;
+    this.c17_1 = zone;
+    this.d17_1 = kind;
+    this.e17_1 = need;
+    this.f17_1 = ask;
+    this.g17_1 = goal;
+    this.h17_1 = thanks;
   }
-  protoOf(Favour).h17 = function () {
-    return new ActReward(25, 40 + imul(60, this.b17_1.j1_1) | 0);
+  protoOf(Favour).i17 = function () {
+    return new ActReward(25, 40 + imul(60, this.c17_1.j1_1) | 0);
   };
   var static_init_called_15;
   function static_init_15() {
@@ -11468,17 +11494,17 @@ var game = function (_) {
     counts = counts === VOID ? emptyMap() : counts;
     hurt = hurt === VOID ? false : hurt;
     dashed = dashed === VOID ? false : dashed;
-    this.i17_1 = counts;
-    this.j17_1 = hurt;
-    this.k17_1 = dashed;
+    this.j17_1 = counts;
+    this.k17_1 = hurt;
+    this.l17_1 = dashed;
   }
   protoOf(FavourCount).toString = function () {
-    return 'FavourCount(counts=' + toString_1(this.i17_1) + ', hurt=' + this.j17_1 + ', dashed=' + this.k17_1 + ')';
+    return 'FavourCount(counts=' + toString_1(this.j17_1) + ', hurt=' + this.k17_1 + ', dashed=' + this.l17_1 + ')';
   };
   protoOf(FavourCount).hashCode = function () {
-    var result = hashCode_0(this.i17_1);
-    result = imul(result, 31) + getBooleanHashCode(this.j17_1) | 0;
+    var result = hashCode_0(this.j17_1);
     result = imul(result, 31) + getBooleanHashCode(this.k17_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.l17_1) | 0;
     return result;
   };
   protoOf(FavourCount).equals = function (other) {
@@ -11486,11 +11512,11 @@ var game = function (_) {
       return true;
     if (!(other instanceof FavourCount))
       return false;
-    if (!equals(this.i17_1, other.i17_1))
-      return false;
-    if (!(this.j17_1 === other.j17_1))
+    if (!equals(this.j17_1, other.j17_1))
       return false;
     if (!(this.k17_1 === other.k17_1))
+      return false;
+    if (!(this.l17_1 === other.l17_1))
       return false;
     return true;
   };
@@ -11506,10 +11532,10 @@ var game = function (_) {
     return tmp;
   }
   function FavourRules() {
-    this.l17_1 = 4;
-    this.m17_1 = 1;
+    this.m17_1 = 4;
+    this.n17_1 = 1;
   }
-  protoOf(FavourRules).n17 = function (act) {
+  protoOf(FavourRules).o17 = function (act) {
     var tmp0 = act.ne_1.g1();
     var tmp$ret$0;
     $l$block: {
@@ -11537,7 +11563,7 @@ var game = function (_) {
     }
     return imul(tmp$ret$0, 1);
   };
-  protoOf(FavourRules).o17 = function (act) {
+  protoOf(FavourRules).p17 = function (act) {
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = get_entries_3();
     // Inline function 'kotlin.collections.filterTo' call
@@ -11550,7 +11576,7 @@ var game = function (_) {
       // Inline function 'kotlin.collections.containsKey' call
       var this_0 = act.ne_1;
       if (!(isInterface(this_0, KtMap) ? this_0 : THROW_CCE()).c1(element)) {
-        tmp = ActOneRules_getInstance().ie(act.je_1, element.b17_1);
+        tmp = ActOneRules_getInstance().ie(act.je_1, element.c17_1);
       } else {
         tmp = false;
       }
@@ -11560,13 +11586,13 @@ var game = function (_) {
     }
     return destination;
   };
-  protoOf(FavourRules).p17 = function (act, f) {
-    return this.o17(act).r(f) ? act.qe(VOID, VOID, VOID, VOID, plus_4(act.ne_1, to(f, FavourState_TAKEN_getInstance()))) : act;
-  };
   protoOf(FavourRules).q17 = function (act, f) {
+    return this.p17(act).r(f) ? act.qe(VOID, VOID, VOID, VOID, plus_4(act.ne_1, to(f, FavourState_TAKEN_getInstance()))) : act;
+  };
+  protoOf(FavourRules).r17 = function (act, f) {
     return equals(act.ne_1.e1(f), FavourState_MET_getInstance()) ? act.qe(VOID, VOID, VOID, VOID, plus_4(act.ne_1, to(f, FavourState_DONE_getInstance()))) : null;
   };
-  protoOf(FavourRules).r17 = function (s) {
+  protoOf(FavourRules).s17 = function (s) {
     var tmp0_safe_receiver = s.tt_1;
     var tmp;
     if (tmp0_safe_receiver == null) {
@@ -11580,7 +11606,7 @@ var game = function (_) {
       var _iterator__ex2g4s = tmp0.g();
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
-        if (element.b17_1.equals(tmp0_safe_receiver.re_1) && equals(s.st_1.ne_1.e1(element), FavourState_TAKEN_getInstance())) {
+        if (element.c17_1.equals(tmp0_safe_receiver.re_1) && equals(s.st_1.ne_1.e1(element), FavourState_TAKEN_getInstance())) {
           destination.f(element);
         }
       }
@@ -11590,8 +11616,8 @@ var game = function (_) {
     var tmp0_elvis_lhs = tmp;
     return tmp0_elvis_lhs == null ? emptyList() : tmp0_elvis_lhs;
   };
-  protoOf(FavourRules).s17 = function (was, now) {
-    var asked = this.r17(now);
+  protoOf(FavourRules).t17 = function (was, now) {
+    var asked = this.s17(now);
     if (asked.j() || was.tt_1 == null)
       return now;
     var old = now.ut_1;
@@ -11609,22 +11635,22 @@ var game = function (_) {
     var left = destination;
     var released = now.ht_1.zk_1 > was.ht_1.zk_1;
     var storm = now.ht_1.cl_1;
-    var hurt = old.j17_1 || now.ht_1.xi_1 < was.ht_1.xi_1 - 0.5;
+    var hurt = old.k17_1 || now.ht_1.xi_1 < was.ht_1.xi_1 - 0.5;
     var cleared = now.xt_1.l() - was.xt_1.l() | 0;
     var dashing = now.ht_1.uj_1 > 0.0;
-    var through = dashing && !old.k17_1 && TraitRules_instance.t17(now.ht_1, was.it_1, was.jt_1, was.fu_1);
-    var counts = toMutableMap(old.i17_1);
+    var through = dashing && !old.l17_1 && TraitRules_instance.u17(now.ht_1, was.it_1, was.jt_1, was.gu_1);
+    var counts = toMutableMap(old.j17_1);
     var _iterator__ex2g4s_0 = asked.g();
     while (_iterator__ex2g4s_0.h()) {
       var f = _iterator__ex2g4s_0.i();
       var tmp0_elvis_lhs = counts.e1(f);
       var before = tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs;
       var tmp;
-      switch (f.c17_1.j1_1) {
+      switch (f.d17_1.j1_1) {
         case 0:
           // Inline function 'kotlin.comparisons.maxOf' call
 
-          var b = TreeRules_instance.a19(now);
+          var b = TreeRules_instance.b19(now);
           tmp = Math.max(before, b);
           break;
         case 1:
@@ -11676,7 +11702,7 @@ var game = function (_) {
           var tmp_3;
           if (!(storm == null)) {
             // Inline function 'kotlin.comparisons.maxOf' call
-            var b_0 = storm.m19_1;
+            var b_0 = storm.n19_1;
             tmp_3 = Math.max(before, b_0);
           } else if (released) {
             var tmp0_0 = was.it_1;
@@ -11781,7 +11807,7 @@ var game = function (_) {
           break;
       }
       // Inline function 'kotlin.collections.set' call
-      var value = coerceAtMost(tmp, f.d17_1);
+      var value = coerceAtMost(tmp, f.e17_1);
       counts.v2(f, value);
     }
     // Inline function 'kotlin.collections.filter' call
@@ -11791,12 +11817,12 @@ var game = function (_) {
     while (_iterator__ex2g4s_5.h()) {
       var element_4 = _iterator__ex2g4s_5.i();
       var tmp0_elvis_lhs_0 = counts.e1(element_4);
-      if ((tmp0_elvis_lhs_0 == null ? 0 : tmp0_elvis_lhs_0) >= element_4.d17_1) {
+      if ((tmp0_elvis_lhs_0 == null ? 0 : tmp0_elvis_lhs_0) >= element_4.e17_1) {
         destination_0.f(element_4);
       }
     }
     var met = destination_0;
-    var next = now.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, new FavourCount(counts, cleared > 0 ? false : hurt, dashing && (old.k17_1 || through)));
+    var next = now.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, new FavourCount(counts, cleared > 0 ? false : hurt, dashing && (old.l17_1 || through)));
     var tmp_8;
     if (met.j()) {
       tmp_8 = next;
@@ -11813,8 +11839,8 @@ var game = function (_) {
       var tmp_9 = next.st_1.qe(VOID, VOID, VOID, VOID, plus_5(next.st_1.ne_1, result));
       // Inline function 'kotlin.text.uppercase' call
       // Inline function 'kotlin.js.asDynamic' call
-      var tmp$ret$21 = first(met).z16_1.toUpperCase();
-      tmp_8 = next.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_9, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp$ret$21 + ': DONE', 2.0);
+      var tmp$ret$21 = first(met).a17_1.toUpperCase();
+      tmp_8 = next.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_9, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp$ret$21 + ': DONE', 2.0);
     }
     return tmp_8;
   };
@@ -11914,9 +11940,9 @@ var game = function (_) {
   function FiringFlaw(name, ordinal, title, text, from) {
     from = from === VOID ? 1 : from;
     Enum.call(this, name, ordinal);
-    this.p19_1 = title;
-    this.q19_1 = text;
-    this.r19_1 = from;
+    this.q19_1 = title;
+    this.r19_1 = text;
+    this.s19_1 = from;
   }
   var static_init_called_17;
   function static_init_17() {
@@ -11945,8 +11971,8 @@ var game = function (_) {
   var $ENTRIES_6;
   function FiringPrize(name, ordinal, title, text) {
     Enum.call(this, name, ordinal);
-    this.u19_1 = title;
-    this.v19_1 = text;
+    this.v19_1 = title;
+    this.w19_1 = text;
   }
   function Firing(step, zone, flaws, prize) {
     this.ff_1 = step;
@@ -11982,23 +12008,23 @@ var game = function (_) {
   function FiringProgress(done, cards) {
     done = done === VOID ? 0 : done;
     cards = cards === VOID ? emptyList() : cards;
-    this.w19_1 = done;
-    this.x19_1 = cards;
+    this.x19_1 = done;
+    this.y19_1 = cards;
   }
-  protoOf(FiringProgress).y19 = function (done, cards) {
+  protoOf(FiringProgress).z19 = function (done, cards) {
     return new FiringProgress(done, cards);
   };
-  protoOf(FiringProgress).z19 = function (done, cards, $super) {
-    done = done === VOID ? this.w19_1 : done;
-    cards = cards === VOID ? this.x19_1 : cards;
-    return $super === VOID ? this.y19(done, cards) : $super.y19.call(this, done, cards);
+  protoOf(FiringProgress).a1a = function (done, cards, $super) {
+    done = done === VOID ? this.x19_1 : done;
+    cards = cards === VOID ? this.y19_1 : cards;
+    return $super === VOID ? this.z19(done, cards) : $super.z19.call(this, done, cards);
   };
   protoOf(FiringProgress).toString = function () {
-    return 'FiringProgress(done=' + this.w19_1 + ', cards=' + toString_1(this.x19_1) + ')';
+    return 'FiringProgress(done=' + this.x19_1 + ', cards=' + toString_1(this.y19_1) + ')';
   };
   protoOf(FiringProgress).hashCode = function () {
-    var result = this.w19_1;
-    result = imul(result, 31) + hashCode_0(this.x19_1) | 0;
+    var result = this.x19_1;
+    result = imul(result, 31) + hashCode_0(this.y19_1) | 0;
     return result;
   };
   protoOf(FiringProgress).equals = function (other) {
@@ -12006,9 +12032,9 @@ var game = function (_) {
       return true;
     if (!(other instanceof FiringProgress))
       return false;
-    if (!(this.w19_1 === other.w19_1))
+    if (!(this.x19_1 === other.x19_1))
       return false;
-    if (!equals(this.x19_1, other.x19_1))
+    if (!equals(this.y19_1, other.y19_1))
       return false;
     return true;
   };
@@ -12057,9 +12083,9 @@ var game = function (_) {
     while (_iterator__ex2g4s.h()) {
       var item = _iterator__ex2g4s.i();
       var tmp;
-      if (packs.r(item.gg_1) && item.sg_1.equals(MobRank_NORMAL_getInstance()) && MobRules_getInstance().v1a(item.lf_1, power)) {
+      if (packs.r(item.gg_1) && item.sg_1.equals(MobRank_NORMAL_getInstance()) && MobRules_getInstance().w1a(item.lf_1, power)) {
         var tmp0_powers = plus_0(item.ug_1, power);
-        var tmp1_shell = MobRules_getInstance().u1a(item.lf_1, plus_0(item.ug_1, power));
+        var tmp1_shell = MobRules_getInstance().v1a(item.lf_1, plus_0(item.ug_1, power));
         tmp = item.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_shell, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, rank, VOID, tmp0_powers);
       } else {
         tmp = item;
@@ -12070,30 +12096,30 @@ var game = function (_) {
     out._v = destination;
   }
   function FiringRules() {
-    this.kz_1 = 12;
-    this.lz_1 = 10;
-    this.mz_1 = 1.12;
-    this.nz_1 = 1.05;
-    this.oz_1 = 1.055;
-    this.pz_1 = 0.15;
-    this.qz_1 = 0.025;
-    this.rz_1 = 0.8;
-    this.sz_1 = 0.4;
-    this.tz_1 = 3;
+    this.lz_1 = 12;
+    this.mz_1 = 10;
+    this.nz_1 = 1.12;
+    this.oz_1 = 1.05;
+    this.pz_1 = 1.055;
+    this.qz_1 = 0.15;
+    this.rz_1 = 0.025;
+    this.sz_1 = 0.8;
+    this.tz_1 = 0.4;
+    this.uz_1 = 3;
   }
-  protoOf(FiringRules).w1a = function (act) {
+  protoOf(FiringRules).x1a = function (act) {
     return act.oe();
   };
-  protoOf(FiringRules).x1a = function (step) {
+  protoOf(FiringRules).y1a = function (step) {
     return step < 5 ? 1 : step < 9 ? 2 : 3;
   };
-  protoOf(FiringRules).y1a = function (f) {
+  protoOf(FiringRules).z1a = function (f) {
     return imul(60 + imul(15, f.ff_1) | 0, f.if_1.equals(FiringPrize_PURSE_getInstance()) ? 2 : 1);
   };
-  protoOf(FiringRules).z1a = function (flaws) {
+  protoOf(FiringRules).a1b = function (flaws) {
     return !flaws.z(setOf_0([FiringFlaw_COLD_DRAUGHT_getInstance(), FiringFlaw_SLAG_CRUST_getInstance()]));
   };
-  protoOf(FiringRules).a1b = function (done, random) {
+  protoOf(FiringRules).b1b = function (done, random) {
     var step = coerceAtMost(done + 1 | 0, 12);
     var tmp;
     if (step === 12) {
@@ -12167,13 +12193,13 @@ var game = function (_) {
         var _iterator__ex2g4s_1 = tmp0_0.g();
         while (_iterator__ex2g4s_1.h()) {
           var element_0 = _iterator__ex2g4s_1.i();
-          if (element_0.r19_1 <= step) {
+          if (element_0.s19_1 <= step) {
             destination_1.f(element_0);
           }
         }
-        flaws = toSet_0(take(shuffled(destination_1, random), FiringRules_instance.x1a(step)));
+        flaws = toSet_0(take(shuffled(destination_1, random), FiringRules_instance.y1a(step)));
       }
-       while (!FiringRules_instance.z1a(flaws) || seen.r(flaws));
+       while (!FiringRules_instance.a1b(flaws) || seen.r(flaws));
       // Inline function 'kotlin.collections.plusAssign' call
       var element_1 = flaws;
       seen.f(element_1);
@@ -12182,14 +12208,14 @@ var game = function (_) {
     }
     return destination_0;
   };
-  protoOf(FiringRules).b1b = function (p, act, random) {
-    if (!this.w1a(act))
-      return p.z19(VOID, emptyList());
-    var step = coerceAtMost(p.w19_1 + 1 | 0, 12);
+  protoOf(FiringRules).c1b = function (p, act, random) {
+    if (!this.x1a(act))
+      return p.a1a(VOID, emptyList());
+    var step = coerceAtMost(p.x19_1 + 1 | 0, 12);
     var tmp;
     var tmp_0;
-    if (p.x19_1.l() === 3) {
-      var tmp0 = p.x19_1;
+    if (p.y19_1.l() === 3) {
+      var tmp0 = p.y19_1;
       var tmp$ret$0;
       $l$block_0: {
         // Inline function 'kotlin.collections.all' call
@@ -12220,26 +12246,26 @@ var game = function (_) {
     if (tmp_0) {
       tmp = p;
     } else {
-      tmp = p.z19(VOID, this.a1b(p.w19_1, random));
+      tmp = p.a1a(VOID, this.b1b(p.x19_1, random));
     }
     return tmp;
   };
-  protoOf(FiringRules).uz = function (p, act, random, $super) {
+  protoOf(FiringRules).vz = function (p, act, random, $super) {
     random = random === VOID ? Default_getInstance() : random;
-    return $super === VOID ? this.b1b(p, act, random) : $super.b1b.call(this, p, act, random);
+    return $super === VOID ? this.c1b(p, act, random) : $super.c1b.call(this, p, act, random);
   };
-  protoOf(FiringRules).c1b = function (p, f, random) {
-    var tmp0 = p.w19_1;
+  protoOf(FiringRules).d1b = function (p, f, random) {
+    var tmp0 = p.x19_1;
     // Inline function 'kotlin.comparisons.maxOf' call
     var b = f.ff_1;
     var done = Math.max(tmp0, b);
-    return new FiringProgress(done, this.a1b(done, random));
+    return new FiringProgress(done, this.b1b(done, random));
   };
-  protoOf(FiringRules).d1b = function (p, f, random, $super) {
+  protoOf(FiringRules).e1b = function (p, f, random, $super) {
     random = random === VOID ? Default_getInstance() : random;
-    return $super === VOID ? this.c1b(p, f, random) : $super.c1b.call(this, p, f, random);
+    return $super === VOID ? this.d1b(p, f, random) : $super.d1b.call(this, p, f, random);
   };
-  protoOf(FiringRules).e1b = function (enemies, map, f, dice) {
+  protoOf(FiringRules).f1b = function (enemies, map, f, dice) {
     // Inline function 'kotlin.math.pow' call
     var n = f.ff_1;
     var life = Math.pow(1.12, n);
@@ -12286,7 +12312,7 @@ var game = function (_) {
         null;
       else {
         // Inline function 'kotlin.let' call
-        var made = MobRules_getInstance().h1b(tmp0_safe_receiver.kf_1, tmp0_safe_receiver.lf_1, tmp0_safe_receiver.mf_1, tmp0_safe_receiver.nf_1, 10, MobRank_ELITE_getInstance(), MobRules_getInstance().f1b(tmp0_safe_receiver.lf_1, f.gf_1.j1_1, 2, dice), MobRules_getInstance().g1b(dice));
+        var made = MobRules_getInstance().i1b(tmp0_safe_receiver.kf_1, tmp0_safe_receiver.lf_1, tmp0_safe_receiver.mf_1, tmp0_safe_receiver.nf_1, 10, MobRank_ELITE_getInstance(), MobRules_getInstance().g1b(tmp0_safe_receiver.lf_1, f.gf_1.j1_1, 2, dice), MobRules_getInstance().h1b(dice));
         // Inline function 'kotlin.collections.map' call
         var this_0 = out._v;
         // Inline function 'kotlin.collections.mapTo' call
@@ -12328,7 +12354,7 @@ var game = function (_) {
           var _iterator__ex2g4s_4 = tmp0_1.g();
           while (_iterator__ex2g4s_4.h()) {
             var element_1 = _iterator__ex2g4s_4.i();
-            if (MobRules_getInstance().v1a(element_1.lf_1, MobPower_SLAG_SKIN_getInstance())) {
+            if (MobRules_getInstance().w1a(element_1.lf_1, MobPower_SLAG_SKIN_getInstance())) {
               tmp$ret$19 = true;
               break $l$block_0;
             }
@@ -12363,7 +12389,7 @@ var game = function (_) {
     }
     return destination_3;
   };
-  protoOf(FiringRules).i1b = function (enemies, f, dice) {
+  protoOf(FiringRules).j1b = function (enemies, f, dice) {
     if (!f.if_1.equals(FiringPrize_HIDDEN_getInstance()))
       return enemies;
     // Inline function 'kotlin.collections.filter' call
@@ -12398,9 +12424,9 @@ var game = function (_) {
     }
     return destination_1;
   };
-  protoOf(FiringRules).j1b = function (found, step, dice) {
+  protoOf(FiringRules).k1b = function (found, step, dice) {
     // Inline function 'kotlin.collections.map' call
-    var this_0 = LootRules_getInstance().l1b(found, true, dice, LootRules_getInstance().k1b(step), 2);
+    var this_0 = LootRules_getInstance().m1b(found, true, dice, LootRules_getInstance().l1b(step), 2);
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s = this_0.g();
@@ -12411,14 +12437,14 @@ var game = function (_) {
       // Inline function 'kotlin.comparisons.maxOf' call
       var a = item.gr_1;
       var tmp$ret$3 = Math.max(a, 2);
-      var tmp$ret$2 = new PendingChoice(tmp.n1b(item.m1b(VOID, VOID, tmp_0, VOID, tmp$ret$3), 2, dice), 3);
+      var tmp$ret$2 = new PendingChoice(tmp.o1b(item.n1b(VOID, VOID, tmp_0, VOID, tmp$ret$3), 2, dice), 3);
       destination.f(tmp$ret$2);
     }
     return destination;
   };
-  protoOf(FiringRules).o1b = function (found, step, dice, $super) {
+  protoOf(FiringRules).p1b = function (found, step, dice, $super) {
     dice = dice === VOID ? Default_getInstance() : dice;
-    return $super === VOID ? this.j1b(found, step, dice) : $super.j1b.call(this, found, step, dice);
+    return $super === VOID ? this.k1b(found, step, dice) : $super.k1b.call(this, found, step, dice);
   };
   var FiringRules_instance;
   function FiringRules_getInstance() {
@@ -12467,35 +12493,35 @@ var game = function (_) {
   function SluiceWheel(id, x, y, room, turned, open) {
     turned = turned === VOID ? 0 : turned;
     open = open === VOID ? 0.0 : open;
-    this.p1b_1 = id;
-    this.q1b_1 = x;
-    this.r1b_1 = y;
-    this.s1b_1 = room;
-    this.t1b_1 = turned;
-    this.u1b_1 = open;
+    this.q1b_1 = id;
+    this.r1b_1 = x;
+    this.s1b_1 = y;
+    this.t1b_1 = room;
+    this.u1b_1 = turned;
+    this.v1b_1 = open;
   }
-  protoOf(SluiceWheel).v1b = function (id, x, y, room, turned, open) {
+  protoOf(SluiceWheel).w1b = function (id, x, y, room, turned, open) {
     return new SluiceWheel(id, x, y, room, turned, open);
   };
-  protoOf(SluiceWheel).w1b = function (id, x, y, room, turned, open, $super) {
-    id = id === VOID ? this.p1b_1 : id;
-    x = x === VOID ? this.q1b_1 : x;
-    y = y === VOID ? this.r1b_1 : y;
-    room = room === VOID ? this.s1b_1 : room;
-    turned = turned === VOID ? this.t1b_1 : turned;
-    open = open === VOID ? this.u1b_1 : open;
-    return $super === VOID ? this.v1b(id, x, y, room, turned, open) : $super.v1b.call(this, id, x, y, room, turned, open);
+  protoOf(SluiceWheel).x1b = function (id, x, y, room, turned, open, $super) {
+    id = id === VOID ? this.q1b_1 : id;
+    x = x === VOID ? this.r1b_1 : x;
+    y = y === VOID ? this.s1b_1 : y;
+    room = room === VOID ? this.t1b_1 : room;
+    turned = turned === VOID ? this.u1b_1 : turned;
+    open = open === VOID ? this.v1b_1 : open;
+    return $super === VOID ? this.w1b(id, x, y, room, turned, open) : $super.w1b.call(this, id, x, y, room, turned, open);
   };
   protoOf(SluiceWheel).toString = function () {
-    return 'SluiceWheel(id=' + this.p1b_1 + ', x=' + this.q1b_1 + ', y=' + this.r1b_1 + ', room=' + this.s1b_1 + ', turned=' + this.t1b_1 + ', open=' + this.u1b_1 + ')';
+    return 'SluiceWheel(id=' + this.q1b_1 + ', x=' + this.r1b_1 + ', y=' + this.s1b_1 + ', room=' + this.t1b_1 + ', turned=' + this.u1b_1 + ', open=' + this.v1b_1 + ')';
   };
   protoOf(SluiceWheel).hashCode = function () {
-    var result = this.p1b_1;
-    result = imul(result, 31) + getNumberHashCode(this.q1b_1) | 0;
+    var result = this.q1b_1;
     result = imul(result, 31) + getNumberHashCode(this.r1b_1) | 0;
-    result = imul(result, 31) + this.s1b_1 | 0;
+    result = imul(result, 31) + getNumberHashCode(this.s1b_1) | 0;
     result = imul(result, 31) + this.t1b_1 | 0;
-    result = imul(result, 31) + getNumberHashCode(this.u1b_1) | 0;
+    result = imul(result, 31) + this.u1b_1 | 0;
+    result = imul(result, 31) + getNumberHashCode(this.v1b_1) | 0;
     return result;
   };
   protoOf(SluiceWheel).equals = function (other) {
@@ -12503,17 +12529,17 @@ var game = function (_) {
       return true;
     if (!(other instanceof SluiceWheel))
       return false;
-    if (!(this.p1b_1 === other.p1b_1))
-      return false;
-    if (!equals(this.q1b_1, other.q1b_1))
+    if (!(this.q1b_1 === other.q1b_1))
       return false;
     if (!equals(this.r1b_1, other.r1b_1))
       return false;
-    if (!(this.s1b_1 === other.s1b_1))
+    if (!equals(this.s1b_1, other.s1b_1))
       return false;
     if (!(this.t1b_1 === other.t1b_1))
       return false;
-    if (!equals(this.u1b_1, other.u1b_1))
+    if (!(this.u1b_1 === other.u1b_1))
+      return false;
+    if (!equals(this.v1b_1, other.v1b_1))
       return false;
     return true;
   };
@@ -12521,49 +12547,49 @@ var game = function (_) {
     t = t === VOID ? 0.0 : t;
     struck = struck === VOID ? emptySet() : struck;
     heroStruck = heroStruck === VOID ? false : heroStruck;
-    this.x1b_1 = id;
-    this.y1b_1 = x;
-    this.z1b_1 = y;
-    this.a1c_1 = a;
-    this.b1c_1 = room;
-    this.c1c_1 = t;
-    this.d1c_1 = struck;
-    this.e1c_1 = heroStruck;
+    this.y1b_1 = id;
+    this.z1b_1 = x;
+    this.a1c_1 = y;
+    this.b1c_1 = a;
+    this.c1c_1 = room;
+    this.d1c_1 = t;
+    this.e1c_1 = struck;
+    this.f1c_1 = heroStruck;
   }
-  protoOf(WaterMouth).f1c = function () {
+  protoOf(WaterMouth).g1c = function () {
     var containsUpper = 4.2 + 0.95;
-    var containsArg = this.c1c_1;
+    var containsArg = this.d1c_1;
     return 4.2 <= containsArg ? containsArg <= containsUpper : false;
   };
-  protoOf(WaterMouth).g1c = function () {
-    return this.c1c_1 > 4.2 + 0.95;
+  protoOf(WaterMouth).h1c = function () {
+    return this.d1c_1 > 4.2 + 0.95;
   };
-  protoOf(WaterMouth).h1c = function (id, x, y, a, room, t, struck, heroStruck) {
+  protoOf(WaterMouth).i1c = function (id, x, y, a, room, t, struck, heroStruck) {
     return new WaterMouth(id, x, y, a, room, t, struck, heroStruck);
   };
-  protoOf(WaterMouth).i1c = function (id, x, y, a, room, t, struck, heroStruck, $super) {
-    id = id === VOID ? this.x1b_1 : id;
-    x = x === VOID ? this.y1b_1 : x;
-    y = y === VOID ? this.z1b_1 : y;
-    a = a === VOID ? this.a1c_1 : a;
-    room = room === VOID ? this.b1c_1 : room;
-    t = t === VOID ? this.c1c_1 : t;
-    struck = struck === VOID ? this.d1c_1 : struck;
-    heroStruck = heroStruck === VOID ? this.e1c_1 : heroStruck;
-    return $super === VOID ? this.h1c(id, x, y, a, room, t, struck, heroStruck) : $super.h1c.call(this, id, x, y, a, room, t, struck, heroStruck);
+  protoOf(WaterMouth).j1c = function (id, x, y, a, room, t, struck, heroStruck, $super) {
+    id = id === VOID ? this.y1b_1 : id;
+    x = x === VOID ? this.z1b_1 : x;
+    y = y === VOID ? this.a1c_1 : y;
+    a = a === VOID ? this.b1c_1 : a;
+    room = room === VOID ? this.c1c_1 : room;
+    t = t === VOID ? this.d1c_1 : t;
+    struck = struck === VOID ? this.e1c_1 : struck;
+    heroStruck = heroStruck === VOID ? this.f1c_1 : heroStruck;
+    return $super === VOID ? this.i1c(id, x, y, a, room, t, struck, heroStruck) : $super.i1c.call(this, id, x, y, a, room, t, struck, heroStruck);
   };
   protoOf(WaterMouth).toString = function () {
-    return 'WaterMouth(id=' + this.x1b_1 + ', x=' + this.y1b_1 + ', y=' + this.z1b_1 + ', a=' + this.a1c_1 + ', room=' + this.b1c_1 + ', t=' + this.c1c_1 + ', struck=' + toString_1(this.d1c_1) + ', heroStruck=' + this.e1c_1 + ')';
+    return 'WaterMouth(id=' + this.y1b_1 + ', x=' + this.z1b_1 + ', y=' + this.a1c_1 + ', a=' + this.b1c_1 + ', room=' + this.c1c_1 + ', t=' + this.d1c_1 + ', struck=' + toString_1(this.e1c_1) + ', heroStruck=' + this.f1c_1 + ')';
   };
   protoOf(WaterMouth).hashCode = function () {
-    var result = this.x1b_1;
-    result = imul(result, 31) + getNumberHashCode(this.y1b_1) | 0;
+    var result = this.y1b_1;
     result = imul(result, 31) + getNumberHashCode(this.z1b_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.a1c_1) | 0;
-    result = imul(result, 31) + this.b1c_1 | 0;
-    result = imul(result, 31) + getNumberHashCode(this.c1c_1) | 0;
-    result = imul(result, 31) + hashCode_0(this.d1c_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.e1c_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.b1c_1) | 0;
+    result = imul(result, 31) + this.c1c_1 | 0;
+    result = imul(result, 31) + getNumberHashCode(this.d1c_1) | 0;
+    result = imul(result, 31) + hashCode_0(this.e1c_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.f1c_1) | 0;
     return result;
   };
   protoOf(WaterMouth).equals = function (other) {
@@ -12571,21 +12597,21 @@ var game = function (_) {
       return true;
     if (!(other instanceof WaterMouth))
       return false;
-    if (!(this.x1b_1 === other.x1b_1))
-      return false;
-    if (!equals(this.y1b_1, other.y1b_1))
+    if (!(this.y1b_1 === other.y1b_1))
       return false;
     if (!equals(this.z1b_1, other.z1b_1))
       return false;
     if (!equals(this.a1c_1, other.a1c_1))
       return false;
-    if (!(this.b1c_1 === other.b1c_1))
+    if (!equals(this.b1c_1, other.b1c_1))
       return false;
-    if (!equals(this.c1c_1, other.c1c_1))
+    if (!(this.c1c_1 === other.c1c_1))
       return false;
     if (!equals(this.d1c_1, other.d1c_1))
       return false;
-    if (!(this.e1c_1 === other.e1c_1))
+    if (!equals(this.e1c_1, other.e1c_1))
+      return false;
+    if (!(this.f1c_1 === other.f1c_1))
       return false;
     return true;
   };
@@ -12612,7 +12638,7 @@ var game = function (_) {
       var _iterator__ex2g4s = tmp0.g();
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
-        if (element.b1c_1 === here || element.c1c_1 > 0.0) {
+        if (element.c1c_1 === here || element.d1c_1 > 0.0) {
           tmp$ret$0 = false;
           break $l$block_0;
         }
@@ -12622,8 +12648,8 @@ var game = function (_) {
     if (tmp$ret$0)
       return s;
     var p = s.ht_1;
-    var id = s.uv_1;
-    var texts = toMutableList(s.mu_1);
+    var id = s.vv_1;
+    var texts = toMutableList(s.nu_1);
     // Inline function 'kotlin.collections.mutableMapOf' call
     var pushed = LinkedHashMap_init_$Create$();
     // Inline function 'kotlin.collections.map' call
@@ -12635,17 +12661,17 @@ var game = function (_) {
       var item = _iterator__ex2g4s_0.i();
       var tmp$ret$5;
       $l$block_3: {
-        if (!(item.b1c_1 === here) && !item.f1c() && !item.g1c() || (!fight && !item.f1c() && !item.g1c())) {
+        if (!(item.c1c_1 === here) && !item.g1c() && !item.h1c() || (!fight && !item.g1c() && !item.h1c())) {
           tmp$ret$5 = item;
           break $l$block_3;
         }
-        var t = item.c1c_1 + dt;
+        var t = item.d1c_1 + dt;
         if (t >= 5.8499994) {
-          tmp$ret$5 = item.i1c(VOID, VOID, VOID, VOID, VOID, 0.0, emptySet(), false);
+          tmp$ret$5 = item.j1c(VOID, VOID, VOID, VOID, VOID, 0.0, emptySet(), false);
           break $l$block_3;
         }
-        var next = item.i1c(VOID, VOID, VOID, VOID, VOID, t);
-        if (!next.g1c()) {
+        var next = item.j1c(VOID, VOID, VOID, VOID, VOID, t);
+        if (!next.h1c()) {
           tmp$ret$5 = next;
           break $l$block_3;
         }
@@ -12656,7 +12682,7 @@ var game = function (_) {
         var _iterator__ex2g4s_1 = tmp0_0.g();
         while (_iterator__ex2g4s_1.h()) {
           var element_0 = _iterator__ex2g4s_1.i();
-          if (element_0.of_1 > 0.0 && element_0.eg_1 && !element_0.xl() && !item.d1c_1.r(element_0.kf_1) && FloodRules_instance.e1d(item, element_0.mf_1, element_0.nf_1, element_0.lf_1.ii_1 * 0.6)) {
+          if (element_0.of_1 > 0.0 && element_0.eg_1 && !element_0.xl() && !item.e1c_1.r(element_0.kf_1) && FloodRules_instance.f1d(item, element_0.mf_1, element_0.nf_1, element_0.lf_1.ii_1 * 0.6)) {
             destination_0.f(element_0);
           }
         }
@@ -12667,7 +12693,7 @@ var game = function (_) {
           var element_1 = _iterator__ex2g4s_2.i();
           var tmp2 = element_1.kf_1;
           // Inline function 'kotlin.collections.set' call
-          var value = item.a1c_1;
+          var value = item.b1c_1;
           pushed.v2(tmp2, value);
         }
         var tmp_0 = next;
@@ -12680,8 +12706,8 @@ var game = function (_) {
           var tmp$ret$14 = item_0.kf_1;
           destination_1.f(tmp$ret$14);
         }
-        next = tmp_0.i1c(VOID, VOID, VOID, VOID, VOID, VOID, plus_2(item.d1c_1, destination_1));
-        if (!item.e1c_1 && p.uj_1 <= 0.0 && p.tj_1 <= 0.0 && p.xi_1 > 0.0 && FloodRules_instance.f1d(item, p.ti_1, p.ui_1)) {
+        next = tmp_0.j1c(VOID, VOID, VOID, VOID, VOID, VOID, plus_2(item.e1c_1, destination_1));
+        if (!item.f1c_1 && p.uj_1 <= 0.0 && p.tj_1 <= 0.0 && p.xi_1 > 0.0 && FloodRules_instance.g1d(item, p.ti_1, p.ui_1)) {
           // Inline function 'kotlin.math.roundToInt' call
           var this_1 = p.yi_1 * 0.07;
           var harm = roundToInt(this_1);
@@ -12694,11 +12720,11 @@ var game = function (_) {
             var tmp_3 = p.ui_1;
             var tmp_4 = p.ti_1;
             // Inline function 'kotlin.math.cos' call
-            var x = item.a1c_1;
+            var x = item.b1c_1;
             var tmp_5 = tmp_4 + Math.cos(x) * 0.16;
             var tmp_6 = p.ui_1;
             // Inline function 'kotlin.math.sin' call
-            var x_0 = item.a1c_1;
+            var x_0 = item.b1c_1;
             var tmp$ret$17 = Math.sin(x_0);
             tmp_1 = tmp0_safe_receiver.cd(tmp_2, tmp_3, tmp_5, tmp_6 + tmp$ret$17 * 0.16);
           }
@@ -12716,7 +12742,7 @@ var game = function (_) {
           var _unary__edvuaz = id;
           id = add(_unary__edvuaz, get_ONE());
           texts.f(new ArenaFloatingText(_unary__edvuaz, p.ti_1, p.ui_1 - 0.14, '-' + numberToInt(harm), true, VOID, VOID, VOID, VOID, VOID, VOID, 1));
-          next = next.i1c(VOID, VOID, VOID, VOID, VOID, VOID, VOID, true);
+          next = next.j1c(VOID, VOID, VOID, VOID, VOID, VOID, VOID, true);
         }
         tmp$ret$5 = next;
       }
@@ -12746,7 +12772,7 @@ var game = function (_) {
           }
           var a_0 = tmp_8;
           var tmp_9;
-          if (MobRules_getInstance().g1d(item_1)) {
+          if (MobRules_getInstance().h1d(item_1)) {
             tmp_9 = item_1;
           } else {
             // Inline function 'kotlin.math.cos' call
@@ -12765,7 +12791,7 @@ var game = function (_) {
       tmp_7 = destination_2;
     }
     var enemies = tmp_7;
-    return s.g10(VOID, p, enemies, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, mouths, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, id);
+    return s.h10(VOID, p, enemies, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, mouths, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, id);
   }
   function FloodRules$make$lambda($whole, $taken) {
     return function (x, y) {
@@ -12816,29 +12842,29 @@ var game = function (_) {
     };
   }
   function FloodRules() {
-    this.j1c_1 = 20.0;
-    this.k1c_1 = 1.6;
-    this.l1c_1 = 12.0;
-    this.m1c_1 = 4;
-    this.n1c_1 = 0.1;
-    this.o1c_1 = 0.55;
-    this.p1c_1 = 0.78;
-    this.q1c_1 = 5.0;
-    this.r1c_1 = 1.25;
-    this.s1c_1 = 0.7;
-    this.t1c_1 = 1.5;
-    this.u1c_1 = 0.7;
-    this.v1c_1 = 4.2;
-    this.w1c_1 = 0.95;
-    this.x1c_1 = 0.7;
-    this.y1c_1 = 5.8499994;
-    this.z1c_1 = 0.95;
-    this.a1d_1 = 0.1;
-    this.b1d_1 = 0.07;
-    this.c1d_1 = 20.0;
-    this.d1d_1 = 2.2;
+    this.k1c_1 = 20.0;
+    this.l1c_1 = 1.6;
+    this.m1c_1 = 12.0;
+    this.n1c_1 = 4;
+    this.o1c_1 = 0.1;
+    this.p1c_1 = 0.55;
+    this.q1c_1 = 0.78;
+    this.r1c_1 = 5.0;
+    this.s1c_1 = 1.25;
+    this.t1c_1 = 0.7;
+    this.u1c_1 = 1.5;
+    this.v1c_1 = 0.7;
+    this.w1c_1 = 4.2;
+    this.x1c_1 = 0.95;
+    this.y1c_1 = 0.7;
+    this.z1c_1 = 5.8499994;
+    this.a1d_1 = 0.95;
+    this.b1d_1 = 0.1;
+    this.c1d_1 = 0.07;
+    this.d1d_1 = 20.0;
+    this.e1d_1 = 2.2;
   }
-  protoOf(FloodRules).h1d = function (zone, map, taken, dice) {
+  protoOf(FloodRules).i1d = function (zone, map, taken, dice) {
     if (!zone.equals(ActOneZone_EMPTY_SLUICE_getInstance()))
       return to(emptyList(), emptyList());
     // Inline function 'kotlin.collections.mutableListOf' call
@@ -12864,7 +12890,7 @@ var game = function (_) {
             var element = inductionVariable;
             inductionVariable = inductionVariable + 1 | 0;
             var tmp = SaltRules_instance;
-            var result = tmp.q1d(map, room, dice, FloodRules$make$lambda(whole, taken));
+            var result = tmp.r1d(map, room, dice, FloodRules$make$lambda(whole, taken));
             if (!(result == null)) {
               tmp$ret$2 = result;
               break $l$block;
@@ -12947,15 +12973,15 @@ var game = function (_) {
                   while (_iterator__ex2g4s_0.h()) {
                     var element_2 = _iterator__ex2g4s_0.i();
                     var tmp_3;
-                    if (element_2.s1b_1 === room) {
+                    if (element_2.t1b_1 === room) {
                       var tmp_4;
                       if (alongX) {
                         // Inline function 'kotlin.math.abs' call
-                        var x_1 = element_2.q1b_1 - x_0;
+                        var x_1 = element_2.r1b_1 - x_0;
                         tmp_4 = Math.abs(x_1);
                       } else {
                         // Inline function 'kotlin.math.abs' call
-                        var x_2 = element_2.r1b_1 - y_0;
+                        var x_2 = element_2.s1b_1 - y_0;
                         tmp_4 = Math.abs(x_2);
                       }
                       tmp_3 = tmp_4 < 0.2;
@@ -12984,7 +13010,7 @@ var game = function (_) {
     }
     return to(wheels, mouths);
   };
-  protoOf(FloodRules).r1d = function (s) {
+  protoOf(FloodRules).s1d = function (s) {
     var tmp;
     if (s.cu_1.j()) {
       tmp = 0.0;
@@ -12994,30 +13020,30 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(FloodRules).s1d = function (s) {
-    return this.r1d(s) >= 0.55;
-  };
   protoOf(FloodRules).t1d = function (s) {
-    return s.ht_1.uj_1 <= 0.0 && this.s1d(s) ? 0.78 : 1.0;
+    return this.s1d(s) >= 0.55;
   };
   protoOf(FloodRules).u1d = function (s) {
-    return this.s1d(s) ? 1.25 : 1.0;
+    return s.ht_1.uj_1 <= 0.0 && this.t1d(s) ? 0.78 : 1.0;
   };
-  protoOf(FloodRules).e1d = function (m, x, y, wide) {
-    var dx = x - m.y1b_1;
-    var dy = y - m.z1b_1;
+  protoOf(FloodRules).v1d = function (s) {
+    return this.t1d(s) ? 1.25 : 1.0;
+  };
+  protoOf(FloodRules).f1d = function (m, x, y, wide) {
+    var dx = x - m.z1b_1;
+    var dy = y - m.a1c_1;
     // Inline function 'kotlin.math.cos' call
-    var x_0 = m.a1c_1;
+    var x_0 = m.b1c_1;
     var tmp = dx * Math.cos(x_0);
     // Inline function 'kotlin.math.sin' call
-    var x_1 = m.a1c_1;
+    var x_1 = m.b1c_1;
     var along = tmp + dy * Math.sin(x_1);
     var tmp_0 = -dx;
     // Inline function 'kotlin.math.sin' call
-    var x_2 = m.a1c_1;
+    var x_2 = m.b1c_1;
     var tmp_1 = tmp_0 * Math.sin(x_2);
     // Inline function 'kotlin.math.cos' call
-    var x_3 = m.a1c_1;
+    var x_3 = m.b1c_1;
     var aside = tmp_1 + dy * Math.cos(x_3);
     var tmp_2;
     if (-0.02 <= along ? along <= 0.95 : false) {
@@ -13028,11 +13054,11 @@ var game = function (_) {
     }
     return tmp_2;
   };
-  protoOf(FloodRules).f1d = function (m, x, y, wide, $super) {
+  protoOf(FloodRules).g1d = function (m, x, y, wide, $super) {
     wide = wide === VOID ? 0.0 : wide;
-    return $super === VOID ? this.e1d(m, x, y, wide) : $super.e1d.call(this, m, x, y, wide);
+    return $super === VOID ? this.f1d(m, x, y, wide) : $super.f1d.call(this, m, x, y, wide);
   };
-  protoOf(FloodRules).v1d = function (s, dt) {
+  protoOf(FloodRules).w1d = function (s, dt) {
     if (s.cu_1.j())
       return s;
     var here = roomOf(this, s);
@@ -13075,10 +13101,10 @@ var game = function (_) {
     while (_iterator__ex2g4s_0.h()) {
       var item = _iterator__ex2g4s_0.i();
       var tmp_1;
-      if (item.u1b_1 > 0.0) {
-        var tmp0_open = coerceAtLeast_0(item.u1b_1 - dt, 0.0);
-        var tmp1_turned = item.u1b_1 <= dt ? 0 : item.t1b_1;
-        tmp_1 = item.w1b(VOID, VOID, VOID, VOID, tmp1_turned, tmp0_open);
+      if (item.v1b_1 > 0.0) {
+        var tmp0_open = coerceAtLeast_0(item.v1b_1 - dt, 0.0);
+        var tmp1_turned = item.v1b_1 <= dt ? 0 : item.u1b_1;
+        tmp_1 = item.x1b(VOID, VOID, VOID, VOID, tmp1_turned, tmp0_open);
       } else {
         tmp_1 = item;
       }
@@ -13092,7 +13118,7 @@ var game = function (_) {
     var _iterator__ex2g4s_1 = wheels.g();
     while (_iterator__ex2g4s_1.h()) {
       var element_0 = _iterator__ex2g4s_1.i();
-      if (element_0.u1b_1 > 0.0) {
+      if (element_0.v1b_1 > 0.0) {
         destination_0.f(element_0);
       }
     }
@@ -13102,7 +13128,7 @@ var game = function (_) {
     var _iterator__ex2g4s_2 = destination_0.g();
     while (_iterator__ex2g4s_2.h()) {
       var item_0 = _iterator__ex2g4s_2.i();
-      var tmp$ret$10 = item_0.s1b_1;
+      var tmp$ret$10 = item_0.t1b_1;
       destination_1.f(tmp$ret$10);
     }
     var open = toSet_0(destination_1);
@@ -13110,15 +13136,15 @@ var game = function (_) {
     var _iterator__ex2g4s_3 = wheels.g();
     while (_iterator__ex2g4s_3.h()) {
       var w = _iterator__ex2g4s_3.i();
-      var tmp0_elvis_lhs = water.e1(w.s1b_1);
+      var tmp0_elvis_lhs = water.e1(w.t1b_1);
       var now = tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs;
-      var next = coerceIn(open.r(w.s1b_1) ? now - dt / 1.6 : w.s1b_1 === here && fight ? now + dt / 20.0 : now - dt / 20.0, 0.0, 1.0);
+      var next = coerceIn(open.r(w.t1b_1) ? now - dt / 1.6 : w.t1b_1 === here && fight ? now + dt / 20.0 * Hinge_instance.m1e(s) : now - dt / 20.0, 0.0, 1.0);
       if (next > 0.0) {
         // Inline function 'kotlin.collections.set' call
-        var key = w.s1b_1;
+        var key = w.t1b_1;
         water.v2(key, next);
       } else
-        water.w2(w.s1b_1);
+        water.w2(w.t1b_1);
     }
     var p = s.ht_1;
     var tmp_2;
@@ -13136,15 +13162,15 @@ var game = function (_) {
       tmp_3 = false;
     }
     if (tmp_3) {
-      tmp_2 = !HeatRules_instance.n1e(p.rk_1).equals(HeatStage_WHITE_getInstance());
+      tmp_2 = !HeatRules_instance.e1f(p.rk_1).equals(HeatStage_WHITE_getInstance());
     } else {
       tmp_2 = false;
     }
     if (tmp_2)
       p = p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtLeast_0(p.rk_1 - 5.0 * dt, 0.0));
-    return jets(this, s.g10(VOID, p, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, wheels, VOID, water), here, fight, dt);
+    return jets(this, s.h10(VOID, p, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, wheels, VOID, water), here, fight, dt);
   };
-  protoOf(FloodRules).o1e = function (s, turns, hit) {
+  protoOf(FloodRules).f1f = function (s, turns, hit) {
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = s.cu_1;
     // Inline function 'kotlin.collections.filterTo' call
@@ -13152,7 +13178,7 @@ var game = function (_) {
     var _iterator__ex2g4s = tmp0.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
-      if (element.u1b_1 <= 0.0 && hit(element.q1b_1, element.r1b_1)) {
+      if (element.v1b_1 <= 0.0 && hit(element.r1b_1, element.s1b_1)) {
         destination.f(element);
       }
     }
@@ -13165,7 +13191,7 @@ var game = function (_) {
     var _iterator__ex2g4s_0 = on.g();
     while (_iterator__ex2g4s_0.h()) {
       var item = _iterator__ex2g4s_0.i();
-      var tmp$ret$5 = item.p1b_1;
+      var tmp$ret$5 = item.q1b_1;
       destination_0.f(tmp$ret$5);
     }
     var ids = toSet_0(destination_0);
@@ -13177,9 +13203,9 @@ var game = function (_) {
     while (_iterator__ex2g4s_1.h()) {
       var item_0 = _iterator__ex2g4s_1.i();
       var tmp;
-      if (ids.r(item_0.p1b_1)) {
-        var t = coerceAtMost(item_0.t1b_1 + turns | 0, 4);
-        tmp = item_0.w1b(VOID, VOID, VOID, VOID, t, t >= 4 ? 12.0 : 0.0);
+      if (ids.r(item_0.q1b_1)) {
+        var t = coerceAtMost(item_0.u1b_1 + turns | 0, 4);
+        tmp = item_0.x1b(VOID, VOID, VOID, VOID, t, t >= 4 ? 12.0 : 0.0);
       } else {
         tmp = item_0;
       }
@@ -13193,13 +13219,13 @@ var game = function (_) {
     var _iterator__ex2g4s_2 = wheels.g();
     while (_iterator__ex2g4s_2.h()) {
       var element_0 = _iterator__ex2g4s_2.i();
-      if (ids.r(element_0.p1b_1) && element_0.u1b_1 > 0.0) {
+      if (ids.r(element_0.q1b_1) && element_0.v1b_1 > 0.0) {
         destination_2.f(element_0);
       }
     }
     var opened = destination_2;
     if (opened.j())
-      return s.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, wheels);
+      return s.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, wheels);
     // Inline function 'kotlin.collections.map' call
     var this_1 = s.it_1;
     // Inline function 'kotlin.collections.mapTo' call
@@ -13216,11 +13242,11 @@ var game = function (_) {
           while (_iterator__ex2g4s_4.h()) {
             var element_1 = _iterator__ex2g4s_4.i();
             var tmp_0;
-            var tmp0_0 = element_1.q1b_1 - item_1.mf_1;
+            var tmp0_0 = element_1.r1b_1 - item_1.mf_1;
             // Inline function 'kotlin.math.hypot' call
-            var y = element_1.r1b_1 - item_1.nf_1;
+            var y = element_1.s1b_1 - item_1.nf_1;
             if (hypot(tmp0_0, y) < 0.7) {
-              var tmp0_elvis_lhs = s.eu_1.e1(element_1.s1b_1);
+              var tmp0_elvis_lhs = s.eu_1.e1(element_1.t1b_1);
               tmp_0 = (tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs) > 0.2;
             } else {
               tmp_0 = false;
@@ -13233,12 +13259,12 @@ var game = function (_) {
           tmp$ret$15 = null;
         }
         var w = tmp$ret$15;
-        if (w == null || !item_1.eg_1 || item_1.of_1 <= 0.0 || item_1.xl() || MobRules_getInstance().g1d(item_1)) {
+        if (w == null || !item_1.eg_1 || item_1.of_1 <= 0.0 || item_1.xl() || MobRules_getInstance().h1d(item_1)) {
           tmp$ret$14 = item_1;
           break $l$block_0;
         }
-        var dx = w.q1b_1 - item_1.mf_1;
-        var dy = w.r1b_1 - item_1.nf_1;
+        var dx = w.r1b_1 - item_1.mf_1;
+        var dy = w.s1b_1 - item_1.nf_1;
         // Inline function 'kotlin.math.hypot' call
         var tmp$ret$18 = hypot(dx, dy);
         var d = coerceAtLeast_0(tmp$ret$18, 0.01);
@@ -13253,11 +13279,11 @@ var game = function (_) {
     }
     var enemies = destination_3;
     // Inline function 'kotlin.comparisons.maxOf' call
-    var a_0 = s.sv_1;
+    var a_0 = s.tv_1;
     var tmp0_shakeMagnitude = Math.max(a_0, 5.0);
-    return s.g10(VOID, VOID, enemies, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, wheels, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_shakeMagnitude);
+    return s.h10(VOID, VOID, enemies, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, wheels, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_shakeMagnitude);
   };
-  protoOf(FloodRules).p1e = function (s, to) {
+  protoOf(FloodRules).g1f = function (s, to) {
     var tmp0 = s.cu_1;
     var tmp$ret$0;
     $l$block: {
@@ -13265,9 +13291,9 @@ var game = function (_) {
       var _iterator__ex2g4s = tmp0.g();
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
-        var tmp0_0 = element.q1b_1 - to.m7_1;
+        var tmp0_0 = element.r1b_1 - to.m7_1;
         // Inline function 'kotlin.math.hypot' call
-        var y = element.r1b_1 - to.n7_1;
+        var y = element.s1b_1 - to.n7_1;
         if (hypot(tmp0_0, y) < 0.1 + 0.04) {
           tmp$ret$0 = element;
           break $l$block;
@@ -13283,14 +13309,14 @@ var game = function (_) {
       tmp = tmp0_elvis_lhs;
     }
     var w = tmp;
-    var dx = to.m7_1 - w.q1b_1;
-    var dy = to.n7_1 - w.r1b_1;
+    var dx = to.m7_1 - w.r1b_1;
+    var dy = to.n7_1 - w.s1b_1;
     // Inline function 'kotlin.math.hypot' call
     var d = hypot(dx, dy);
     if (d < 0.001)
       return to;
     var tmp1_safe_receiver = s.vt_1;
-    var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.cd(s.ht_1.ti_1, s.ht_1.ui_1, w.q1b_1 + dx / d * (0.1 + 0.04), w.r1b_1 + dy / d * (0.1 + 0.04));
+    var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.cd(s.ht_1.ti_1, s.ht_1.ui_1, w.r1b_1 + dx / d * (0.1 + 0.04), w.s1b_1 + dy / d * (0.1 + 0.04));
     return tmp2_elvis_lhs == null ? to : tmp2_elvis_lhs;
   };
   var FloodRules_instance;
@@ -13315,7 +13341,7 @@ var game = function (_) {
   var GemTag_FIRE_instance;
   function GemTag(name, ordinal, label) {
     Enum.call(this, name, ordinal);
-    this.s1e_1 = label;
+    this.j1f_1 = label;
   }
   var static_init_called_19;
   function static_init_19() {
@@ -13444,83 +13470,83 @@ var game = function (_) {
     coldHeat = coldHeat === VOID ? 0.0 : coldHeat;
     chillSeconds = chillSeconds === VOID ? 0.0 : chillSeconds;
     cooled = cooled === VOID ? 0.0 : cooled;
-    this.t1e_1 = more;
-    this.u1e_1 = areaMult;
-    this.v1e_1 = extraProjectiles;
-    this.w1e_1 = echo;
-    this.x1e_1 = burnFraction;
-    this.y1e_1 = cooldownMult;
-    this.z1e_1 = chill;
-    this.a1f_1 = crushes;
-    this.b1f_1 = readies;
-    this.c1f_1 = jumps;
-    this.d1f_1 = backdraft;
-    this.e1f_1 = comesBack;
-    this.f1f_1 = afterglow;
-    this.g1f_1 = coldCore;
-    this.h1f_1 = echoPower;
-    this.i1f_1 = chainKeeps;
-    this.j1f_1 = backPower;
-    this.k1f_1 = homePower;
-    this.l1f_1 = afterPower;
-    this.m1f_1 = coldHeat;
-    this.n1f_1 = chillSeconds;
-    this.o1f_1 = cooled;
+    this.k1f_1 = more;
+    this.l1f_1 = areaMult;
+    this.m1f_1 = extraProjectiles;
+    this.n1f_1 = echo;
+    this.o1f_1 = burnFraction;
+    this.p1f_1 = cooldownMult;
+    this.q1f_1 = chill;
+    this.r1f_1 = crushes;
+    this.s1f_1 = readies;
+    this.t1f_1 = jumps;
+    this.u1f_1 = backdraft;
+    this.v1f_1 = comesBack;
+    this.w1f_1 = afterglow;
+    this.x1f_1 = coldCore;
+    this.y1f_1 = echoPower;
+    this.z1f_1 = chainKeeps;
+    this.a1g_1 = backPower;
+    this.b1g_1 = homePower;
+    this.c1g_1 = afterPower;
+    this.d1g_1 = coldHeat;
+    this.e1g_1 = chillSeconds;
+    this.f1g_1 = cooled;
   }
-  protoOf(SkillMods).p1f = function (more, areaMult, extraProjectiles, echo, burnFraction, cooldownMult, chill, crushes, readies, jumps, backdraft, comesBack, afterglow, coldCore, echoPower, chainKeeps, backPower, homePower, afterPower, coldHeat, chillSeconds, cooled) {
+  protoOf(SkillMods).g1g = function (more, areaMult, extraProjectiles, echo, burnFraction, cooldownMult, chill, crushes, readies, jumps, backdraft, comesBack, afterglow, coldCore, echoPower, chainKeeps, backPower, homePower, afterPower, coldHeat, chillSeconds, cooled) {
     return new SkillMods(more, areaMult, extraProjectiles, echo, burnFraction, cooldownMult, chill, crushes, readies, jumps, backdraft, comesBack, afterglow, coldCore, echoPower, chainKeeps, backPower, homePower, afterPower, coldHeat, chillSeconds, cooled);
   };
-  protoOf(SkillMods).q1f = function (more, areaMult, extraProjectiles, echo, burnFraction, cooldownMult, chill, crushes, readies, jumps, backdraft, comesBack, afterglow, coldCore, echoPower, chainKeeps, backPower, homePower, afterPower, coldHeat, chillSeconds, cooled, $super) {
-    more = more === VOID ? this.t1e_1 : more;
-    areaMult = areaMult === VOID ? this.u1e_1 : areaMult;
-    extraProjectiles = extraProjectiles === VOID ? this.v1e_1 : extraProjectiles;
-    echo = echo === VOID ? this.w1e_1 : echo;
-    burnFraction = burnFraction === VOID ? this.x1e_1 : burnFraction;
-    cooldownMult = cooldownMult === VOID ? this.y1e_1 : cooldownMult;
-    chill = chill === VOID ? this.z1e_1 : chill;
-    crushes = crushes === VOID ? this.a1f_1 : crushes;
-    readies = readies === VOID ? this.b1f_1 : readies;
-    jumps = jumps === VOID ? this.c1f_1 : jumps;
-    backdraft = backdraft === VOID ? this.d1f_1 : backdraft;
-    comesBack = comesBack === VOID ? this.e1f_1 : comesBack;
-    afterglow = afterglow === VOID ? this.f1f_1 : afterglow;
-    coldCore = coldCore === VOID ? this.g1f_1 : coldCore;
-    echoPower = echoPower === VOID ? this.h1f_1 : echoPower;
-    chainKeeps = chainKeeps === VOID ? this.i1f_1 : chainKeeps;
-    backPower = backPower === VOID ? this.j1f_1 : backPower;
-    homePower = homePower === VOID ? this.k1f_1 : homePower;
-    afterPower = afterPower === VOID ? this.l1f_1 : afterPower;
-    coldHeat = coldHeat === VOID ? this.m1f_1 : coldHeat;
-    chillSeconds = chillSeconds === VOID ? this.n1f_1 : chillSeconds;
-    cooled = cooled === VOID ? this.o1f_1 : cooled;
-    return $super === VOID ? this.p1f(more, areaMult, extraProjectiles, echo, burnFraction, cooldownMult, chill, crushes, readies, jumps, backdraft, comesBack, afterglow, coldCore, echoPower, chainKeeps, backPower, homePower, afterPower, coldHeat, chillSeconds, cooled) : $super.p1f.call(this, more, areaMult, extraProjectiles, echo, burnFraction, cooldownMult, chill, crushes, readies, jumps, backdraft, comesBack, afterglow, coldCore, echoPower, chainKeeps, backPower, homePower, afterPower, coldHeat, chillSeconds, cooled);
+  protoOf(SkillMods).h1g = function (more, areaMult, extraProjectiles, echo, burnFraction, cooldownMult, chill, crushes, readies, jumps, backdraft, comesBack, afterglow, coldCore, echoPower, chainKeeps, backPower, homePower, afterPower, coldHeat, chillSeconds, cooled, $super) {
+    more = more === VOID ? this.k1f_1 : more;
+    areaMult = areaMult === VOID ? this.l1f_1 : areaMult;
+    extraProjectiles = extraProjectiles === VOID ? this.m1f_1 : extraProjectiles;
+    echo = echo === VOID ? this.n1f_1 : echo;
+    burnFraction = burnFraction === VOID ? this.o1f_1 : burnFraction;
+    cooldownMult = cooldownMult === VOID ? this.p1f_1 : cooldownMult;
+    chill = chill === VOID ? this.q1f_1 : chill;
+    crushes = crushes === VOID ? this.r1f_1 : crushes;
+    readies = readies === VOID ? this.s1f_1 : readies;
+    jumps = jumps === VOID ? this.t1f_1 : jumps;
+    backdraft = backdraft === VOID ? this.u1f_1 : backdraft;
+    comesBack = comesBack === VOID ? this.v1f_1 : comesBack;
+    afterglow = afterglow === VOID ? this.w1f_1 : afterglow;
+    coldCore = coldCore === VOID ? this.x1f_1 : coldCore;
+    echoPower = echoPower === VOID ? this.y1f_1 : echoPower;
+    chainKeeps = chainKeeps === VOID ? this.z1f_1 : chainKeeps;
+    backPower = backPower === VOID ? this.a1g_1 : backPower;
+    homePower = homePower === VOID ? this.b1g_1 : homePower;
+    afterPower = afterPower === VOID ? this.c1g_1 : afterPower;
+    coldHeat = coldHeat === VOID ? this.d1g_1 : coldHeat;
+    chillSeconds = chillSeconds === VOID ? this.e1g_1 : chillSeconds;
+    cooled = cooled === VOID ? this.f1g_1 : cooled;
+    return $super === VOID ? this.g1g(more, areaMult, extraProjectiles, echo, burnFraction, cooldownMult, chill, crushes, readies, jumps, backdraft, comesBack, afterglow, coldCore, echoPower, chainKeeps, backPower, homePower, afterPower, coldHeat, chillSeconds, cooled) : $super.g1g.call(this, more, areaMult, extraProjectiles, echo, burnFraction, cooldownMult, chill, crushes, readies, jumps, backdraft, comesBack, afterglow, coldCore, echoPower, chainKeeps, backPower, homePower, afterPower, coldHeat, chillSeconds, cooled);
   };
   protoOf(SkillMods).toString = function () {
-    return 'SkillMods(more=' + this.t1e_1 + ', areaMult=' + this.u1e_1 + ', extraProjectiles=' + this.v1e_1 + ', echo=' + this.w1e_1 + ', burnFraction=' + this.x1e_1 + ', cooldownMult=' + this.y1e_1 + ', chill=' + this.z1e_1 + ', crushes=' + this.a1f_1 + ', readies=' + this.b1f_1 + ', jumps=' + this.c1f_1 + ', backdraft=' + this.d1f_1 + ', comesBack=' + this.e1f_1 + ', afterglow=' + this.f1f_1 + ', coldCore=' + this.g1f_1 + ', echoPower=' + this.h1f_1 + ', chainKeeps=' + this.i1f_1 + ', backPower=' + this.j1f_1 + ', homePower=' + this.k1f_1 + ', afterPower=' + this.l1f_1 + ', coldHeat=' + this.m1f_1 + ', chillSeconds=' + this.n1f_1 + ', cooled=' + this.o1f_1 + ')';
+    return 'SkillMods(more=' + this.k1f_1 + ', areaMult=' + this.l1f_1 + ', extraProjectiles=' + this.m1f_1 + ', echo=' + this.n1f_1 + ', burnFraction=' + this.o1f_1 + ', cooldownMult=' + this.p1f_1 + ', chill=' + this.q1f_1 + ', crushes=' + this.r1f_1 + ', readies=' + this.s1f_1 + ', jumps=' + this.t1f_1 + ', backdraft=' + this.u1f_1 + ', comesBack=' + this.v1f_1 + ', afterglow=' + this.w1f_1 + ', coldCore=' + this.x1f_1 + ', echoPower=' + this.y1f_1 + ', chainKeeps=' + this.z1f_1 + ', backPower=' + this.a1g_1 + ', homePower=' + this.b1g_1 + ', afterPower=' + this.c1g_1 + ', coldHeat=' + this.d1g_1 + ', chillSeconds=' + this.e1g_1 + ', cooled=' + this.f1g_1 + ')';
   };
   protoOf(SkillMods).hashCode = function () {
-    var result = getNumberHashCode(this.t1e_1);
-    result = imul(result, 31) + getNumberHashCode(this.u1e_1) | 0;
-    result = imul(result, 31) + this.v1e_1 | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.w1e_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.x1e_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.y1e_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.z1e_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.a1f_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.b1f_1) | 0;
-    result = imul(result, 31) + this.c1f_1 | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.d1f_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.e1f_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.f1f_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.g1f_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.h1f_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.i1f_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.j1f_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.k1f_1) | 0;
+    var result = getNumberHashCode(this.k1f_1);
     result = imul(result, 31) + getNumberHashCode(this.l1f_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.m1f_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.n1f_1) | 0;
+    result = imul(result, 31) + this.m1f_1 | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.n1f_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.o1f_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.p1f_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.q1f_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.r1f_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.s1f_1) | 0;
+    result = imul(result, 31) + this.t1f_1 | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.u1f_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.v1f_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.w1f_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.x1f_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.y1f_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.z1f_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.a1g_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.b1g_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.c1g_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.d1g_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.e1g_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.f1g_1) | 0;
     return result;
   };
   protoOf(SkillMods).equals = function (other) {
@@ -13528,49 +13554,49 @@ var game = function (_) {
       return true;
     if (!(other instanceof SkillMods))
       return false;
-    if (!equals(this.t1e_1, other.t1e_1))
-      return false;
-    if (!equals(this.u1e_1, other.u1e_1))
-      return false;
-    if (!(this.v1e_1 === other.v1e_1))
-      return false;
-    if (!(this.w1e_1 === other.w1e_1))
-      return false;
-    if (!equals(this.x1e_1, other.x1e_1))
-      return false;
-    if (!equals(this.y1e_1, other.y1e_1))
-      return false;
-    if (!(this.z1e_1 === other.z1e_1))
-      return false;
-    if (!(this.a1f_1 === other.a1f_1))
-      return false;
-    if (!(this.b1f_1 === other.b1f_1))
-      return false;
-    if (!(this.c1f_1 === other.c1f_1))
-      return false;
-    if (!(this.d1f_1 === other.d1f_1))
-      return false;
-    if (!(this.e1f_1 === other.e1f_1))
-      return false;
-    if (!(this.f1f_1 === other.f1f_1))
-      return false;
-    if (!(this.g1f_1 === other.g1f_1))
-      return false;
-    if (!equals(this.h1f_1, other.h1f_1))
-      return false;
-    if (!equals(this.i1f_1, other.i1f_1))
-      return false;
-    if (!equals(this.j1f_1, other.j1f_1))
-      return false;
     if (!equals(this.k1f_1, other.k1f_1))
       return false;
     if (!equals(this.l1f_1, other.l1f_1))
       return false;
-    if (!equals(this.m1f_1, other.m1f_1))
+    if (!(this.m1f_1 === other.m1f_1))
       return false;
-    if (!equals(this.n1f_1, other.n1f_1))
+    if (!(this.n1f_1 === other.n1f_1))
       return false;
     if (!equals(this.o1f_1, other.o1f_1))
+      return false;
+    if (!equals(this.p1f_1, other.p1f_1))
+      return false;
+    if (!(this.q1f_1 === other.q1f_1))
+      return false;
+    if (!(this.r1f_1 === other.r1f_1))
+      return false;
+    if (!(this.s1f_1 === other.s1f_1))
+      return false;
+    if (!(this.t1f_1 === other.t1f_1))
+      return false;
+    if (!(this.u1f_1 === other.u1f_1))
+      return false;
+    if (!(this.v1f_1 === other.v1f_1))
+      return false;
+    if (!(this.w1f_1 === other.w1f_1))
+      return false;
+    if (!(this.x1f_1 === other.x1f_1))
+      return false;
+    if (!equals(this.y1f_1, other.y1f_1))
+      return false;
+    if (!equals(this.z1f_1, other.z1f_1))
+      return false;
+    if (!equals(this.a1g_1, other.a1g_1))
+      return false;
+    if (!equals(this.b1g_1, other.b1g_1))
+      return false;
+    if (!equals(this.c1g_1, other.c1g_1))
+      return false;
+    if (!equals(this.d1g_1, other.d1g_1))
+      return false;
+    if (!equals(this.e1g_1, other.e1g_1))
+      return false;
+    if (!equals(this.f1g_1, other.f1g_1))
       return false;
     return true;
   };
@@ -13599,7 +13625,7 @@ var game = function (_) {
     return new SkillMods(tmp9_more, tmp10_areaMult, tmp11_extraProjectiles, tmp12_echo, tmp13_burnFraction, tmp14_cooldownMult, tmp15_chill, tmp7_crushes, tmp8_readies, tmp16_jumps, tmp17_backdraft, tmp18_comesBack, tmp19_afterglow, tmp20_coldCore, tmp0_echoPower, tmp1_chainKeeps, tmp2_backPower, tmp3_homePower, tmp4_afterPower, tmp5_coldHeat, tmp6_chillSeconds);
   }
   function mods$v(this$0, g) {
-    return SupportGrades_getInstance().c1g(g, this$0.a1g(g));
+    return SupportGrades_getInstance().t1g(g, this$0.r1g(g));
   }
   function GemLoadout(skills, supports, owned, form, formGems, grades, passives, placed, abilities) {
     skills = skills === VOID ? listOf_0([SkillGemId_CLEAVE_getInstance(), SkillGemId_BOLT_getInstance()]) : skills;
@@ -13611,33 +13637,33 @@ var game = function (_) {
     passives = passives === VOID ? emptyList() : passives;
     placed = placed === VOID ? emptyMap() : placed;
     abilities = abilities === VOID ? emptySet() : abilities;
-    this.r1f_1 = skills;
-    this.s1f_1 = supports;
-    this.t1f_1 = owned;
-    this.u1f_1 = form;
-    this.v1f_1 = formGems;
-    this.w1f_1 = grades;
-    this.x1f_1 = passives;
-    this.y1f_1 = placed;
-    this.z1f_1 = abilities;
+    this.i1g_1 = skills;
+    this.j1g_1 = supports;
+    this.k1g_1 = owned;
+    this.l1g_1 = form;
+    this.m1g_1 = formGems;
+    this.n1g_1 = grades;
+    this.o1g_1 = passives;
+    this.p1g_1 = placed;
+    this.q1g_1 = abilities;
   }
-  protoOf(GemLoadout).d1g = function (skill, level) {
-    return skill.ab_1 > 0 ? this.z1f_1.r(skill) : skill.ya_1 <= level;
+  protoOf(GemLoadout).u1g = function (skill, level) {
+    return skill.ab_1 > 0 ? this.q1g_1.r(skill) : skill.ya_1 <= level;
   };
-  protoOf(GemLoadout).a1g = function (support) {
-    var tmp0_elvis_lhs = this.w1f_1.e1(support);
+  protoOf(GemLoadout).r1g = function (support) {
+    var tmp0_elvis_lhs = this.n1g_1.e1(support);
     return tmp0_elvis_lhs == null ? ItemKind_PLAIN_getInstance() : tmp0_elvis_lhs;
   };
-  protoOf(GemLoadout).e1g = function (support, kind) {
-    return this.f1g(VOID, VOID, plus_1(this.t1f_1, support), VOID, VOID, kind.k1(this.a1g(support)) > 0 ? plus_4(this.w1f_1, to(support, kind)) : this.w1f_1);
+  protoOf(GemLoadout).v1g = function (support, kind) {
+    return this.w1g(VOID, VOID, plus_1(this.k1g_1, support), VOID, VOID, kind.k1(this.r1g(support)) > 0 ? plus_4(this.n1g_1, to(support, kind)) : this.n1g_1);
   };
-  protoOf(GemLoadout).g1g = function (skill) {
+  protoOf(GemLoadout).x1g = function (skill) {
     // Inline function 'kotlin.collections.orEmpty' call
-    var tmp0_elvis_lhs = this.s1f_1.e1(skill);
+    var tmp0_elvis_lhs = this.j1g_1.e1(skill);
     return tmp0_elvis_lhs == null ? emptyList() : tmp0_elvis_lhs;
   };
-  protoOf(GemLoadout).h1g = function (support) {
-    var tmp0 = this.s1f_1.h1();
+  protoOf(GemLoadout).y1g = function (support) {
+    var tmp0 = this.j1g_1.h1();
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
@@ -13654,17 +13680,17 @@ var game = function (_) {
     var tmp0_safe_receiver = tmp$ret$0;
     return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.a1();
   };
-  protoOf(GemLoadout).i1g = function (support) {
-    return this.v1f_1.r(support) || !(this.h1g(support) == null);
+  protoOf(GemLoadout).z1g = function (support) {
+    return this.m1g_1.r(support) || !(this.y1g(support) == null);
   };
-  protoOf(GemLoadout).j1g = function (skill) {
-    var tmp = mods(this, this.g1g(skill), skill.za_1.r(GemTag_FIRE_getInstance()) ? 0.3 : 0.0);
+  protoOf(GemLoadout).a1h = function (skill) {
+    var tmp = mods(this, this.x1g(skill), skill.za_1.r(GemTag_FIRE_getInstance()) ? 0.3 : 0.0);
     // Inline function 'kotlin.collections.orEmpty' call
-    var tmp0_elvis_lhs = this.y1f_1.e1(skill.i1_1);
+    var tmp0_elvis_lhs = this.p1g_1.e1(skill.i1_1);
     // Inline function 'kotlin.let' call
     var on = tmp0_elvis_lhs == null ? emptyList() : tmp0_elvis_lhs;
     // Inline function 'kotlin.collections.filter' call
-    var tmp0 = this.x1f_1;
+    var tmp0 = this.o1g_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s = tmp0.g();
@@ -13682,40 +13708,40 @@ var game = function (_) {
       var tmp_0 = sum;
       sum = tmp_0 + element_0.vr_1 | 0;
     }
-    var tmp$ret$1 = sum * PassiveId_COOLDOWN_getInstance().q1g();
-    return tmp.q1f(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp$ret$1);
+    var tmp$ret$1 = sum * PassiveId_COOLDOWN_getInstance().h1h();
+    return tmp.h1g(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp$ret$1);
   };
-  protoOf(GemLoadout).r1g = function () {
-    return mods(this, this.v1f_1, 0.0);
+  protoOf(GemLoadout).i1h = function () {
+    return mods(this, this.m1g_1, 0.0);
   };
-  protoOf(GemLoadout).s1g = function (skills, supports, owned, form, formGems, grades, passives, placed, abilities) {
+  protoOf(GemLoadout).j1h = function (skills, supports, owned, form, formGems, grades, passives, placed, abilities) {
     return new GemLoadout(skills, supports, owned, form, formGems, grades, passives, placed, abilities);
   };
-  protoOf(GemLoadout).f1g = function (skills, supports, owned, form, formGems, grades, passives, placed, abilities, $super) {
-    skills = skills === VOID ? this.r1f_1 : skills;
-    supports = supports === VOID ? this.s1f_1 : supports;
-    owned = owned === VOID ? this.t1f_1 : owned;
-    form = form === VOID ? this.u1f_1 : form;
-    formGems = formGems === VOID ? this.v1f_1 : formGems;
-    grades = grades === VOID ? this.w1f_1 : grades;
-    passives = passives === VOID ? this.x1f_1 : passives;
-    placed = placed === VOID ? this.y1f_1 : placed;
-    abilities = abilities === VOID ? this.z1f_1 : abilities;
-    return $super === VOID ? this.s1g(skills, supports, owned, form, formGems, grades, passives, placed, abilities) : $super.s1g.call(this, skills, supports, owned, form, formGems, grades, passives, placed, abilities);
+  protoOf(GemLoadout).w1g = function (skills, supports, owned, form, formGems, grades, passives, placed, abilities, $super) {
+    skills = skills === VOID ? this.i1g_1 : skills;
+    supports = supports === VOID ? this.j1g_1 : supports;
+    owned = owned === VOID ? this.k1g_1 : owned;
+    form = form === VOID ? this.l1g_1 : form;
+    formGems = formGems === VOID ? this.m1g_1 : formGems;
+    grades = grades === VOID ? this.n1g_1 : grades;
+    passives = passives === VOID ? this.o1g_1 : passives;
+    placed = placed === VOID ? this.p1g_1 : placed;
+    abilities = abilities === VOID ? this.q1g_1 : abilities;
+    return $super === VOID ? this.j1h(skills, supports, owned, form, formGems, grades, passives, placed, abilities) : $super.j1h.call(this, skills, supports, owned, form, formGems, grades, passives, placed, abilities);
   };
   protoOf(GemLoadout).toString = function () {
-    return 'GemLoadout(skills=' + toString_1(this.r1f_1) + ', supports=' + toString_1(this.s1f_1) + ', owned=' + toString_1(this.t1f_1) + ', form=' + this.u1f_1.toString() + ', formGems=' + toString_1(this.v1f_1) + ', grades=' + toString_1(this.w1f_1) + ', passives=' + toString_1(this.x1f_1) + ', placed=' + toString_1(this.y1f_1) + ', abilities=' + toString_1(this.z1f_1) + ')';
+    return 'GemLoadout(skills=' + toString_1(this.i1g_1) + ', supports=' + toString_1(this.j1g_1) + ', owned=' + toString_1(this.k1g_1) + ', form=' + this.l1g_1.toString() + ', formGems=' + toString_1(this.m1g_1) + ', grades=' + toString_1(this.n1g_1) + ', passives=' + toString_1(this.o1g_1) + ', placed=' + toString_1(this.p1g_1) + ', abilities=' + toString_1(this.q1g_1) + ')';
   };
   protoOf(GemLoadout).hashCode = function () {
-    var result = hashCode_0(this.r1f_1);
-    result = imul(result, 31) + hashCode_0(this.s1f_1) | 0;
-    result = imul(result, 31) + hashCode_0(this.t1f_1) | 0;
-    result = imul(result, 31) + this.u1f_1.hashCode() | 0;
-    result = imul(result, 31) + hashCode_0(this.v1f_1) | 0;
-    result = imul(result, 31) + hashCode_0(this.w1f_1) | 0;
-    result = imul(result, 31) + hashCode_0(this.x1f_1) | 0;
-    result = imul(result, 31) + hashCode_0(this.y1f_1) | 0;
-    result = imul(result, 31) + hashCode_0(this.z1f_1) | 0;
+    var result = hashCode_0(this.i1g_1);
+    result = imul(result, 31) + hashCode_0(this.j1g_1) | 0;
+    result = imul(result, 31) + hashCode_0(this.k1g_1) | 0;
+    result = imul(result, 31) + this.l1g_1.hashCode() | 0;
+    result = imul(result, 31) + hashCode_0(this.m1g_1) | 0;
+    result = imul(result, 31) + hashCode_0(this.n1g_1) | 0;
+    result = imul(result, 31) + hashCode_0(this.o1g_1) | 0;
+    result = imul(result, 31) + hashCode_0(this.p1g_1) | 0;
+    result = imul(result, 31) + hashCode_0(this.q1g_1) | 0;
     return result;
   };
   protoOf(GemLoadout).equals = function (other) {
@@ -13723,82 +13749,82 @@ var game = function (_) {
       return true;
     if (!(other instanceof GemLoadout))
       return false;
-    if (!equals(this.r1f_1, other.r1f_1))
+    if (!equals(this.i1g_1, other.i1g_1))
       return false;
-    if (!equals(this.s1f_1, other.s1f_1))
+    if (!equals(this.j1g_1, other.j1g_1))
       return false;
-    if (!equals(this.t1f_1, other.t1f_1))
+    if (!equals(this.k1g_1, other.k1g_1))
       return false;
-    if (!this.u1f_1.equals(other.u1f_1))
+    if (!this.l1g_1.equals(other.l1g_1))
       return false;
-    if (!equals(this.v1f_1, other.v1f_1))
+    if (!equals(this.m1g_1, other.m1g_1))
       return false;
-    if (!equals(this.w1f_1, other.w1f_1))
+    if (!equals(this.n1g_1, other.n1g_1))
       return false;
-    if (!equals(this.x1f_1, other.x1f_1))
+    if (!equals(this.o1g_1, other.o1g_1))
       return false;
-    if (!equals(this.y1f_1, other.y1f_1))
+    if (!equals(this.p1g_1, other.p1g_1))
       return false;
-    if (!equals(this.z1f_1, other.z1f_1))
+    if (!equals(this.q1g_1, other.q1g_1))
       return false;
     return true;
   };
   function GemRules() {
     GemRules_instance = this;
-    this.jx_1 = 4;
-    this.kx_1 = 3;
-    this.lx_1 = 1;
-    this.mx_1 = setOf_0([SupportGemId_KINDLE_getInstance(), SupportGemId_WIDEN_getInstance(), SupportGemId_CHILL_getInstance(), SupportGemId_FORCE_getInstance()]);
-    this.nx_1 = 0.6;
-    this.ox_1 = 0.3;
-    this.px_1 = 3.0;
-    this.qx_1 = 0.5;
-    this.rx_1 = 0.75;
-    this.sx_1 = 1.3;
-    this.tx_1 = 0.5;
-    this.ux_1 = 1.25;
-    this.vx_1 = 0.16;
-    this.wx_1 = 2.0;
-    this.xx_1 = 1.35;
-    this.yx_1 = 0.45;
-    this.zx_1 = 0.28;
-    this.ay_1 = 2;
-    this.by_1 = 0.6;
+    this.kx_1 = 4;
+    this.lx_1 = 3;
+    this.mx_1 = 1;
+    this.nx_1 = setOf_0([SupportGemId_KINDLE_getInstance(), SupportGemId_WIDEN_getInstance(), SupportGemId_CHILL_getInstance(), SupportGemId_FORCE_getInstance()]);
+    this.ox_1 = 0.6;
+    this.px_1 = 0.3;
+    this.qx_1 = 3.0;
+    this.rx_1 = 0.5;
+    this.sx_1 = 0.75;
+    this.tx_1 = 1.3;
+    this.ux_1 = 0.5;
+    this.vx_1 = 1.25;
+    this.wx_1 = 0.16;
+    this.xx_1 = 2.0;
+    this.yx_1 = 1.35;
+    this.zx_1 = 0.45;
+    this.ay_1 = 0.28;
+    this.by_1 = 2;
     this.cy_1 = 0.6;
     this.dy_1 = 0.6;
-    this.ey_1 = 0.2;
-    this.fy_1 = 1.5;
-    this.gy_1 = 1.4;
-    this.hy_1 = 0.58;
-    this.iy_1 = 0.87;
-    this.jy_1 = 1.6;
+    this.ey_1 = 0.6;
+    this.fy_1 = 0.2;
+    this.gy_1 = 1.5;
+    this.hy_1 = 1.4;
+    this.iy_1 = 0.58;
+    this.jy_1 = 0.87;
+    this.ky_1 = 1.6;
   }
-  protoOf(GemRules).t1g = function (level) {
+  protoOf(GemRules).k1h = function (level) {
     return level >= 12 ? 4 : level >= 5 ? 3 : 2;
   };
-  protoOf(GemRules).u1g = function (level) {
+  protoOf(GemRules).l1h = function (level) {
     return level >= 12 ? 3 : level >= 6 ? 2 : level >= 2 ? 1 : 0;
   };
-  protoOf(GemRules).ky = function (act) {
+  protoOf(GemRules).ly = function (act) {
     return act.oe() ? 1 : 0;
   };
-  protoOf(GemRules).v1g = function (skill, support) {
+  protoOf(GemRules).m1h = function (skill, support) {
     return support.qr_1 == null || skill.za_1.r(support.qr_1);
   };
-  protoOf(GemRules).ly = function (gems, level, formSockets) {
+  protoOf(GemRules).my = function (gems, level, formSockets) {
     // Inline function 'kotlin.collections.filter' call
-    var tmp0 = distinct(gems.r1f_1);
+    var tmp0 = distinct(gems.i1g_1);
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s = tmp0.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
-      if (gems.d1g(element, level)) {
+      if (gems.u1g(element, level)) {
         destination.f(element);
       }
     }
     // Inline function 'kotlin.collections.ifEmpty' call
-    var this_0 = take(destination, this.t1g(level));
+    var this_0 = take(destination, this.k1h(level));
     var tmp;
     if (this_0.j()) {
       tmp = listOf(SkillGemId_CLEAVE_getInstance());
@@ -13816,18 +13842,18 @@ var game = function (_) {
     while (_iterator__ex2g4s_0.h()) {
       var element_0 = _iterator__ex2g4s_0.i();
       // Inline function 'kotlin.collections.filter' call
-      var tmp0_0 = gems.g1g(element_0);
+      var tmp0_0 = gems.x1g(element_0);
       // Inline function 'kotlin.collections.filterTo' call
       var destination_0 = ArrayList_init_$Create$();
       var _iterator__ex2g4s_1 = tmp0_0.g();
       while (_iterator__ex2g4s_1.h()) {
         var element_1 = _iterator__ex2g4s_1.i();
-        if (gems.t1f_1.r(element_1) && GemRules_getInstance().v1g(element_0, element_1)) {
+        if (gems.k1g_1.r(element_1) && GemRules_getInstance().m1h(element_0, element_1)) {
           destination_0.f(element_1);
         }
       }
       // Inline function 'kotlin.collections.filter' call
-      var tmp0_1 = take(destination_0, GemRules_getInstance().u1g(level));
+      var tmp0_1 = take(destination_0, GemRules_getInstance().l1h(level));
       // Inline function 'kotlin.collections.filterTo' call
       var destination_1 = ArrayList_init_$Create$();
       var _iterator__ex2g4s_2 = tmp0_1.g();
@@ -13852,15 +13878,15 @@ var game = function (_) {
     }
     var supports = result_0;
     var tmp_0 = PassiveGems_getInstance();
-    var tmp_1 = formSockets > 0 ? gems.u1f_1 : QuenchForm_PLAIN_getInstance();
+    var tmp_1 = formSockets > 0 ? gems.l1g_1 : QuenchForm_PLAIN_getInstance();
     // Inline function 'kotlin.collections.filter' call
-    var tmp0_2 = gems.v1f_1;
+    var tmp0_2 = gems.m1g_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination_2 = ArrayList_init_$Create$();
     var _iterator__ex2g4s_4 = tmp0_2.g();
     while (_iterator__ex2g4s_4.h()) {
       var element_3 = _iterator__ex2g4s_4.i();
-      if (gems.t1f_1.r(element_3) && GemRules_getInstance().mx_1.r(element_3)) {
+      if (gems.k1g_1.r(element_3) && GemRules_getInstance().nx_1.r(element_3)) {
         destination_2.f(element_3);
       }
     }
@@ -13875,22 +13901,22 @@ var game = function (_) {
         destination_3.f(element_4);
       }
     }
-    return tmp_0.w1g(gems.f1g(skills, supports, VOID, tmp_1, destination_3), level);
+    return tmp_0.n1h(gems.w1g(skills, supports, VOID, tmp_1, destination_3), level);
   };
-  protoOf(GemRules).x1g = function (gems, skill, level) {
-    return !gems.d1g(skill, level) ? gems : gems.r1f_1.r(skill) ? gems.r1f_1.l() > 1 ? gems.f1g(minus(gems.r1f_1, skill)) : gems : gems.r1f_1.l() >= this.t1g(level) ? gems : PassiveGems_getInstance().w1g(gems.f1g(plus_0(gems.r1f_1, skill)), level);
+  protoOf(GemRules).o1h = function (gems, skill, level) {
+    return !gems.u1g(skill, level) ? gems : gems.i1g_1.r(skill) ? gems.i1g_1.l() > 1 ? gems.w1g(minus(gems.i1g_1, skill)) : gems : gems.i1g_1.l() >= this.k1h(level) ? gems : PassiveGems_getInstance().n1h(gems.w1g(plus_0(gems.i1g_1, skill)), level);
   };
-  protoOf(GemRules).y1g = function (gems, skill, place, level) {
-    if (!gems.d1g(skill, level) || !(0 <= place ? place < this.t1g(level) : false) || place > gems.r1f_1.l())
+  protoOf(GemRules).p1h = function (gems, skill, place, level) {
+    if (!gems.u1g(skill, level) || !(0 <= place ? place < this.k1h(level) : false) || place > gems.i1g_1.l())
       return gems;
-    if (place === gems.r1f_1.l())
-      return gems.r1f_1.r(skill) ? gems : this.x1g(gems, skill, level);
-    var old = gems.r1f_1.k(place);
+    if (place === gems.i1g_1.l())
+      return gems.i1g_1.r(skill) ? gems : this.o1h(gems, skill, level);
+    var old = gems.i1g_1.k(place);
     if (old.equals(skill))
       return gems;
-    if (gems.r1f_1.r(skill)) {
+    if (gems.i1g_1.r(skill)) {
       // Inline function 'kotlin.collections.map' call
-      var this_0 = gems.r1f_1;
+      var this_0 = gems.i1g_1;
       // Inline function 'kotlin.collections.mapTo' call
       var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
       var _iterator__ex2g4s = this_0.g();
@@ -13899,23 +13925,23 @@ var game = function (_) {
         var tmp$ret$2 = item.equals(old) ? skill : item.equals(skill) ? old : item;
         destination.f(tmp$ret$2);
       }
-      return gems.f1g(destination);
+      return gems.w1g(destination);
     }
     // Inline function 'kotlin.collections.filter' call
-    var tmp0 = gems.g1g(old);
+    var tmp0 = gems.x1g(old);
     // Inline function 'kotlin.collections.filterTo' call
     var destination_0 = ArrayList_init_$Create$();
     var _iterator__ex2g4s_0 = tmp0.g();
     while (_iterator__ex2g4s_0.h()) {
       var element = _iterator__ex2g4s_0.i();
-      if (GemRules_getInstance().v1g(skill, element)) {
+      if (GemRules_getInstance().m1h(skill, element)) {
         destination_0.f(element);
       }
     }
     var kept = destination_0;
     var tmp = PassiveGems_getInstance();
     // Inline function 'kotlin.collections.map' call
-    var this_1 = gems.r1f_1;
+    var this_1 = gems.i1g_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination_1 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_1, 10));
     var _iterator__ex2g4s_1 = this_1.g();
@@ -13926,7 +13952,7 @@ var game = function (_) {
     }
     var tmp_0 = destination_1;
     // Inline function 'kotlin.collections.filterValues' call
-    var this_2 = plus_4(minus_2(gems.s1f_1, old), to(skill, kept));
+    var this_2 = plus_4(minus_2(gems.j1g_1, old), to(skill, kept));
     var result = LinkedHashMap_init_$Create$();
     // Inline function 'kotlin.collections.iterator' call
     var _iterator__ex2g4s_2 = this_2.h1().g();
@@ -13938,9 +13964,9 @@ var game = function (_) {
       }
     }
     var tmp_1 = result;
-    var tmp_2 = minus_2(gems.y1f_1, old.i1_1);
+    var tmp_2 = minus_2(gems.p1g_1, old.i1_1);
     // Inline function 'kotlin.collections.orEmpty' call
-    var tmp0_elvis_lhs = gems.y1f_1.e1(old.i1_1);
+    var tmp0_elvis_lhs = gems.p1g_1.e1(old.i1_1);
     var tmp$ret$13 = tmp0_elvis_lhs == null ? emptyList() : tmp0_elvis_lhs;
     // Inline function 'kotlin.collections.filterValues' call
     var this_3 = plus_4(tmp_2, to(skill.i1_1, tmp$ret$13));
@@ -13954,16 +13980,16 @@ var game = function (_) {
         result_0.v2(entry_0.a1(), entry_0.b1());
       }
     }
-    return tmp.w1g(gems.f1g(tmp_0, tmp_1, VOID, VOID, VOID, VOID, VOID, result_0), level);
+    return tmp.n1h(gems.w1g(tmp_0, tmp_1, VOID, VOID, VOID, VOID, VOID, result_0), level);
   };
-  protoOf(GemRules).z1g = function (gems, skill, support, level) {
-    var here = gems.g1g(skill);
+  protoOf(GemRules).q1h = function (gems, skill, support, level) {
+    var here = gems.x1g(skill);
     if (here.r(support))
-      return gems.f1g(VOID, plus_4(gems.s1f_1, to(skill, minus(here, support))));
-    if (!gems.t1f_1.r(support) || !this.v1g(skill, support) || PassiveGems_getInstance().a1h(gems, skill.i1_1) >= this.u1g(level))
+      return gems.w1g(VOID, plus_4(gems.j1g_1, to(skill, minus(here, support))));
+    if (!gems.k1g_1.r(support) || !this.m1h(skill, support) || PassiveGems_getInstance().r1h(gems, skill.i1_1) >= this.l1h(level))
       return gems;
     // Inline function 'kotlin.collections.mapValues' call
-    var this_0 = gems.s1f_1;
+    var this_0 = gems.j1g_1;
     // Inline function 'kotlin.collections.mapValuesTo' call
     var destination = LinkedHashMap_init_$Create$_0(mapCapacity(this_0.l()));
     // Inline function 'kotlin.collections.associateByTo' call
@@ -13975,17 +14001,17 @@ var game = function (_) {
       destination.v2(tmp, tmp$ret$4);
     }
     var moved = destination;
-    return gems.f1g(VOID, plus_4(moved, to(skill, plus_0(here, support))), VOID, VOID, minus(gems.v1f_1, support));
+    return gems.w1g(VOID, plus_4(moved, to(skill, plus_0(here, support))), VOID, VOID, minus(gems.m1g_1, support));
   };
-  protoOf(GemRules).b1h = function (gems, support, sockets) {
+  protoOf(GemRules).s1h = function (gems, support, sockets) {
     var tmp;
-    if (gems.v1f_1.r(support)) {
-      tmp = gems.f1g(VOID, VOID, VOID, VOID, minus(gems.v1f_1, support));
-    } else if (!gems.t1f_1.r(support) || !this.mx_1.r(support) || gems.v1f_1.l() >= sockets) {
+    if (gems.m1g_1.r(support)) {
+      tmp = gems.w1g(VOID, VOID, VOID, VOID, minus(gems.m1g_1, support));
+    } else if (!gems.k1g_1.r(support) || !this.nx_1.r(support) || gems.m1g_1.l() >= sockets) {
       tmp = gems;
     } else {
       // Inline function 'kotlin.collections.mapValues' call
-      var this_0 = gems.s1f_1;
+      var this_0 = gems.j1g_1;
       // Inline function 'kotlin.collections.mapValuesTo' call
       var destination = LinkedHashMap_init_$Create$_0(mapCapacity(this_0.l()));
       // Inline function 'kotlin.collections.associateByTo' call
@@ -14007,11 +14033,11 @@ var game = function (_) {
           result.v2(entry.a1(), entry.b1());
         }
       }
-      tmp = gems.f1g(VOID, result, VOID, VOID, plus_0(gems.v1f_1, support));
+      tmp = gems.w1g(VOID, result, VOID, VOID, plus_0(gems.m1g_1, support));
     }
     return tmp;
   };
-  protoOf(GemRules).c1h = function (level) {
+  protoOf(GemRules).t1h = function (level) {
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = get_entries_7();
     // Inline function 'kotlin.collections.filterTo' call
@@ -14034,7 +14060,7 @@ var game = function (_) {
     }
     return destination_0;
   };
-  protoOf(GemRules).d1h = function (level) {
+  protoOf(GemRules).u1h = function (level) {
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = get_entries_8();
     // Inline function 'kotlin.collections.filterTo' call
@@ -14048,9 +14074,9 @@ var game = function (_) {
     }
     return toSet_0(destination);
   };
-  protoOf(GemRules).e1h = function (gems, level, formSockets) {
+  protoOf(GemRules).v1h = function (gems, level, formSockets) {
     var tmp;
-    if (gems.r1f_1.l() < this.t1g(level)) {
+    if (gems.i1g_1.l() < this.k1h(level)) {
       var tmp0 = get_entries_7();
       var tmp$ret$0;
       $l$block_0: {
@@ -14068,7 +14094,7 @@ var game = function (_) {
         var _iterator__ex2g4s = tmp0.g();
         while (_iterator__ex2g4s.h()) {
           var element = _iterator__ex2g4s.i();
-          if (gems.d1g(element, level) && !gems.r1f_1.r(element)) {
+          if (gems.u1g(element, level) && !gems.i1g_1.r(element)) {
             tmp$ret$0 = true;
             break $l$block_0;
           }
@@ -14098,9 +14124,9 @@ var game = function (_) {
       while (_iterator__ex2g4s_0.h()) {
         var element_0 = _iterator__ex2g4s_0.i();
         var tmp_2;
-        if (gems.t1f_1.r(element_0) && !gems.i1g(element_0)) {
+        if (gems.k1g_1.r(element_0) && !gems.z1g(element_0)) {
           var tmp_3;
-          var tmp0_1 = gems.r1f_1;
+          var tmp0_1 = gems.i1g_1;
           var tmp$ret$4;
           $l$block_3: {
             // Inline function 'kotlin.collections.any' call
@@ -14117,7 +14143,7 @@ var game = function (_) {
             var _iterator__ex2g4s_1 = tmp0_1.g();
             while (_iterator__ex2g4s_1.h()) {
               var element_1 = _iterator__ex2g4s_1.i();
-              if (GemRules_getInstance().v1g(element_1, element_0) && PassiveGems_getInstance().a1h(gems, element_1.i1_1) < GemRules_getInstance().u1g(level)) {
+              if (GemRules_getInstance().m1h(element_1, element_0) && PassiveGems_getInstance().r1h(gems, element_1.i1_1) < GemRules_getInstance().l1h(level)) {
                 tmp$ret$4 = true;
                 break $l$block_3;
               }
@@ -14127,7 +14153,7 @@ var game = function (_) {
           if (tmp$ret$4) {
             tmp_3 = true;
           } else {
-            tmp_3 = (GemRules_getInstance().mx_1.r(element_0) && gems.v1f_1.l() < formSockets);
+            tmp_3 = (GemRules_getInstance().nx_1.r(element_0) && gems.m1g_1.l() < formSockets);
           }
           tmp_2 = tmp_3;
         } else {
@@ -14145,7 +14171,7 @@ var game = function (_) {
     if (freeSkill || freeSupport) {
       tmp_5 = true;
     } else {
-      var tmp0_2 = PassiveGems_getInstance().f1h(gems);
+      var tmp0_2 = PassiveGems_getInstance().w1h(gems);
       var tmp$ret$6;
       $l$block_8: {
         // Inline function 'kotlin.collections.any' call
@@ -14162,7 +14188,7 @@ var game = function (_) {
         var _iterator__ex2g4s_2 = tmp0_2.g();
         while (_iterator__ex2g4s_2.h()) {
           var element_2 = _iterator__ex2g4s_2.i();
-          var tmp0_3 = PassiveGems_getInstance().g1h(gems);
+          var tmp0_3 = PassiveGems_getInstance().x1h(gems);
           var tmp$ret$8;
           $l$block_7: {
             // Inline function 'kotlin.collections.any' call
@@ -14179,7 +14205,7 @@ var game = function (_) {
             var _iterator__ex2g4s_3 = tmp0_3.g();
             while (_iterator__ex2g4s_3.h()) {
               var element_3 = _iterator__ex2g4s_3.i();
-              if (PassiveGems_getInstance().h1h(element_3, element_2.tr_1) && PassiveGems_getInstance().a1h(gems, element_3) < PassiveGems_getInstance().i1h(element_3, level)) {
+              if (PassiveGems_getInstance().y1h(element_3, element_2.tr_1) && PassiveGems_getInstance().r1h(gems, element_3) < PassiveGems_getInstance().z1h(element_3, level)) {
                 tmp$ret$8 = true;
                 break $l$block_7;
               }
@@ -14205,17 +14231,17 @@ var game = function (_) {
   }
   function DamageMath() {
   }
-  protoOf(DamageMath).j1h = function (base, increased, more, critMult) {
+  protoOf(DamageMath).a1i = function (base, increased, more, critMult) {
     // Inline function 'kotlin.math.roundToInt' call
     var this_0 = base * (1.0 + increased) * more * critMult;
     var tmp$ret$0 = roundToInt(this_0);
     return coerceAtLeast(tmp$ret$0, 1);
   };
-  protoOf(DamageMath).k1h = function (base, increased, more, critMult, $super) {
+  protoOf(DamageMath).b1i = function (base, increased, more, critMult, $super) {
     increased = increased === VOID ? 0.0 : increased;
     more = more === VOID ? 1.0 : more;
     critMult = critMult === VOID ? 1.0 : critMult;
-    return $super === VOID ? this.j1h(base, increased, more, critMult) : $super.j1h.call(this, base, increased, more, critMult);
+    return $super === VOID ? this.a1i(base, increased, more, critMult) : $super.a1i.call(this, base, increased, more, critMult);
   };
   var DamageMath_instance;
   function DamageMath_getInstance() {
@@ -14336,34 +14362,34 @@ var game = function (_) {
   var $ENTRIES_9;
   function HeatStage(name, ordinal, from, swingPower, swingReach, burn, quenchPower, quenchRadius, stagger) {
     Enum.call(this, name, ordinal);
-    this.n1h_1 = from;
-    this.o1h_1 = swingPower;
-    this.p1h_1 = swingReach;
-    this.q1h_1 = burn;
-    this.r1h_1 = quenchPower;
-    this.s1h_1 = quenchRadius;
-    this.t1h_1 = stagger;
+    this.e1i_1 = from;
+    this.f1i_1 = swingPower;
+    this.g1i_1 = swingReach;
+    this.h1i_1 = burn;
+    this.i1i_1 = quenchPower;
+    this.j1i_1 = quenchRadius;
+    this.k1i_1 = stagger;
   }
   function HeatRules() {
-    this.w1d_1 = 100.0;
-    this.x1d_1 = 8.0;
-    this.y1d_1 = 1.0;
-    this.z1d_1 = 3;
-    this.a1e_1 = 2.2;
-    this.b1e_1 = 12.0;
-    this.c1e_1 = 5.0;
-    this.d1e_1 = 30.0;
-    this.e1e_1 = 0.2;
-    this.f1e_1 = 5;
-    this.g1e_1 = 0.6;
-    this.h1e_1 = 20.0;
-    this.i1e_1 = 1.3;
-    this.j1e_1 = 0.45;
-    this.k1e_1 = 2.2;
-    this.l1e_1 = 0.2;
-    this.m1e_1 = 1.4;
+    this.n1e_1 = 100.0;
+    this.o1e_1 = 8.0;
+    this.p1e_1 = 1.0;
+    this.q1e_1 = 3;
+    this.r1e_1 = 2.2;
+    this.s1e_1 = 12.0;
+    this.t1e_1 = 5.0;
+    this.u1e_1 = 30.0;
+    this.v1e_1 = 0.2;
+    this.w1e_1 = 5;
+    this.x1e_1 = 0.6;
+    this.y1e_1 = 20.0;
+    this.z1e_1 = 1.3;
+    this.a1f_1 = 0.45;
+    this.b1f_1 = 2.2;
+    this.c1f_1 = 0.2;
+    this.d1f_1 = 1.4;
   }
-  protoOf(HeatRules).n1e = function (heat) {
+  protoOf(HeatRules).e1f = function (heat) {
     var tmp0 = get_entries_9();
     var tmp$ret$0;
     $l$block: {
@@ -14371,7 +14397,7 @@ var game = function (_) {
       var iterator = tmp0.s(tmp0.l());
       while (iterator.h2()) {
         var element = iterator.i2();
-        if (heat >= element.n1h_1) {
+        if (heat >= element.e1i_1) {
           tmp$ret$0 = element;
           break $l$block;
         }
@@ -14380,48 +14406,48 @@ var game = function (_) {
     }
     return tmp$ret$0;
   };
-  protoOf(HeatRules).u1h = function (hits) {
+  protoOf(HeatRules).l1i = function (hits) {
     return hits <= 0 ? 0.0 : 8.0 + coerceAtMost(hits - 1 | 0, 3) * 1.0;
   };
-  protoOf(HeatRules).v1h = function (p, amount) {
-    return amount <= 0.0 || !(p.cl_1 == null) ? p : p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtMost_0(p.rk_1 + amount * StatRules_getInstance().w1h(p.mj_1), 100.0), 0.0);
+  protoOf(HeatRules).m1i = function (p, amount) {
+    return amount <= 0.0 || !(p.cl_1 == null) ? p : p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtMost_0(p.rk_1 + amount * StatRules_getInstance().n1i(p.mj_1), 100.0), 0.0);
   };
-  protoOf(HeatRules).x1h = function (p, dt) {
+  protoOf(HeatRules).o1i = function (p, dt) {
     if (!(p.cl_1 == null))
-      return p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, p.cl_1.y1h(), 0.0, VOID, 0.0);
+      return p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, p.cl_1.p1i(), 0.0, VOID, 0.0);
     var idle = p.sk_1 + dt;
     var rest = coerceAtLeast_0(p.dl_1 - dt, 0.0);
-    var white = this.n1e(p.rk_1).equals(HeatStage_WHITE_getInstance()) ? p.uk_1 + dt : 0.0;
-    if (white > 0.0 && TraitRules_instance.z1h(p))
+    var white = this.e1f(p.rk_1).equals(HeatStage_WHITE_getInstance()) ? p.uk_1 + dt : 0.0;
+    if (white > 0.0 && TraitRules_instance.q1i(p))
       return p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, VOID, 0.0, VOID, VOID, VOID, coerceAtLeast_0(p.yk_1 - dt, 0.0), VOID, VOID, VOID, VOID, rest);
-    if (white >= this.a1i(p))
+    if (white >= this.r1i(p))
       return p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 30.0, 0.0, VOID, 0.0, 0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, rest);
-    var heat = white <= 0.0 && idle > (p.qj_1.r(FiringFlaw_COLD_DRAUGHT_getInstance()) ? 0.8 : 2.2) ? coerceAtLeast_0(p.rk_1 - 12.0 * (1.0 - p.lj_1.k14_1) * dt, 0.0) : p.rk_1;
+    var heat = white <= 0.0 && idle > (p.qj_1.r(FiringFlaw_COLD_DRAUGHT_getInstance()) ? 0.8 : 2.2) ? coerceAtLeast_0(p.rk_1 - 12.0 * (1.0 - p.lj_1.l14_1) * dt, 0.0) : p.rk_1;
     return p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, heat, idle, VOID, white, VOID, VOID, VOID, coerceAtLeast_0(p.yk_1 - dt, 0.0), VOID, VOID, VOID, VOID, rest);
   };
-  protoOf(HeatRules).b1i = function (p, hits) {
-    return hits > 0 && this.n1e(p.rk_1).equals(HeatStage_WHITE_getInstance()) ? p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtMost(p.vk_1 + 1 | 0, this.c1i(p))) : p;
+  protoOf(HeatRules).s1i = function (p, hits) {
+    return hits > 0 && this.e1f(p.rk_1).equals(HeatStage_WHITE_getInstance()) ? p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtMost(p.vk_1 + 1 | 0, this.t1i(p))) : p;
   };
-  protoOf(HeatRules).d1i = function (p, dt) {
-    return p.cl_1 == null && this.n1e(p.rk_1).equals(HeatStage_WHITE_getInstance()) && !TraitRules_instance.z1h(p) && p.uk_1 + dt >= this.a1i(p);
+  protoOf(HeatRules).u1i = function (p, dt) {
+    return p.cl_1 == null && this.e1f(p.rk_1).equals(HeatStage_WHITE_getInstance()) && !TraitRules_instance.q1i(p) && p.uk_1 + dt >= this.r1i(p);
   };
-  protoOf(HeatRules).c1i = function (p) {
-    return p.lj_1.e1i(Keystone_SHALLOW_BUCKET_getInstance()) ? 0 : 5 + p.lj_1.l14_1 | 0;
+  protoOf(HeatRules).t1i = function (p) {
+    return p.lj_1.v1i(Keystone_SHALLOW_BUCKET_getInstance()) ? 0 : 5 + p.lj_1.m14_1 | 0;
   };
-  protoOf(HeatRules).a1i = function (p) {
-    return (TreeRules_instance.f1i(p) ? 3.0 : 5.0) + p.lj_1.j14_1;
+  protoOf(HeatRules).r1i = function (p) {
+    return (TreeRules_instance.w1i(p) ? 3.0 : 5.0) + p.lj_1.k14_1;
   };
-  protoOf(HeatRules).g1i = function (p, stage) {
-    return stage.o1h_1;
+  protoOf(HeatRules).x1i = function (p, stage) {
+    return stage.f1i_1;
   };
-  protoOf(HeatRules).h1i = function (p) {
-    return TraitRules_instance.i1i(p).r1h_1 * (1.0 + p.vk_1 * 0.2);
+  protoOf(HeatRules).y1i = function (p) {
+    return TraitRules_instance.z1i(p).i1i_1 * (1.0 + p.vk_1 * 0.2);
   };
-  protoOf(HeatRules).j1i = function (p, stage) {
+  protoOf(HeatRules).a1j = function (p, stage) {
     return stage.equals(HeatStage_RED_getInstance());
   };
-  protoOf(HeatRules).k1i = function (p) {
-    return p.yk_1 <= 0.0 && p.dl_1 <= 0.0 && !TreeRules_instance.f1i(p) && !this.n1e(p.rk_1).equals(HeatStage_COLD_getInstance());
+  protoOf(HeatRules).b1j = function (p) {
+    return p.yk_1 <= 0.0 && p.dl_1 <= 0.0 && !TreeRules_instance.w1i(p) && !this.e1f(p.rk_1).equals(HeatStage_COLD_getInstance());
   };
   var HeatRules_instance;
   function HeatRules_getInstance() {
@@ -14443,24 +14469,547 @@ var game = function (_) {
     static_init_21();
     return HeatStage_WHITE_instance;
   }
+  function BrineWalls(x, y, a, scale, gaps, damage, t, struck) {
+    t = t === VOID ? 0.0 : t;
+    struck = struck === VOID ? emptySet() : struck;
+    this.c1j_1 = x;
+    this.d1j_1 = y;
+    this.e1j_1 = a;
+    this.f1j_1 = scale;
+    this.g1j_1 = gaps;
+    this.h1j_1 = damage;
+    this.i1j_1 = t;
+    this.j1j_1 = struck;
+  }
+  protoOf(BrineWalls).k1j = function (i) {
+    // Inline function 'kotlin.takeIf' call
+    var this_0 = this.i1j_1 - 1.6 - i * 0.42;
+    var tmp;
+    if (0.0 <= this_0 ? this_0 <= 1.0 : false) {
+      tmp = this_0;
+    } else {
+      tmp = null;
+    }
+    var tmp0_safe_receiver = tmp;
+    var tmp_0;
+    if (tmp0_safe_receiver == null) {
+      tmp_0 = null;
+    } else {
+      // Inline function 'kotlin.let' call
+      tmp_0 = -1.1 + 2.2 * tmp0_safe_receiver / 1.0;
+    }
+    return tmp_0;
+  };
+  protoOf(BrineWalls).l1j = function () {
+    return this.i1j_1 > 1.6 + 2 * 0.42 + 1.0;
+  };
+  protoOf(BrineWalls).m1j = function (x, y, a, scale, gaps, damage, t, struck) {
+    return new BrineWalls(x, y, a, scale, gaps, damage, t, struck);
+  };
+  protoOf(BrineWalls).n1j = function (x, y, a, scale, gaps, damage, t, struck, $super) {
+    x = x === VOID ? this.c1j_1 : x;
+    y = y === VOID ? this.d1j_1 : y;
+    a = a === VOID ? this.e1j_1 : a;
+    scale = scale === VOID ? this.f1j_1 : scale;
+    gaps = gaps === VOID ? this.g1j_1 : gaps;
+    damage = damage === VOID ? this.h1j_1 : damage;
+    t = t === VOID ? this.i1j_1 : t;
+    struck = struck === VOID ? this.j1j_1 : struck;
+    return $super === VOID ? this.m1j(x, y, a, scale, gaps, damage, t, struck) : $super.m1j.call(this, x, y, a, scale, gaps, damage, t, struck);
+  };
+  protoOf(BrineWalls).toString = function () {
+    return 'BrineWalls(x=' + this.c1j_1 + ', y=' + this.d1j_1 + ', a=' + this.e1j_1 + ', scale=' + this.f1j_1 + ', gaps=' + toString_1(this.g1j_1) + ', damage=' + this.h1j_1 + ', t=' + this.i1j_1 + ', struck=' + toString_1(this.j1j_1) + ')';
+  };
+  protoOf(BrineWalls).hashCode = function () {
+    var result = getNumberHashCode(this.c1j_1);
+    result = imul(result, 31) + getNumberHashCode(this.d1j_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.e1j_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.f1j_1) | 0;
+    result = imul(result, 31) + hashCode_0(this.g1j_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.h1j_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.i1j_1) | 0;
+    result = imul(result, 31) + hashCode_0(this.j1j_1) | 0;
+    return result;
+  };
+  protoOf(BrineWalls).equals = function (other) {
+    if (this === other)
+      return true;
+    if (!(other instanceof BrineWalls))
+      return false;
+    if (!equals(this.c1j_1, other.c1j_1))
+      return false;
+    if (!equals(this.d1j_1, other.d1j_1))
+      return false;
+    if (!equals(this.e1j_1, other.e1j_1))
+      return false;
+    if (!equals(this.f1j_1, other.f1j_1))
+      return false;
+    if (!equals(this.g1j_1, other.g1j_1))
+      return false;
+    if (!equals(this.h1j_1, other.h1j_1))
+      return false;
+    if (!equals(this.i1j_1, other.i1j_1))
+      return false;
+    if (!equals(this.j1j_1, other.j1j_1))
+      return false;
+    return true;
+  };
+  function walls($this, e, a) {
+    return MobAttacks_instance.q1j(e, MobMove_WALLS_getInstance(), a).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 14.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMove_WALLS_getInstance()));
+  }
+  function Hinge() {
+    this.x1d_1 = 'Old Hinge';
+    this.y1d_1 = 0.7;
+    this.z1d_1 = 0.35;
+    this.a1e_1 = 1.9;
+    this.b1e_1 = 7.0;
+    this.c1e_1 = 1.25;
+    this.d1e_1 = 1.25;
+    this.e1e_1 = 2.0;
+    this.f1e_1 = 1.6;
+    this.g1e_1 = 0.42;
+    this.h1e_1 = 1.0;
+    this.i1e_1 = 0.175;
+    this.j1e_1 = 0.06;
+    this.k1e_1 = 1.5;
+    this.l1e_1 = 1.0;
+  }
+  protoOf(Hinge).s1j = function (e) {
+    return e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) && e.tg_1 === 'Old Hinge';
+  };
+  protoOf(Hinge).t1j = function (e, zone) {
+    var tmp;
+    if (!zone.equals(ActOneZone_EMPTY_SLUICE_getInstance()) || !e.lf_1.equals(ArenaEnemyType_BOSS_getInstance())) {
+      tmp = e;
+    } else {
+      var tmp0_title = 'Old Hinge';
+      var tmp1_hp = e.of_1 * 1.5;
+      var tmp2_maxHp = e.pf_1 * 1.5;
+      var tmp3_damage = e.qf_1 * 1.0;
+      tmp = e.lh(VOID, VOID, VOID, VOID, tmp1_hp, tmp2_maxHp, tmp3_damage, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, true, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_title);
+    }
+    return tmp;
+  };
+  protoOf(Hinge).u1j = function (e) {
+    return (e.kh_1.vm_1 >= 2 ? 1.25 : 1.0) * (e.ah_1.equals(MobMove_PRESS_getInstance()) && e.ch_1 > 0.0 ? 1.25 : 1.0);
+  };
+  protoOf(Hinge).v1j = function (t, e) {
+    var p = t.x1j_1;
+    var m = e.kh_1;
+    var life = e.of_1 / e.pf_1;
+    var tmp0 = p.ui_1 - e.nf_1;
+    // Inline function 'kotlin.math.atan2' call
+    var x = p.ti_1 - e.mf_1;
+    var a = Math.atan2(tmp0, x);
+    var dist = t.v1k(e);
+    if (m.vm_1 === 0 && life <= 0.7) {
+      t.s1k_1 = 'The water climbs!';
+      var tmp = t;
+      // Inline function 'kotlin.comparisons.maxOf' call
+      var a_0 = t.e1k_1;
+      tmp.e1k_1 = Math.max(a_0, 12.0);
+      t.w1k(CombatSfx_BOSS_ENRAGE_getInstance());
+      var _iterator__ex2g4s = listOf_0([-1.0, 1.0]).g();
+      while (_iterator__ex2g4s.h()) {
+        var side = _iterator__ex2g4s.i();
+        MobBrain_getInstance().z1k(t, e, ArenaEnemyType_TUGMUSSEL_getInstance(), a + side * 3.141592653589793 / 2.0, 0.35, MobRules_getInstance().i1b(new Long(0, 0), ArenaEnemyType_TUGMUSSEL_getInstance(), 0.0, 0.0, t.h1k_1).pf_1, 1.0);
+      }
+      return walls(this, e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1)), a);
+    }
+    if (m.vm_1 === 1 && life <= 0.35) {
+      t.s1k_1 = 'The gate breaks!';
+      var tmp_0 = t;
+      // Inline function 'kotlin.comparisons.maxOf' call
+      var a_1 = t.e1k_1;
+      tmp_0.e1k_1 = Math.max(a_1, 16.0);
+      t.w1k(CombatSfx_BOSS_ENRAGE_getInstance());
+      t.a1l(e.mf_1, e.nf_1, 0.4);
+      var tmp0_speed = e.rf_1 * 1.3;
+      var tmp1_mind = m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 5.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 2, VOID, VOID, VOID, false);
+      return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_speed, 0.9, VOID, VOID, VOID, VOID, VOID, VOID, VOID, true, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, false, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.9, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_mind);
+    }
+    if (e.sf_1 > 0.0)
+      return null;
+    // Inline function 'kotlin.collections.mutableListOf' call
+    var options = ArrayList_init_$Create$();
+    if (dist < 0.42) {
+      // Inline function 'kotlin.collections.plusAssign' call
+      var element = to(MobMove_PINCH_getInstance(), 3.0);
+      options.f(element);
+    }
+    if (dist < 0.8) {
+      // Inline function 'kotlin.collections.plusAssign' call
+      var element_0 = to(MobMove_PRESS_getInstance(), 2.0);
+      options.f(element_0);
+    }
+    if ((0.45 <= dist ? dist <= 1.05 : false) && m.jm_1 <= 0.0 && p.bl_1 == null && t.b1l(e.mf_1, e.nf_1, p.ti_1, p.ui_1)) {
+      // Inline function 'kotlin.collections.plusAssign' call
+      var element_1 = to(MobMove_HOOK_getInstance(), 3.0);
+      options.f(element_1);
+    }
+    if (m.vm_1 >= 1 && m.km_1 <= 0.0) {
+      // Inline function 'kotlin.collections.plusAssign' call
+      var element_2 = to(MobMove_WALLS_getInstance(), 3.0);
+      options.f(element_2);
+    }
+    var run = m.vm_1 >= 2 && dist > 0.4 ? MobAttacks_instance.c1l(t, e, MobMove_RUSH_getInstance(), a, dist) : null;
+    if (!(run == null)) {
+      // Inline function 'kotlin.collections.plusAssign' call
+      var element_3 = to(MobMove_RUSH_getInstance(), 3.0);
+      options.f(element_3);
+    }
+    // Inline function 'kotlin.collections.filter' call
+    // Inline function 'kotlin.collections.filterTo' call
+    var destination = ArrayList_init_$Create$();
+    var _iterator__ex2g4s_0 = options.g();
+    while (_iterator__ex2g4s_0.h()) {
+      var element_4 = _iterator__ex2g4s_0.i();
+      if (!element_4.m7_1.equals(m.xm_1)) {
+        destination.f(element_4);
+      }
+    }
+    // Inline function 'kotlin.collections.ifEmpty' call
+    var tmp_1;
+    if (destination.j()) {
+      tmp_1 = options;
+    } else {
+      tmp_1 = destination;
+    }
+    var fresh = tmp_1;
+    if (fresh.j())
+      return null;
+    var tmp_2 = t.f1k_1.c8();
+    // Inline function 'kotlin.collections.sumOf' call
+    var sum = 0;
+    var _iterator__ex2g4s_1 = fresh.g();
+    while (_iterator__ex2g4s_1.h()) {
+      var element_5 = _iterator__ex2g4s_1.i();
+      var tmp_3 = sum;
+      sum = tmp_3 + element_5.n7_1;
+    }
+    var pick = tmp_2 * sum;
+    var tmp$ret$16;
+    $l$block: {
+      // Inline function 'kotlin.collections.firstOrNull' call
+      var _iterator__ex2g4s_2 = fresh.g();
+      while (_iterator__ex2g4s_2.h()) {
+        var element_6 = _iterator__ex2g4s_2.i();
+        pick = pick - element_6.n7_1;
+        if (pick <= 0.0) {
+          tmp$ret$16 = element_6;
+          break $l$block;
+        }
+      }
+      tmp$ret$16 = null;
+    }
+    var tmp2_safe_receiver = tmp$ret$16;
+    var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.m7_1;
+    var move = tmp3_elvis_lhs == null ? last(fresh).m7_1 : tmp3_elvis_lhs;
+    var next = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, move));
+    switch (move.j1_1) {
+      case 10:
+        return MobAttacks_instance.q1j(next, move, a).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.11, VOID, VOID, next.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 6.0));
+      case 14:
+        return ensureNotNull(run).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, next.kh_1);
+      case 19:
+        return walls(this, next, a);
+      default:
+        return MobAttacks_instance.q1j(next, move, a);
+    }
+  };
+  protoOf(Hinge).d1l = function (t, e) {
+    var tmp0_safe_receiver = t.g1k_1;
+    var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.db_1;
+    var tmp2_safe_receiver = tmp1_safe_receiver == null ? null : getOrNull_0(tmp1_safe_receiver, e.fg_1);
+    var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.tb_1;
+    var r = tmp3_elvis_lhs == null ? new MapRect(-1.0, -1.0, 1.0, 1.0) : tmp3_elvis_lhs;
+    var a = t.f1k_1.q(4) * 3.141592653589793 / 2.0;
+    var g = (t.f1k_1.c8() - 0.5) * 0.9;
+    // Inline function 'kotlin.collections.List' call
+    // Inline function 'kotlin.collections.MutableList' call
+    var list = ArrayList_init_$Create$_0(3);
+    // Inline function 'kotlin.repeat' call
+    var inductionVariable = 0;
+    if (inductionVariable < 3)
+      do {
+        var index = inductionVariable;
+        inductionVariable = inductionVariable + 1 | 0;
+        if (index > 0) {
+          var s = 0.18 + t.f1k_1.c8() * 0.16;
+          g = g > 0.35 || (g > -0.35 && t.f1k_1.b8()) ? g - s : g + s;
+        }
+        var tmp$ret$4 = g;
+        list.f(tmp$ret$4);
+      }
+       while (inductionVariable < 3);
+    var gaps = list;
+    var tmp = t;
+    var tmp_0 = r.pb();
+    var tmp_1 = r.qb();
+    var tmp0 = r.nb_1 - r.lb_1;
+    // Inline function 'kotlin.math.max' call
+    var b = r.ob_1 - r.mb_1;
+    var tmp$ret$5 = Math.max(tmp0, b);
+    tmp.r1k_1 = new BrineWalls(tmp_0, tmp_1, a, tmp$ret$5 / 2.2, gaps, e.qf_1 * MobMove_WALLS_getInstance().s15_1);
+  };
+  protoOf(Hinge).e1l = function (t, e) {
+    var p = t.x1j_1;
+    var tmp;
+    switch (e.ah_1.j1_1) {
+      case 17:
+      case 18:
+        var press = e.ah_1.equals(MobMove_PRESS_getInstance());
+        if (Shapes_instance.n16(TelShape_CONE_getInstance(), e.mf_1, e.nf_1, e.fh_1, e.gh_1 * 0.93, e.hh_1, p.ti_1, p.ui_1)) {
+          t.f1l(e.qf_1 * e.ah_1.s15_1, VOID, press);
+        }
+
+        var tmp_0 = t;
+        var tmp0 = t.e1k_1;
+        // Inline function 'kotlin.comparisons.maxOf' call
+
+        var b = press ? 15.0 : 7.0;
+        tmp_0.e1k_1 = Math.max(tmp0, b);
+        t.w1k(CombatSfx_BOSS_SLAM_getInstance());
+        // Inline function 'kotlin.math.cos' call
+
+        var x = e.fh_1;
+        var tmp$ret$1 = Math.cos(x);
+        var tmp_1 = e.mf_1 + tmp$ret$1 * 0.35;
+        // Inline function 'kotlin.math.sin' call
+
+        var x_0 = e.fh_1;
+        var tmp$ret$2 = Math.sin(x_0);
+        t.g1l(tmp_1, e.nf_1 + tmp$ret$2 * 0.35, press ? 12 : 6, ParticleColor_FROST_getInstance());
+        tmp = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, press ? 2.3 : e.kh_1.vm_1 >= 2 ? 1.0 : 1.5);
+        break;
+      case 10:
+        var caught = p.tj_1 <= 0.0 && p.uj_1 <= 0.0 && Shapes_instance.n16(TelShape_LANE_getInstance(), e.mf_1, e.nf_1, e.fh_1, e.gh_1, e.hh_1, p.ti_1, p.ui_1);
+        if (!caught)
+          return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.6);
+        t.x1j_1 = p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, new Pull(e.kf_1, e.mf_1, e.nf_1, 0.7));
+        var _unary__edvuaz = t.d1k_1;
+        t.d1k_1 = add(_unary__edvuaz, get_ONE());
+        t.b1k_1.f(new ArenaFloatingText(_unary__edvuaz, p.ti_1, p.ui_1 - 0.16, 'Hooked', true));
+        var tmp_2 = t;
+        // Inline function 'kotlin.comparisons.maxOf' call
+
+        var a = t.e1k_1;
+        tmp_2.e1k_1 = Math.max(a, 6.0);
+        tmp = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.35, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.35);
+        break;
+      default:
+        tmp = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.2);
+        break;
+    }
+    return tmp;
+  };
+  protoOf(Hinge).w1d = function (s, dt) {
+    var tmp0 = s.it_1;
+    var tmp$ret$0;
+    $l$block: {
+      // Inline function 'kotlin.collections.indexOfFirst' call
+      var index = 0;
+      var _iterator__ex2g4s = tmp0.g();
+      while (_iterator__ex2g4s.h()) {
+        var item = _iterator__ex2g4s.i();
+        if (Hinge_instance.s1j(item)) {
+          tmp$ret$0 = index;
+          break $l$block;
+        }
+        index = index + 1 | 0;
+      }
+      tmp$ret$0 = -1;
+    }
+    var i = tmp$ret$0;
+    if (i < 0)
+      return s.fu_1 == null ? s : s.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, null);
+    var out = s;
+    var e = s.it_1.k(i);
+    if (e.eg_1 && e.of_1 > 0.0 && e.kh_1.vm_1 < 2) {
+      var m = e.kh_1;
+      var tmp;
+      if (e.jg_1 && !m.zm_1) {
+        tmp = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, true));
+      } else if (!e.jg_1 && m.zm_1) {
+        tmp = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 7.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, false));
+      } else if (!e.jg_1 && m.mm_1 <= 0.0 && e.hg_1 <= 0.0) {
+        tmp = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, true, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, true));
+      } else {
+        tmp = e;
+      }
+      var next = tmp;
+      if (!(next === e)) {
+        var tmp_0 = out;
+        // Inline function 'kotlin.also' call
+        var this_0 = toMutableList(s.it_1);
+        this_0.t(i, next);
+        out = tmp_0.h10(VOID, VOID, this_0);
+      }
+    }
+    var tmp1_elvis_lhs = out.fu_1;
+    var tmp_1;
+    if (tmp1_elvis_lhs == null) {
+      return out;
+    } else {
+      tmp_1 = tmp1_elvis_lhs;
+    }
+    var w = tmp_1;
+    var stopped = w.i1j_1 < 1.6 - 0.05 && (!e.ah_1.equals(MobMove_WALLS_getInstance()) || e.xf_1 <= 0.0);
+    if (e.of_1 <= 0.0 || !e.eg_1 || stopped)
+      return out.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, null);
+    var now = w.n1j(VOID, VOID, VOID, VOID, VOID, VOID, w.i1j_1 + dt);
+    if (now.l1j())
+      return out.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, null);
+    var p = out.ht_1;
+    var inductionVariable = 0;
+    if (inductionVariable <= 2)
+      $l$loop_2: do {
+        var n = inductionVariable;
+        inductionVariable = inductionVariable + 1 | 0;
+        var tmp2_elvis_lhs = now.k1j(n);
+        var tmp_2;
+        if (tmp2_elvis_lhs == null) {
+          continue $l$loop_2;
+        } else {
+          tmp_2 = tmp2_elvis_lhs;
+        }
+        var at = tmp_2;
+        if (now.j1j_1.r(n))
+          continue $l$loop_2;
+        var dx = (p.ti_1 - w.c1j_1) / w.f1j_1;
+        var dy = (p.ui_1 - w.d1j_1) / w.f1j_1;
+        // Inline function 'kotlin.math.cos' call
+        var x = w.e1j_1;
+        var tmp_3 = dx * Math.cos(x);
+        // Inline function 'kotlin.math.sin' call
+        var x_0 = w.e1j_1;
+        var along = tmp_3 + dy * Math.sin(x_0);
+        var tmp_4 = -dx;
+        // Inline function 'kotlin.math.sin' call
+        var x_1 = w.e1j_1;
+        var tmp_5 = tmp_4 * Math.sin(x_1);
+        // Inline function 'kotlin.math.cos' call
+        var x_2 = w.e1j_1;
+        var across = tmp_5 + dy * Math.cos(x_2);
+        var tmp_6;
+        var tmp_7;
+        // Inline function 'kotlin.math.abs' call
+        var x_3 = along - at;
+        if (Math.abs(x_3) > 0.06) {
+          tmp_7 = true;
+        } else {
+          // Inline function 'kotlin.math.abs' call
+          var x_4 = across - w.g1j_1.k(n);
+          tmp_7 = Math.abs(x_4) <= 0.175;
+        }
+        if (tmp_7) {
+          tmp_6 = true;
+        } else {
+          // Inline function 'kotlin.math.abs' call
+          tmp_6 = Math.abs(across) > 1.15;
+        }
+        if (tmp_6)
+          continue $l$loop_2;
+        if (p.uj_1 > 0.0 || p.tj_1 > 0.0 || p.xi_1 <= 0.0)
+          continue $l$loop_2;
+        // Inline function 'kotlin.math.round' call
+        var x_5 = w.h1j_1 * TreeRules_instance.h1l(p);
+        var tmp$ret$11 = round(x_5);
+        var harm = coerceAtLeast_0(tmp$ret$11, 1.0);
+        var tmp3_safe_receiver = s.vt_1;
+        var tmp_8;
+        if (tmp3_safe_receiver == null) {
+          tmp_8 = null;
+        } else {
+          var tmp_9 = p.ti_1;
+          var tmp_10 = p.ui_1;
+          var tmp_11 = p.ti_1;
+          // Inline function 'kotlin.math.cos' call
+          var x_6 = w.e1j_1;
+          var tmp_12 = tmp_11 + Math.cos(x_6) * 0.16;
+          var tmp_13 = p.ui_1;
+          // Inline function 'kotlin.math.sin' call
+          var x_7 = w.e1j_1;
+          var tmp$ret$13 = Math.sin(x_7);
+          tmp_8 = tmp3_safe_receiver.cd(tmp_9, tmp_10, tmp_12, tmp_13 + tmp$ret$13 * 0.16);
+        }
+        var tmp4_elvis_lhs = tmp_8;
+        var _destruct__k2r9zo = tmp4_elvis_lhs == null ? to(p.ti_1, p.ui_1) : tmp4_elvis_lhs;
+        var x_8 = _destruct__k2r9zo.r7();
+        var y = _destruct__k2r9zo.s7();
+        var tmp5_$this = p;
+        var tmp6_hp = coerceAtLeast_0(p.xi_1 - harm, 0.0);
+        var tmp7_heat = coerceAtLeast_0(p.rk_1 - 20.0, 0.0);
+        p = tmp5_$this.pl(x_8, y, VOID, VOID, tmp6_hp, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.45, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.3, tmp7_heat);
+        now = now.n1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_1(now.j1j_1, n));
+        var tmp8_$this = out;
+        var tmp9_floatingTexts = plus_0(out.nu_1, new ArenaFloatingText(out.vv_1, p.ti_1, p.ui_1 - 0.14, '-' + numberToInt(harm), true, VOID, VOID, VOID, VOID, VOID, VOID, 1));
+        // Inline function 'kotlin.Long.plus' call
+        var this_1 = out.vv_1;
+        var tmp10_nextId = add(this_1, fromInt(1));
+        // Inline function 'kotlin.comparisons.maxOf' call
+        var a = out.tv_1;
+        var tmp11_shakeMagnitude = Math.max(a, 9.0);
+        out = tmp8_$this.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp9_floatingTexts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp11_shakeMagnitude, VOID, tmp10_nextId);
+      }
+       while (inductionVariable <= 2);
+    return out.h10(VOID, p, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, now);
+  };
+  protoOf(Hinge).m1e = function (s) {
+    var tmp;
+    var tmp0 = s.it_1;
+    var tmp$ret$0;
+    $l$block_0: {
+      // Inline function 'kotlin.collections.any' call
+      var tmp_0;
+      if (isInterface(tmp0, Collection)) {
+        tmp_0 = tmp0.j();
+      } else {
+        tmp_0 = false;
+      }
+      if (tmp_0) {
+        tmp$ret$0 = false;
+        break $l$block_0;
+      }
+      var _iterator__ex2g4s = tmp0.g();
+      while (_iterator__ex2g4s.h()) {
+        var element = _iterator__ex2g4s.i();
+        if (Hinge_instance.s1j(element) && element.eg_1 && element.of_1 > 0.0 && element.kh_1.vm_1 >= 1) {
+          tmp$ret$0 = true;
+          break $l$block_0;
+        }
+      }
+      tmp$ret$0 = false;
+    }
+    if (tmp$ret$0) {
+      tmp = 2.0;
+    } else {
+      tmp = 1.0;
+    }
+    return tmp;
+  };
+  var Hinge_instance;
+  function Hinge_getInstance() {
+    return Hinge_instance;
+  }
   function HordeRules() {
     HordeRules_instance = this;
-    this.l1i_1 = listOf_0([0.25, 0.45, 0.6, 0.6, 0.65, 0.55, 0.6, 0.6]);
-    this.m1i_1 = 0.7;
-    this.n1i_1 = 0.07;
-    this.o1i_1 = 0.35;
-    this.p1i_1 = 0.26;
-    this.q1i_1 = 0.6;
-    this.r1i_1 = listOf_0([1.0, 0.75, 0.5]);
-    this.s1i_1 = 10;
-    this.t1i_1 = 0.07;
-    this.u1i_1 = 5;
-    this.v1i_1 = 3.5;
+    this.i1l_1 = listOf_0([0.25, 0.45, 0.6, 0.6, 0.65, 0.55, 0.6, 0.6]);
+    this.j1l_1 = 0.7;
+    this.k1l_1 = 0.07;
+    this.l1l_1 = 0.35;
+    this.m1l_1 = 0.26;
+    this.n1l_1 = 0.6;
+    this.o1l_1 = listOf_0([1.0, 0.75, 0.5]);
+    this.p1l_1 = 10;
+    this.q1l_1 = 0.07;
+    this.r1l_1 = 5;
+    this.s1l_1 = 3.5;
   }
-  protoOf(HordeRules).w1i = function (zone, firing) {
-    return firing == null ? this.l1i_1.k(zone.j1_1) : 0.7 + 0.07 * (firing.ff_1 - 1 | 0) + (firing.hf_1.r(FiringFlaw_FULL_KILN_getInstance()) ? 0.4 : 0.0);
+  protoOf(HordeRules).t1l = function (zone, firing) {
+    return firing == null ? this.i1l_1.k(zone.j1_1) : 0.7 + 0.07 * (firing.ff_1 - 1 | 0) + (firing.hf_1.r(FiringFlaw_FULL_KILN_getInstance()) ? 0.4 : 0.0);
   };
-  protoOf(HordeRules).x1i = function (map, share, dice) {
+  protoOf(HordeRules).u1l = function (map, share, dice) {
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = map.gb_1;
     // Inline function 'kotlin.collections.filterTo' call
@@ -14505,12 +15054,12 @@ var game = function (_) {
     var more = destination_0;
     return map.ed(VOID, VOID, VOID, plus(map.gb_1, more));
   };
-  protoOf(HordeRules).y1i = function (p) {
+  protoOf(HordeRules).v1l = function (p) {
     // Inline function 'kotlin.let' call
-    var from = TraitRules_instance.z1i(p) ? HeatStage_ORANGE_getInstance() : HeatStage_WHITE_getInstance();
-    return HeatRules_instance.n1e(p.rk_1).k1(from) >= 0 || (p.al_1.k1(from) >= 0 && p.yk_1 > 0.0);
+    var from = TraitRules_instance.w1l(p) ? HeatStage_ORANGE_getInstance() : HeatStage_WHITE_getInstance();
+    return HeatRules_instance.e1f(p.rk_1).k1(from) >= 0 || (p.al_1.k1(from) >= 0 && p.yk_1 > 0.0);
   };
-  protoOf(HordeRules).a1j = function (alive, fallen, reach) {
+  protoOf(HordeRules).x1l = function (alive, fallen, reach) {
     var tmp;
     if (fallen.j()) {
       tmp = alive;
@@ -14527,7 +15076,7 @@ var game = function (_) {
         while (_iterator__ex2g4s_0.h()) {
           var f = _iterator__ex2g4s_0.i();
           var tmp_0;
-          if (item.eg_1 && !item.xl() && f.yg_1 < HordeRules_getInstance().r1i_1.l() && f.fg_1 === item.fg_1) {
+          if (item.eg_1 && !item.xl() && f.yg_1 < HordeRules_getInstance().o1l_1.l() && f.fg_1 === item.fg_1) {
             var tmp0 = f.mf_1 - item.mf_1;
             // Inline function 'kotlin.math.hypot' call
             var y = f.nf_1 - item.nf_1;
@@ -14536,7 +15085,7 @@ var game = function (_) {
             tmp_0 = false;
           }
           if (tmp_0) {
-            hurt = hurt + f.pf_1 * 0.6 * HordeRules_getInstance().r1i_1.k(f.yg_1);
+            hurt = hurt + f.pf_1 * 0.6 * HordeRules_getInstance().o1l_1.k(f.yg_1);
             var tmp0_0 = lit;
             // Inline function 'kotlin.comparisons.maxOf' call
             var b = f.yg_1 + 1 | 0;
@@ -14551,11 +15100,11 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(HordeRules).b1j = function (row) {
+  protoOf(HordeRules).y1l = function (row) {
     return coerceAtMost(row / 10 | 0, 5);
   };
-  protoOf(HordeRules).c1j = function (row) {
-    return 1.0 + 0.07 * this.b1j(row);
+  protoOf(HordeRules).z1l = function (row) {
+    return 1.0 + 0.07 * this.y1l(row);
   };
   var HordeRules_instance;
   function HordeRules_getInstance() {
@@ -14599,7 +15148,7 @@ var game = function (_) {
     this.bs_1 = more;
     this.cs_1 = melt;
   }
-  protoOf(ItemKind).d1j = function () {
+  protoOf(ItemKind).a1m = function () {
     return this.k1(ItemKind_MARKED_getInstance()) >= 0;
   };
   function Item(id, slot, kind, trait, quality, look, locked, lines, also) {
@@ -14620,10 +15169,10 @@ var game = function (_) {
     this.jr_1 = lines;
     this.kr_1 = also;
   }
-  protoOf(Item).e1j = function () {
+  protoOf(Item).b1m = function () {
     return this.er_1.k1(ItemKind_LIVING_getInstance()) >= 0;
   };
-  protoOf(Item).f1j = function () {
+  protoOf(Item).c1m = function () {
     var tmp;
     if (this.er_1.equals(ItemKind_UNIQUE_getInstance()) && !(this.fr_1 == null)) {
       // Inline function 'kotlin.text.lowercase' call
@@ -14637,13 +15186,13 @@ var game = function (_) {
     return tmp;
   };
   protoOf(Item).br = function () {
-    var base = getValue(ItemRules_getInstance().i1j_1, this.dr_1).k(this.hr_1 - 1 | 0);
-    return this.fr_1 == null ? this.er_1.equals(ItemKind_FINE_getInstance()) ? 'Tempered ' + base : 'Plain ' + base : this.er_1.equals(ItemKind_UNIQUE_getInstance()) ? this.fr_1.l1j_1 : !(this.kr_1 == null) ? base + ' of ' + this.fr_1.l1j_1 + ' and ' + this.kr_1.l1j_1 : this.e1j() ? 'Living ' + base + ' of ' + this.fr_1.l1j_1 : base + ' of ' + this.fr_1.l1j_1;
+    var base = getValue(ItemRules_getInstance().f1m_1, this.dr_1).k(this.hr_1 - 1 | 0);
+    return this.fr_1 == null ? this.er_1.equals(ItemKind_FINE_getInstance()) ? 'Tempered ' + base : 'Plain ' + base : this.er_1.equals(ItemKind_UNIQUE_getInstance()) ? this.fr_1.i1m_1 : !(this.kr_1 == null) ? base + ' of ' + this.fr_1.i1m_1 + ' and ' + this.kr_1.i1m_1 : this.b1m() ? 'Living ' + base + ' of ' + this.fr_1.i1m_1 : base + ' of ' + this.fr_1.i1m_1;
   };
-  protoOf(Item).r1j = function (id, slot, kind, trait, quality, look, locked, lines, also) {
+  protoOf(Item).o1m = function (id, slot, kind, trait, quality, look, locked, lines, also) {
     return new Item(id, slot, kind, trait, quality, look, locked, lines, also);
   };
-  protoOf(Item).m1b = function (id, slot, kind, trait, quality, look, locked, lines, also, $super) {
+  protoOf(Item).n1b = function (id, slot, kind, trait, quality, look, locked, lines, also, $super) {
     id = id === VOID ? this.cr_1 : id;
     slot = slot === VOID ? this.dr_1 : slot;
     kind = kind === VOID ? this.er_1 : kind;
@@ -14653,7 +15202,7 @@ var game = function (_) {
     locked = locked === VOID ? this.ir_1 : locked;
     lines = lines === VOID ? this.jr_1 : lines;
     also = also === VOID ? this.kr_1 : also;
-    return $super === VOID ? this.r1j(id, slot, kind, trait, quality, look, locked, lines, also) : $super.r1j.call(this, id, slot, kind, trait, quality, look, locked, lines, also);
+    return $super === VOID ? this.o1m(id, slot, kind, trait, quality, look, locked, lines, also) : $super.o1m.call(this, id, slot, kind, trait, quality, look, locked, lines, also);
   };
   protoOf(Item).toString = function () {
     return 'Item(id=' + this.cr_1 + ', slot=' + this.dr_1.toString() + ', kind=' + this.er_1.toString() + ', trait=' + toString_0(this.fr_1) + ', quality=' + this.gr_1 + ', look=' + this.hr_1 + ', locked=' + this.ir_1 + ', lines=' + toString_1(this.jr_1) + ', also=' + toString_0(this.kr_1) + ')';
@@ -14696,15 +15245,15 @@ var game = function (_) {
     return true;
   };
   function PendingChoice(item, pair) {
-    this.s1j_1 = item;
-    this.t1j_1 = pair;
+    this.p1m_1 = item;
+    this.q1m_1 = pair;
   }
   protoOf(PendingChoice).toString = function () {
-    return 'PendingChoice(item=' + this.s1j_1.toString() + ', pair=' + this.t1j_1 + ')';
+    return 'PendingChoice(item=' + this.p1m_1.toString() + ', pair=' + this.q1m_1 + ')';
   };
   protoOf(PendingChoice).hashCode = function () {
-    var result = this.s1j_1.hashCode();
-    result = imul(result, 31) + this.t1j_1 | 0;
+    var result = this.p1m_1.hashCode();
+    result = imul(result, 31) + this.q1m_1 | 0;
     return result;
   };
   protoOf(PendingChoice).equals = function (other) {
@@ -14712,23 +15261,23 @@ var game = function (_) {
       return true;
     if (!(other instanceof PendingChoice))
       return false;
-    if (!this.s1j_1.equals(other.s1j_1))
+    if (!this.p1m_1.equals(other.p1m_1))
       return false;
-    if (!(this.t1j_1 === other.t1j_1))
+    if (!(this.q1m_1 === other.q1m_1))
       return false;
     return true;
   };
   function sam$kotlin_Comparator$0_2(function_0) {
-    this.u1j_1 = function_0;
+    this.r1m_1 = function_0;
   }
   protoOf(sam$kotlin_Comparator$0_2).n6 = function (a, b) {
-    return this.u1j_1(a, b);
+    return this.r1m_1(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_2).compare = function (a, b) {
     return this.n6(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_2).s1 = function () {
-    return this.u1j_1;
+    return this.r1m_1;
   };
   protoOf(sam$kotlin_Comparator$0_2).equals = function (other) {
     var tmp;
@@ -14801,21 +15350,21 @@ var game = function (_) {
   }
   function ItemRules() {
     ItemRules_instance = this;
-    this.g1j_1 = 3;
-    this.h1j_1 = 10;
-    this.i1j_1 = mapOf_0([to(EquipmentSlot_WEAPON_getInstance(), listOf_0(['Blade', 'Axe', 'Hammer'])), to(EquipmentSlot_GLOVES_getInstance(), listOf_0(['Wraps', 'Grips', 'Gauntlets'])), to(EquipmentSlot_CUIRASS_getInstance(), listOf_0(['Vest', 'Mail', 'Plate'])), to(EquipmentSlot_AMULET_getInstance(), listOf_0(['Pendant', 'Charm', 'Locket']))]);
+    this.d1m_1 = 3;
+    this.e1m_1 = 10;
+    this.f1m_1 = mapOf_0([to(EquipmentSlot_WEAPON_getInstance(), listOf_0(['Blade', 'Axe', 'Hammer'])), to(EquipmentSlot_GLOVES_getInstance(), listOf_0(['Wraps', 'Grips', 'Gauntlets'])), to(EquipmentSlot_CUIRASS_getInstance(), listOf_0(['Vest', 'Mail', 'Plate'])), to(EquipmentSlot_AMULET_getInstance(), listOf_0(['Pendant', 'Charm', 'Locket']))]);
   }
-  protoOf(ItemRules).v1j = function () {
-    return Companion_instance_24.x1j().toString();
+  protoOf(ItemRules).s1m = function () {
+    return Companion_instance_24.u1m().toString();
   };
-  protoOf(ItemRules).y1j = function () {
-    return new Item(this.v1j(), EquipmentSlot_WEAPON_getInstance(), VOID, VOID, VOID, VOID, VOID, listOf(new StatLine(StatId_STRENGTH_getInstance(), 1, 3)));
+  protoOf(ItemRules).v1m = function () {
+    return new Item(this.s1m(), EquipmentSlot_WEAPON_getInstance(), VOID, VOID, VOID, VOID, VOID, listOf(new StatLine(StatId_STRENGTH_getInstance(), 1, 3)));
   };
-  protoOf(ItemRules).z1j = function (slot, quality, level) {
+  protoOf(ItemRules).w1m = function (slot, quality, level) {
     var tmp;
     switch (slot.j1_1) {
       case 0:
-        tmp = 20.5 * LootBalanceConfig_instance.a1k(level) * (1.0 + 0.06 * quality);
+        tmp = 20.5 * LootBalanceConfig_instance.x1m(level) * (1.0 + 0.06 * quality);
         break;
       case 1:
         tmp = 8.0 + level * 0.5 + 2.0 * quality;
@@ -14834,18 +15383,18 @@ var game = function (_) {
     var this_0 = tmp;
     return roundToInt(this_0);
   };
-  protoOf(ItemRules).b1k = function (item, level) {
+  protoOf(ItemRules).y1m = function (item, level) {
     var tmp;
     if (item == null) {
       tmp = 0;
     } else {
       // Inline function 'kotlin.math.roundToInt' call
-      var this_0 = this.z1j(item.dr_1, item.gr_1, level) * item.er_1.bs_1;
+      var this_0 = this.w1m(item.dr_1, item.gr_1, level) * item.er_1.bs_1;
       tmp = roundToInt(this_0);
     }
     return tmp;
   };
-  protoOf(ItemRules).c1k = function (slot) {
+  protoOf(ItemRules).z1m = function (slot) {
     var tmp;
     switch (slot.j1_1) {
       case 0:
@@ -14866,17 +15415,17 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(ItemRules).d1k = function (item, level) {
+  protoOf(ItemRules).a1n = function (item, level) {
     switch (item.dr_1.j1_1) {
       case 0:
-        return '' + this.b1k(item, level);
+        return '' + this.y1m(item, level);
       case 2:
-        return '+' + this.b1k(item, level);
+        return '+' + this.y1m(item, level);
       default:
-        return '+' + this.b1k(item, level) + '%';
+        return '+' + this.y1m(item, level) + '%';
     }
   };
-  protoOf(ItemRules).e1k = function (worn, item) {
+  protoOf(ItemRules).b1n = function (worn, item) {
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = worn.g1();
     // Inline function 'kotlin.collections.filterTo' call
@@ -14902,7 +15451,7 @@ var game = function (_) {
     }
     return to(plus_4(result, to(item.dr_1, item)), off);
   };
-  protoOf(ItemRules).f1k = function (worn, bag) {
+  protoOf(ItemRules).c1n = function (worn, bag) {
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = plus(worn, bag);
     // Inline function 'kotlin.collections.filterTo' call
@@ -15067,36 +15616,36 @@ var game = function (_) {
   var $ENTRIES_11;
   function EquipmentSlot(name, ordinal, label, shortLabel) {
     Enum.call(this, name, ordinal);
-    this.i1k_1 = label;
-    this.j1k_1 = shortLabel;
+    this.f1n_1 = label;
+    this.g1n_1 = shortLabel;
   }
   function ComputedHeroStats(weaponMinDamage, weaponMaxDamage, heroDamage, spellPower, critChance, critMultiplier, maxHp, attackSpeedMultiplier, quenchBonus) {
-    this.n13_1 = weaponMinDamage;
-    this.o13_1 = weaponMaxDamage;
-    this.p13_1 = heroDamage;
-    this.q13_1 = spellPower;
-    this.r13_1 = critChance;
-    this.s13_1 = critMultiplier;
-    this.t13_1 = maxHp;
-    this.u13_1 = attackSpeedMultiplier;
-    this.v13_1 = quenchBonus;
+    this.o13_1 = weaponMinDamage;
+    this.p13_1 = weaponMaxDamage;
+    this.q13_1 = heroDamage;
+    this.r13_1 = spellPower;
+    this.s13_1 = critChance;
+    this.t13_1 = critMultiplier;
+    this.u13_1 = maxHp;
+    this.v13_1 = attackSpeedMultiplier;
+    this.w13_1 = quenchBonus;
   }
-  protoOf(ComputedHeroStats).w13 = function () {
-    return (this.n13_1 + this.o13_1 | 0) * 0.5 + this.p13_1;
+  protoOf(ComputedHeroStats).x13 = function () {
+    return (this.o13_1 + this.p13_1 | 0) * 0.5 + this.q13_1;
   };
   protoOf(ComputedHeroStats).toString = function () {
-    return 'ComputedHeroStats(weaponMinDamage=' + this.n13_1 + ', weaponMaxDamage=' + this.o13_1 + ', heroDamage=' + this.p13_1 + ', spellPower=' + this.q13_1 + ', critChance=' + this.r13_1 + ', critMultiplier=' + this.s13_1 + ', maxHp=' + this.t13_1 + ', attackSpeedMultiplier=' + this.u13_1 + ', quenchBonus=' + this.v13_1 + ')';
+    return 'ComputedHeroStats(weaponMinDamage=' + this.o13_1 + ', weaponMaxDamage=' + this.p13_1 + ', heroDamage=' + this.q13_1 + ', spellPower=' + this.r13_1 + ', critChance=' + this.s13_1 + ', critMultiplier=' + this.t13_1 + ', maxHp=' + this.u13_1 + ', attackSpeedMultiplier=' + this.v13_1 + ', quenchBonus=' + this.w13_1 + ')';
   };
   protoOf(ComputedHeroStats).hashCode = function () {
-    var result = this.n13_1;
-    result = imul(result, 31) + this.o13_1 | 0;
-    result = imul(result, 31) + getNumberHashCode(this.p13_1) | 0;
+    var result = this.o13_1;
+    result = imul(result, 31) + this.p13_1 | 0;
     result = imul(result, 31) + getNumberHashCode(this.q13_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.r13_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.s13_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.t13_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.u13_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.v13_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.w13_1) | 0;
     return result;
   };
   protoOf(ComputedHeroStats).equals = function (other) {
@@ -15104,11 +15653,9 @@ var game = function (_) {
       return true;
     if (!(other instanceof ComputedHeroStats))
       return false;
-    if (!(this.n13_1 === other.n13_1))
-      return false;
     if (!(this.o13_1 === other.o13_1))
       return false;
-    if (!equals(this.p13_1, other.p13_1))
+    if (!(this.p13_1 === other.p13_1))
       return false;
     if (!equals(this.q13_1, other.q13_1))
       return false;
@@ -15121,6 +15668,8 @@ var game = function (_) {
     if (!equals(this.u13_1, other.u13_1))
       return false;
     if (!equals(this.v13_1, other.v13_1))
+      return false;
+    if (!equals(this.w13_1, other.w13_1))
       return false;
     return true;
   };
@@ -15149,63 +15698,63 @@ var game = function (_) {
   var Companion_instance_19;
   function LegendaryId(name, ordinal, displayName, slot, itemSubType, effectName, effectDescription, procChance, accentHex, themeTag) {
     Enum.call(this, name, ordinal);
-    this.m1k_1 = displayName;
-    this.n1k_1 = slot;
-    this.o1k_1 = itemSubType;
-    this.p1k_1 = effectName;
-    this.q1k_1 = effectDescription;
-    this.r1k_1 = procChance;
-    this.s1k_1 = accentHex;
-    this.t1k_1 = themeTag;
+    this.j1n_1 = displayName;
+    this.k1n_1 = slot;
+    this.l1n_1 = itemSubType;
+    this.m1n_1 = effectName;
+    this.n1n_1 = effectDescription;
+    this.o1n_1 = procChance;
+    this.p1n_1 = accentHex;
+    this.q1n_1 = themeTag;
   }
   function expectedHit($this, level) {
-    return 20.5 * $this.a1k(level) + 16.0 + 3.2 * (level - 1 | 0);
+    return 20.5 * $this.x1m(level) + 16.0 + 3.2 * (level - 1 | 0);
   }
   function computeHeroStats$number($equipped, $heroLevel, slot) {
-    return ItemRules_getInstance().b1k($equipped.e1(slot), $heroLevel);
+    return ItemRules_getInstance().y1m($equipped.e1(slot), $heroLevel);
   }
   function LootBalanceConfig() {
-    this.h10_1 = 14.0;
-    this.i10_1 = 0.18;
-    this.j10_1 = 1.144;
-    this.k10_1 = 0.15;
-    this.l10_1 = 1.8;
-    this.m10_1 = 2.0;
-    this.n10_1 = 0.22;
-    this.o10_1 = 0.52;
-    this.p10_1 = 0.92;
-    this.q10_1 = 2.6;
-    this.r10_1 = 0.52;
-    this.s10_1 = 0.54;
-    this.t10_1 = 1.45;
-    this.u10_1 = 0.58;
-    this.v10_1 = 1.15;
-    this.w10_1 = 0.95;
-    this.x10_1 = 0.58;
-    this.y10_1 = 3;
-    this.z10_1 = 0.65;
-    this.a11_1 = 6.0;
-    this.b11_1 = 0.25;
+    this.i10_1 = 14.0;
+    this.j10_1 = 0.18;
+    this.k10_1 = 1.144;
+    this.l10_1 = 0.15;
+    this.m10_1 = 1.8;
+    this.n10_1 = 2.0;
+    this.o10_1 = 0.22;
+    this.p10_1 = 0.52;
+    this.q10_1 = 0.92;
+    this.r10_1 = 2.6;
+    this.s10_1 = 0.52;
+    this.t10_1 = 0.54;
+    this.u10_1 = 1.45;
+    this.v10_1 = 0.58;
+    this.w10_1 = 1.15;
+    this.x10_1 = 0.95;
+    this.y10_1 = 0.58;
+    this.z10_1 = 3;
+    this.a11_1 = 0.65;
+    this.b11_1 = 6.0;
     this.c11_1 = 0.25;
-    this.d11_1 = 0.04;
-    this.e11_1 = 0.1;
-    this.f11_1 = 0.55;
-    this.g11_1 = 1.25;
-    this.h11_1 = 1.06;
+    this.d11_1 = 0.25;
+    this.e11_1 = 0.04;
+    this.f11_1 = 0.1;
+    this.g11_1 = 0.55;
+    this.h11_1 = 1.25;
+    this.i11_1 = 1.06;
   }
-  protoOf(LootBalanceConfig).u1k = function (level) {
+  protoOf(LootBalanceConfig).r1n = function (level) {
     return 17.5 + 4.0 * (level - 1 | 0);
   };
-  protoOf(LootBalanceConfig).v1k = function (level) {
+  protoOf(LootBalanceConfig).s1n = function (level) {
     return 40.0 + 5.4 * (level - 1 | 0);
   };
-  protoOf(LootBalanceConfig).w1k = function (level) {
+  protoOf(LootBalanceConfig).t1n = function (level) {
     return 174.0 + 18.0 * (level - 1 | 0);
   };
-  protoOf(LootBalanceConfig).a1k = function (itemLevel) {
+  protoOf(LootBalanceConfig).x1m = function (itemLevel) {
     return 1.0 + coerceAtLeast(itemLevel - 1 | 0, 0) * 0.068;
   };
-  protoOf(LootBalanceConfig).i11 = function (heroLevel, equipped) {
+  protoOf(LootBalanceConfig).j11 = function (heroLevel, equipped) {
     var tmp;
     // Inline function 'kotlin.collections.contains' call
     // Inline function 'kotlin.collections.containsKey' call
@@ -15222,11 +15771,11 @@ var game = function (_) {
     // Inline function 'kotlin.math.roundToInt' call
     var this_1 = weapon * (1.0 + 0.18);
     var tmp$ret$3 = roundToInt(this_1);
-    return new ComputedHeroStats(tmp_0, tmp$ret$3, this.u1k(heroLevel), this.v1k(heroLevel), 0.15, 1.8, this.w1k(heroLevel) + computeHeroStats$number(equipped, heroLevel, EquipmentSlot_CUIRASS_getInstance()), 1.144 + computeHeroStats$number(equipped, heroLevel, EquipmentSlot_GLOVES_getInstance()) / 100.0, computeHeroStats$number(equipped, heroLevel, EquipmentSlot_AMULET_getInstance()) / 100.0);
+    return new ComputedHeroStats(tmp_0, tmp$ret$3, this.r1n(heroLevel), this.s1n(heroLevel), 0.15, 1.8, this.t1n(heroLevel) + computeHeroStats$number(equipped, heroLevel, EquipmentSlot_CUIRASS_getInstance()), 1.144 + computeHeroStats$number(equipped, heroLevel, EquipmentSlot_GLOVES_getInstance()) / 100.0, computeHeroStats$number(equipped, heroLevel, EquipmentSlot_AMULET_getInstance()) / 100.0);
   };
-  protoOf(LootBalanceConfig).x1k = function (level) {
+  protoOf(LootBalanceConfig).u1n = function (level) {
     if (level > 10) {
-      var tmp = this.x1k(10);
+      var tmp = this.u1n(10);
       // Inline function 'kotlin.comparisons.minOf' call
       // Inline function 'kotlin.math.pow' call
       var n = Math.min(level, 100) - 10 | 0;
@@ -15236,7 +15785,7 @@ var game = function (_) {
     var early = coerceIn(1.0 - (l - 1 | 0) / 29.0, 0.0, 1.0);
     return expectedHit(this, l) / expectedHit(this, 1) * (1.0 + 1.8 * early);
   };
-  protoOf(LootBalanceConfig).y1k = function (level) {
+  protoOf(LootBalanceConfig).v1n = function (level) {
     return (166.0 + 16.0 * (coerceIn_1(level, 1, 100) - 1 | 0)) / 166.0;
   };
   var LootBalanceConfig_instance;
@@ -15280,7 +15829,7 @@ var game = function (_) {
     return LegendaryId_BLOODFORGED_CROWN_instance;
   }
   function steel($this, kind, slot, random, tier) {
-    return StatRules_getInstance().n1b(new Item(ItemRules_getInstance().v1j(), slot, kind, VOID, random.q(kind.equals(ItemKind_PLAIN_getInstance()) ? 2 : 3), 1 + random.q(slot.equals(EquipmentSlot_WEAPON_getInstance()) ? 2 : 3) | 0), tier, random);
+    return StatRules_getInstance().o1b(new Item(ItemRules_getInstance().s1m(), slot, kind, VOID, random.q(kind.equals(ItemKind_PLAIN_getInstance()) ? 2 : 3), 1 + random.q(slot.equals(EquipmentSlot_WEAPON_getInstance()) ? 2 : 3) | 0), tier, random);
   }
   function LootRules$zoneGems$lambda(it) {
     return it.rr_1;
@@ -15290,26 +15839,26 @@ var game = function (_) {
   }
   function LootRules() {
     LootRules_instance = this;
-    this.zv_1 = 0.5;
     this.aw_1 = 0.5;
-    this.bw_1 = 20;
-    this.cw_1 = 0.25;
-    this.dw_1 = 12;
-    this.ew_1 = 8;
-    this.fw_1 = 0.3;
-    this.gw_1 = 0.14;
-    this.hw_1 = 0.34;
-    this.iw_1 = 1.0;
-    this.jw_1 = listOf_0([TraitId_BOIL_OVER_getInstance(), TraitId_COLD_BITE_getInstance()]);
-    this.kw_1 = 3;
-    this.lw_1 = 2;
-    this.mw_1 = 5;
-    this.nw_1 = listOf_0([listOf_0([46.0, 36.0, 18.0, 0.0, 0.0, 0.0]), listOf_0([28.0, 37.0, 27.0, 6.5, 0.9, 0.6]), listOf_0([16.0, 34.0, 34.0, 13.0, 1.8, 1.2]), listOf_0([8.0, 26.0, 39.0, 20.0, 4.0, 3.0])]);
-    this.ow_1 = listOf(setOf_0([TraitId_BOIL_OVER_getInstance(), TraitId_HELD_BREATH_getInstance()]));
+    this.bw_1 = 0.5;
+    this.cw_1 = 20;
+    this.dw_1 = 0.25;
+    this.ew_1 = 12;
+    this.fw_1 = 8;
+    this.gw_1 = 0.3;
+    this.hw_1 = 0.14;
+    this.iw_1 = 0.34;
+    this.jw_1 = 1.0;
+    this.kw_1 = listOf_0([TraitId_BOIL_OVER_getInstance(), TraitId_COLD_BITE_getInstance()]);
+    this.lw_1 = 3;
+    this.mw_1 = 2;
+    this.nw_1 = 5;
+    this.ow_1 = listOf_0([listOf_0([46.0, 36.0, 18.0, 0.0, 0.0, 0.0]), listOf_0([28.0, 37.0, 27.0, 6.5, 0.9, 0.6]), listOf_0([16.0, 34.0, 34.0, 13.0, 1.8, 1.2]), listOf_0([8.0, 26.0, 39.0, 20.0, 4.0, 3.0])]);
+    this.pw_1 = listOf(setOf_0([TraitId_BOIL_OVER_getInstance(), TraitId_HELD_BREATH_getInstance()]));
   }
-  protoOf(LootRules).z1k = function (act, good, random) {
+  protoOf(LootRules).w1n = function (act, good, random) {
     // Inline function 'kotlin.collections.mapIndexed' call
-    var this_0 = this.nw_1.k(coerceIn_1(act - 1 | 0, 0, this.nw_1.l() - 1 | 0));
+    var this_0 = this.ow_1.k(coerceIn_1(act - 1 | 0, 0, this.ow_1.l() - 1 | 0));
     // Inline function 'kotlin.collections.mapIndexedTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var index = 0;
@@ -15336,27 +15885,27 @@ var game = function (_) {
     }
     return ItemKind_MARKED_getInstance();
   };
-  protoOf(LootRules).a1l = function (act, good, random) {
-    return this.b1l(this.z1k(act, good, random), act, random);
+  protoOf(LootRules).x1n = function (act, good, random) {
+    return this.y1n(this.w1n(act, good, random), act, random);
   };
-  protoOf(LootRules).c1l = function (act, good, random, $super) {
+  protoOf(LootRules).z1n = function (act, good, random, $super) {
     random = random === VOID ? Default_getInstance() : random;
-    return $super === VOID ? this.a1l(act, good, random) : $super.a1l.call(this, act, good, random);
+    return $super === VOID ? this.x1n(act, good, random) : $super.x1n.call(this, act, good, random);
   };
-  protoOf(LootRules).b1l = function (kind, act, random_0) {
+  protoOf(LootRules).y1n = function (kind, act, random_0) {
     var tmp;
     if (kind.equals(ItemKind_UNIQUE_getInstance())) {
-      tmp = this.f1l(random(Companion_instance_20.g1l(), random_0), kind, random_0, this.d1l(act > 1));
+      tmp = this.c1o(random(Companion_instance_20.d1o(), random_0), kind, random_0, this.a1o(act > 1));
     } else if (kind.equals(ItemKind_LEGENDARY_getInstance())) {
-      var first = random(Companion_instance_20.e1l(act), random_0);
+      var first = random(Companion_instance_20.b1o(act), random_0);
       // Inline function 'kotlin.collections.filter' call
-      var tmp0 = Companion_instance_20.e1l(act + 1 | 0);
+      var tmp0 = Companion_instance_20.b1o(act + 1 | 0);
       // Inline function 'kotlin.collections.filterTo' call
       var destination = ArrayList_init_$Create$();
       var _iterator__ex2g4s = tmp0.g();
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
-        if (element.m1j_1.equals(first.m1j_1) && !element.equals(first) && !LootRules_getInstance().ow_1.r(setOf_0([element, first]))) {
+        if (element.j1m_1.equals(first.j1m_1) && !element.equals(first) && !LootRules_getInstance().pw_1.r(setOf_0([element, first]))) {
           destination.f(element);
         }
       }
@@ -15364,13 +15913,13 @@ var game = function (_) {
       var tmp_0;
       if (destination.j()) {
         // Inline function 'kotlin.collections.filter' call
-        var tmp0_0 = Companion_instance_20.e1l(4);
+        var tmp0_0 = Companion_instance_20.b1o(4);
         // Inline function 'kotlin.collections.filterTo' call
         var destination_0 = ArrayList_init_$Create$();
         var _iterator__ex2g4s_0 = tmp0_0.g();
         while (_iterator__ex2g4s_0.h()) {
           var element_0 = _iterator__ex2g4s_0.i();
-          if (element_0.m1j_1.equals(first.m1j_1) && !element_0.equals(first) && !LootRules_getInstance().ow_1.r(setOf_0([element_0, first]))) {
+          if (element_0.j1m_1.equals(first.j1m_1) && !element_0.equals(first) && !LootRules_getInstance().pw_1.r(setOf_0([element_0, first]))) {
             destination_0.f(element_0);
           }
         }
@@ -15381,34 +15930,34 @@ var game = function (_) {
       var tmp$ret$3 = tmp_0;
       var second = random(tmp$ret$3, random_0);
       // Inline function 'kotlin.let' call
-      var it = this.f1l(first, kind, random_0, this.d1l(act > 1)).m1b(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, second);
-      tmp = second.equals(TraitId_SLEDGE_RHYTHM_getInstance()) ? it.m1b(VOID, VOID, VOID, VOID, VOID, 3) : it;
-    } else if (kind.d1j()) {
-      tmp = this.f1l(random(Companion_instance_20.e1l(act), random_0), kind, random_0, this.d1l(act > 1));
+      var it = this.c1o(first, kind, random_0, this.a1o(act > 1)).n1b(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, second);
+      tmp = second.equals(TraitId_SLEDGE_RHYTHM_getInstance()) ? it.n1b(VOID, VOID, VOID, VOID, VOID, 3) : it;
+    } else if (kind.a1m()) {
+      tmp = this.c1o(random(Companion_instance_20.b1o(act), random_0), kind, random_0, this.a1o(act > 1));
     } else {
-      tmp = steel(this, kind, random(get_entries_11(), random_0), random_0, this.d1l(act > 1));
+      tmp = steel(this, kind, random(get_entries_11(), random_0), random_0, this.a1o(act > 1));
     }
     return tmp;
   };
-  protoOf(LootRules).h1l = function (found, act, pair, random_0) {
+  protoOf(LootRules).e1o = function (found, act, pair, random_0) {
     // Inline function 'kotlin.collections.ifEmpty' call
-    var this_0 = minus_0(Companion_instance_20.g1l(), found);
+    var this_0 = minus_0(Companion_instance_20.d1o(), found);
     var tmp;
     if (this_0.j()) {
-      tmp = Companion_instance_20.g1l();
+      tmp = Companion_instance_20.d1o();
     } else {
       tmp = this_0;
     }
     var tmp$ret$0 = tmp;
-    return listOf_0([new PendingChoice(this.f1l(random(tmp$ret$0, random_0), ItemKind_UNIQUE_getInstance(), random_0, 2), pair), new PendingChoice(this.b1l(ItemKind_LEGENDARY_getInstance(), act, random_0), pair)]);
+    return listOf_0([new PendingChoice(this.c1o(random(tmp$ret$0, random_0), ItemKind_UNIQUE_getInstance(), random_0, 2), pair), new PendingChoice(this.y1n(ItemKind_LEGENDARY_getInstance(), act, random_0), pair)]);
   };
-  protoOf(LootRules).i1l = function (found, act, pair, random, $super) {
+  protoOf(LootRules).f1o = function (found, act, pair, random, $super) {
     random = random === VOID ? Default_getInstance() : random;
-    return $super === VOID ? this.h1l(found, act, pair, random) : $super.h1l.call(this, found, act, pair, random);
+    return $super === VOID ? this.e1o(found, act, pair, random) : $super.e1o.call(this, found, act, pair, random);
   };
-  protoOf(LootRules).f1l = function (trait, kind, random, tier) {
+  protoOf(LootRules).c1o = function (trait, kind, random, tier) {
     var tmp = StatRules_getInstance();
-    var tmp_0 = ItemRules_getInstance().v1j();
+    var tmp_0 = ItemRules_getInstance().s1m();
     var tmp_1;
     if (kind.k1(ItemKind_LIVING_getInstance()) >= 0) {
       tmp_1 = 2 + random.q(2) | 0;
@@ -15416,21 +15965,21 @@ var game = function (_) {
       var tmp0_subject = random.c8();
       tmp_1 = (0.0 <= tmp0_subject ? tmp0_subject <= 0.3 : false) ? 0 : (0.3 <= tmp0_subject ? tmp0_subject <= 0.7 : false) ? 1 : (0.7 <= tmp0_subject ? tmp0_subject <= 0.92 : false) ? 2 : 3;
     }
-    return tmp.n1b(new Item(tmp_0, trait.m1j_1, kind, trait, tmp_1, trait.equals(TraitId_SLEDGE_RHYTHM_getInstance()) ? 3 : 1 + random.q(trait.m1j_1.equals(EquipmentSlot_WEAPON_getInstance()) ? 2 : 3) | 0), tier, random);
+    return tmp.o1b(new Item(tmp_0, trait.j1m_1, kind, trait, tmp_1, trait.equals(TraitId_SLEDGE_RHYTHM_getInstance()) ? 3 : 1 + random.q(trait.j1m_1.equals(EquipmentSlot_WEAPON_getInstance()) ? 2 : 3) | 0), tier, random);
   };
-  protoOf(LootRules).j1l = function (trait, kind, random, tier, $super) {
+  protoOf(LootRules).g1o = function (trait, kind, random, tier, $super) {
     kind = kind === VOID ? ItemKind_MARKED_getInstance() : kind;
     random = random === VOID ? Default_getInstance() : random;
     tier = tier === VOID ? 1 : tier;
-    return $super === VOID ? this.f1l(trait, kind, random, tier) : $super.f1l.call(this, trait, kind, random, tier);
+    return $super === VOID ? this.c1o(trait, kind, random, tier) : $super.c1o.call(this, trait, kind, random, tier);
   };
-  protoOf(LootRules).k1l = function (firing) {
-    return firing == null ? 1 : this.k1b(firing.ff_1);
+  protoOf(LootRules).h1o = function (firing) {
+    return firing == null ? 1 : this.l1b(firing.ff_1);
   };
-  protoOf(LootRules).l1l = function (run) {
+  protoOf(LootRules).i1o = function (run) {
     var tmp;
     if (!((run == null ? null : run.ue_1) == null)) {
-      tmp = this.k1l(run.ue_1);
+      tmp = this.h1o(run.ue_1);
     } else {
       var tmp2_safe_receiver = run == null ? null : run.re_1;
       var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.ld();
@@ -15438,27 +15987,27 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(LootRules).k1b = function (step) {
+  protoOf(LootRules).l1b = function (step) {
     return step <= 0 ? 1 : step < 5 ? 2 : step < 9 ? 3 : 4;
   };
-  protoOf(LootRules).d1l = function (forge) {
+  protoOf(LootRules).a1o = function (forge) {
     return forge ? 2 : 1;
   };
-  protoOf(LootRules).l1b = function (found, living, random_0, act, tier) {
+  protoOf(LootRules).m1b = function (found, living, random_0, act, tier) {
     if (found.j() && !living) {
       // Inline function 'kotlin.collections.map' call
-      var this_0 = this.jw_1;
+      var this_0 = this.kw_1;
       // Inline function 'kotlin.collections.mapTo' call
       var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
       var _iterator__ex2g4s = this_0.g();
       while (_iterator__ex2g4s.h()) {
         var item = _iterator__ex2g4s.i();
-        var tmp$ret$2 = LootRules_getInstance().j1l(item, VOID, random_0, tier);
+        var tmp$ret$2 = LootRules_getInstance().g1o(item, VOID, random_0, tier);
         destination.f(tmp$ret$2);
       }
       return destination;
     }
-    var pool = Companion_instance_20.e1l(act);
+    var pool = Companion_instance_20.b1o(act);
     // Inline function 'kotlin.collections.ifEmpty' call
     var this_1 = minus_0(pool, found);
     var tmp;
@@ -15470,49 +16019,49 @@ var game = function (_) {
     var tmp$ret$3 = tmp;
     var first = random(tmp$ret$3, random_0);
     var second = random(minus(pool, first), random_0);
-    return listOf_0([this.f1l(first, living ? ItemKind_LIVING_getInstance() : ItemKind_MARKED_getInstance(), random_0, tier), this.j1l(second, VOID, random_0, tier)]);
+    return listOf_0([this.c1o(first, living ? ItemKind_LIVING_getInstance() : ItemKind_MARKED_getInstance(), random_0, tier), this.g1o(second, VOID, random_0, tier)]);
   };
-  protoOf(LootRules).m1l = function (found, living, random, act, tier, $super) {
+  protoOf(LootRules).j1o = function (found, living, random, act, tier, $super) {
     living = living === VOID ? false : living;
     random = random === VOID ? Default_getInstance() : random;
     act = act === VOID ? 1 : act;
     tier = tier === VOID ? 1 : tier;
-    return $super === VOID ? this.l1b(found, living, random, act, tier) : $super.l1b.call(this, found, living, random, act, tier);
+    return $super === VOID ? this.m1b(found, living, random, act, tier) : $super.m1b.call(this, found, living, random, act, tier);
   };
-  protoOf(LootRules).n1l = function (random_0, act, tier) {
+  protoOf(LootRules).k1o = function (random_0, act, tier) {
     // Inline function 'kotlin.let' call
-    var it = this.z1k(act, true, random_0);
-    return it.equals(ItemKind_MARKED_getInstance()) ? LootRules_getInstance().j1l(random(Companion_instance_20.e1l(act), random_0), VOID, random_0, tier) : LootRules_getInstance().b1l(it, act, random_0);
+    var it = this.w1n(act, true, random_0);
+    return it.equals(ItemKind_MARKED_getInstance()) ? LootRules_getInstance().g1o(random(Companion_instance_20.b1o(act), random_0), VOID, random_0, tier) : LootRules_getInstance().y1n(it, act, random_0);
   };
-  protoOf(LootRules).o1l = function (random, act, tier, $super) {
+  protoOf(LootRules).l1o = function (random, act, tier, $super) {
     random = random === VOID ? Default_getInstance() : random;
     act = act === VOID ? 1 : act;
     tier = tier === VOID ? 1 : tier;
-    return $super === VOID ? this.n1l(random, act, tier) : $super.n1l.call(this, random, act, tier);
+    return $super === VOID ? this.k1o(random, act, tier) : $super.k1o.call(this, random, act, tier);
   };
-  protoOf(LootRules).p1l = function (e, random) {
+  protoOf(LootRules).m1o = function (e, random) {
     return e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) ? 12 : e.sg_1.equals(MobRank_ELITE_getInstance()) ? 8 : random.c8() < 0.25 * coerceAtMost_0(e.wg_1, 2.0) ? 3 + random.q(3) | 0 : 0;
   };
-  protoOf(LootRules).q1l = function (e, random, $super) {
+  protoOf(LootRules).n1o = function (e, random, $super) {
     random = random === VOID ? Default_getInstance() : random;
-    return $super === VOID ? this.p1l(e, random) : $super.p1l.call(this, e, random);
+    return $super === VOID ? this.m1o(e, random) : $super.m1o.call(this, e, random);
   };
-  protoOf(LootRules).r1l = function (owned, grades, random_0, act) {
+  protoOf(LootRules).o1o = function (owned, grades, random_0, act) {
     // Inline function 'kotlin.collections.map' call
-    var this_0 = this.s1l(owned, random_0, act);
+    var this_0 = this.p1o(owned, random_0, act);
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s = this_0.g();
     while (_iterator__ex2g4s.h()) {
       var item = _iterator__ex2g4s.i();
-      var tmp$ret$2 = to(item, PassiveGems_getInstance().t1l(act, random_0));
+      var tmp$ret$2 = to(item, PassiveGems_getInstance().q1o(act, random_0));
       destination.f(tmp$ret$2);
     }
     var new_0 = destination;
     // Inline function 'kotlin.collections.isNotEmpty' call
     if (!new_0.j())
       return new_0;
-    var kind = PassiveGems_getInstance().t1l(act, random_0);
+    var kind = PassiveGems_getInstance().q1o(act, random_0);
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
     var destination_0 = ArrayList_init_$Create$();
@@ -15542,7 +16091,7 @@ var game = function (_) {
     }
     return listOfNotNull(tmp_0);
   };
-  protoOf(LootRules).s1l = function (owned, random, act) {
+  protoOf(LootRules).p1o = function (owned, random, act) {
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = get_entries_8();
     // Inline function 'kotlin.collections.filterTo' call
@@ -15582,7 +16131,7 @@ var game = function (_) {
     var next = plus(tmp_1, shuffled(take(destination_1, 3), random));
     return take(next, random.c8() < 0.5 ? 2 : 1);
   };
-  protoOf(LootRules).u1l = function (enemies, map, found, owned, random_0, act, grades, ability) {
+  protoOf(LootRules).r1o = function (enemies, map, found, owned, random_0, act, grades, ability) {
     var middle = dropLast(drop(map.zc(), 1), 1);
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
@@ -15623,7 +16172,7 @@ var game = function (_) {
       }
     }
     // Inline function 'kotlin.collections.associate' call
-    var this_0 = zip(destination_1, this.r1l(owned, grades, random_0, act));
+    var this_0 = zip(destination_1, this.o1o(owned, grades, random_0, act));
     var capacity = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_0, 10)), 16);
     // Inline function 'kotlin.collections.associateTo' call
     var destination_2 = LinkedHashMap_init_$Create$_0(capacity);
@@ -15742,7 +16291,7 @@ var game = function (_) {
       while (_iterator__ex2g4s_9.h()) {
         var element_7 = _iterator__ex2g4s_9.i();
         // Inline function 'kotlin.collections.plusAssign' call
-        var pair_0 = to(element_7.kf_1, PassiveGems_getInstance().v1l(act, random_0));
+        var pair_0 = to(element_7.kf_1, PassiveGems_getInstance().s1o(act, random_0));
         destination_9.v2(pair_0.m7_1, pair_0.n7_1);
       }
       tmp_4 = destination_9;
@@ -15825,14 +16374,14 @@ var game = function (_) {
     }
     return destination_11;
   };
-  protoOf(LootRules).w1l = function (enemies, map, found, owned, random, act, grades, ability, $super) {
+  protoOf(LootRules).t1o = function (enemies, map, found, owned, random, act, grades, ability, $super) {
     random = random === VOID ? Default_getInstance() : random;
     act = act === VOID ? 1 : act;
     grades = grades === VOID ? emptyMap() : grades;
     ability = ability === VOID ? null : ability;
-    return $super === VOID ? this.u1l(enemies, map, found, owned, random, act, grades, ability) : $super.u1l.call(this, enemies, map, found, owned, random, act, grades, ability);
+    return $super === VOID ? this.r1o(enemies, map, found, owned, random, act, grades, ability) : $super.r1o.call(this, enemies, map, found, owned, random, act, grades, ability);
   };
-  protoOf(LootRules).pw = function (ground) {
+  protoOf(LootRules).qw = function (ground) {
     // Inline function 'kotlin.collections.mapNotNull' call
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination = ArrayList_init_$Create$();
@@ -15872,7 +16421,7 @@ var game = function (_) {
     }
     return destination;
   };
-  protoOf(LootRules).e10 = function (s, drops) {
+  protoOf(LootRules).f10 = function (s, drops) {
     if (drops.j())
       return s;
     // Inline function 'kotlin.collections.mapNotNull' call
@@ -15891,7 +16440,7 @@ var game = function (_) {
       }
     }
     var items = destination;
-    var _destruct__k2r9zo = VaultRules_instance.jz(plus(items, s.pu_1), s.qu_1);
+    var _destruct__k2r9zo = VaultRules_instance.kz(plus(items, s.qu_1), s.ru_1);
     var bag = _destruct__k2r9zo.r7();
     var vault = _destruct__k2r9zo.s7();
     var tmp = PassiveGems_getInstance();
@@ -15901,7 +16450,7 @@ var game = function (_) {
     while (_iterator__ex2g4s_0.h()) {
       var element_0 = _iterator__ex2g4s_0.i();
       var g = accumulator;
-      accumulator = !(element_0.tq_1 == null) ? g.e1g(element_0.tq_1, element_0.uq_1) : g;
+      accumulator = !(element_0.tq_1 == null) ? g.v1g(element_0.tq_1, element_0.uq_1) : g;
     }
     var tmp_0 = accumulator;
     // Inline function 'kotlin.collections.mapNotNull' call
@@ -15919,7 +16468,7 @@ var game = function (_) {
         destination_0.f(tmp0_safe_receiver_0);
       }
     }
-    var _destruct__k2r9zo_0 = tmp.x1l(tmp_0, destination_0);
+    var _destruct__k2r9zo_0 = tmp.u1o(tmp_0, destination_0);
     var pouch = _destruct__k2r9zo_0.r7();
     var melted = _destruct__k2r9zo_0.s7();
     // Inline function 'kotlin.collections.mapNotNull' call
@@ -15944,12 +16493,12 @@ var game = function (_) {
       var element_3 = _iterator__ex2g4s_3.i();
       var g_0 = accumulator_0;
       // Inline function 'kotlin.let' call
-      var n = GemRules_getInstance().x1g(g_0.f1g(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_1(g_0.z1f_1, element_3)), element_3, s.ht_1.bj_1);
-      accumulator_0 = g_0.r1f_1.r(element_3) ? g_0 : n;
+      var n = GemRules_getInstance().o1h(g_0.w1g(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_1(g_0.q1g_1, element_3)), element_3, s.ht_1.bj_1);
+      accumulator_0 = g_0.i1g_1.r(element_3) ? g_0 : n;
     }
     var learnt = accumulator_0;
-    var tmp0_groundLoot = minus_0(s.lu_1, toSet_0(drops));
-    var tmp1_collectedLoot = plus(s.ou_1, items);
+    var tmp0_groundLoot = minus_0(s.mu_1, toSet_0(drops));
+    var tmp1_collectedLoot = plus(s.pu_1, items);
     // Inline function 'kotlin.collections.mapNotNull' call
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination_2 = ArrayList_init_$Create$();
@@ -15965,7 +16514,7 @@ var game = function (_) {
         destination_2.f(tmp0_safe_receiver_2);
       }
     }
-    var tmp2_foundTraits = plus_2(s.su_1, destination_2);
+    var tmp2_foundTraits = plus_2(s.tu_1, destination_2);
     // Inline function 'kotlin.collections.sumOf' call
     var sum = 0;
     var _iterator__ex2g4s_5 = drops.g();
@@ -15975,11 +16524,11 @@ var game = function (_) {
       sum = tmp_1 + element_5.xq_1 | 0;
     }
     var tmp$ret$34 = sum;
-    var tmp3_shards = (s.fv_1 + tmp$ret$34 | 0) + melted | 0;
-    var tmp4_pickups = s.ev_1 + drops.l() | 0;
-    return s.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, learnt, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_groundLoot, VOID, VOID, tmp1_collectedLoot, bag, vault, VOID, tmp2_foundTraits, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp4_pickups, tmp3_shards);
+    var tmp3_shards = (s.gv_1 + tmp$ret$34 | 0) + melted | 0;
+    var tmp4_pickups = s.fv_1 + drops.l() | 0;
+    return s.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, learnt, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_groundLoot, VOID, VOID, tmp1_collectedLoot, bag, vault, VOID, tmp2_foundTraits, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp4_pickups, tmp3_shards);
   };
-  protoOf(LootRules).y1l = function (x, y, walk) {
+  protoOf(LootRules).v1o = function (x, y, walk) {
     // Inline function 'kotlin.collections.map' call
     var this_0 = until(0, 8);
     // Inline function 'kotlin.collections.mapTo' call
@@ -16059,7 +16608,7 @@ var game = function (_) {
     }
     return ensureNotNull(tmp$ret$11);
   };
-  protoOf(LootRules).z1l = function (s) {
+  protoOf(LootRules).w1o = function (s) {
     var p = s.ht_1;
     if (!s.gt_1.equals(ArenaPhase_PLAYING_getInstance()))
       return null;
@@ -16099,7 +16648,7 @@ var game = function (_) {
     if (tmp$ret$0)
       return null;
     // Inline function 'kotlin.collections.filter' call
-    var tmp0_1 = s.lu_1;
+    var tmp0_1 = s.mu_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s_0 = tmp0_1.g();
@@ -16167,31 +16716,31 @@ var game = function (_) {
     return LootRules_instance;
   }
   function partAt($this, x, y) {
-    var room = $this.a1m_1.ad(x, y);
+    var room = $this.x1o_1.ad(x, y);
     if (room >= 0)
       return room;
     var inductionVariable = 0;
-    var last = $this.a1m_1.eb_1.l() - 1 | 0;
+    var last = $this.x1o_1.eb_1.l() - 1 | 0;
     if (inductionVariable <= last)
       do {
         var i = inductionVariable;
         inductionVariable = inductionVariable + 1 | 0;
-        if ($this.a1m_1.eb_1.k(i).rb(x, y, 0.02))
-          return $this.c1m_1 + i | 0;
+        if ($this.x1o_1.eb_1.k(i).rb(x, y, 0.02))
+          return $this.z1o_1 + i | 0;
       }
        while (inductionVariable <= last);
     return -1;
   }
   function MapNav$lambda(this$0) {
     return function (i) {
-      return i >= this$0.c1m_1;
+      return i >= this$0.z1o_1;
     };
   }
   function MapNav(map) {
-    this.a1m_1 = map;
+    this.x1o_1 = map;
     var tmp = this;
     // Inline function 'kotlin.collections.map' call
-    var this_0 = this.a1m_1.db_1;
+    var this_0 = this.x1o_1.db_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s = this_0.g();
@@ -16200,11 +16749,11 @@ var game = function (_) {
       var tmp$ret$2 = item.tb_1;
       destination.f(tmp$ret$2);
     }
-    tmp.b1m_1 = plus(destination, this.a1m_1.eb_1);
-    this.c1m_1 = this.a1m_1.db_1.l();
+    tmp.y1o_1 = plus(destination, this.x1o_1.eb_1);
+    this.z1o_1 = this.x1o_1.db_1.l();
     var hall = MapNav$lambda(this);
     // Inline function 'kotlin.collections.map' call
-    var this_1 = get_indices(this.b1m_1);
+    var this_1 = get_indices(this.y1o_1);
     // Inline function 'kotlin.collections.mapTo' call
     var destination_0 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_1, 10));
     var inductionVariable = this_1.n8_1;
@@ -16215,7 +16764,7 @@ var game = function (_) {
         inductionVariable = inductionVariable + 1 | 0;
         var a = item_0;
         // Inline function 'kotlin.collections.filter' call
-        var tmp0 = get_indices(this.b1m_1);
+        var tmp0 = get_indices(this.y1o_1);
         // Inline function 'kotlin.collections.filterTo' call
         var destination_1 = ArrayList_init_$Create$();
         var inductionVariable_0 = tmp0.n8_1;
@@ -16225,7 +16774,7 @@ var game = function (_) {
             var element = inductionVariable_0;
             inductionVariable_0 = inductionVariable_0 + 1 | 0;
             var b = element;
-            if (!(hall(a) === hall(b)) && this.b1m_1.k(a).lb_1 < this.b1m_1.k(b).nb_1 && this.b1m_1.k(b).lb_1 < this.b1m_1.k(a).nb_1 && this.b1m_1.k(a).mb_1 < this.b1m_1.k(b).ob_1 && this.b1m_1.k(b).mb_1 < this.b1m_1.k(a).ob_1) {
+            if (!(hall(a) === hall(b)) && this.y1o_1.k(a).lb_1 < this.y1o_1.k(b).nb_1 && this.y1o_1.k(b).lb_1 < this.y1o_1.k(a).nb_1 && this.y1o_1.k(a).mb_1 < this.y1o_1.k(b).ob_1 && this.y1o_1.k(b).mb_1 < this.y1o_1.k(a).ob_1) {
               destination_1.f(element);
             }
           }
@@ -16236,13 +16785,13 @@ var game = function (_) {
     var near = destination_0;
     var tmp_0 = this;
     var tmp_1 = 0;
-    var tmp_2 = this.b1m_1.l();
+    var tmp_2 = this.y1o_1.l();
     // Inline function 'kotlin.arrayOfNulls' call
     var tmp_3 = Array(tmp_2);
     while (tmp_1 < tmp_2) {
       var tmp_4 = tmp_1;
       var tmp_5 = 0;
-      var tmp_6 = this.b1m_1.l();
+      var tmp_6 = this.y1o_1.l();
       var tmp_7 = new Int32Array(tmp_6);
       while (tmp_5 < tmp_6) {
         tmp_7[tmp_5] = -1;
@@ -16251,15 +16800,15 @@ var game = function (_) {
       tmp_3[tmp_4] = tmp_7;
       tmp_1 = tmp_1 + 1 | 0;
     }
-    tmp_0.d1m_1 = tmp_3;
+    tmp_0.a1p_1 = tmp_3;
     var inductionVariable_1 = 0;
-    var last_1 = this.b1m_1.l() - 1 | 0;
+    var last_1 = this.y1o_1.l() - 1 | 0;
     if (inductionVariable_1 <= last_1)
       do {
         var goal = inductionVariable_1;
         inductionVariable_1 = inductionVariable_1 + 1 | 0;
         var todo = ArrayDeque_init_$Create$_0(listOf(goal));
-        var seen = booleanArray(this.b1m_1.l());
+        var seen = booleanArray(this.y1o_1.l());
         seen[goal] = true;
         $l$loop: while (true) {
           // Inline function 'kotlin.collections.isNotEmpty' call
@@ -16272,7 +16821,7 @@ var game = function (_) {
             var n = _iterator__ex2g4s_0.i();
             if (!seen[n]) {
               seen[n] = true;
-              this.d1m_1[n][goal] = at;
+              this.a1p_1[n][goal] = at;
               // Inline function 'kotlin.collections.plusAssign' call
               todo.f(n);
             }
@@ -16281,21 +16830,21 @@ var game = function (_) {
       }
        while (inductionVariable_1 <= last_1);
   }
-  protoOf(MapNav).e1m = function (x, y, tx, ty) {
+  protoOf(MapNav).b1p = function (x, y, tx, ty) {
     return !(partAt(this, x, y) === partAt(this, tx, ty));
   };
-  protoOf(MapNav).f1m = function (x, y, tx, ty) {
+  protoOf(MapNav).c1p = function (x, y, tx, ty) {
     var from = partAt(this, x, y);
     var to_0 = partAt(this, tx, ty);
     if (from < 0 || to_0 < 0 || from === to_0)
       return to(tx, ty);
-    var step = this.d1m_1[from][to_0];
+    var step = this.a1p_1[from][to_0];
     if (step < 0)
       return to(tx, ty);
-    var hall = this.b1m_1.k(from >= this.c1m_1 ? from : step);
-    var room = this.b1m_1.k(from >= this.c1m_1 ? step : from);
+    var hall = this.y1o_1.k(from >= this.z1o_1 ? from : step);
+    var room = this.y1o_1.k(from >= this.z1o_1 ? step : from);
     var alongX = hall.nb_1 - hall.lb_1 > hall.ob_1 - hall.mb_1;
-    if (from >= this.c1m_1) {
+    if (from >= this.z1o_1) {
       return alongX ? to(room.pb() < hall.pb() ? hall.lb_1 - 0.1 : hall.nb_1 + 0.1, hall.qb()) : to(hall.pb(), room.qb() < hall.qb() ? hall.mb_1 - 0.1 : hall.ob_1 + 0.1);
     }
     // Inline function 'kotlin.math.abs' call
@@ -16303,7 +16852,7 @@ var game = function (_) {
     var lined = Math.abs(x_0) < 0.11;
     return alongX ? to(lined ? hall.pb() : room.pb() > hall.pb() ? room.lb_1 + 0.12 : room.nb_1 - 0.12, hall.qb()) : to(hall.pb(), lined ? hall.qb() : room.qb() > hall.qb() ? room.mb_1 + 0.12 : room.ob_1 - 0.12);
   };
-  protoOf(MapNav).g1m = function (x, y, tx, ty) {
+  protoOf(MapNav).d1p = function (x, y, tx, ty) {
     var tmp0 = tx - x;
     // Inline function 'kotlin.math.hypot' call
     var y_0 = ty - y;
@@ -16314,7 +16863,7 @@ var game = function (_) {
       do {
         var i = inductionVariable;
         inductionVariable = inductionVariable + 1 | 0;
-        if (this.a1m_1.jb(x + (tx - x) * i / n, y + (ty - y) * i / n))
+        if (this.x1o_1.jb(x + (tx - x) * i / n, y + (ty - y) * i / n))
           return false;
       }
        while (inductionVariable < n);
@@ -16323,35 +16872,35 @@ var game = function (_) {
   function Mire(id, x, y, r, hidden, dry) {
     hidden = hidden === VOID ? false : hidden;
     dry = dry === VOID ? 0.0 : dry;
-    this.h1m_1 = id;
-    this.i1m_1 = x;
-    this.j1m_1 = y;
-    this.k1m_1 = r;
-    this.l1m_1 = hidden;
-    this.m1m_1 = dry;
+    this.e1p_1 = id;
+    this.f1p_1 = x;
+    this.g1p_1 = y;
+    this.h1p_1 = r;
+    this.i1p_1 = hidden;
+    this.j1p_1 = dry;
   }
-  protoOf(Mire).n1m = function (id, x, y, r, hidden, dry) {
+  protoOf(Mire).k1p = function (id, x, y, r, hidden, dry) {
     return new Mire(id, x, y, r, hidden, dry);
   };
-  protoOf(Mire).o1m = function (id, x, y, r, hidden, dry, $super) {
-    id = id === VOID ? this.h1m_1 : id;
-    x = x === VOID ? this.i1m_1 : x;
-    y = y === VOID ? this.j1m_1 : y;
-    r = r === VOID ? this.k1m_1 : r;
-    hidden = hidden === VOID ? this.l1m_1 : hidden;
-    dry = dry === VOID ? this.m1m_1 : dry;
-    return $super === VOID ? this.n1m(id, x, y, r, hidden, dry) : $super.n1m.call(this, id, x, y, r, hidden, dry);
+  protoOf(Mire).l1p = function (id, x, y, r, hidden, dry, $super) {
+    id = id === VOID ? this.e1p_1 : id;
+    x = x === VOID ? this.f1p_1 : x;
+    y = y === VOID ? this.g1p_1 : y;
+    r = r === VOID ? this.h1p_1 : r;
+    hidden = hidden === VOID ? this.i1p_1 : hidden;
+    dry = dry === VOID ? this.j1p_1 : dry;
+    return $super === VOID ? this.k1p(id, x, y, r, hidden, dry) : $super.k1p.call(this, id, x, y, r, hidden, dry);
   };
   protoOf(Mire).toString = function () {
-    return 'Mire(id=' + this.h1m_1 + ', x=' + this.i1m_1 + ', y=' + this.j1m_1 + ', r=' + this.k1m_1 + ', hidden=' + this.l1m_1 + ', dry=' + this.m1m_1 + ')';
+    return 'Mire(id=' + this.e1p_1 + ', x=' + this.f1p_1 + ', y=' + this.g1p_1 + ', r=' + this.h1p_1 + ', hidden=' + this.i1p_1 + ', dry=' + this.j1p_1 + ')';
   };
   protoOf(Mire).hashCode = function () {
-    var result = this.h1m_1;
-    result = imul(result, 31) + getNumberHashCode(this.i1m_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.j1m_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.k1m_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.l1m_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.m1m_1) | 0;
+    var result = this.e1p_1;
+    result = imul(result, 31) + getNumberHashCode(this.f1p_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.g1p_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.h1p_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.i1p_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.j1p_1) | 0;
     return result;
   };
   protoOf(Mire).equals = function (other) {
@@ -16359,52 +16908,52 @@ var game = function (_) {
       return true;
     if (!(other instanceof Mire))
       return false;
-    if (!(this.h1m_1 === other.h1m_1))
+    if (!(this.e1p_1 === other.e1p_1))
       return false;
-    if (!equals(this.i1m_1, other.i1m_1))
+    if (!equals(this.f1p_1, other.f1p_1))
       return false;
-    if (!equals(this.j1m_1, other.j1m_1))
+    if (!equals(this.g1p_1, other.g1p_1))
       return false;
-    if (!equals(this.k1m_1, other.k1m_1))
+    if (!equals(this.h1p_1, other.h1p_1))
       return false;
-    if (!(this.l1m_1 === other.l1m_1))
+    if (!(this.i1p_1 === other.i1p_1))
       return false;
-    if (!equals(this.m1m_1, other.m1m_1))
+    if (!equals(this.j1p_1, other.j1p_1))
       return false;
     return true;
   };
   function WayPole(id, x, y, mire, down) {
     mire = mire === VOID ? null : mire;
     down = down === VOID ? false : down;
-    this.p1m_1 = id;
-    this.q1m_1 = x;
-    this.r1m_1 = y;
-    this.s1m_1 = mire;
-    this.t1m_1 = down;
+    this.m1p_1 = id;
+    this.n1p_1 = x;
+    this.o1p_1 = y;
+    this.p1p_1 = mire;
+    this.q1p_1 = down;
   }
-  protoOf(WayPole).u1m = function () {
-    return !(this.s1m_1 == null);
+  protoOf(WayPole).r1p = function () {
+    return !(this.p1p_1 == null);
   };
-  protoOf(WayPole).v1m = function (id, x, y, mire, down) {
+  protoOf(WayPole).s1p = function (id, x, y, mire, down) {
     return new WayPole(id, x, y, mire, down);
   };
-  protoOf(WayPole).w1m = function (id, x, y, mire, down, $super) {
-    id = id === VOID ? this.p1m_1 : id;
-    x = x === VOID ? this.q1m_1 : x;
-    y = y === VOID ? this.r1m_1 : y;
-    mire = mire === VOID ? this.s1m_1 : mire;
-    down = down === VOID ? this.t1m_1 : down;
-    return $super === VOID ? this.v1m(id, x, y, mire, down) : $super.v1m.call(this, id, x, y, mire, down);
+  protoOf(WayPole).t1p = function (id, x, y, mire, down, $super) {
+    id = id === VOID ? this.m1p_1 : id;
+    x = x === VOID ? this.n1p_1 : x;
+    y = y === VOID ? this.o1p_1 : y;
+    mire = mire === VOID ? this.p1p_1 : mire;
+    down = down === VOID ? this.q1p_1 : down;
+    return $super === VOID ? this.s1p(id, x, y, mire, down) : $super.s1p.call(this, id, x, y, mire, down);
   };
   protoOf(WayPole).toString = function () {
-    return 'WayPole(id=' + this.p1m_1 + ', x=' + this.q1m_1 + ', y=' + this.r1m_1 + ', mire=' + this.s1m_1 + ', down=' + this.t1m_1 + ')';
+    return 'WayPole(id=' + this.m1p_1 + ', x=' + this.n1p_1 + ', y=' + this.o1p_1 + ', mire=' + this.p1p_1 + ', down=' + this.q1p_1 + ')';
   };
   protoOf(WayPole).hashCode = function () {
-    var result = this.p1m_1;
-    result = imul(result, 31) + getNumberHashCode(this.q1m_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.r1m_1) | 0;
-    result = imul(result, 31) + (this.s1m_1 == null ? 0 : this.s1m_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.t1m_1) | 0;
+    var result = this.m1p_1;
+    result = imul(result, 31) + getNumberHashCode(this.n1p_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.o1p_1) | 0;
+    result = imul(result, 31) + (this.p1p_1 == null ? 0 : this.p1p_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.q1p_1) | 0;
     return result;
   };
   protoOf(WayPole).equals = function (other) {
@@ -16412,15 +16961,15 @@ var game = function (_) {
       return true;
     if (!(other instanceof WayPole))
       return false;
-    if (!(this.p1m_1 === other.p1m_1))
+    if (!(this.m1p_1 === other.m1p_1))
       return false;
-    if (!equals(this.q1m_1, other.q1m_1))
+    if (!equals(this.n1p_1, other.n1p_1))
       return false;
-    if (!equals(this.r1m_1, other.r1m_1))
+    if (!equals(this.o1p_1, other.o1p_1))
       return false;
-    if (!(this.s1m_1 == other.s1m_1))
+    if (!(this.p1p_1 == other.p1p_1))
       return false;
-    if (!(this.t1m_1 === other.t1m_1))
+    if (!(this.q1p_1 === other.q1p_1))
       return false;
     return true;
   };
@@ -16444,10 +16993,10 @@ var game = function (_) {
         var _iterator__ex2g4s = tmp0.g();
         while (_iterator__ex2g4s.h()) {
           var element = _iterator__ex2g4s.i();
-          var tmp0_0 = element.i1m_1 - x;
+          var tmp0_0 = element.f1p_1 - x;
           // Inline function 'kotlin.math.hypot' call
-          var y_0 = element.j1m_1 - y;
-          if (hypot(tmp0_0, y_0) < element.k1m_1 + 0.36) {
+          var y_0 = element.g1p_1 - y;
+          if (hypot(tmp0_0, y_0) < element.h1p_1 + 0.36) {
             tmp$ret$0 = false;
             break $l$block_0;
           }
@@ -16472,9 +17021,9 @@ var game = function (_) {
           var _iterator__ex2g4s_0 = tmp0_1.g();
           while (_iterator__ex2g4s_0.h()) {
             var element_0 = _iterator__ex2g4s_0.i();
-            var tmp0_2 = element_0.q1m_1 - x;
+            var tmp0_2 = element_0.n1p_1 - x;
             // Inline function 'kotlin.math.hypot' call
-            var y_1 = element_0.r1m_1 - y;
+            var y_1 = element_0.o1p_1 - y;
             if (hypot(tmp0_2, y_1) < 0.3) {
               tmp$ret$3 = false;
               break $l$block_2;
@@ -16490,15 +17039,15 @@ var game = function (_) {
     };
   }
   function MireRules() {
-    this.x1m_1 = 1.5;
-    this.y1m_1 = 0.5;
-    this.z1m_1 = 0.14;
-    this.a1n_1 = 9.0;
-    this.b1n_1 = 1.1;
-    this.c1n_1 = 0.05;
-    this.d1n_1 = 0.34;
+    this.u1p_1 = 1.5;
+    this.v1p_1 = 0.5;
+    this.w1p_1 = 0.14;
+    this.x1p_1 = 9.0;
+    this.y1p_1 = 1.1;
+    this.z1p_1 = 0.05;
+    this.a1q_1 = 0.34;
   }
-  protoOf(MireRules).e1n = function (zone, map, dice) {
+  protoOf(MireRules).b1q = function (zone, map, dice) {
     if (!zone.equals(ActOneZone_ROPE_MILE_getInstance()))
       return to(emptyList(), emptyList());
     // Inline function 'kotlin.collections.mutableListOf' call
@@ -16521,7 +17070,7 @@ var game = function (_) {
           var index_0 = inductionVariable;
           inductionVariable = inductionVariable + 1 | 0;
           $l$block: {
-            var tmp0_elvis_lhs = SaltRules_instance.q1d(map, room, dice, free);
+            var tmp0_elvis_lhs = SaltRules_instance.r1d(map, room, dice, free);
             var tmp;
             if (tmp0_elvis_lhs == null) {
               break $l$block;
@@ -16536,7 +17085,7 @@ var game = function (_) {
         }
          while (inductionVariable < times);
       if (n >= 2 && (n % 2 | 0) === 0) {
-        var tmp0_safe_receiver = SaltRules_instance.q1d(map, room, dice, free);
+        var tmp0_safe_receiver = SaltRules_instance.r1d(map, room, dice, free);
         if (tmp0_safe_receiver == null)
           null;
         else {
@@ -16551,7 +17100,7 @@ var game = function (_) {
           poles.f(element_1);
         }
       }
-      var tmp1_safe_receiver = SaltRules_instance.q1d(map, room, dice, free);
+      var tmp1_safe_receiver = SaltRules_instance.r1d(map, room, dice, free);
       if (tmp1_safe_receiver == null)
         null;
       else {
@@ -16565,7 +17114,7 @@ var game = function (_) {
     }
     return to(mires, poles);
   };
-  protoOf(MireRules).f1n = function (s, x, y) {
+  protoOf(MireRules).c1q = function (s, x, y) {
     var tmp0 = s.au_1;
     var tmp$ret$0;
     $l$block: {
@@ -16574,11 +17123,11 @@ var game = function (_) {
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
         var tmp;
-        if (element.m1m_1 <= 0.0) {
-          var tmp0_0 = element.i1m_1 - x;
+        if (element.j1p_1 <= 0.0) {
+          var tmp0_0 = element.f1p_1 - x;
           // Inline function 'kotlin.math.hypot' call
-          var y_0 = element.j1m_1 - y;
-          tmp = hypot(tmp0_0, y_0) < element.k1m_1 * 0.86;
+          var y_0 = element.g1p_1 - y;
+          tmp = hypot(tmp0_0, y_0) < element.h1p_1 * 0.86;
         } else {
           tmp = false;
         }
@@ -16591,7 +17140,7 @@ var game = function (_) {
     }
     return tmp$ret$0;
   };
-  protoOf(MireRules).t1d = function (s) {
+  protoOf(MireRules).u1d = function (s) {
     var tmp;
     var tmp_0;
     var tmp_1;
@@ -16602,7 +17151,7 @@ var game = function (_) {
       tmp_1 = false;
     }
     if (tmp_1) {
-      tmp_0 = !(this.f1n(s, s.ht_1.ti_1, s.ht_1.ui_1) == null);
+      tmp_0 = !(this.c1q(s, s.ht_1.ti_1, s.ht_1.ui_1) == null);
     } else {
       tmp_0 = false;
     }
@@ -16613,7 +17162,7 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(MireRules).g1n = function (s) {
+  protoOf(MireRules).d1q = function (s) {
     var tmp0 = s.bu_1;
     var tmp$ret$0;
     $l$block_0: {
@@ -16632,10 +17181,10 @@ var game = function (_) {
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
         var tmp_0;
-        if (!element.u1m() && !element.t1m_1) {
-          var tmp0_0 = element.q1m_1 - s.ht_1.ti_1;
+        if (!element.r1p() && !element.q1p_1) {
+          var tmp0_0 = element.n1p_1 - s.ht_1.ti_1;
           // Inline function 'kotlin.math.hypot' call
-          var y = element.r1m_1 - s.ht_1.ui_1;
+          var y = element.o1p_1 - s.ht_1.ui_1;
           tmp_0 = hypot(tmp0_0, y) < 0.34;
         } else {
           tmp_0 = false;
@@ -16649,19 +17198,19 @@ var game = function (_) {
     }
     return tmp$ret$0;
   };
-  protoOf(MireRules).v1d = function (s, dt) {
+  protoOf(MireRules).w1d = function (s, dt) {
     if (s.au_1.j())
       return s;
     var p = s.ht_1;
     var out = s;
-    var here = p.uj_1 > 0.0 || p.xi_1 <= 0.0 ? null : this.f1n(s, p.ti_1, p.ui_1);
+    var here = p.uj_1 > 0.0 || p.xi_1 <= 0.0 ? null : this.c1q(s, p.ti_1, p.ui_1);
     var tmp;
     if (here == null) {
       tmp = null;
     } else {
       // Inline function 'kotlin.takeIf' call
       var tmp_0;
-      if (here.l1m_1) {
+      if (here.i1p_1) {
         tmp_0 = here;
       } else {
         tmp_0 = null;
@@ -16678,7 +17227,7 @@ var game = function (_) {
       var _iterator__ex2g4s = this_0.g();
       while (_iterator__ex2g4s.h()) {
         var item = _iterator__ex2g4s.i();
-        var tmp$ret$4 = item.h1m_1 === dug.h1m_1 ? item.o1m(VOID, VOID, VOID, VOID, false) : item;
+        var tmp$ret$4 = item.e1p_1 === dug.e1p_1 ? item.l1p(VOID, VOID, VOID, VOID, false) : item;
         destination.f(tmp$ret$4);
       }
       var tmp_2 = destination;
@@ -16689,10 +17238,10 @@ var game = function (_) {
       var _iterator__ex2g4s_0 = this_1.g();
       while (_iterator__ex2g4s_0.h()) {
         var item_0 = _iterator__ex2g4s_0.i();
-        var tmp$ret$7 = item_0.s1m_1 === dug.h1m_1 ? item_0.w1m(VOID, VOID, VOID, VOID, true) : item_0;
+        var tmp$ret$7 = item_0.p1p_1 === dug.e1p_1 ? item_0.t1p(VOID, VOID, VOID, VOID, true) : item_0;
         destination_0.f(tmp$ret$7);
       }
-      out = tmp_1.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_2, destination_0);
+      out = tmp_1.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_2, destination_0);
     }
     if (here == null)
       p = p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, p.uj_1 > 0.0 ? 0.0 : coerceAtLeast_0(p.tk_1 - dt * 2.0, 0.0));
@@ -16701,17 +17250,17 @@ var game = function (_) {
       if (sunk < 1.0)
         p = p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, sunk);
       else {
-        var tmp0 = p.ti_1 - here.i1m_1;
+        var tmp0 = p.ti_1 - here.f1p_1;
         // Inline function 'kotlin.math.hypot' call
-        var y = p.ui_1 - here.j1m_1;
+        var y = p.ui_1 - here.g1p_1;
         var middle = hypot(tmp0, y) < 0.02;
-        var dx = middle ? p.vi_1 : p.ti_1 - here.i1m_1;
-        var dy = middle ? p.wi_1 : p.ui_1 - here.j1m_1;
+        var dx = middle ? p.vi_1 : p.ti_1 - here.f1p_1;
+        var dy = middle ? p.wi_1 : p.ui_1 - here.g1p_1;
         // Inline function 'kotlin.math.hypot' call
         var tmp$ret$9 = hypot(dx, dy);
         var d = coerceAtLeast_0(tmp$ret$9, 0.01);
-        var ox = here.i1m_1 + dx / d * (here.k1m_1 + 0.1);
-        var oy = here.j1m_1 + dy / d * (here.k1m_1 + 0.1);
+        var ox = here.f1p_1 + dx / d * (here.h1p_1 + 0.1);
+        var oy = here.g1p_1 + dy / d * (here.h1p_1 + 0.1);
         var tmp1_safe_receiver = out.vt_1;
         var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.cd(p.ti_1, p.ui_1, ox, oy);
         var _destruct__k2r9zo = tmp2_elvis_lhs == null ? to(ox, oy) : tmp2_elvis_lhs;
@@ -16727,17 +17276,17 @@ var game = function (_) {
         var tmp5_invulnTimer = Math.max(a, 0.6);
         p = tmp3_$this.pl(x, y_0, VOID, VOID, tmp4_hp, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp5_invulnTimer, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.3, VOID, VOID, 0.0);
         var tmp6_$this = out;
-        var tmp7_floatingTexts = plus_0(out.mu_1, new ArenaFloatingText(out.uv_1, x, y_0 - 0.14, '-' + numberToInt(hurt), true, VOID, VOID, VOID, VOID, VOID, VOID, 1));
+        var tmp7_floatingTexts = plus_0(out.nu_1, new ArenaFloatingText(out.vv_1, x, y_0 - 0.14, '-' + numberToInt(hurt), true, VOID, VOID, VOID, VOID, VOID, VOID, 1));
         // Inline function 'kotlin.Long.plus' call
-        var this_3 = out.uv_1;
+        var this_3 = out.vv_1;
         var tmp8_nextId = add(this_3, fromInt(1));
         // Inline function 'kotlin.comparisons.maxOf' call
-        var a_0 = out.sv_1;
+        var a_0 = out.tv_1;
         var tmp9_shakeMagnitude = Math.max(a_0, 8.0);
-        out = tmp6_$this.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp7_floatingTexts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp9_shakeMagnitude, VOID, tmp8_nextId);
+        out = tmp6_$this.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp7_floatingTexts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp9_shakeMagnitude, VOID, tmp8_nextId);
       }
     }
-    if (this.g1n(out))
+    if (this.d1q(out))
       p = p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0);
     var tmp10_$this = out;
     var tmp11_player = p;
@@ -16759,7 +17308,7 @@ var game = function (_) {
       var _iterator__ex2g4s_1 = tmp0_0.g();
       while (_iterator__ex2g4s_1.h()) {
         var element = _iterator__ex2g4s_1.i();
-        if (element.m1m_1 > 0.0) {
+        if (element.j1p_1 > 0.0) {
           tmp$ret$14 = false;
           break $l$block_0;
         }
@@ -16776,7 +17325,7 @@ var game = function (_) {
       var _iterator__ex2g4s_2 = this_4.g();
       while (_iterator__ex2g4s_2.h()) {
         var item_1 = _iterator__ex2g4s_2.i();
-        var tmp$ret$18 = item_1.m1m_1 > 0.0 ? item_1.o1m(VOID, VOID, VOID, VOID, VOID, coerceAtLeast_0(item_1.m1m_1 - dt, 0.0)) : item_1;
+        var tmp$ret$18 = item_1.j1p_1 > 0.0 ? item_1.l1p(VOID, VOID, VOID, VOID, VOID, coerceAtLeast_0(item_1.j1p_1 - dt, 0.0)) : item_1;
         destination_1.f(tmp$ret$18);
       }
       tmp_3 = destination_1;
@@ -16790,7 +17339,7 @@ var game = function (_) {
     while (_iterator__ex2g4s_3.h()) {
       var item_2 = _iterator__ex2g4s_3.i();
       var tmp_5;
-      if (item_2.eg_1 && !item_2.xl() && !item_2.lf_1.equals(ArenaEnemyType_UNDERWING_getInstance()) && !item_2.lf_1.equals(ArenaEnemyType_LEECH_getInstance()) && !item_2.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) && !(MireRules_instance.f1n(out, item_2.mf_1, item_2.nf_1) == null)) {
+      if (item_2.eg_1 && !item_2.xl() && !item_2.lf_1.equals(ArenaEnemyType_UNDERWING_getInstance()) && !item_2.lf_1.equals(ArenaEnemyType_LEECH_getInstance()) && !item_2.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) && !(MireRules_instance.c1q(out, item_2.mf_1, item_2.nf_1) == null)) {
         // Inline function 'kotlin.comparisons.maxOf' call
         var a_1 = item_2.uf_1;
         var tmp$ret$22 = Math.max(a_1, 0.12);
@@ -16801,9 +17350,9 @@ var game = function (_) {
       var tmp$ret$21 = tmp_5;
       destination_2.f(tmp$ret$21);
     }
-    return tmp10_$this.g10(VOID, tmp11_player, destination_2, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp12_mires);
+    return tmp10_$this.h10(VOID, tmp11_player, destination_2, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp12_mires);
   };
-  protoOf(MireRules).h1n = function (s, dice, hit) {
+  protoOf(MireRules).e1q = function (s, dice, hit) {
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = s.bu_1;
     // Inline function 'kotlin.collections.filterTo' call
@@ -16811,31 +17360,31 @@ var game = function (_) {
     var _iterator__ex2g4s = tmp0.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
-      if (element.u1m() && !element.t1m_1 && hit(element.q1m_1, element.r1m_1)) {
+      if (element.r1p() && !element.q1p_1 && hit(element.n1p_1, element.o1p_1)) {
         destination.f(element);
       }
     }
     var fallen = destination;
     if (fallen.j())
       return s;
-    var id = s.uv_1;
-    var act = LootRules_getInstance().l1l(s.tt_1);
+    var id = s.vv_1;
+    var act = LootRules_getInstance().i1o(s.tt_1);
     // Inline function 'kotlin.collections.flatMap' call
     // Inline function 'kotlin.collections.flatMapTo' call
     var destination_0 = ArrayList_init_$Create$();
     var _iterator__ex2g4s_0 = fallen.g();
     while (_iterator__ex2g4s_0.h()) {
       var element_0 = _iterator__ex2g4s_0.i();
-      var dx = s.ht_1.ti_1 - element_0.q1m_1;
-      var dy = s.ht_1.ui_1 - element_0.r1m_1;
+      var dx = s.ht_1.ti_1 - element_0.n1p_1;
+      var dy = s.ht_1.ui_1 - element_0.o1p_1;
       // Inline function 'kotlin.math.hypot' call
       var tmp$ret$6 = hypot(dx, dy);
       var d = coerceAtLeast_0(tmp$ret$6, 0.01);
-      var x = element_0.q1m_1 + dx / d * 0.3;
-      var y = element_0.r1m_1 + dy / d * 0.3;
+      var x = element_0.n1p_1 + dx / d * 0.3;
+      var y = element_0.o1p_1 + dy / d * 0.3;
       var _unary__edvuaz = id;
       id = add(_unary__edvuaz, get_ONE());
-      var tmp = new ArenaGroundLoot(_unary__edvuaz, x, y, LootRules_getInstance().n1l(dice, act, LootRules_getInstance().d1l(act > 1)));
+      var tmp = new ArenaGroundLoot(_unary__edvuaz, x, y, LootRules_getInstance().k1o(dice, act, LootRules_getInstance().a1o(act > 1)));
       var _unary__edvuaz_0 = id;
       id = add(_unary__edvuaz_0, get_ONE());
       var list = listOf_0([tmp, new ArenaGroundLoot(_unary__edvuaz_0, x + 0.05, y - 0.05, VOID, VOID, VOID, VOID, VOID, 10 + dice.q(9) | 0)]);
@@ -16848,7 +17397,7 @@ var game = function (_) {
     var _iterator__ex2g4s_1 = fallen.g();
     while (_iterator__ex2g4s_1.h()) {
       var item = _iterator__ex2g4s_1.i();
-      var tmp$ret$9 = item.p1m_1;
+      var tmp$ret$9 = item.m1p_1;
       destination_1.f(tmp$ret$9);
     }
     var gone = toSet_0(destination_1);
@@ -16859,7 +17408,7 @@ var game = function (_) {
     var _iterator__ex2g4s_2 = fallen.g();
     while (_iterator__ex2g4s_2.h()) {
       var element_1 = _iterator__ex2g4s_2.i();
-      var tmp0_safe_receiver = element_1.s1m_1;
+      var tmp0_safe_receiver = element_1.p1p_1;
       if (tmp0_safe_receiver == null)
         null;
       else {
@@ -16875,7 +17424,7 @@ var game = function (_) {
     var _iterator__ex2g4s_3 = this_0.g();
     while (_iterator__ex2g4s_3.h()) {
       var item_0 = _iterator__ex2g4s_3.i();
-      var tmp$ret$19 = gone.r(item_0.p1m_1) ? item_0.w1m(VOID, VOID, VOID, VOID, true) : item_0;
+      var tmp$ret$19 = gone.r(item_0.m1p_1) ? item_0.t1p(VOID, VOID, VOID, VOID, true) : item_0;
       destination_3.f(tmp$ret$19);
     }
     // Inline function 'kotlin.collections.map' call
@@ -16885,14 +17434,14 @@ var game = function (_) {
     var _iterator__ex2g4s_4 = this_1.g();
     while (_iterator__ex2g4s_4.h()) {
       var item_1 = _iterator__ex2g4s_4.i();
-      var tmp$ret$22 = shown.r(item_1.h1m_1) ? item_1.o1m(VOID, VOID, VOID, VOID, false) : item_1;
+      var tmp$ret$22 = shown.r(item_1.e1p_1) ? item_1.l1p(VOID, VOID, VOID, VOID, false) : item_1;
       destination_4.f(tmp$ret$22);
     }
-    var tmp2_groundLoot = plus(s.lu_1, loot);
+    var tmp2_groundLoot = plus(s.mu_1, loot);
     var tmp3_nextId = id;
-    return s.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, destination_4, destination_3, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp2_groundLoot, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_nextId);
+    return s.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, destination_4, destination_3, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp2_groundLoot, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_nextId);
   };
-  protoOf(MireRules).i1n = function (s, stage, cx, cy, radius) {
+  protoOf(MireRules).f1q = function (s, stage, cx, cy, radius) {
     if (stage.k1(HeatStage_ORANGE_getInstance()) < 0)
       return to(s, emptySet());
     // Inline function 'kotlin.collections.filter' call
@@ -16903,10 +17452,10 @@ var game = function (_) {
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
       var tmp;
-      if (element.m1m_1 <= 0.0) {
-        var tmp0_0 = element.i1m_1 - cx;
+      if (element.j1p_1 <= 0.0) {
+        var tmp0_0 = element.f1p_1 - cx;
         // Inline function 'kotlin.math.hypot' call
-        var y = element.j1m_1 - cy;
+        var y = element.g1p_1 - cy;
         tmp = hypot(tmp0_0, y) <= radius;
       } else {
         tmp = false;
@@ -16924,7 +17473,7 @@ var game = function (_) {
     var _iterator__ex2g4s_0 = hot.g();
     while (_iterator__ex2g4s_0.h()) {
       var item = _iterator__ex2g4s_0.i();
-      var tmp$ret$6 = item.h1m_1;
+      var tmp$ret$6 = item.e1p_1;
       destination_0.f(tmp$ret$6);
     }
     var ids = toSet_0(destination_0);
@@ -16953,10 +17502,10 @@ var game = function (_) {
           var _iterator__ex2g4s_2 = hot.g();
           while (_iterator__ex2g4s_2.h()) {
             var element_1 = _iterator__ex2g4s_2.i();
-            var tmp0_2 = element_1.i1m_1 - element_0.mf_1;
+            var tmp0_2 = element_1.f1p_1 - element_0.mf_1;
             // Inline function 'kotlin.math.hypot' call
-            var y_0 = element_1.j1m_1 - element_0.nf_1;
-            if (hypot(tmp0_2, y_0) < element_1.k1m_1) {
+            var y_0 = element_1.g1p_1 - element_0.nf_1;
+            if (hypot(tmp0_2, y_0) < element_1.h1p_1) {
               tmp$ret$10 = true;
               break $l$block_0;
             }
@@ -16989,8 +17538,8 @@ var game = function (_) {
     while (_iterator__ex2g4s_4.h()) {
       var item_1 = _iterator__ex2g4s_4.i();
       var tmp_2;
-      if (ids.r(item_1.h1m_1)) {
-        tmp_2 = item_1.o1m(VOID, VOID, VOID, VOID, false, 9.0);
+      if (ids.r(item_1.e1p_1)) {
+        tmp_2 = item_1.l1p(VOID, VOID, VOID, VOID, false, 9.0);
       } else {
         tmp_2 = item_1;
       }
@@ -16998,21 +17547,21 @@ var game = function (_) {
       destination_3.f(tmp$ret$18);
     }
     var tmp1_player = s.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0);
-    return to(s.g10(VOID, tmp1_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, destination_3), held);
+    return to(s.h10(VOID, tmp1_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, destination_3), held);
   };
   var MireRules_instance;
   function MireRules_getInstance() {
     return MireRules_instance;
   }
   function LeechRules() {
-    this.j1n_1 = 0.17;
-    this.k1n_1 = 9.0;
-    this.l1n_1 = 3;
-    this.m1n_1 = 26.0;
-    this.n1n_1 = 0.009;
-    this.o1n_1 = 0.55;
+    this.g1q_1 = 0.17;
+    this.h1q_1 = 9.0;
+    this.i1q_1 = 3;
+    this.j1q_1 = 26.0;
+    this.k1q_1 = 0.009;
+    this.l1q_1 = 0.55;
   }
-  protoOf(LeechRules).v1d = function (s, dt) {
+  protoOf(LeechRules).w1d = function (s, dt) {
     var p = s.ht_1;
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = s.it_1;
@@ -17037,7 +17586,7 @@ var game = function (_) {
     var on = take(destination, 3);
     if (on.j() || p.uj_1 > 0.0 || p.xi_1 <= 0.0 || !(p.cl_1 == null))
       return s;
-    var white = HeatRules_instance.n1e(p.rk_1).equals(HeatStage_WHITE_getInstance());
+    var white = HeatRules_instance.e1f(p.rk_1).equals(HeatStage_WHITE_getInstance());
     var heat = p.rk_1;
     var hp = p.xi_1;
     // Inline function 'kotlin.collections.associate' call
@@ -17085,19 +17634,19 @@ var game = function (_) {
       var tmp$ret$12 = tmp0_elvis_lhs == null ? item : tmp0_elvis_lhs;
       destination_1.f(tmp$ret$12);
     }
-    return s.g10(VOID, tmp_2, destination_1);
+    return s.h10(VOID, tmp_2, destination_1);
   };
   var LeechRules_instance;
   function LeechRules_getInstance() {
     return LeechRules_instance;
   }
   function shotLength($this, t, e, a, reach) {
-    reach = reach === VOID ? MobMove_SHOT_getInstance().p15_1 : reach;
+    reach = reach === VOID ? MobMove_SHOT_getInstance().q15_1 : reach;
     var d = 0.1;
     $l$loop: while (true) {
       var tmp;
       if (d < reach) {
-        var tmp0_safe_receiver = t.z1n_1;
+        var tmp0_safe_receiver = t.g1k_1;
         var tmp_0;
         if (tmp0_safe_receiver == null) {
           tmp_0 = null;
@@ -17134,7 +17683,7 @@ var game = function (_) {
         var tmp0 = element.mf_1 - e.mf_1;
         // Inline function 'kotlin.math.hypot' call
         var y = element.nf_1 - e.nf_1;
-        tmp = hypot(tmp0, y) < MobMove_MEND_getInstance().p15_1;
+        tmp = hypot(tmp0, y) < MobMove_MEND_getInstance().q15_1;
       } else {
         tmp = false;
       }
@@ -17181,25 +17730,27 @@ var game = function (_) {
     // Inline function 'kotlin.math.atan2' call
     var x = hurt.mf_1 - e.mf_1;
     var tmp$ret$7 = Math.atan2(tmp0_0, x);
-    return $this.p1o(e, tmp_1, tmp$ret$7, 0.0, hurt.mf_1, hurt.nf_1).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 5.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, hurt.kf_1));
+    return $this.q1j(e, tmp_1, tmp$ret$7, 0.0, hurt.mf_1, hurt.nf_1).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 5.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, hurt.kf_1));
   }
   function p0($this, t) {
-    return t.q1n_1;
+    return t.x1j_1;
   }
   function blow($this, t, e, dt) {
     var thief = e.ug_1.r(MobPower_HEAT_THIEF_getInstance());
     var move = e.ah_1;
-    var tmp0_restTimer = move.s15_1;
-    var tmp1_attackCd = (e.lf_1.equals(ArenaEnemyType_WARLOCK_getInstance()) ? 1.9 : 1.15) + t.y1n_1.c8() * 0.8;
+    var tmp0_restTimer = move.t15_1;
+    var tmp1_attackCd = (e.lf_1.equals(ArenaEnemyType_WARLOCK_getInstance()) ? 1.9 : 1.15) + t.f1k_1.c8() * 0.8;
     var again = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_attackCd, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_restTimer);
+    if (Hinge_instance.s1j(e) && !move.v15())
+      return Hinge_instance.e1l(t, again);
     switch (move.j1_1) {
       case 2:
       case 4:
       case 14:
-        return $this.r1o(t, again.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.gh_1 / move.v15() + 0.02, 0.0), dt);
+        return $this.m1q(t, again.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.gh_1 / move.w15() + 0.02, 0.0), dt);
       case 5:
-        var _unary__edvuaz = t.w1n_1;
-        t.w1n_1 = add(_unary__edvuaz, get_ONE());
+        var _unary__edvuaz = t.d1k_1;
+        t.d1k_1 = add(_unary__edvuaz, get_ONE());
         // Inline function 'kotlin.math.cos' call
 
         var x = e.fh_1;
@@ -17208,7 +17759,7 @@ var game = function (_) {
 
         var x_0 = e.fh_1;
         var tmp$ret$1 = Math.sin(x_0);
-        t.s1n_1.f(new ArenaProjectile(_unary__edvuaz, false, e.mf_1, e.nf_1, tmp, tmp$ret$1 * 1.25, e.qf_1, 1.8, 0.042));
+        t.z1j_1.f(new ArenaProjectile(_unary__edvuaz, false, e.mf_1, e.nf_1, tmp, tmp$ret$1 * 1.25, e.qf_1, 1.8, 0.042));
         break;
       case 10:
         var tmp_0;
@@ -17216,45 +17767,45 @@ var game = function (_) {
 
         var it = p0($this, t);
         if (it.tj_1 <= 0.0 && it.uj_1 <= 0.0) {
-          tmp_0 = Shapes_instance.m16(TelShape_LANE_getInstance(), e.mf_1, e.nf_1, e.fh_1, e.gh_1, e.hh_1 + 0.03, t.q1n_1.ti_1, t.q1n_1.ui_1);
+          tmp_0 = Shapes_instance.n16(TelShape_LANE_getInstance(), e.mf_1, e.nf_1, e.fh_1, e.gh_1, e.hh_1 + 0.03, t.x1j_1.ti_1, t.x1j_1.ui_1);
         } else {
           tmp_0 = false;
         }
 
         if (tmp_0) {
-          t.q1n_1 = t.q1n_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, new Pull(e.kf_1, e.mf_1, e.nf_1, 0.7));
-          var _unary__edvuaz_0 = t.w1n_1;
-          t.w1n_1 = add(_unary__edvuaz_0, get_ONE());
-          t.u1n_1.f(new ArenaFloatingText(_unary__edvuaz_0, t.q1n_1.ti_1, t.q1n_1.ui_1 - 0.16, 'Hooked', true));
+          t.x1j_1 = t.x1j_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, new Pull(e.kf_1, e.mf_1, e.nf_1, 0.7));
+          var _unary__edvuaz_0 = t.d1k_1;
+          t.d1k_1 = add(_unary__edvuaz_0, get_ONE());
+          t.b1k_1.f(new ArenaFloatingText(_unary__edvuaz_0, t.x1j_1.ti_1, t.x1j_1.ui_1 - 0.16, 'Hooked', true));
           var tmp_1 = t;
           // Inline function 'kotlin.comparisons.maxOf' call
-          var a = t.x1n_1;
-          tmp_1.x1n_1 = Math.max(a, 5.0);
+          var a = t.e1k_1;
+          tmp_1.e1k_1 = Math.max(a, 5.0);
         }
 
         break;
       case 11:
-        t.s1o(e.dh_1, e.eh_1, e.gh_1);
-        t.t1o(e.dh_1, e.eh_1, 8, ParticleColor_FROST_getInstance());
+        t.a1l(e.dh_1, e.eh_1, e.gh_1);
+        t.g1l(e.dh_1, e.eh_1, 8, ParticleColor_FROST_getInstance());
         var tmp_2 = t;
         // Inline function 'kotlin.comparisons.maxOf' call
 
-        var a_0 = t.x1n_1;
-        tmp_2.x1n_1 = Math.max(a_0, 5.0);
+        var a_0 = t.e1k_1;
+        tmp_2.e1k_1 = Math.max(a_0, 5.0);
         var tmp0 = p0($this, t).ti_1 - e.dh_1;
         // Inline function 'kotlin.math.hypot' call
 
         var y = p0($this, t).ui_1 - e.eh_1;
         if (hypot(tmp0, y) <= e.gh_1) {
-          t.u1o(e.qf_1 * move.r15_1, thief);
+          t.f1l(e.qf_1 * move.s15_1, thief);
         }
 
-        return again.lh(VOID, VOID, e.dh_1, e.eh_1, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.9));
+        return again.lh(VOID, VOID, e.dh_1, e.eh_1, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.9));
       case 6:
-        t.v1o(HazardKind_PIT_getInstance(), TelShape_CIRCLE_getInstance(), e.dh_1, e.eh_1, e.gh_1, 0.9, e.qf_1 * move.r15_1);
+        t.n1q(HazardKind_PIT_getInstance(), TelShape_CIRCLE_getInstance(), e.dh_1, e.eh_1, e.gh_1, 0.9, e.qf_1 * move.s15_1);
         break;
       case 8:
-        var tmp0_0 = t.r1n_1;
+        var tmp0_0 = t.y1j_1;
         var tmp$ret$7;
         $l$block: {
           // Inline function 'kotlin.collections.indexOfFirst' call
@@ -17273,27 +17824,27 @@ var game = function (_) {
 
         var i = tmp$ret$7;
         if (i >= 0) {
-          var o = t.r1n_1.k(i);
+          var o = t.y1j_1.k(i);
           var heal = o.pf_1 * (o.sg_1.equals(MobRank_ELITE_getInstance()) ? 0.1 : 0.4);
-          t.r1n_1.t(i, o.lh(VOID, VOID, VOID, VOID, coerceAtMost_0(o.of_1 + heal, o.pf_1)));
-          var _unary__edvuaz_1 = t.w1n_1;
-          t.w1n_1 = add(_unary__edvuaz_1, get_ONE());
+          t.y1j_1.t(i, o.lh(VOID, VOID, VOID, VOID, coerceAtMost_0(o.of_1 + heal, o.pf_1)));
+          var _unary__edvuaz_1 = t.d1k_1;
+          t.d1k_1 = add(_unary__edvuaz_1, get_ONE());
           var tmp_3 = o.nf_1 - 0.12;
           // Inline function 'kotlin.math.roundToInt' call
           var tmp$ret$9 = roundToInt(heal);
-          t.u1n_1.f(new ArenaFloatingText(_unary__edvuaz_1, o.mf_1, tmp_3, '+' + tmp$ret$9, false, true));
+          t.b1k_1.f(new ArenaFloatingText(_unary__edvuaz_1, o.mf_1, tmp_3, '+' + tmp$ret$9, false, true));
         }
 
         break;
       case 9:
-        t.w1o(e.mf_1, e.nf_1, 8);
-        t.s1o(e.dh_1, e.eh_1, e.gh_1);
-        var tmp0_1 = t.q1n_1.ti_1 - e.dh_1;
+        t.o1q(e.mf_1, e.nf_1, 8);
+        t.a1l(e.dh_1, e.eh_1, e.gh_1);
+        var tmp0_1 = t.x1j_1.ti_1 - e.dh_1;
         // Inline function 'kotlin.math.hypot' call
 
-        var y_0 = t.q1n_1.ui_1 - e.eh_1;
+        var y_0 = t.x1j_1.ui_1 - e.eh_1;
         if (hypot(tmp0_1, y_0) <= e.gh_1) {
-          t.u1o(e.qf_1 * move.r15_1, thief);
+          t.f1l(e.qf_1 * move.s15_1, thief);
         }
 
         return again.lh(VOID, VOID, e.dh_1, e.eh_1);
@@ -17301,11 +17852,11 @@ var game = function (_) {
       case 13:
       case 15:
       case 16:
-        return Warden_getInstance().a1p(t, again);
+        return Warden_getInstance().e1l(t, again);
       default:
-        var hits = equals(move.n15_1, TelShape_CONE_getInstance()) ? Shapes_instance.m16(TelShape_CONE_getInstance(), e.mf_1, e.nf_1, e.fh_1, e.gh_1, e.hh_1, t.q1n_1.ti_1, t.q1n_1.ui_1) : t.b1p(e) <= e.zf_1;
+        var hits = equals(move.o15_1, TelShape_CONE_getInstance()) ? Shapes_instance.n16(TelShape_CONE_getInstance(), e.mf_1, e.nf_1, e.fh_1, e.gh_1, e.hh_1, t.x1j_1.ti_1, t.x1j_1.ui_1) : t.v1k(e) <= e.zf_1;
         if (hits) {
-          t.u1o(e.qf_1 * move.r15_1, thief);
+          t.f1l(e.qf_1 * move.s15_1, thief);
         }
 
         if (move.equals(MobMove_SMASH_getInstance())) {
@@ -17316,11 +17867,11 @@ var game = function (_) {
           // Inline function 'kotlin.math.sin' call
           var x_2 = e.fh_1;
           var tmp$ret$12 = Math.sin(x_2);
-          t.w1o(tmp_4, e.nf_1 + tmp$ret$12 * 0.2, 6);
+          t.o1q(tmp_4, e.nf_1 + tmp$ret$12 * 0.2, 6);
           var tmp_5 = t;
           // Inline function 'kotlin.comparisons.maxOf' call
-          var a_1 = t.x1n_1;
-          tmp_5.x1n_1 = Math.max(a_1, 5.0);
+          var a_1 = t.e1k_1;
+          tmp_5.e1k_1 = Math.max(a_1, 5.0);
         }
 
         break;
@@ -17329,15 +17880,15 @@ var game = function (_) {
   }
   function crash($this, t, e) {
     if (e.ah_1.equals(MobMove_LEAP_getInstance()))
-      return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, e.ah_1.s15_1);
+      return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, e.ah_1.t15_1);
     var tmp = t;
     // Inline function 'kotlin.comparisons.maxOf' call
-    var a = t.x1n_1;
-    tmp.x1n_1 = Math.max(a, 12.0);
-    t.t1o(e.mf_1, e.nf_1, 10, ParticleColor_GOLD_getInstance());
-    t.c1p(CombatSfx_BOSS_SLAM_getInstance());
-    var ahead = 0.12 + MobFeet_instance.e1p(e);
-    var tmp0_safe_receiver = t.z1n_1;
+    var a = t.e1k_1;
+    tmp.e1k_1 = Math.max(a, 12.0);
+    t.g1l(e.mf_1, e.nf_1, 10, ParticleColor_GOLD_getInstance());
+    t.w1k(CombatSfx_BOSS_SLAM_getInstance());
+    var ahead = 0.12 + MobFeet_instance.t1q(e);
+    var tmp0_safe_receiver = t.g1k_1;
     var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.fb_1;
     var tmp_0;
     if (tmp1_safe_receiver == null) {
@@ -17380,41 +17931,41 @@ var game = function (_) {
     var tmp2_elvis_lhs = tmp_0;
     var pillar = tmp2_elvis_lhs == null ? false : tmp2_elvis_lhs;
     if (e.ah_1.equals(MobMove_RUSH_getInstance()) && !pillar)
-      return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, e.ah_1.s15_1);
+      return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, e.ah_1.t15_1);
     var down = e.ah_1.equals(MobMove_RUSH_getInstance()) ? 2.4 : 1.5;
-    var _unary__edvuaz = t.w1n_1;
-    t.w1n_1 = add(_unary__edvuaz, get_ONE());
-    t.u1n_1.f(new ArenaFloatingText(_unary__edvuaz, e.mf_1, e.nf_1 - 0.2, 'STUNNED', true, VOID, VOID, VOID, VOID, 1.1, 1.1));
+    var _unary__edvuaz = t.d1k_1;
+    t.d1k_1 = add(_unary__edvuaz, get_ONE());
+    t.b1k_1.f(new ArenaFloatingText(_unary__edvuaz, e.mf_1, e.nf_1 - 0.2, 'STUNNED', true, VOID, VOID, VOID, VOID, 1.1, 1.1));
     var tmp3_move = MobMove_NONE_getInstance();
     return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, down, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_move, 0.0, 0.0);
   }
   function MobAttacks() {
-    this.n1o_1 = 1.25;
-    this.o1o_1 = 0.9;
+    this.o1j_1 = 1.25;
+    this.p1j_1 = 0.9;
   }
-  protoOf(MobAttacks).f1p = function (e, move, a, len, x, y, wind) {
-    var tmp0_telegraphRadius = equals(move.n15_1, TelShape_CIRCLE_getInstance()) ? len : 0.0;
-    var tmp1_telWide = move.q15_1 * (equals(move.n15_1, TelShape_LANE_getInstance()) ? e.vg_1 : 1.0);
+  protoOf(MobAttacks).u1q = function (e, move, a, len, x, y, wind) {
+    var tmp0_telegraphRadius = equals(move.o15_1, TelShape_CIRCLE_getInstance()) ? len : 0.0;
+    var tmp1_telWide = move.r15_1 * (equals(move.o15_1, TelShape_LANE_getInstance()) ? e.vg_1 : 1.0);
     return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, wind, wind, tmp0_telegraphRadius, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, move, VOID, VOID, x, y, a, len, tmp1_telWide, a);
   };
-  protoOf(MobAttacks).p1o = function (e, move, a, len, x, y, wind, $super) {
-    len = len === VOID ? move.p15_1 : len;
+  protoOf(MobAttacks).q1j = function (e, move, a, len, x, y, wind, $super) {
+    len = len === VOID ? move.q15_1 : len;
     x = x === VOID ? e.mf_1 : x;
     y = y === VOID ? e.nf_1 : y;
-    wind = wind === VOID ? move.o15_1 : wind;
-    return $super === VOID ? this.f1p(e, move, a, len, x, y, wind) : $super.f1p.call(this, e, move, a, len, x, y, wind);
+    wind = wind === VOID ? move.p15_1 : wind;
+    return $super === VOID ? this.u1q(e, move, a, len, x, y, wind) : $super.u1q.call(this, e, move, a, len, x, y, wind);
   };
-  protoOf(MobAttacks).g1p = function (e, px, py) {
+  protoOf(MobAttacks).v1q = function (e, px, py) {
     var tmp0 = px - e.mf_1;
     // Inline function 'kotlin.math.hypot' call
     var y = py - e.nf_1;
     var tmp$ret$0 = hypot(tmp0, y);
     var far = coerceAtLeast_0(tmp$ret$0 - 0.12, 0.0);
     var tmp;
-    if (e.ah_1.u15()) {
+    if (e.ah_1.v15()) {
       // Inline function 'kotlin.comparisons.minOf' call
       var b = e.gh_1;
-      tmp = Math.min(far, b) / e.ah_1.v15();
+      tmp = Math.min(far, b) / e.ah_1.w15();
     } else {
       tmp = 0.0;
     }
@@ -17428,14 +17979,14 @@ var game = function (_) {
     }
     return tmp_0;
   };
-  protoOf(MobAttacks).h1p = function (t, e, pack) {
-    var p = t.q1n_1;
+  protoOf(MobAttacks).w1q = function (t, e, pack) {
+    var p = t.x1j_1;
     var m = e.kh_1;
-    var dist = t.b1p(e);
+    var dist = t.v1k(e);
     if (e.lf_1.equals(ArenaEnemyType_MENDER_getInstance()))
       return mend(this, e, pack, dist);
-    var limit = MobRules_getInstance().i1p(t.a1o_1) + (e.sg_1.equals(MobRank_ELITE_getInstance()) ? 1 : 0) | 0;
-    if (e.sf_1 > 0.0 || t.d1o_1 > 0.0 || t.g1o_1 >= limit || dist > 1.35)
+    var limit = MobRules_getInstance().x1q(t.h1k_1) + (e.sg_1.equals(MobRank_ELITE_getInstance()) ? 1 : 0) | 0;
+    if (e.sf_1 > 0.0 || t.k1k_1 > 0.0 || t.n1k_1 >= limit || dist > 1.35)
       return null;
     if (p.qk_1 > 0.0)
       return null;
@@ -17446,7 +17997,7 @@ var game = function (_) {
     if (e.ug_1.r(MobPower_ASH_STEP_getInstance()) && m.km_1 <= 0.0 && dist < 1.0) {
       var bx = p.ti_1 - p.vi_1 * 0.17;
       var by = p.ui_1 - p.wi_1 * 0.17;
-      var _destruct__k2r9zo = t.j1p(p.ti_1, p.ui_1, bx, by, MobFeet_instance.e1p(e));
+      var _destruct__k2r9zo = t.y1q(p.ti_1, p.ui_1, bx, by, MobFeet_instance.t1q(e));
       var x_0 = _destruct__k2r9zo.r7();
       var y = _destruct__k2r9zo.s7();
       var tmp;
@@ -17454,31 +18005,31 @@ var game = function (_) {
       // Inline function 'kotlin.math.hypot' call
       var y_0 = y - by;
       if (hypot(tmp0_0, y_0) < 0.02) {
-        tmp = t.k1p(p.ti_1, p.ui_1, bx, by);
+        tmp = t.b1l(p.ti_1, p.ui_1, bx, by);
       } else {
         tmp = false;
       }
       if (tmp) {
-        return this.p1o(e, MobMove_ASH_STEP_getInstance(), a, MobMove_ASH_STEP_getInstance().p15_1 * coerceAtMost_0(e.vg_1, 1.2), x_0, y).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 6.5));
+        return this.q1j(e, MobMove_ASH_STEP_getInstance(), a, MobMove_ASH_STEP_getInstance().q15_1 * coerceAtMost_0(e.vg_1, 1.2), x_0, y).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 6.5));
       }
     }
     var tmp_0;
     switch (e.lf_1.j1_1) {
       case 0:
-        tmp_0 = !MobMinds_instance.p1p(t, e, pack) && !e.sg_1.equals(MobRank_ELITE_getInstance()) ? null : dist < 0.17 * e.vg_1 ? this.p1o(e, MobMove_CLAW_getInstance(), a, MobMove_CLAW_getInstance().p15_1 * e.vg_1) : dist < 0.5 ? this.l1p(t, e, MobMove_LEAP_getInstance(), a, dist) : null;
+        tmp_0 = !MobMinds_instance.c1r(t, e, pack) && !e.sg_1.equals(MobRank_ELITE_getInstance()) ? null : dist < 0.17 * e.vg_1 ? this.q1j(e, MobMove_CLAW_getInstance(), a, MobMove_CLAW_getInstance().q15_1 * e.vg_1) : dist < 0.5 ? this.c1l(t, e, MobMove_LEAP_getInstance(), a, dist) : null;
         break;
       case 1:
         var tmp_1;
         if (dist < 0.27 * e.vg_1) {
-          tmp_1 = this.p1o(e, MobMove_SMASH_getInstance(), a, MobMove_SMASH_getInstance().p15_1 * e.vg_1);
-        } else if ((0.42 <= dist ? dist <= 1.15 : false) && m.jm_1 <= 0.0 && (t.f1o_1.gn_1 > 0.35 || t.f1o_1.hn_1 > 0.5)) {
-          var ax = p.ti_1 + t.f1o_1.en_1 * 0.45 - e.mf_1;
-          var ay = p.ui_1 + t.f1o_1.fn_1 * 0.45 - e.nf_1;
+          tmp_1 = this.q1j(e, MobMove_SMASH_getInstance(), a, MobMove_SMASH_getInstance().q15_1 * e.vg_1);
+        } else if ((0.42 <= dist ? dist <= 1.15 : false) && m.jm_1 <= 0.0 && (t.m1k_1.gn_1 > 0.35 || t.m1k_1.hn_1 > 0.5)) {
+          var ax = p.ti_1 + t.m1k_1.en_1 * 0.45 - e.mf_1;
+          var ay = p.ui_1 + t.m1k_1.fn_1 * 0.45 - e.nf_1;
           var tmp_2 = MobMove_CHARGE_getInstance();
           // Inline function 'kotlin.math.atan2' call
           var tmp$ret$2 = Math.atan2(ay, ax);
-          var tmp1_safe_receiver = this.l1p(t, e, tmp_2, tmp$ret$2, dist);
-          tmp_1 = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 5.0));
+          var tmp1_safe_receiver = this.c1l(t, e, tmp_2, tmp$ret$2, dist);
+          tmp_1 = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 5.0));
         } else {
           tmp_1 = null;
         }
@@ -17487,14 +18038,14 @@ var game = function (_) {
         break;
       case 2:
         var tmp_3;
-        if (dist > 1.25 || !t.k1p(e.mf_1, e.nf_1, p.ti_1, p.ui_1)) {
+        if (dist > 1.25 || !t.b1l(e.mf_1, e.nf_1, p.ti_1, p.ui_1)) {
           tmp_3 = null;
         } else {
           var tmp_4;
-          if (t.y1n_1.c8() < 0.6 || dist > 0.95) {
+          if (t.f1k_1.c8() < 0.6 || dist > 0.95) {
             tmp_4 = true;
           } else {
-            var tmp0_1 = t.b1o_1;
+            var tmp0_1 = t.i1k_1;
             var tmp$ret$3;
             $l$block: {
               // Inline function 'kotlin.collections.count' call
@@ -17512,7 +18063,7 @@ var game = function (_) {
               var _iterator__ex2g4s = tmp0_1.g();
               while (_iterator__ex2g4s.h()) {
                 var element = _iterator__ex2g4s.i();
-                if (element.x15_1.equals(HazardKind_PIT_getInstance())) {
+                if (element.y15_1.equals(HazardKind_PIT_getInstance())) {
                   count = count + 1 | 0;
                   checkCountOverflow(count);
                 }
@@ -17522,22 +18073,22 @@ var game = function (_) {
             tmp_4 = tmp$ret$3 > 1;
           }
           if (tmp_4) {
-            tmp_3 = this.p1o(e, MobMove_SHOT_getInstance(), a, shotLength(this, t, e, a));
+            tmp_3 = this.q1j(e, MobMove_SHOT_getInstance(), a, shotLength(this, t, e, a));
           } else {
-            tmp_3 = this.p1o(e, MobMove_PIT_getInstance(), a, MobMove_PIT_getInstance().p15_1 * e.vg_1, p.ti_1, p.ui_1);
+            tmp_3 = this.q1j(e, MobMove_PIT_getInstance(), a, MobMove_PIT_getInstance().q15_1 * e.vg_1, p.ti_1, p.ui_1);
           }
         }
 
         tmp_0 = tmp_3;
         break;
       case 6:
-        tmp_0 = dist < 0.2 * e.vg_1 ? this.p1o(e, MobMove_CLAW_getInstance(), a, MobMove_CLAW_getInstance().p15_1 * e.vg_1) : dist > 1.0 || dist < 0.32 || m.jm_1 > 0.0 || !(p.bl_1 == null) || !t.k1p(e.mf_1, e.nf_1, p.ti_1, p.ui_1) ? null : this.p1o(e, MobMove_HOOK_getInstance(), a, shotLength(this, t, e, a, MobMove_HOOK_getInstance().p15_1)).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 3.6));
+        tmp_0 = dist < 0.2 * e.vg_1 ? this.q1j(e, MobMove_CLAW_getInstance(), a, MobMove_CLAW_getInstance().q15_1 * e.vg_1) : dist > 1.0 || dist < 0.32 || m.jm_1 > 0.0 || !(p.bl_1 == null) || !t.b1l(e.mf_1, e.nf_1, p.ti_1, p.ui_1) ? null : this.q1j(e, MobMove_HOOK_getInstance(), a, shotLength(this, t, e, a, MobMove_HOOK_getInstance().q15_1)).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 3.6));
         break;
       case 7:
-        tmp_0 = !e.xl() || m.jm_1 > 0.0 || dist > 0.8 ? null : this.p1o(e, MobMove_BREACH_getInstance(), a, MobMove_BREACH_getInstance().p15_1 * coerceAtMost_0(e.vg_1, 1.25), p.ti_1, p.ui_1).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 2.4));
+        tmp_0 = !e.xl() || m.jm_1 > 0.0 || dist > 0.8 ? null : this.q1j(e, MobMove_BREACH_getInstance(), a, MobMove_BREACH_getInstance().q15_1 * coerceAtMost_0(e.vg_1, 1.25), p.ti_1, p.ui_1).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 2.4));
         break;
       case 4:
-        tmp_0 = dist < 0.24 * e.vg_1 ? this.p1o(e, MobMove_BASH_getInstance(), a, MobMove_BASH_getInstance().p15_1 * e.vg_1) : null;
+        tmp_0 = dist < 0.24 * e.vg_1 ? this.q1j(e, MobMove_BASH_getInstance(), a, MobMove_BASH_getInstance().q15_1 * e.vg_1) : null;
         break;
       default:
         tmp_0 = null;
@@ -17545,22 +18096,22 @@ var game = function (_) {
     }
     return tmp_0;
   };
-  protoOf(MobAttacks).l1p = function (t, e, move, a, dist) {
-    var len = t.q1p(e.mf_1, e.nf_1, a, move.p15_1 * (move.equals(MobMove_LEAP_getInstance()) ? e.vg_1 : 1.0), MobFeet_instance.e1p(e) * 0.7);
+  protoOf(MobAttacks).c1l = function (t, e, move, a, dist) {
+    var len = t.d1r(e.mf_1, e.nf_1, a, move.q15_1 * (move.equals(MobMove_LEAP_getInstance()) ? e.vg_1 : 1.0), MobFeet_instance.t1q(e) * 0.7);
     var tmp;
     var tmp0 = dist * 0.85;
     // Inline function 'kotlin.comparisons.minOf' call
-    var b = move.p15_1;
+    var b = move.q15_1;
     if (len < Math.min(tmp0, b)) {
       tmp = null;
     } else {
-      tmp = this.p1o(e, move, a, len);
+      tmp = this.q1j(e, move, a, len);
     }
     return tmp;
   };
-  protoOf(MobAttacks).r1p = function (t, e0, dt) {
-    var p = t.q1n_1;
-    var e = MobFeet_instance.s1p(t, e0.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e0.vf_1 * 0.35, e0.wf_1 * 0.35), e0.mf_1, e0.nf_1, 0.0, dt).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e0.vf_1, e0.wf_1);
+  protoOf(MobAttacks).e1r = function (t, e0, dt) {
+    var p = t.x1j_1;
+    var e = MobFeet_instance.f1r(t, e0.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e0.vf_1 * 0.35, e0.wf_1 * 0.35), e0.mf_1, e0.nf_1, 0.0, dt).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e0.vf_1, e0.wf_1);
     if (e.ah_1.equals(MobMove_BREACH_getInstance())) {
       if (e.xf_1 > 0.45)
         e = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, p.ti_1, p.ui_1);
@@ -17576,19 +18127,19 @@ var game = function (_) {
       var x = p.ti_1 - e.mf_1;
       var a = Math.atan2(tmp0, x);
       var tmp0_$this = e;
-      var tmp1_telLen = shotLength(this, t, e, a, e.ah_1.p15_1);
+      var tmp1_telLen = shotLength(this, t, e, a, e.ah_1.q15_1);
       e = tmp0_$this.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, a, tmp1_telLen, VOID, a);
     }
     var left = e.xf_1 - dt;
     if (e.ah_1.equals(MobMove_RAIN_getInstance())) {
-      Warden_getInstance().t1p(t, e, left);
+      Warden_getInstance().g1r(t, e, left);
     }
     if (left > 0.0)
       return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, left);
     return blow(this, t, e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0), dt);
   };
-  protoOf(MobAttacks).r1o = function (t, e, dt) {
-    var v = e.ah_1.v15() * dt;
+  protoOf(MobAttacks).m1q = function (t, e, dt) {
+    var v = e.ah_1.w15() * dt;
     // Inline function 'kotlin.math.cos' call
     var x = e.fh_1;
     var tmp$ret$0 = Math.cos(x);
@@ -17597,25 +18148,25 @@ var game = function (_) {
     var x_0 = e.fh_1;
     var tmp$ret$1 = Math.sin(x_0);
     var wantY = e.nf_1 + tmp$ret$1 * v;
-    var _destruct__k2r9zo = t.j1p(e.mf_1, e.nf_1, wantX, wantY, MobFeet_instance.e1p(e) * 0.7);
+    var _destruct__k2r9zo = t.y1q(e.mf_1, e.nf_1, wantX, wantY, MobFeet_instance.t1q(e) * 0.7);
     var x_1 = _destruct__k2r9zo.r7();
     var y = _destruct__k2r9zo.s7();
-    var p = t.q1n_1;
+    var p = t.x1j_1;
     var tmp;
     var tmp0 = p.ti_1 - x_1;
     // Inline function 'kotlin.math.hypot' call
     var y_0 = p.ui_1 - y;
-    if (hypot(tmp0, y_0) < 0.09 + MobFeet_instance.e1p(e)) {
-      tmp = Shapes_instance.m16(TelShape_LANE_getInstance(), e.dh_1, e.eh_1, e.fh_1, e.gh_1, e.hh_1, p.ti_1, p.ui_1);
+    if (hypot(tmp0, y_0) < 0.09 + MobFeet_instance.t1q(e)) {
+      tmp = Shapes_instance.n16(TelShape_LANE_getInstance(), e.dh_1, e.eh_1, e.fh_1, e.gh_1, e.hh_1, p.ti_1, p.ui_1);
     } else {
       tmp = false;
     }
     if (tmp) {
-      t.u1p(e.qf_1 * e.ah_1.r15_1, e.ug_1.r(MobPower_HEAT_THIEF_getInstance()), e.ah_1.t15());
+      t.h1r(e.qf_1 * e.ah_1.s15_1, e.ug_1.r(MobPower_HEAT_THIEF_getInstance()), e.ah_1.u15());
     }
     var next = e.lh(VOID, VOID, x_1, y, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.bh_1 - dt);
     if (e.ah_1.equals(MobMove_CHARGE_getInstance())) {
-      var tmp0_0 = t.p1n_1.yt_1;
+      var tmp0_0 = t.w1j_1.yt_1;
       var tmp$ret$3;
       $l$block: {
         // Inline function 'kotlin.collections.firstOrNull' call
@@ -17623,11 +18174,11 @@ var game = function (_) {
         while (_iterator__ex2g4s.h()) {
           var element = _iterator__ex2g4s.i();
           var tmp_0;
-          if (!element.c1q()) {
-            var tmp0_1 = element.w1p_1 - x_1;
+          if (!element.p1r()) {
+            var tmp0_1 = element.j1r_1 - x_1;
             // Inline function 'kotlin.math.hypot' call
-            var y_1 = element.x1p_1 - y;
-            tmp_0 = hypot(tmp0_1, y_1) < 0.1 + MobFeet_instance.e1p(e);
+            var y_1 = element.k1r_1 - y;
+            tmp_0 = hypot(tmp0_1, y_1) < 0.1 + MobFeet_instance.t1q(e);
           } else {
             tmp_0 = false;
           }
@@ -17643,9 +18194,9 @@ var game = function (_) {
         null;
       else {
         // Inline function 'kotlin.let' call
-        var tmp0_2 = t.m1o_1;
+        var tmp0_2 = t.u1k_1;
         // Inline function 'kotlin.collections.plusAssign' call
-        var element_0 = tmp0_safe_receiver.v1p_1;
+        var element_0 = tmp0_safe_receiver.i1r_1;
         tmp0_2.f(element_0);
         return crash(MobAttacks_instance, t, next);
       }
@@ -17657,17 +18208,17 @@ var game = function (_) {
       return crash(this, t, next);
     if (next.bh_1 > 0.0)
       return next;
-    var wall = e.gh_1 < e.ah_1.p15_1 - 0.02 && !e.ah_1.equals(MobMove_LEAP_getInstance());
-    return wall ? crash(this, t, next) : next.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, e.ah_1.s15_1);
+    var wall = e.gh_1 < e.ah_1.q15_1 - 0.02 && !e.ah_1.equals(MobMove_LEAP_getInstance());
+    return wall ? crash(this, t, next) : next.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, e.ah_1.t15_1);
   };
   var MobAttacks_instance;
   function MobAttacks_getInstance() {
     return MobAttacks_instance;
   }
   function watchHero($this, t, dt) {
-    var old = t.f1o_1;
-    var vx = (t.q1n_1.ti_1 - t.p1n_1.ht_1.ti_1) / dt;
-    var vy = (t.q1n_1.ui_1 - t.p1n_1.ht_1.ui_1) / dt;
+    var old = t.m1k_1;
+    var vx = (t.x1j_1.ti_1 - t.w1j_1.ht_1.ti_1) / dt;
+    var vy = (t.x1j_1.ui_1 - t.w1j_1.ht_1.ui_1) / dt;
     // Inline function 'kotlin.math.hypot' call
     var v = hypot(vx, vy);
     var tmp0 = old.en_1;
@@ -17675,11 +18226,11 @@ var game = function (_) {
     var y = old.fn_1;
     var ov = hypot(tmp0, y);
     var same = v > 0.2 && ov > 0.2 && (vx * old.en_1 + vy * old.fn_1) / (v * ov) > 0.95;
-    t.f1o_1 = new HeroTrack(vx, vy, v < 0.15 ? old.gn_1 + dt : 0.0, same ? old.hn_1 + dt : 0.0);
+    t.m1k_1 = new HeroTrack(vx, vy, v < 0.15 ? old.gn_1 + dt : 0.0, same ? old.hn_1 + dt : 0.0);
   }
   function tick($this, t, e, dt) {
     var m = e.kh_1;
-    var hot = e.lf_1.equals(ArenaEnemyType_IMP_getInstance()) ? 1.0 + 0.2 * HeatRules_instance.n1e(t.q1n_1.rk_1).j1_1 : 1.0;
+    var hot = e.lf_1.equals(ArenaEnemyType_IMP_getInstance()) ? 1.0 + 0.2 * HeatRules_instance.e1f(t.x1j_1.rk_1).j1_1 : 1.0;
     var tmp12_hitFlash = tick$down(dt, e.tf_1);
     var tmp13_chillTimer = tick$down(dt, e.uf_1);
     var tmp14_staggerGuard = tick$down(dt, e.ig_1);
@@ -17698,15 +18249,15 @@ var game = function (_) {
     var tmp9_trailCd = tick$down(dt, m.mm_1);
     var tmp10_detour = tick$down(dt, m.qm_1);
     var tmp11_waited = e.sf_1 <= 0.0 && e.hg_1 <= 0.0 && e.xf_1 <= 0.0 && e.bh_1 <= 0.0 ? m.cn_1 + dt : 0.0;
-    var tmp18_mind = m.q1o(VOID, VOID, tmp0_thinkIn, VOID, VOID, VOID, VOID, tmp1_alarm, tmp2_flee, tmp3_fleeCd, tmp4_rage, tmp6_moveCd, tmp7_powerCd, tmp8_open, tmp9_trailCd, VOID, VOID, VOID, tmp10_detour, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp5_up, tmp11_waited);
+    var tmp18_mind = m.r1j(VOID, VOID, tmp0_thinkIn, VOID, VOID, VOID, VOID, tmp1_alarm, tmp2_flee, tmp3_fleeCd, tmp4_rage, tmp6_moveCd, tmp7_powerCd, tmp8_open, tmp9_trailCd, VOID, VOID, VOID, tmp10_detour, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp5_up, tmp11_waited);
     return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp15_attackCd, tmp12_hitFlash, tmp13_chillTimer, tmp16_knockVx, tmp17_knockVy, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp14_staggerGuard, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp18_mind);
   }
   function giveTurn($this, t, packs) {
-    if (t.h1o_1.j())
+    if (t.o1k_1.j())
       return Unit_instance;
-    var p = t.q1n_1;
+    var p = t.x1j_1;
     // Inline function 'kotlin.collections.filter' call
-    var tmp0 = t.r1n_1;
+    var tmp0 = t.y1j_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s = tmp0.g();
@@ -17722,12 +18273,12 @@ var game = function (_) {
     var _iterator__ex2g4s_0 = destination.g();
     while (_iterator__ex2g4s_0.h()) {
       var item = _iterator__ex2g4s_0.i();
-      var tmp$ret$5 = MobAttacks_instance.g1p(item, p.ti_1, p.ui_1);
+      var tmp$ret$5 = MobAttacks_instance.v1q(item, p.ti_1, p.ui_1);
       destination_0.f(tmp$ret$5);
     }
     var tmp = destination_0;
     // Inline function 'kotlin.collections.filter' call
-    var tmp0_0 = t.s1n_1;
+    var tmp0_0 = t.z1j_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination_1 = ArrayList_init_$Create$();
     var _iterator__ex2g4s_1 = tmp0_0.g();
@@ -17751,13 +18302,13 @@ var game = function (_) {
     }
     var tmp_0 = plus(tmp, destination_2);
     // Inline function 'kotlin.collections.filter' call
-    var tmp0_2 = t.b1o_1;
+    var tmp0_2 = t.i1k_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination_3 = ArrayList_init_$Create$();
     var _iterator__ex2g4s_3 = tmp0_2.g();
     while (_iterator__ex2g4s_3.h()) {
       var element_1 = _iterator__ex2g4s_3.i();
-      if (element_1.x15_1.equals(HazardKind_PIT_getInstance()) && !element_1.k16()) {
+      if (element_1.y15_1.equals(HazardKind_PIT_getInstance()) && !element_1.l16()) {
         destination_3.f(element_1);
       }
     }
@@ -17767,12 +18318,12 @@ var game = function (_) {
     var _iterator__ex2g4s_4 = destination_3.g();
     while (_iterator__ex2g4s_4.h()) {
       var item_1 = _iterator__ex2g4s_4.i();
-      var tmp$ret$18 = item_1.f16_1;
+      var tmp$ret$18 = item_1.g16_1;
       destination_4.f(tmp$ret$18);
     }
     var falling = plus(tmp_0, destination_4);
     // Inline function 'kotlin.collections.sortedByDescending' call
-    var this_0 = t.h1o_1;
+    var this_0 = t.o1k_1;
     // Inline function 'kotlin.comparisons.compareByDescending' call
     var tmp_1 = MobBrain$giveTurn$lambda(t);
     var tmp$ret$20 = new sam$kotlin_Comparator$0_3(tmp_1);
@@ -17781,7 +18332,7 @@ var game = function (_) {
       var _destruct__k2r9zo = _iterator__ex2g4s_5.i();
       var i = _destruct__k2r9zo.r7();
       var wish = _destruct__k2r9zo.s7();
-      if (!equalsLong(t.r1n_1.k(i).kf_1, wish.kf_1) || t.r1n_1.k(i).of_1 <= 0.0)
+      if (!equalsLong(t.y1j_1.k(i).kf_1, wish.kf_1) || t.y1j_1.k(i).of_1 <= 0.0)
         continue $l$loop_0;
       if (!giveTurn$free(p, falling, wish)) {
         if (heavy($this, wish))
@@ -17789,13 +18340,13 @@ var game = function (_) {
         else
           continue $l$loop_0;
       }
-      var tmp_2 = wish.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, wish.kh_1.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0));
+      var tmp_2 = wish.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, wish.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0));
       // Inline function 'kotlin.collections.orEmpty' call
       var tmp0_elvis_lhs = packs.e1(wish.gg_1);
       var tmp$ret$21 = tmp0_elvis_lhs == null ? emptyList() : tmp0_elvis_lhs;
-      t.r1n_1.t(i, guarded($this, t, tmp_2, tmp$ret$21));
-      t.d1o_1 = MobRules_getInstance().d1q(t.a1o_1);
-      t.g1o_1 = t.g1o_1 + 1 | 0;
+      t.y1j_1.t(i, guarded($this, t, tmp_2, tmp$ret$21));
+      t.k1k_1 = MobRules_getInstance().q1r(t.h1k_1);
+      t.n1k_1 = t.n1k_1 + 1 | 0;
       return Unit_instance;
     }
   }
@@ -17805,7 +18356,7 @@ var game = function (_) {
   function notices($this, t, e, dist) {
     if (e.tf_1 > 0.0 || e.hg_1 > 0.0)
       return true;
-    var tmp0_elvis_lhs = t.z1n_1;
+    var tmp0_elvis_lhs = t.g1k_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return dist < 0.85;
@@ -17815,18 +18366,18 @@ var game = function (_) {
     var map = tmp;
     if (dist < 0.4)
       return true;
-    if (!(map.ad(t.q1n_1.ti_1, t.q1n_1.ui_1) === e.fg_1))
+    if (!(map.ad(t.x1j_1.ti_1, t.x1j_1.ui_1) === e.fg_1))
       return false;
     if (!e.kh_1.ym_1)
       return dist < 0.85;
     var r = map.db_1.k(e.fg_1).tb_1;
-    var tmp0 = t.q1n_1.ti_1 - r.pb();
+    var tmp0 = t.x1j_1.ti_1 - r.pb();
     // Inline function 'kotlin.math.hypot' call
-    var y = t.q1n_1.ui_1 - r.qb();
+    var y = t.x1j_1.ui_1 - r.qb();
     return hypot(tmp0, y) < 0.4;
   }
   function alarm($this, t, woken) {
-    var list = t.r1n_1;
+    var list = t.y1j_1;
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
@@ -17891,33 +18442,33 @@ var game = function (_) {
         var e = list.k(i);
         if (e.eg_1 || (!woken.r(e.gg_1) && !called.r(e.gg_1)))
           continue $l$loop;
-        var wait = 0.28 + coerceAtMost_0(t.b1p(e) * 0.3, 0.45) + t.y1n_1.c8() * 0.15 + (called.r(e.gg_1) ? 0.7 : 0.0);
+        var wait = 0.28 + coerceAtMost_0(t.v1k(e) * 0.3, 0.45) + t.f1k_1.c8() * 0.15 + (called.r(e.gg_1) ? 0.7 : 0.0);
         var tmp3_mood = MobMood_ALARM_getInstance();
-        var tmp4_attackCd = 0.4 + t.y1n_1.c8() * 0.8;
-        var tmp0_0 = t.q1n_1.ui_1 - e.nf_1;
+        var tmp4_attackCd = 0.4 + t.f1k_1.c8() * 0.8;
+        var tmp0_0 = t.x1j_1.ui_1 - e.nf_1;
         // Inline function 'kotlin.math.atan2' call
-        var x = t.q1n_1.ti_1 - e.mf_1;
+        var x = t.x1j_1.ti_1 - e.mf_1;
         var tmp5_face = Math.atan2(tmp0_0, x);
         var tmp0_$this = e.kh_1;
         var tmp1_called = called.r(e.gg_1);
         // Inline function 'kotlin.comparisons.maxOf' call
         var a = e.kh_1.km_1;
         var tmp2_powerCd = Math.max(a, 1.5);
-        var tmp6_mind = tmp0_$this.q1o(VOID, VOID, 0.0, VOID, VOID, VOID, VOID, wait, VOID, VOID, VOID, VOID, tmp2_powerCd, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_called);
+        var tmp6_mind = tmp0_$this.r1j(VOID, VOID, 0.0, VOID, VOID, VOID, VOID, wait, VOID, VOID, VOID, VOID, tmp2_powerCd, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_called);
         list.t(i, e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp4_attackCd, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, true, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp5_face, tmp3_mood, tmp6_mind));
       }
        while (inductionVariable <= last);
     if (!(leader == null)) {
       var tmp_2 = t;
       var tmp_3 = plus_3(leader.tg_1, ': ');
-      tmp_2.k1o_1 = tmp_3 + joinToString_0(leader.ug_1, ', ', VOID, VOID, VOID, VOID, MobBrain$alarm$lambda(t));
+      tmp_2.s1k_1 = tmp_3 + joinToString_0(leader.ug_1, ', ', VOID, VOID, VOID, VOID, MobBrain$alarm$lambda(t));
     }
   }
   function act($this, t, e0, pack, dt, place) {
     var e = scattered($this, t, e0);
-    var p = t.q1n_1;
+    var p = t.x1j_1;
     if (e.hg_1 > 0.0) {
-      e = MobFeet_instance.s1p(t, e, e.mf_1, e.nf_1, 0.0, dt);
+      e = MobFeet_instance.f1r(t, e, e.mf_1, e.nf_1, 0.0, dt);
       var tmp0_$this = e;
       var tmp1_staggerTimer = coerceAtLeast_0(e.hg_1 - dt, 0.0);
       var tmp2_mood = MobMood_STUNNED_getInstance();
@@ -17925,12 +18476,12 @@ var game = function (_) {
       return guarded($this, t, tmp0_$this.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_staggerTimer, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_move, 0.0, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, tmp2_mood), pack);
     }
     if (e.xf_1 > 0.0)
-      return powers($this, t, guarded($this, t, MobAttacks_instance.r1p(t, e, dt), pack), dt);
+      return powers($this, t, guarded($this, t, MobAttacks_instance.e1r(t, e, dt), pack), dt);
     if (e.bh_1 > 0.0)
-      return MobAttacks_instance.r1o(t, e, dt);
+      return MobAttacks_instance.m1q(t, e, dt);
     if (e.ch_1 > 0.0) {
       var left = coerceAtLeast_0(e.ch_1 - dt, 0.0);
-      var tmp4_$this = MobFeet_instance.s1p(t, e, e.mf_1, e.nf_1, 0.0, dt);
+      var tmp4_$this = MobFeet_instance.f1r(t, e, e.mf_1, e.nf_1, 0.0, dt);
       var tmp5_move = left > 0.0 ? e.ah_1 : MobMove_NONE_getInstance();
       return guarded($this, t, tmp4_$this.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp5_move, VOID, left), pack);
     }
@@ -17939,40 +18490,43 @@ var game = function (_) {
     if (!e.ah_1.equals(MobMove_NONE_getInstance()))
       e = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMove_NONE_getInstance());
     if (e.kh_1.am_1 <= 0.0)
-      e = MobMinds_instance.e1q(t, e, pack);
+      e = MobMinds_instance.r1r(t, e, pack);
     if (!e.eg_1)
       return e;
     var boss = e.lf_1.equals(ArenaEnemyType_BOSS_getInstance());
     if (e.kh_1.gm_1 <= 0.0) {
-      var attack = !boss ? MobAttacks_instance.h1p(t, e, pack) : !e.jh_1.equals(MobMood_IDLE_getInstance()) ? Warden_getInstance().f1q(t, e) : null;
+      var attack = !boss ? MobAttacks_instance.w1q(t, e, pack) : !e.jh_1.equals(MobMood_IDLE_getInstance()) ? Hinge_instance.s1j(e) ? Hinge_instance.v1j(t, e) : Warden_getInstance().v1j(t, e) : null;
       if (!(attack == null)) {
+        if (attack.ah_1.equals(MobMove_WALLS_getInstance())) {
+          Hinge_instance.d1l(t, attack);
+        }
         if (boss || attack.ah_1.equals(MobMove_MEND_getInstance()))
           return guarded($this, t, attack, pack);
-        var tmp0 = t.h1o_1;
+        var tmp0 = t.o1k_1;
         // Inline function 'kotlin.collections.plusAssign' call
         var element = to(place, attack);
         tmp0.f(element);
       }
     }
-    e = MobFeet_instance.g1q(t, e, e.rf_1 * e.kh_1.em_1 * haste($this, t, e), dt);
-    if (boss && e.jh_1.equals(MobMood_IDLE_getInstance()) && t.b1p(e) > 0.9)
+    e = MobFeet_instance.s1r(t, e, e.rf_1 * e.kh_1.em_1 * haste($this, t, e), dt);
+    if (boss && e.jh_1.equals(MobMood_IDLE_getInstance()) && t.v1k(e) > 0.9)
       e = e.lh(VOID, VOID, VOID, VOID, coerceAtMost_0(e.of_1 + e.pf_1 * 0.04 * dt, e.pf_1));
     var tmp0_0 = p.ui_1 - e.nf_1;
     // Inline function 'kotlin.math.atan2' call
     var x = p.ti_1 - e.mf_1;
     var want = Math.atan2(tmp0_0, x);
-    e = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.lf_1.equals(ArenaEnemyType_SHIELDBEARER_getInstance()) ? e.ih_1 + coerceIn(Shapes_instance.v16(want - e.ih_1), -1.9 * dt, 1.9 * dt) : want);
+    e = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.lf_1.equals(ArenaEnemyType_SHIELDBEARER_getInstance()) ? e.ih_1 + coerceIn(Shapes_instance.w16(want - e.ih_1), -1.9 * dt, 1.9 * dt) : want);
     return powers($this, t, guarded($this, t, e, pack), dt);
   }
   function scattered($this, t, e) {
-    var p = t.q1n_1;
+    var p = t.x1j_1;
     var now = p.al_1.equals(HeatStage_WHITE_getInstance()) && p.yk_1 > 0.6 - 0.06;
-    if (!now || !e.lf_1.equals(ArenaEnemyType_IMP_getInstance()) || e.sg_1.equals(MobRank_ELITE_getInstance()) || e.kh_1.gm_1 > 0.5 || t.b1p(e) > 1.1)
+    if (!now || !e.lf_1.equals(ArenaEnemyType_IMP_getInstance()) || e.sg_1.equals(MobRank_ELITE_getInstance()) || e.kh_1.gm_1 > 0.5 || t.v1k(e) > 1.1)
       return e;
-    return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.q1o(VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, 0.9));
+    return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.r1j(VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, 0.9));
   }
   function haste($this, t, e) {
-    var stage = HeatRules_instance.n1e(t.q1n_1.rk_1);
+    var stage = HeatRules_instance.e1f(t.x1j_1.rk_1);
     var k = e.uf_1 > 0.0 ? 0.52 : 1.0;
     if (e.lf_1.equals(ArenaEnemyType_IMP_getInstance()) && stage.k1(HeatStage_ORANGE_getInstance()) >= 0)
       k = k * 1.3;
@@ -17985,18 +18539,18 @@ var game = function (_) {
     return k;
   }
   function feeds($this, t, e) {
-    return e.ug_1.r(MobPower_WHITE_HUNGER_getInstance()) && e.kh_1.lm_1 <= 0.0 && HeatRules_instance.n1e(t.q1n_1.rk_1).equals(HeatStage_WHITE_getInstance()) && t.b1p(e) < 0.8;
+    return e.ug_1.r(MobPower_WHITE_HUNGER_getInstance()) && e.kh_1.lm_1 <= 0.0 && HeatRules_instance.e1f(t.x1j_1.rk_1).equals(HeatStage_WHITE_getInstance()) && t.v1k(e) < 0.8;
   }
   function guarded($this, t, e, pack) {
     var k = 1.0;
     if (e.lf_1.equals(ArenaEnemyType_SHIELDBEARER_getInstance()) && e.xf_1 <= 0.0 && e.ch_1 <= 0.0 && e.hg_1 <= 0.0 && e.kh_1.gm_1 <= 0.0) {
       var tmp = Shapes_instance;
-      var tmp0 = t.q1n_1.ui_1 - e.nf_1;
+      var tmp0 = t.x1j_1.ui_1 - e.nf_1;
       // Inline function 'kotlin.math.atan2' call
-      var x = t.q1n_1.ti_1 - e.mf_1;
+      var x = t.x1j_1.ti_1 - e.mf_1;
       var tmp$ret$0 = Math.atan2(tmp0, x);
       // Inline function 'kotlin.math.abs' call
-      var x_0 = tmp.v16(tmp$ret$0 - e.ih_1);
+      var x_0 = tmp.w16(tmp$ret$0 - e.ih_1);
       if (Math.abs(x_0) < 1.15)
         k = k * 0.2;
     }
@@ -18037,6 +18591,8 @@ var game = function (_) {
       k = k * 1.25;
     if (e.ah_1.equals(MobMove_SLAM_getInstance()) && e.ch_1 > 0.0)
       k = k * 1.25;
+    if (Hinge_instance.s1j(e))
+      k = k * Hinge_instance.u1j(e);
     return k === e.zg_1 ? e : e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, k);
   }
   function powers($this, t, e, dt) {
@@ -18055,8 +18611,8 @@ var game = function (_) {
       tmp = false;
     }
     if (tmp) {
-      t.v1o(HazardKind_CINDERS_getInstance(), TelShape_CIRCLE_getInstance(), e.mf_1, e.nf_1, 0.09, 0.45, e.qf_1 * 0.35, 2.6);
-      m = m.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.38);
+      t.n1q(HazardKind_CINDERS_getInstance(), TelShape_CIRCLE_getInstance(), e.mf_1, e.nf_1, 0.09, 0.45, e.qf_1 * 0.35, 2.6);
+      m = m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.38);
     }
     if (e.ug_1.r(MobPower_CINDER_CALL_getInstance()) && (m.um_1 === 0 && life < 0.66 || (m.um_1 === 1 && life < 0.33))) {
       // Inline function 'kotlin.repeat' call
@@ -18066,59 +18622,37 @@ var game = function (_) {
           var index = inductionVariable;
           inductionVariable = inductionVariable + 1 | 0;
           var a = e.ih_1 + 3.141592653589793 + (index - 1 | 0) * 0.9;
-          minion(MobBrain_getInstance(), t, e, ArenaEnemyType_IMP_getInstance(), a, 0.2, LootHp_instance.h1q(t.a1o_1), 1.0);
+          MobBrain_getInstance().z1k(t, e, ArenaEnemyType_IMP_getInstance(), a, 0.2, LootHp_instance.t1r(t.h1k_1), 1.0);
         }
          while (inductionVariable < 3);
-      t.t1o(e.mf_1, e.nf_1, 10, ParticleColor_EMBER_getInstance());
-      m = m.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.um_1 + 1 | 0);
+      t.g1l(e.mf_1, e.nf_1, 10, ParticleColor_EMBER_getInstance());
+      m = m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.um_1 + 1 | 0);
     }
     if (feeds($this, t, e))
       hp = coerceAtMost_0(hp + e.pf_1 * 0.03 * dt, e.pf_1);
     if (e.sg_1.equals(MobRank_ELITE_getInstance()) && !m.wm_1 && life < 0.4) {
-      m = m.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, true);
+      m = m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, true);
       react($this, t, e, true);
     }
     return m === e.kh_1 && hp === e.of_1 ? e : e.lh(VOID, VOID, VOID, VOID, hp, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m);
   }
   function LootHp() {
   }
-  protoOf(LootHp).h1q = function (level) {
-    return MobRules_getInstance().h1b(new Long(0, 0), ArenaEnemyType_IMP_getInstance(), 0.0, 0.0, level, VOID, VOID, VOID, true).pf_1;
+  protoOf(LootHp).t1r = function (level) {
+    return MobRules_getInstance().i1b(new Long(0, 0), ArenaEnemyType_IMP_getInstance(), 0.0, 0.0, level, VOID, VOID, VOID, true).pf_1;
   };
   var LootHp_instance;
   function LootHp_getInstance() {
     return LootHp_instance;
   }
-  function minion($this, t, from, type, a, r, hp, size) {
-    // Inline function 'kotlin.math.cos' call
-    var tmp$ret$0 = Math.cos(a);
-    var tmp = from.mf_1 + tmp$ret$0 * r;
-    // Inline function 'kotlin.math.sin' call
-    var tmp$ret$1 = Math.sin(a);
-    var _destruct__k2r9zo = t.j1p(from.mf_1, from.nf_1, tmp, from.nf_1 + tmp$ret$1 * r, 0.05);
-    var x = _destruct__k2r9zo.r7();
-    var y = _destruct__k2r9zo.s7();
-    var tmp_0 = MobRules_getInstance();
-    var _unary__edvuaz = t.w1n_1;
-    t.w1n_1 = add(_unary__edvuaz, get_ONE());
-    var made = tmp_0.h1b(_unary__edvuaz, type, x, y, t.a1o_1, VOID, VOID, VOID, type.equals(ArenaEnemyType_IMP_getInstance()) && size === 1.0);
-    var tmp0_damage = made.qf_1 * from.qf_1 / MobRules_getInstance().h1b(new Long(0, 0), from.lf_1, 0.0, 0.0, t.a1o_1, from.sg_1).qf_1;
-    var tmp1_size = made.vg_1 * size;
-    var tmp2_room = from.fg_1;
-    var tmp3_pack = from.gg_1;
-    var tmp4_face = from.ih_1;
-    var tmp5_mood = MobMood_ALARM_getInstance();
-    var tmp6_mind = made.kh_1.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.4);
-    t.r1n_1.f(made.lh(VOID, VOID, VOID, VOID, hp, hp, tmp0_damage, VOID, 0.8, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp2_room, tmp3_pack, VOID, VOID, false, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_size, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp4_face, tmp5_mood, tmp6_mind));
-  }
   function react($this, t, leader, rage) {
     var inductionVariable = 0;
-    var last = t.r1n_1.l() - 1 | 0;
+    var last = t.y1j_1.l() - 1 | 0;
     if (inductionVariable <= last)
       $l$loop: do {
         var i = inductionVariable;
         inductionVariable = inductionVariable + 1 | 0;
-        var o = t.r1n_1.k(i);
+        var o = t.y1j_1.k(i);
         if (!(o.gg_1 === leader.gg_1) || equalsLong(o.kf_1, leader.kf_1) || !o.eg_1 || o.of_1 <= 0.0 || o.gg_1 < 0)
           continue $l$loop;
         var brave = rage || o.lf_1.equals(ArenaEnemyType_BRUTE_getInstance()) || o.lf_1.equals(ArenaEnemyType_SHIELDBEARER_getInstance());
@@ -18127,27 +18661,27 @@ var game = function (_) {
           var tmp_0 = MobMood_RAGE_getInstance();
           var tmp0_$this = o.kh_1;
           var tmp1_rage = rage ? 3.5 : 5.0;
-          tmp = o.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_0, tmp0_$this.q1o(VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_rage));
+          tmp = o.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_0, tmp0_$this.r1j(VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_rage));
         } else {
-          tmp = o.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMove_NONE_getInstance(), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMood_FLEE_getInstance(), o.kh_1.q1o(VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, 1.8));
+          tmp = o.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMove_NONE_getInstance(), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMood_FLEE_getInstance(), o.kh_1.r1j(VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, 1.8));
         }
-        t.r1n_1.t(i, tmp);
+        t.y1j_1.t(i, tmp);
       }
        while (inductionVariable <= last);
   }
   function chains($this, t) {
-    var p = t.q1n_1;
+    var p = t.x1j_1;
     var inductionVariable = 0;
-    var last = t.r1n_1.l() - 1 | 0;
+    var last = t.y1j_1.l() - 1 | 0;
     if (inductionVariable <= last)
       $l$loop_0: do {
         var i = inductionVariable;
         inductionVariable = inductionVariable + 1 | 0;
-        var e = t.r1n_1.k(i);
+        var e = t.y1j_1.k(i);
         if (!e.eg_1 || e.of_1 <= 0.0)
           continue $l$loop_0;
         if (e.ah_1.equals(MobMove_MEND_getInstance()) && e.xf_1 > 0.0) {
-          var tmp0 = t.r1n_1;
+          var tmp0 = t.y1j_1;
           var tmp$ret$0;
           $l$block: {
             // Inline function 'kotlin.collections.firstOrNull' call
@@ -18166,7 +18700,7 @@ var game = function (_) {
             null;
           else {
             // Inline function 'kotlin.let' call
-            t.c1o_1.f(new MobLink(e.mf_1, e.nf_1, tmp0_safe_receiver.mf_1, tmp0_safe_receiver.nf_1, 'MEND', false));
+            t.j1k_1.f(new MobLink(e.mf_1, e.nf_1, tmp0_safe_receiver.mf_1, tmp0_safe_receiver.nf_1, 'MEND', false));
           }
         }
         if (!e.ug_1.r(MobPower_CHAIN_GANG_getInstance()) || e.kh_1.fm_1 > 0.0)
@@ -18174,7 +18708,7 @@ var game = function (_) {
         var armed = e.kh_1.km_1 <= 0.0 && e.hg_1 <= 0.0;
         var bitten = false;
         var n = 0;
-        var _iterator__ex2g4s_0 = t.r1n_1.g();
+        var _iterator__ex2g4s_0 = t.y1j_1.g();
         $l$loop_1: while (_iterator__ex2g4s_0.h()) {
           var o = _iterator__ex2g4s_0.i();
           var tmp;
@@ -18189,20 +18723,20 @@ var game = function (_) {
           if (tmp)
             continue $l$loop_1;
           n = n + 1 | 0;
-          t.c1o_1.f(new MobLink(e.mf_1, e.nf_1, o.mf_1, o.nf_1, 'CHAIN', armed));
-          if (armed && !bitten && Shapes_instance.w16(p.ti_1, p.ui_1, e.mf_1, e.nf_1, o.mf_1, o.nf_1) < 0.045)
-            bitten = t.u1o(e.qf_1 * 0.5);
+          t.j1k_1.f(new MobLink(e.mf_1, e.nf_1, o.mf_1, o.nf_1, 'CHAIN', armed));
+          if (armed && !bitten && Shapes_instance.x16(p.ti_1, p.ui_1, e.mf_1, e.nf_1, o.mf_1, o.nf_1) < 0.045)
+            bitten = t.f1l(e.qf_1 * 0.5);
         }
         if (bitten) {
-          t.r1n_1.t(i, e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.8)));
+          t.y1j_1.t(i, e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.8)));
         }
       }
        while (inductionVariable <= last);
   }
   function cold($this, t, dt) {
-    if (t.q1n_1.rk_1 <= 0.0)
+    if (t.x1j_1.rk_1 <= 0.0)
       return Unit_instance;
-    var tmp0 = t.r1n_1;
+    var tmp0 = t.y1j_1;
     var tmp$ret$0;
     $l$block_0: {
       // Inline function 'kotlin.collections.any' call
@@ -18219,7 +18753,7 @@ var game = function (_) {
       var _iterator__ex2g4s = tmp0.g();
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
-        if (element.eg_1 && element.of_1 > 0.0 && element.ug_1.r(MobPower_COLD_IRON_getInstance()) && t.b1p(element) < 0.42) {
+        if (element.eg_1 && element.of_1 > 0.0 && element.ug_1.r(MobPower_COLD_IRON_getInstance()) && t.v1k(element) < 0.42) {
           tmp$ret$0 = true;
           break $l$block_0;
         }
@@ -18227,62 +18761,62 @@ var game = function (_) {
       tmp$ret$0 = false;
     }
     if (tmp$ret$0) {
-      t.q1n_1 = t.q1n_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtLeast_0(t.q1n_1.rk_1 - 10.0 * dt, 0.0));
+      t.x1j_1 = t.x1j_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtLeast_0(t.x1j_1.rk_1 - 10.0 * dt, 0.0));
     }
   }
   function floor($this, t, dt) {
-    if (t.b1o_1.j())
+    if (t.i1k_1.j())
       return Unit_instance;
-    var now = toList(t.b1o_1);
-    t.b1o_1.k2();
+    var now = toList(t.i1k_1);
+    t.i1k_1.k2();
     var _iterator__ex2g4s = now.g();
     $l$loop_2: while (_iterator__ex2g4s.h()) {
       var h = _iterator__ex2g4s.i();
-      if (h.f16_1 > 0.0) {
-        var left = h.f16_1 - dt;
+      if (h.g16_1 > 0.0) {
+        var left = h.g16_1 - dt;
         if (left > 0.0) {
-          t.b1o_1.f(h.o16(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, left));
+          t.i1k_1.f(h.p16(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, left));
           continue $l$loop_2;
         }
-        if (h.h16_1 <= 0.0) {
-          if (h.l16(t.q1n_1.ti_1, t.q1n_1.ui_1)) {
-            t.u1o(h.j16_1);
+        if (h.i16_1 <= 0.0) {
+          if (h.m16(t.x1j_1.ti_1, t.x1j_1.ui_1)) {
+            t.f1l(h.k16_1);
           }
-          t.s1o(h.z15_1, h.a16_1, h.b16_1);
-          t.w1o(h.z15_1, h.a16_1, 5);
+          t.a1l(h.a16_1, h.b16_1, h.c16_1);
+          t.o1q(h.a16_1, h.b16_1, 5);
           var tmp = t;
           // Inline function 'kotlin.comparisons.maxOf' call
-          var a = t.x1n_1;
-          tmp.x1n_1 = Math.max(a, 4.0);
+          var a = t.e1k_1;
+          tmp.e1k_1 = Math.max(a, 4.0);
           continue $l$loop_2;
         }
-        t.b1o_1.f(h.o16(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0));
+        t.i1k_1.f(h.p16(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0));
         continue $l$loop_2;
       }
-      var left_0 = h.h16_1 - dt;
+      var left_0 = h.i16_1 - dt;
       if (left_0 <= 0.0)
         continue $l$loop_2;
-      t.b1o_1.f(h.o16(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, left_0));
-      var p = t.q1n_1;
-      if (t.e1o_1 <= 0.0 && p.tj_1 <= 0.0 && h.l16(p.ti_1, p.ui_1)) {
+      t.i1k_1.f(h.p16(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, left_0));
+      var p = t.x1j_1;
+      if (t.l1k_1 <= 0.0 && p.tj_1 <= 0.0 && h.m16(p.ti_1, p.ui_1)) {
         var before = p.tj_1;
-        t.u1o(h.j16_1);
-        t.q1n_1 = t.q1n_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, before);
-        t.e1o_1 = 0.5;
+        t.f1l(h.k16_1);
+        t.x1j_1 = t.x1j_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, before);
+        t.l1k_1 = 0.5;
       }
     }
   }
   function sam$kotlin_Comparator$0_3(function_0) {
-    this.i1q_1 = function_0;
+    this.u1r_1 = function_0;
   }
   protoOf(sam$kotlin_Comparator$0_3).n6 = function (a, b) {
-    return this.i1q_1(a, b);
+    return this.u1r_1(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_3).compare = function (a, b) {
     return this.n6(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_3).s1 = function () {
-    return this.i1q_1;
+    return this.u1r_1;
   };
   protoOf(sam$kotlin_Comparator$0_3).equals = function (other) {
     var tmp;
@@ -18307,7 +18841,7 @@ var game = function (_) {
   }
   function giveTurn$free(p, falling, e) {
     // Inline function 'kotlin.let' call
-    var at = MobAttacks_instance.g1p(e, p.ti_1, p.ui_1);
+    var at = MobAttacks_instance.v1q(e, p.ti_1, p.ui_1);
     var tmp$ret$2;
     $l$block_0: {
       // Inline function 'kotlin.collections.none' call
@@ -18339,30 +18873,30 @@ var game = function (_) {
     return function (a, b) {
       // Inline function 'kotlin.comparisons.compareValuesBy' call
       var e = b.s7();
-      var tmp = e.kh_1.cn_1 * 0.65 + (1.0 - $t.b1p(e)) * 0.4;
+      var tmp = e.kh_1.cn_1 * 0.65 + (1.0 - $t.v1k(e)) * 0.4;
       var e_0 = a.s7();
-      var tmp$ret$2 = e_0.kh_1.cn_1 * 0.65 + (1.0 - $t.b1p(e_0)) * 0.4;
+      var tmp$ret$2 = e_0.kh_1.cn_1 * 0.65 + (1.0 - $t.v1k(e_0)) * 0.4;
       return compareValues(tmp, tmp$ret$2);
     };
   }
   function MobBrain$alarm$lambda($t) {
     return function (it) {
-      var tmp0_safe_receiver = $t.p1n_1.tt_1;
+      var tmp0_safe_receiver = $t.w1j_1.tt_1;
       var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.re_1;
       var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.ld();
-      return it.r1q(tmp2_elvis_lhs == null ? 1 : tmp2_elvis_lhs);
+      return it.d1s(tmp2_elvis_lhs == null ? 1 : tmp2_elvis_lhs);
     };
   }
   function MobBrain() {
     MobBrain_instance = this;
-    this.s1q_1 = Default_getInstance();
-    this.t1q_1 = 0.85;
+    this.x1k_1 = Default_getInstance();
+    this.y1k_1 = 0.85;
   }
-  protoOf(MobBrain).u1q = function (t, dt) {
+  protoOf(MobBrain).e1s = function (t, dt) {
     watchHero(this, t, dt);
-    t.d1o_1 = coerceAtLeast_0(t.d1o_1 - dt, 0.0);
-    t.e1o_1 = coerceAtLeast_0(t.e1o_1 - dt, 0.0);
-    var list = t.r1n_1;
+    t.k1k_1 = coerceAtLeast_0(t.k1k_1 - dt, 0.0);
+    t.l1k_1 = coerceAtLeast_0(t.l1k_1 - dt, 0.0);
+    var list = t.y1j_1;
     var tmp = t;
     var tmp$ret$0;
     $l$block: {
@@ -18388,7 +18922,7 @@ var game = function (_) {
       }
       tmp$ret$0 = count;
     }
-    tmp.g1o_1 = tmp$ret$0;
+    tmp.n1k_1 = tmp$ret$0;
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
@@ -18439,7 +18973,7 @@ var game = function (_) {
           list.t(i, act(this, t, tmp_2, tmp$ret$11, dt, i));
           continue $l$loop_1;
         }
-        var dist = t.b1p(e);
+        var dist = t.v1k(e);
         if (dist > 3.2 && e.tf_1 <= 0.0 && e.bg_1 <= 0.0 && e.kh_1.yl_1 === e.mf_1)
           continue $l$loop_1;
         if (notices(this, t, e, dist)) {
@@ -18448,8 +18982,8 @@ var game = function (_) {
           woken.f(element_2);
         }
         var m = tick(this, t, e, dt);
-        var calm = MobMinds_instance.v1q(t, m);
-        list.t(i, MobFeet_instance.s1p(t, calm, calm.kh_1.bm_1, calm.kh_1.cm_1, calm.kh_1.dm_1 ? 0.0 : calm.rf_1 * calm.kh_1.em_1, dt));
+        var calm = MobMinds_instance.f1s(t, m);
+        list.t(i, MobFeet_instance.f1r(t, calm, calm.kh_1.bm_1, calm.kh_1.cm_1, calm.kh_1.dm_1 ? 0.0 : calm.rf_1 * calm.kh_1.em_1, dt));
       }
        while (inductionVariable <= last);
     giveTurn(this, t, packs);
@@ -18457,19 +18991,41 @@ var game = function (_) {
     if (!woken.j()) {
       alarm(this, t, woken);
     }
-    MobFeet_instance.w1q(t);
+    MobFeet_instance.g1s(t);
     chains(this, t);
     cold(this, t, dt);
     floor(this, t, dt);
   };
-  protoOf(MobBrain).x1q = function (t, dead) {
+  protoOf(MobBrain).z1k = function (t, from, type, a, r, hp, size) {
+    // Inline function 'kotlin.math.cos' call
+    var tmp$ret$0 = Math.cos(a);
+    var tmp = from.mf_1 + tmp$ret$0 * r;
+    // Inline function 'kotlin.math.sin' call
+    var tmp$ret$1 = Math.sin(a);
+    var _destruct__k2r9zo = t.y1q(from.mf_1, from.nf_1, tmp, from.nf_1 + tmp$ret$1 * r, 0.05);
+    var x = _destruct__k2r9zo.r7();
+    var y = _destruct__k2r9zo.s7();
+    var tmp_0 = MobRules_getInstance();
+    var _unary__edvuaz = t.d1k_1;
+    t.d1k_1 = add(_unary__edvuaz, get_ONE());
+    var made = tmp_0.i1b(_unary__edvuaz, type, x, y, t.h1k_1, VOID, VOID, VOID, type.equals(ArenaEnemyType_IMP_getInstance()) && size === 1.0);
+    var tmp0_damage = made.qf_1 * from.qf_1 / MobRules_getInstance().i1b(new Long(0, 0), from.lf_1, 0.0, 0.0, t.h1k_1, from.sg_1).qf_1;
+    var tmp1_size = made.vg_1 * size;
+    var tmp2_room = from.fg_1;
+    var tmp3_pack = from.gg_1;
+    var tmp4_face = from.ih_1;
+    var tmp5_mood = MobMood_ALARM_getInstance();
+    var tmp6_mind = made.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.4);
+    t.y1j_1.f(made.lh(VOID, VOID, VOID, VOID, hp, hp, tmp0_damage, VOID, 0.8, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp2_room, tmp3_pack, VOID, VOID, false, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_size, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp4_face, tmp5_mood, tmp6_mind));
+  };
+  protoOf(MobBrain).h1s = function (t, dead) {
     var inductionVariable = 0;
-    var last = t.r1n_1.l() - 1 | 0;
+    var last = t.y1j_1.l() - 1 | 0;
     if (inductionVariable <= last)
       $l$loop_0: do {
         var i = inductionVariable;
         inductionVariable = inductionVariable + 1 | 0;
-        var e = t.r1n_1.k(i);
+        var e = t.y1j_1.k(i);
         if (e.of_1 > 0.0 && !dead.r(e.kf_1))
           continue $l$loop_0;
         if (e.sg_1.equals(MobRank_ELITE_getInstance())) {
@@ -18483,7 +19039,7 @@ var game = function (_) {
           if (e.sg_1.equals(MobRank_ELITE_getInstance())) {
             tmp_0 = true;
           } else {
-            var tmp0 = t.b1o_1;
+            var tmp0 = t.i1k_1;
             var tmp$ret$0;
             $l$block: {
               // Inline function 'kotlin.collections.count' call
@@ -18501,7 +19057,7 @@ var game = function (_) {
               var _iterator__ex2g4s = tmp0.g();
               while (_iterator__ex2g4s.h()) {
                 var element = _iterator__ex2g4s.i();
-                if (element.x15_1.equals(HazardKind_LAST_EMBER_getInstance())) {
+                if (element.y15_1.equals(HazardKind_LAST_EMBER_getInstance())) {
                   count = count + 1 | 0;
                   checkCountOverflow(count);
                 }
@@ -18516,13 +19072,13 @@ var game = function (_) {
         }
         if (tmp) {
           var big = e.sg_1.equals(MobRank_ELITE_getInstance());
-          t.v1o(HazardKind_LAST_EMBER_getInstance(), TelShape_CIRCLE_getInstance(), e.mf_1, e.nf_1, big ? 0.32 : 0.17, big ? 1.3 : 1.0, e.qf_1 * (big ? 1.4 : 0.9));
+          t.n1q(HazardKind_LAST_EMBER_getInstance(), TelShape_CIRCLE_getInstance(), e.mf_1, e.nf_1, big ? 0.32 : 0.17, big ? 1.3 : 1.0, e.qf_1 * (big ? 1.4 : 0.9));
         }
         if (e.ug_1.r(MobPower_TWICE_CAST_getInstance())) {
           var _iterator__ex2g4s_0 = listOf_0([-1.0, 1.0]).g();
           while (_iterator__ex2g4s_0.h()) {
             var side = _iterator__ex2g4s_0.i();
-            minion(this, t, e, e.lf_1, e.ih_1 + side * 3.141592653589793 / 2.0, 0.12, e.pf_1 * 0.3, 1.05);
+            this.z1k(t, e, e.lf_1, e.ih_1 + side * 3.141592653589793 / 2.0, 0.12, e.pf_1 * 0.3, 1.05);
           }
         }
       }
@@ -18585,16 +19141,16 @@ var game = function (_) {
     return e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) ? 30.0 : e.xf_1 > 0.0 || e.ch_1 > 0.0 ? 12.0 : e.sg_1.equals(MobRank_ELITE_getInstance()) ? 8.0 : e.lf_1.equals(ArenaEnemyType_BRUTE_getInstance()) ? 7.0 : e.lf_1.equals(ArenaEnemyType_SHIELDBEARER_getInstance()) ? 3.0 : 1.0;
   }
   function sam$kotlin_Comparator$0_4(function_0) {
-    this.y1q_1 = function_0;
+    this.i1s_1 = function_0;
   }
   protoOf(sam$kotlin_Comparator$0_4).n6 = function (a, b) {
-    return this.y1q_1(a, b);
+    return this.i1s_1(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_4).compare = function (a, b) {
     return this.n6(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_4).s1 = function () {
-    return this.y1q_1;
+    return this.i1s_1;
   };
   protoOf(sam$kotlin_Comparator$0_4).equals = function (other) {
     var tmp;
@@ -18623,28 +19179,28 @@ var game = function (_) {
     };
   }
   function MobFeet() {
-    this.d1p_1 = 0.075;
+    this.s1q_1 = 0.075;
   }
-  protoOf(MobFeet).e1p = function (e) {
+  protoOf(MobFeet).t1q = function (e) {
     return e.lf_1.ii_1 * e.vg_1;
   };
-  protoOf(MobFeet).g1q = function (t, e, speed, dt) {
-    var p = t.q1n_1;
+  protoOf(MobFeet).s1r = function (t, e, speed, dt) {
+    var p = t.x1j_1;
     var m = e.kh_1;
     if (!m.dm_1)
-      return this.s1p(t, e, m.bm_1, m.cm_1, speed, dt);
+      return this.f1r(t, e, m.bm_1, m.cm_1, speed, dt);
     var tmp;
     if (m.gm_1 <= 0.0) {
-      var tmp0_safe_receiver = t.z1n_1;
+      var tmp0_safe_receiver = t.g1k_1;
       var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.xc();
-      tmp = (tmp1_safe_receiver == null ? null : tmp1_safe_receiver.e1m(e.mf_1, e.nf_1, p.ti_1, p.ui_1)) === true;
+      tmp = (tmp1_safe_receiver == null ? null : tmp1_safe_receiver.b1p(e.mf_1, e.nf_1, p.ti_1, p.ui_1)) === true;
     } else {
       tmp = false;
     }
     var way = tmp;
-    return way ? this.s1p(t, e, p.ti_1, p.ui_1, speed, dt) : this.s1p(t, e, p.ti_1 + m.bm_1, p.ui_1 + m.cm_1, speed, dt);
+    return way ? this.f1r(t, e, p.ti_1, p.ui_1, speed, dt) : this.f1r(t, e, p.ti_1 + m.bm_1, p.ui_1 + m.cm_1, speed, dt);
   };
-  protoOf(MobFeet).s1p = function (t, e, gx, gy, speed, dt) {
+  protoOf(MobFeet).f1r = function (t, e, gx, gy, speed, dt) {
     var x = e.mf_1;
     var y = e.nf_1;
     var tmp0 = gx - x;
@@ -18655,9 +19211,9 @@ var game = function (_) {
     if (far < 0.12) {
       tmp = to(gx, gy);
     } else {
-      var tmp0_safe_receiver = t.z1n_1;
+      var tmp0_safe_receiver = t.g1k_1;
       var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.xc();
-      var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.f1m(x, y, gx, gy);
+      var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.c1p(x, y, gx, gy);
       tmp = tmp2_elvis_lhs == null ? to(gx, gy) : tmp2_elvis_lhs;
     }
     var _destruct__k2r9zo = tmp;
@@ -18672,7 +19228,7 @@ var game = function (_) {
     if (d > 0.02 && speed > 0.0) {
       var nx = dx / d;
       var ny = dy / d;
-      var around_0 = around(this, t.z1n_1, x, y, nx, ny, d, this.e1p(e) * 0.7, e.kh_1.rm_1);
+      var around_0 = around(this, t.g1k_1, x, y, nx, ny, d, this.t1q(e) * 0.7, e.kh_1.rm_1);
       var bend = around_0 + (e.kh_1.qm_1 > 0.0 ? e.kh_1.rm_1 * 1.35 : 0.0);
       if (!(bend === 0.0)) {
         // Inline function 'kotlin.math.cos' call
@@ -18688,16 +19244,16 @@ var game = function (_) {
       vy = ny * v;
     }
     var hold = e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) ? 0.15 : e.sg_1.equals(MobRank_ELITE_getInstance()) ? 0.45 : 1.0;
-    var _destruct__k2r9zo_0 = t.j1p(x, y, x + (vx + e.vf_1 * hold) * dt, y + (vy + e.wf_1 * hold) * dt, this.e1p(e) * 0.7);
+    var _destruct__k2r9zo_0 = t.y1q(x, y, x + (vx + e.vf_1 * hold) * dt, y + (vy + e.wf_1 * hold) * dt, this.t1q(e) * 0.7);
     var ex = _destruct__k2r9zo_0.r7();
     var ey = _destruct__k2r9zo_0.s7();
     x = ex;
     y = ey;
     return x === e.mf_1 && y === e.nf_1 ? e : e.lh(VOID, VOID, x, y);
   };
-  protoOf(MobFeet).w1q = function (t) {
-    var p = t.q1n_1;
-    var list = t.r1n_1;
+  protoOf(MobFeet).g1s = function (t) {
+    var p = t.x1j_1;
+    var list = t.y1j_1;
     var near = ArrayList_init_$Create$_0(list.l());
     var inductionVariable = 0;
     var last = list.l() - 1 | 0;
@@ -18748,7 +19304,7 @@ var game = function (_) {
     var tmp_9 = new Float32Array(n);
     while (tmp_8 < n) {
       var tmp_10 = tmp_8;
-      tmp_9[tmp_10] = MobFeet_instance.e1p(list.k(order.k(tmp_10)));
+      tmp_9[tmp_10] = MobFeet_instance.t1q(list.k(order.k(tmp_10)));
       tmp_8 = tmp_8 + 1 | 0;
     }
     var rs = tmp_9;
@@ -18825,7 +19381,7 @@ var game = function (_) {
         var x_2 = ys[k] - e_0.nf_1;
         if (tmp_14 + Math.abs(x_2) < 0.0012)
           continue $l$loop_0;
-        var _destruct__k2r9zo = t.j1p(e_0.mf_1, e_0.nf_1, xs[k], ys[k], rs[k] * 0.7);
+        var _destruct__k2r9zo = t.y1q(e_0.mf_1, e_0.nf_1, xs[k], ys[k], rs[k] * 0.7);
         var x_3 = _destruct__k2r9zo.r7();
         var y = _destruct__k2r9zo.s7();
         list.t(order.k(k), e_0.lh(VOID, VOID, x_3, y));
@@ -18842,11 +19398,11 @@ var game = function (_) {
     var tmp = Math.cos(a) * r;
     // Inline function 'kotlin.math.sin' call
     var tmp$ret$1 = Math.sin(a);
-    return $receiver.q1o(VOID, VOID, VOID, tmp, tmp$ret$1 * r, true, pace);
+    return $receiver.r1j(VOID, VOID, VOID, tmp, tmp$ret$1 * r, true, pace);
   }
   function at($this, $receiver, x, y, pace) {
     pace = pace === VOID ? 1.0 : pace;
-    return $receiver.q1o(VOID, VOID, VOID, x, y, false, pace);
+    return $receiver.r1j(VOID, VOID, VOID, x, y, false, pace);
   }
   function notStuck($this, e) {
     var m = e.kh_1;
@@ -18861,13 +19417,13 @@ var game = function (_) {
     }
     var still = tmp;
     var stuck = still ? m.pm_1 + 1 | 0 : 0;
-    return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, stuck >= 3 ? m.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.mf_1, e.nf_1, 0, 0.55, -m.rm_1) : m.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.mf_1, e.nf_1, stuck));
+    return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, stuck >= 3 ? m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.mf_1, e.nf_1, 0, 0.55, -m.rm_1) : m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.mf_1, e.nf_1, stuck));
   }
   function gap($this, t, e, a) {
-    var p = t.q1n_1;
+    var p = t.x1j_1;
     var left = 3.141592653589793;
     var right = 3.141592653589793;
-    var _iterator__ex2g4s = t.r1n_1.g();
+    var _iterator__ex2g4s = t.y1j_1.g();
     $l$loop_0: while (_iterator__ex2g4s.h()) {
       var o = _iterator__ex2g4s.i();
       if (equalsLong(o.kf_1, e.kf_1) || !o.eg_1 || o.of_1 <= 0.0)
@@ -18879,7 +19435,7 @@ var game = function (_) {
       var tmp = Shapes_instance;
       // Inline function 'kotlin.math.atan2' call
       var tmp$ret$0 = Math.atan2(dy, dx);
-      var d = tmp.v16(tmp$ret$0 - a);
+      var d = tmp.w16(tmp$ret$0 - a);
       if (d >= 0.0) {
         if (d < left)
           left = d;
@@ -18889,11 +19445,11 @@ var game = function (_) {
     return coerceIn((left - right) * 0.5, -0.6, 0.6);
   }
   function MobMinds() {
-    this.m1p_1 = 0.72;
-    this.n1p_1 = 0.34;
-    this.o1p_1 = 3.2;
+    this.z1q_1 = 0.72;
+    this.a1r_1 = 0.34;
+    this.b1r_1 = 3.2;
   }
-  protoOf(MobMinds).v1q = function (t, e) {
+  protoOf(MobMinds).f1s = function (t, e) {
     var m = e.kh_1;
     if (m.am_1 > 0.0)
       return e;
@@ -18903,11 +19459,11 @@ var game = function (_) {
     if (hypot(tmp0, y) > 0.3) {
       // Inline function 'kotlin.let' call
       var it = notStuck(this, e);
-      return it.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, at(MobMinds_instance, it.kh_1, m.yl_1, m.zl_1, 0.8).q1o(VOID, VOID, 0.3));
+      return it.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, at(MobMinds_instance, it.kh_1, m.yl_1, m.zl_1, 0.8).r1j(VOID, VOID, 0.3));
     }
     var watch = e.lf_1.equals(ArenaEnemyType_BRUTE_getInstance()) || e.lf_1.equals(ArenaEnemyType_SHIELDBEARER_getInstance()) || e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) || m.ym_1;
-    var rest = t.y1n_1.c8() < (watch ? 1.0 : 0.45);
-    var a = t.y1n_1.c8() * 2.0 * 3.141592653589793;
+    var rest = t.f1k_1.c8() < (watch ? 1.0 : 0.45);
+    var a = t.f1k_1.c8() * 2.0 * 3.141592653589793;
     var tmp;
     if (rest) {
       tmp = at(this, m, e.mf_1, e.nf_1, 0.0);
@@ -18920,11 +19476,11 @@ var game = function (_) {
       tmp = at(this, m, tmp_0, m.zl_1 + tmp$ret$4 * 0.13, 0.28);
     }
     var mind = tmp;
-    return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, watch ? e.ih_1 + (t.y1n_1.c8() - 0.5) : a, VOID, mind.q1o(VOID, VOID, 0.8 + t.y1n_1.c8() * 2.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0));
+    return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, watch ? e.ih_1 + (t.f1k_1.c8() - 0.5) : a, VOID, mind.r1j(VOID, VOID, 0.8 + t.f1k_1.c8() * 2.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0));
   };
-  protoOf(MobMinds).e1q = function (t, e0, pack) {
-    var p = t.q1n_1;
-    var dist = t.b1p(e0);
+  protoOf(MobMinds).r1r = function (t, e0, pack) {
+    var p = t.x1j_1;
+    var dist = t.v1k(e0);
     var gx = e0.kh_1.dm_1 ? p.ti_1 + e0.kh_1.bm_1 : e0.kh_1.bm_1;
     var gy = e0.kh_1.dm_1 ? p.ui_1 + e0.kh_1.cm_1 : e0.kh_1.cm_1;
     var tmp;
@@ -18940,21 +19496,21 @@ var game = function (_) {
     if (tmp_0) {
       tmp = notStuck(this, e0);
     } else {
-      tmp = e0.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e0.kh_1.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e0.mf_1, e0.nf_1, 0));
+      tmp = e0.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e0.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e0.mf_1, e0.nf_1, 0));
     }
     var e = tmp;
-    var every = 0.2 + t.y1n_1.c8() * 0.12;
-    var m = e.kh_1.q1o(VOID, VOID, every);
-    if (!(t.z1n_1 == null)) {
+    var every = 0.2 + t.f1k_1.c8() * 0.12;
+    var m = e.kh_1.r1j(VOID, VOID, every);
+    if (!(t.g1k_1 == null)) {
       var tmp0_0 = e.mf_1 - m.yl_1;
       // Inline function 'kotlin.math.hypot' call
       var y_0 = e.nf_1 - m.zl_1;
       var far = hypot(tmp0_0, y_0);
-      m = m.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, dist > 1.4 || (dist > 0.9 && !t.k1p(e.mf_1, e.nf_1, p.ti_1, p.ui_1)) ? m.sm_1 + every : 0.0);
-      if (e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) && dist > 0.9 && !(t.z1n_1.ad(p.ti_1, p.ui_1) === e.fg_1))
+      m = m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, dist > 1.4 || (dist > 0.9 && !t.b1l(e.mf_1, e.nf_1, p.ti_1, p.ui_1)) ? m.sm_1 + every : 0.0);
+      if (e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) && dist > 0.9 && !(t.g1k_1.ad(p.ti_1, p.ui_1) === e.fg_1))
         return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMood_IDLE_getInstance(), at(this, m, m.yl_1, m.zl_1));
       if (m.sm_1 > 5.0 || (far > 3.2 && dist > 0.8)) {
-        return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, false, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMood_IDLE_getInstance(), at(this, m, m.yl_1, m.zl_1, 0.8).q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, false));
+        return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, false, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMood_IDLE_getInstance(), at(this, m, m.yl_1, m.zl_1, 0.8).r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, false));
       }
     }
     var tmp0_1 = e.nf_1 - p.ui_1;
@@ -18963,14 +19519,14 @@ var game = function (_) {
     var a = Math.atan2(tmp0_1, x);
     if (m.gm_1 > 0.0)
       return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMood_FLEE_getInstance(), near(this, m, a + m.rm_1 * 0.35, dist + 0.5, 1.25));
-    var hot = HeatRules_instance.n1e(p.rk_1).j1_1;
+    var hot = HeatRules_instance.e1f(p.rk_1).j1_1;
     var calm = m.im_1 > 0.0 ? MobMood_RAGE_getInstance() : dist > 0.75 ? MobMood_CHASE_getInstance() : MobMood_CIRCLE_getInstance();
     var tmp_1;
     switch (e.lf_1.j1_1) {
       case 0:
         var leads = e.sg_1.equals(MobRank_ELITE_getInstance());
         var tmp_2;
-        if (this.p1p(t, e, pack) || leads) {
+        if (this.c1r(t, e, pack) || leads) {
           tmp_2 = 0.3;
         } else {
           var tmp_3 = 0.46 - 0.05 * hot;
@@ -18989,7 +19545,7 @@ var game = function (_) {
         break;
       case 2:
         if (dist < 0.34 && m.hm_1 <= 0.0) {
-          return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMood_FLEE_getInstance(), near(this, m, a, dist + 0.6, 1.25).q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.9, 3.2));
+          return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMood_FLEE_getInstance(), near(this, m, a, dist + 0.6, 1.25).r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.9, 3.2));
         }
 
         // Inline function 'kotlin.collections.filter' call
@@ -19051,7 +19607,7 @@ var game = function (_) {
 
         var behind = tmp_4;
         var lean = e.sf_1 > 1.0 ? m.rm_1 * 0.75 : 0.0;
-        var to = a + coerceIn(Shapes_instance.v16(behind - a), -0.6, 0.6) + lean;
+        var to = a + coerceIn(Shapes_instance.w16(behind - a), -0.6, 0.6) + lean;
         tmp_1 = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, calm, near(this, m, to, 0.72, 0.9));
         break;
       case 8:
@@ -19064,7 +19620,7 @@ var game = function (_) {
         tmp_1 = !e.xl() ? e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, calm, at(this, m, e.mf_1, e.nf_1, 0.0)) : e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, calm, near(this, m, a + m.rm_1 * 0.95, 0.3 + 0.09 * coerceAtMost_0(m.jm_1, 2.0), 1.0));
         break;
       case 4:
-        var ward = this.z1q(e, pack);
+        var ward = this.j1s(e, pack);
         var tmp_5;
         if (ward == null) {
           tmp_5 = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, calm, near(this, m, a + gap(this, t, e, a) * 0.4, 0.24));
@@ -19099,7 +19655,7 @@ var game = function (_) {
         var friends = destination_0;
         var tmp_7;
         if (friends.j()) {
-          tmp_7 = m.hm_1 > 0.0 ? e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMood_FLEE_getInstance(), at(this, m, e.mf_1, e.nf_1, 0.0)) : e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMood_FLEE_getInstance(), near(this, m, a, dist + 0.6, 1.2).q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.0, 2.0));
+          tmp_7 = m.hm_1 > 0.0 ? e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMood_FLEE_getInstance(), at(this, m, e.mf_1, e.nf_1, 0.0)) : e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMood_FLEE_getInstance(), near(this, m, a, dist + 0.6, 1.2).r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.0, 2.0));
         } else {
           // Inline function 'kotlin.collections.filter' call
           // Inline function 'kotlin.collections.filterTo' call
@@ -19152,10 +19708,10 @@ var game = function (_) {
                 break $l$block_3;
               }
               var it_1 = maxElem;
-              var maxValue = t.b1p(it_1);
+              var maxValue = t.v1k(it_1);
               do {
                 var e_2 = iterator_1.i();
-                var v_1 = t.b1p(e_2);
+                var v_1 = t.v1k(e_2);
                 if (compareTo(maxValue, v_1) < 0) {
                   maxElem = e_2;
                   maxValue = v_1;
@@ -19193,7 +19749,7 @@ var game = function (_) {
     }
     return tmp_1;
   };
-  protoOf(MobMinds).z1q = function (e, pack) {
+  protoOf(MobMinds).j1s = function (e, pack) {
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
@@ -19258,12 +19814,12 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(MobMinds).p1p = function (t, e, pack) {
+  protoOf(MobMinds).c1r = function (t, e, pack) {
     var tmp;
     if (pack.l() < 5) {
       tmp = true;
     } else {
-      var tmp_0 = numberToInt(t.p1n_1.pv_1 / 1.6) % 2 | 0;
+      var tmp_0 = numberToInt(t.w1j_1.qv_1 / 1.6) % 2 | 0;
       // Inline function 'kotlin.Long.rem' call
       var this_0 = e.kf_1;
       var tmp$ret$0 = modulo(this_0, fromInt(2));
@@ -19385,20 +19941,20 @@ var game = function (_) {
     pack = pack === VOID ? false : pack;
     wet = wet === VOID ? null : wet;
     Enum.call(this, name, ordinal);
-    this.l1q_1 = title;
-    this.m1q_1 = text;
-    this.n1q_1 = from;
-    this.o1q_1 = moves;
-    this.p1q_1 = pack;
-    this.q1q_1 = wet;
+    this.x1r_1 = title;
+    this.y1r_1 = text;
+    this.z1r_1 = from;
+    this.a1s_1 = moves;
+    this.b1s_1 = pack;
+    this.c1s_1 = wet;
   }
-  protoOf(MobPower).r1q = function (act) {
+  protoOf(MobPower).d1s = function (act) {
     var tmp;
     if (act === 2) {
-      var tmp0_elvis_lhs = this.q1q_1;
-      tmp = tmp0_elvis_lhs == null ? this.l1q_1 : tmp0_elvis_lhs;
+      var tmp0_elvis_lhs = this.c1s_1;
+      tmp = tmp0_elvis_lhs == null ? this.x1r_1 : tmp0_elvis_lhs;
     } else {
-      tmp = this.l1q_1;
+      tmp = this.x1r_1;
     }
     return tmp;
   };
@@ -19466,10 +20022,10 @@ var game = function (_) {
     this.bn_1 = up;
     this.cn_1 = waited;
   }
-  protoOf(MobMind).a1r = function (homeX, homeY, thinkIn, goalX, goalY, track, pace, alarm, flee, fleeCd, rage, moveCd, powerCd, open, trailCd, lastX, lastY, stuck, detour, side, lost, combo, calls, phase, shaken, lastMove, ambush, called, patient, up, waited) {
+  protoOf(MobMind).k1s = function (homeX, homeY, thinkIn, goalX, goalY, track, pace, alarm, flee, fleeCd, rage, moveCd, powerCd, open, trailCd, lastX, lastY, stuck, detour, side, lost, combo, calls, phase, shaken, lastMove, ambush, called, patient, up, waited) {
     return new MobMind(homeX, homeY, thinkIn, goalX, goalY, track, pace, alarm, flee, fleeCd, rage, moveCd, powerCd, open, trailCd, lastX, lastY, stuck, detour, side, lost, combo, calls, phase, shaken, lastMove, ambush, called, patient, up, waited);
   };
-  protoOf(MobMind).q1o = function (homeX, homeY, thinkIn, goalX, goalY, track, pace, alarm, flee, fleeCd, rage, moveCd, powerCd, open, trailCd, lastX, lastY, stuck, detour, side, lost, combo, calls, phase, shaken, lastMove, ambush, called, patient, up, waited, $super) {
+  protoOf(MobMind).r1j = function (homeX, homeY, thinkIn, goalX, goalY, track, pace, alarm, flee, fleeCd, rage, moveCd, powerCd, open, trailCd, lastX, lastY, stuck, detour, side, lost, combo, calls, phase, shaken, lastMove, ambush, called, patient, up, waited, $super) {
     homeX = homeX === VOID ? this.yl_1 : homeX;
     homeY = homeY === VOID ? this.zl_1 : homeY;
     thinkIn = thinkIn === VOID ? this.am_1 : thinkIn;
@@ -19501,7 +20057,7 @@ var game = function (_) {
     patient = patient === VOID ? this.an_1 : patient;
     up = up === VOID ? this.bn_1 : up;
     waited = waited === VOID ? this.cn_1 : waited;
-    return $super === VOID ? this.a1r(homeX, homeY, thinkIn, goalX, goalY, track, pace, alarm, flee, fleeCd, rage, moveCd, powerCd, open, trailCd, lastX, lastY, stuck, detour, side, lost, combo, calls, phase, shaken, lastMove, ambush, called, patient, up, waited) : $super.a1r.call(this, homeX, homeY, thinkIn, goalX, goalY, track, pace, alarm, flee, fleeCd, rage, moveCd, powerCd, open, trailCd, lastX, lastY, stuck, detour, side, lost, combo, calls, phase, shaken, lastMove, ambush, called, patient, up, waited);
+    return $super === VOID ? this.k1s(homeX, homeY, thinkIn, goalX, goalY, track, pace, alarm, flee, fleeCd, rage, moveCd, powerCd, open, trailCd, lastX, lastY, stuck, detour, side, lost, combo, calls, phase, shaken, lastMove, ambush, called, patient, up, waited) : $super.k1s.call(this, homeX, homeY, thinkIn, goalX, goalY, track, pace, alarm, flee, fleeCd, rage, moveCd, powerCd, open, trailCd, lastX, lastY, stuck, detour, side, lost, combo, calls, phase, shaken, lastMove, ambush, called, patient, up, waited);
   };
   protoOf(MobMind).toString = function () {
     return 'MobMind(homeX=' + this.yl_1 + ', homeY=' + this.zl_1 + ', thinkIn=' + this.am_1 + ', goalX=' + this.bm_1 + ', goalY=' + this.cm_1 + ', track=' + this.dm_1 + ', pace=' + this.em_1 + ', alarm=' + this.fm_1 + ', flee=' + this.gm_1 + ', fleeCd=' + this.hm_1 + ', rage=' + this.im_1 + ', moveCd=' + this.jm_1 + ', powerCd=' + this.km_1 + ', open=' + this.lm_1 + ', trailCd=' + this.mm_1 + ', lastX=' + this.nm_1 + ', lastY=' + this.om_1 + ', stuck=' + this.pm_1 + ', detour=' + this.qm_1 + ', side=' + this.rm_1 + ', lost=' + this.sm_1 + ', combo=' + this.tm_1 + ', calls=' + this.um_1 + ', phase=' + this.vm_1 + ', shaken=' + this.wm_1 + ', lastMove=' + this.xm_1.toString() + ', ambush=' + this.ym_1 + ', called=' + this.zm_1 + ', patient=' + this.an_1.toString() + ', up=' + this.bn_1 + ', waited=' + this.cn_1 + ')';
@@ -19611,34 +20167,34 @@ var game = function (_) {
   };
   function MobRules() {
     MobRules_instance = this;
-    this.a1a_1 = 2.2;
-    this.b1a_1 = 1.3;
-    this.c1a_1 = 0.45;
-    this.d1a_1 = 0.7;
-    this.e1a_1 = 0.85;
-    this.f1a_1 = 0.45;
-    this.g1a_1 = 1.6;
-    this.h1a_1 = 4.0;
-    this.i1a_1 = 35.0;
-    this.j1a_1 = 0.42;
-    this.k1a_1 = 10.0;
-    this.l1a_1 = 0.8;
-    this.m1a_1 = 0.38;
-    this.n1a_1 = 0.65;
-    this.o1a_1 = listOf_0([setOf_0([MobPower_COLD_IRON_getInstance(), MobPower_SLAG_SKIN_getInstance()]), setOf_0([MobPower_COLD_IRON_getInstance(), MobPower_WHITE_HUNGER_getInstance()]), setOf_0([MobPower_COLD_IRON_getInstance(), MobPower_HEAT_THIEF_getInstance()]), setOf_0([MobPower_HEAT_THIEF_getInstance(), MobPower_SLAG_SKIN_getInstance()]), setOf_0([MobPower_BLOOD_RUSH_getInstance(), MobPower_ASH_STEP_getInstance()]), setOf_0([MobPower_CINDER_CALL_getInstance(), MobPower_TWICE_CAST_getInstance()]), setOf_0([MobPower_OATH_getInstance(), MobPower_CHAIN_GANG_getInstance()]), setOf_0([MobPower_OATH_getInstance(), MobPower_SLAG_SKIN_getInstance()])]);
-    this.p1a_1 = setOf_0([MobPower_LAST_EMBER_getInstance(), MobPower_BLOOD_RUSH_getInstance(), MobPower_HEAT_THIEF_getInstance(), MobPower_OATH_getInstance(), MobPower_TWICE_CAST_getInstance()]);
-    this.q1a_1 = listOf_0(['Kiln', 'Slag', 'Soot', 'Cinder', 'Rust', 'Char', 'Ember', 'Grate', 'Tallow', 'Clinker', 'Smoke', 'Anvil']);
-    this.r1a_1 = listOf_0(['Maw', 'Knuckle', 'Tongue', 'Hook', 'Widow', 'Gnasher', 'Crown', 'Splinter', 'Hound', 'Grin', 'Tooth', 'Lantern']);
-    this.s1a_1 = listOf_0(['Brine', 'Salt', 'Tide', 'Silt', 'Shell', 'Rope', 'Pale', 'Winch', 'Reed', 'Kelp', 'Drown', 'Ebb']);
-    this.t1a_1 = 0.6;
+    this.b1a_1 = 2.2;
+    this.c1a_1 = 1.3;
+    this.d1a_1 = 0.45;
+    this.e1a_1 = 0.7;
+    this.f1a_1 = 0.85;
+    this.g1a_1 = 0.45;
+    this.h1a_1 = 1.6;
+    this.i1a_1 = 4.0;
+    this.j1a_1 = 35.0;
+    this.k1a_1 = 0.42;
+    this.l1a_1 = 10.0;
+    this.m1a_1 = 0.8;
+    this.n1a_1 = 0.38;
+    this.o1a_1 = 0.65;
+    this.p1a_1 = listOf_0([setOf_0([MobPower_COLD_IRON_getInstance(), MobPower_SLAG_SKIN_getInstance()]), setOf_0([MobPower_COLD_IRON_getInstance(), MobPower_WHITE_HUNGER_getInstance()]), setOf_0([MobPower_COLD_IRON_getInstance(), MobPower_HEAT_THIEF_getInstance()]), setOf_0([MobPower_HEAT_THIEF_getInstance(), MobPower_SLAG_SKIN_getInstance()]), setOf_0([MobPower_BLOOD_RUSH_getInstance(), MobPower_ASH_STEP_getInstance()]), setOf_0([MobPower_CINDER_CALL_getInstance(), MobPower_TWICE_CAST_getInstance()]), setOf_0([MobPower_OATH_getInstance(), MobPower_CHAIN_GANG_getInstance()]), setOf_0([MobPower_OATH_getInstance(), MobPower_SLAG_SKIN_getInstance()])]);
+    this.q1a_1 = setOf_0([MobPower_LAST_EMBER_getInstance(), MobPower_BLOOD_RUSH_getInstance(), MobPower_HEAT_THIEF_getInstance(), MobPower_OATH_getInstance(), MobPower_TWICE_CAST_getInstance()]);
+    this.r1a_1 = listOf_0(['Kiln', 'Slag', 'Soot', 'Cinder', 'Rust', 'Char', 'Ember', 'Grate', 'Tallow', 'Clinker', 'Smoke', 'Anvil']);
+    this.s1a_1 = listOf_0(['Maw', 'Knuckle', 'Tongue', 'Hook', 'Widow', 'Gnasher', 'Crown', 'Splinter', 'Hound', 'Grin', 'Tooth', 'Lantern']);
+    this.t1a_1 = listOf_0(['Brine', 'Salt', 'Tide', 'Silt', 'Shell', 'Rope', 'Pale', 'Winch', 'Reed', 'Kelp', 'Drown', 'Ebb']);
+    this.u1a_1 = 0.6;
   }
-  protoOf(MobRules).i1p = function (level) {
+  protoOf(MobRules).x1q = function (level) {
     return level < 5 ? 2 : level < 10 ? 3 : level < 20 ? 4 : 5;
   };
-  protoOf(MobRules).d1q = function (level) {
+  protoOf(MobRules).q1r = function (level) {
     return level < 5 ? 0.35 : level < 10 ? 0.28 : 0.2;
   };
-  protoOf(MobRules).b1r = function (powers) {
+  protoOf(MobRules).l1s = function (powers) {
     var tmp;
     var tmp_0;
     var tmp$ret$0;
@@ -19658,7 +20214,7 @@ var game = function (_) {
       var _iterator__ex2g4s = powers.g();
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
-        if (element.o1q_1) {
+        if (element.a1s_1) {
           count = count + 1 | 0;
           checkCountOverflow(count);
         }
@@ -19671,7 +20227,7 @@ var game = function (_) {
       tmp_0 = false;
     }
     if (tmp_0) {
-      var tmp0 = this.o1a_1;
+      var tmp0 = this.p1a_1;
       var tmp$ret$2;
       $l$block_1: {
         // Inline function 'kotlin.collections.none' call
@@ -19701,10 +20257,10 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(MobRules).v1a = function (type, power) {
+  protoOf(MobRules).w1a = function (type, power) {
     var tmp;
     if (type.equals(ArenaEnemyType_UNDERWING_getInstance()) || type.equals(ArenaEnemyType_LEECH_getInstance())) {
-      tmp = this.p1a_1.r(power);
+      tmp = this.q1a_1.r(power);
     } else {
       switch (power.j1_1) {
         case 4:
@@ -19720,7 +20276,7 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(MobRules).c1r = function (type, zone, count, dice, pack) {
+  protoOf(MobRules).m1s = function (type, zone, count, dice, pack) {
     // Inline function 'kotlin.collections.mutableListOf' call
     var picked = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.filter' call
@@ -19730,56 +20286,56 @@ var game = function (_) {
     var _iterator__ex2g4s = tmp0.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
-      if (element.n1q_1 <= zone && MobRules_getInstance().v1a(type, element) && (!pack || element.p1q_1)) {
+      if (element.z1r_1 <= zone && MobRules_getInstance().w1a(type, element) && (!pack || element.b1s_1)) {
         destination.f(element);
       }
     }
     var _iterator__ex2g4s_0 = shuffled(destination, dice).g();
     while (_iterator__ex2g4s_0.h()) {
       var p = _iterator__ex2g4s_0.i();
-      if (picked.l() < count && this.b1r(plus_0(picked, p))) {
+      if (picked.l() < count && this.l1s(plus_0(picked, p))) {
         // Inline function 'kotlin.collections.plusAssign' call
         picked.f(p);
       }
     }
     return picked;
   };
-  protoOf(MobRules).f1b = function (type, zone, count, dice, pack, $super) {
+  protoOf(MobRules).g1b = function (type, zone, count, dice, pack, $super) {
     pack = pack === VOID ? false : pack;
-    return $super === VOID ? this.c1r(type, zone, count, dice, pack) : $super.c1r.call(this, type, zone, count, dice, pack);
+    return $super === VOID ? this.m1s(type, zone, count, dice, pack) : $super.m1s.call(this, type, zone, count, dice, pack);
   };
-  protoOf(MobRules).d1r = function (dice, act) {
-    return random(act === 2 ? this.s1a_1 : this.q1a_1, dice) + ' ' + random(this.r1a_1, dice);
+  protoOf(MobRules).n1s = function (dice, act) {
+    return random(act === 2 ? this.t1a_1 : this.r1a_1, dice) + ' ' + random(this.s1a_1, dice);
   };
-  protoOf(MobRules).g1b = function (dice, act, $super) {
+  protoOf(MobRules).h1b = function (dice, act, $super) {
     act = act === VOID ? 1 : act;
-    return $super === VOID ? this.d1r(dice, act) : $super.d1r.call(this, dice, act);
+    return $super === VOID ? this.n1s(dice, act) : $super.n1s.call(this, dice, act);
   };
-  protoOf(MobRules).g1d = function (e) {
+  protoOf(MobRules).h1d = function (e) {
     return e.jg_1 || e.xl() || e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) || e.sg_1.equals(MobRank_ELITE_getInstance()) || (e.lf_1.equals(ArenaEnemyType_SHIELDBEARER_getInstance()) && e.zg_1 < 0.5);
   };
-  protoOf(MobRules).e1r = function (e) {
-    return e.ug_1.r(MobPower_WHITE_HUNGER_getInstance()) ? e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 4.0)) : e;
+  protoOf(MobRules).o1s = function (e) {
+    return e.ug_1.r(MobPower_WHITE_HUNGER_getInstance()) ? e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 4.0)) : e;
   };
-  protoOf(MobRules).f1r = function (e) {
+  protoOf(MobRules).p1s = function (e) {
     var tmp;
     if (!e.xl()) {
       tmp = e;
     } else {
       var tmp_0 = MobMove_NONE_getInstance();
       var tmp0_$this = e.kh_1;
-      tmp = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_0, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_$this.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.5, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 2.4));
+      tmp = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_0, VOID, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_$this.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.5, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 2.4));
     }
     return tmp;
   };
-  protoOf(MobRules).u1a = function (type, powers) {
+  protoOf(MobRules).v1a = function (type, powers) {
     return type.equals(ArenaEnemyType_BRUTE_getInstance()) || powers.r(MobPower_SLAG_SKIN_getInstance());
   };
-  protoOf(MobRules).g1r = function (e) {
+  protoOf(MobRules).q1s = function (e) {
     var tmp4_x = e.kh_1.yl_1;
     var tmp5_y = e.kh_1.zl_1;
     var tmp6_hp = e.sg_1.equals(MobRank_ELITE_getInstance()) || e.sg_1.equals(MobRank_BOSS_getInstance()) ? e.pf_1 - (e.pf_1 - e.of_1) * 0.6 : e.pf_1;
-    var tmp7_shell = this.u1a(e.lf_1, e.ug_1);
+    var tmp7_shell = this.v1a(e.lf_1, e.ug_1) || Hinge_instance.s1j(e);
     var tmp8_move = MobMove_NONE_getInstance();
     var tmp9_mood = MobMood_IDLE_getInstance();
     var tmp10_speed = e.lf_1.hi_1 * e.sg_1.ul_1;
@@ -19790,7 +20346,7 @@ var game = function (_) {
     var tmp11_mind = new MobMind(tmp0_homeX, tmp1_homeY, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_side, VOID, VOID, VOID, VOID, VOID, VOID, tmp2_ambush);
     return e.lh(VOID, VOID, tmp4_x, tmp5_y, tmp6_hp, VOID, VOID, tmp10_speed, VOID, VOID, VOID, 0.0, 0.0, 0.0, VOID, VOID, false, 0.0, VOID, VOID, false, VOID, VOID, 0.0, VOID, tmp7_shell, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.0, tmp8_move, 0.0, 0.0, VOID, VOID, VOID, VOID, VOID, VOID, tmp9_mood, tmp11_mind);
   };
-  protoOf(MobRules).h1r = function (zone, map, level, dice) {
+  protoOf(MobRules).r1s = function (zone, map, level, dice) {
     // Inline function 'kotlin.collections.groupBy' call
     var tmp0 = map.gb_1;
     // Inline function 'kotlin.collections.groupByTo' call
@@ -20009,7 +20565,7 @@ var game = function (_) {
       }
       var tmp2 = tmp$ret$36;
       // Inline function 'kotlin.collections.set' call
-      var value_0 = new Triple(pack, MobRules_getInstance().f1b(type, zone.j1_1, count, dice), MobRules_getInstance().d1r(dice, zone.ld()));
+      var value_0 = new Triple(pack, MobRules_getInstance().g1b(type, zone.j1_1, count, dice), MobRules_getInstance().n1s(dice, zone.ld()));
       leaders.v2(tmp2, value_0);
     }
     // Inline function 'kotlin.collections.filter' call
@@ -20043,7 +20599,7 @@ var game = function (_) {
       }
       var pack_0 = random(destination_7.f1(), dice);
       // Inline function 'kotlin.collections.plusAssign' call
-      var pair = to(pack_0, MobRules_getInstance().c1r(ArenaEnemyType_IMP_getInstance(), zone.j1_1, 1, dice, true));
+      var pair = to(pack_0, MobRules_getInstance().m1s(ArenaEnemyType_IMP_getInstance(), zone.j1_1, 1, dice, true));
       destination_6.v2(pair.m7_1, pair.n7_1);
     }
     var shared = destination_6;
@@ -20092,21 +20648,21 @@ var game = function (_) {
       var tmp_6 = MobRules_getInstance();
       var tmp_7 = add(numberToLong(i), new Long(1, 0));
       // Inline function 'kotlin.let' call
-      var it_0 = tmp_6.i1r(tmp_7, item_1.yb_1, item_1.zb_1, item_1.ac_1, level, rank, powers, leader == null ? null : leader.a9_1, weak, rank.equals(MobRank_ELITE_getInstance()) && item_1.yb_1.equals(ArenaEnemyType_BRUTE_getInstance()) ? 0.75 : 1.0);
+      var it_0 = tmp_6.s1s(tmp_7, item_1.yb_1, item_1.zb_1, item_1.ac_1, level, rank, powers, leader == null ? null : leader.a9_1, weak, rank.equals(MobRank_ELITE_getInstance()) && item_1.yb_1.equals(ArenaEnemyType_BRUTE_getInstance()) ? 0.75 : 1.0);
       var tmp0_$this = it_0.kh_1;
       var tmp1_ambush = kind.equals(PackKind_AMBUSH_getInstance());
       var tmp2_thinkIn = dice.c8();
-      var tmp$ret$52 = it_0.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, false, item_1.bc_1, item_1.cc_1, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_$this.q1o(VOID, VOID, tmp2_thinkIn, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_ambush));
+      var tmp$ret$52 = it_0.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, false, item_1.bc_1, item_1.cc_1, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_$this.r1j(VOID, VOID, tmp2_thinkIn, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_ambush));
       destination_8.f(tmp$ret$52);
     }
     return destination_8;
   };
-  protoOf(MobRules).i1r = function (id, type, x, y, level, rank, powers, title, weak, more) {
+  protoOf(MobRules).s1s = function (id, type, x, y, level, rank, powers, title, weak, more) {
     var boss = type.equals(ArenaEnemyType_BOSS_getInstance());
-    var hp = type.fi_1 * LootBalanceConfig_instance.x1k(level) * more * rank.sl_1 * (boss ? 11.0 : type.equals(ArenaEnemyType_IMP_getInstance()) ? 1.3 : 2.2) * (weak ? 0.45 : 1.0);
-    var tmp = type.gi_1 * LootBalanceConfig_instance.y1k(level) * rank.tl_1 * (boss ? 1.25 : 2.4) * (weak ? 0.7 : 1.0);
+    var hp = type.fi_1 * LootBalanceConfig_instance.u1n(level) * more * rank.sl_1 * (boss ? 11.0 : type.equals(ArenaEnemyType_IMP_getInstance()) ? 1.3 : 2.2) * (weak ? 0.45 : 1.0);
+    var tmp = type.gi_1 * LootBalanceConfig_instance.v1n(level) * rank.tl_1 * (boss ? 1.25 : 2.4) * (weak ? 0.7 : 1.0);
     var tmp_0 = type.hi_1 * rank.ul_1;
-    var tmp_1 = this.u1a(type, powers);
+    var tmp_1 = this.v1a(type, powers);
     var tmp_2 = rank.vl_1 * (weak ? 0.85 : 1.0);
     var tmp_3 = weak ? 0.5 * rank.wl_1 : rank.wl_1;
     var tmp_4;
@@ -20119,13 +20675,13 @@ var game = function (_) {
     }
     return new ArenaEnemy(id, type, x, y, hp, hp, tmp, tmp_0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_1, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, rank, title, powers, tmp_2, tmp_3, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, new MobMind(x, y, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, x, y, VOID, VOID, tmp_4));
   };
-  protoOf(MobRules).h1b = function (id, type, x, y, level, rank, powers, title, weak, more, $super) {
+  protoOf(MobRules).i1b = function (id, type, x, y, level, rank, powers, title, weak, more, $super) {
     rank = rank === VOID ? MobRank_NORMAL_getInstance() : rank;
     powers = powers === VOID ? emptyList() : powers;
     title = title === VOID ? null : title;
     weak = weak === VOID ? false : weak;
     more = more === VOID ? 1.0 : more;
-    return $super === VOID ? this.i1r(id, type, x, y, level, rank, powers, title, weak, more) : $super.i1r.call(this, id, type, x, y, level, rank, powers, title, weak, more);
+    return $super === VOID ? this.s1s(id, type, x, y, level, rank, powers, title, weak, more) : $super.s1s.call(this, id, type, x, y, level, rank, powers, title, weak, more);
   };
   var MobRules_instance;
   function MobRules_getInstance() {
@@ -20246,49 +20802,50 @@ var game = function (_) {
     return MobPower_CHAIN_GANG_instance;
   }
   function MobTurn(state, player, enemies, projectiles, arcs, texts, particles, nextId, shake, dice) {
-    this.p1n_1 = state;
-    this.q1n_1 = player;
-    this.r1n_1 = enemies;
-    this.s1n_1 = projectiles;
-    this.t1n_1 = arcs;
-    this.u1n_1 = texts;
-    this.v1n_1 = particles;
-    this.w1n_1 = nextId;
-    this.x1n_1 = shake;
-    this.y1n_1 = dice;
-    this.z1n_1 = this.p1n_1.vt_1;
-    this.a1o_1 = this.p1n_1.qv_1;
-    this.b1o_1 = toMutableList(this.p1n_1.fu_1);
+    this.w1j_1 = state;
+    this.x1j_1 = player;
+    this.y1j_1 = enemies;
+    this.z1j_1 = projectiles;
+    this.a1k_1 = arcs;
+    this.b1k_1 = texts;
+    this.c1k_1 = particles;
+    this.d1k_1 = nextId;
+    this.e1k_1 = shake;
+    this.f1k_1 = dice;
+    this.g1k_1 = this.w1j_1.vt_1;
+    this.h1k_1 = this.w1j_1.rv_1;
+    this.i1k_1 = toMutableList(this.w1j_1.gu_1);
     var tmp = this;
     // Inline function 'kotlin.collections.mutableListOf' call
-    tmp.c1o_1 = ArrayList_init_$Create$();
-    this.d1o_1 = this.p1n_1.ju_1;
-    this.e1o_1 = this.p1n_1.hu_1;
-    this.f1o_1 = this.p1n_1.iu_1;
-    this.g1o_1 = 0;
+    tmp.j1k_1 = ArrayList_init_$Create$();
+    this.k1k_1 = this.w1j_1.ku_1;
+    this.l1k_1 = this.w1j_1.iu_1;
+    this.m1k_1 = this.w1j_1.ju_1;
+    this.n1k_1 = 0;
     var tmp_0 = this;
     // Inline function 'kotlin.collections.mutableListOf' call
-    tmp_0.h1o_1 = ArrayList_init_$Create$();
-    this.i1o_1 = 0.0;
-    this.j1o_1 = false;
-    this.k1o_1 = null;
-    this.l1o_1 = null;
+    tmp_0.o1k_1 = ArrayList_init_$Create$();
+    this.p1k_1 = 0.0;
+    this.q1k_1 = false;
+    this.r1k_1 = this.w1j_1.fu_1;
+    this.s1k_1 = null;
+    this.t1k_1 = null;
     var tmp_1 = this;
     // Inline function 'kotlin.collections.mutableSetOf' call
-    tmp_1.m1o_1 = LinkedHashSet_init_$Create$();
+    tmp_1.u1k_1 = LinkedHashSet_init_$Create$();
   }
-  protoOf(MobTurn).b1p = function (e) {
-    var tmp0 = this.q1n_1.ti_1 - e.mf_1;
+  protoOf(MobTurn).v1k = function (e) {
+    var tmp0 = this.x1j_1.ti_1 - e.mf_1;
     // Inline function 'kotlin.math.hypot' call
-    var y = this.q1n_1.ui_1 - e.nf_1;
+    var y = this.x1j_1.ui_1 - e.nf_1;
     return hypot(tmp0, y);
   };
-  protoOf(MobTurn).j1p = function (ox, oy, nx, ny, size) {
-    var tmp0_safe_receiver = this.z1n_1;
+  protoOf(MobTurn).y1q = function (ox, oy, nx, ny, size) {
+    var tmp0_safe_receiver = this.g1k_1;
     var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.bd(ox, oy, nx, ny, size);
     return tmp1_elvis_lhs == null ? to(coerceIn(nx, -0.92, 0.92), coerceIn(ny, -0.92, 0.92)) : tmp1_elvis_lhs;
   };
-  protoOf(MobTurn).q1p = function (x, y, a, max, size) {
+  protoOf(MobTurn).d1r = function (x, y, a, max, size) {
     var d = 0.0;
     while (d < max) {
       var n = coerceAtMost_0(d + 0.05, max);
@@ -20300,7 +20857,7 @@ var game = function (_) {
       var tmp = x + Math.cos(a) * d;
       // Inline function 'kotlin.math.sin' call
       var tmp$ret$3 = Math.sin(a);
-      var _destruct__k2r9zo = this.j1p(tmp, y + tmp$ret$3 * d, nx, ny, size);
+      var _destruct__k2r9zo = this.y1q(tmp, y + tmp$ret$3 * d, nx, ny, size);
       var gx = _destruct__k2r9zo.r7();
       var gy = _destruct__k2r9zo.s7();
       var tmp0 = gx - nx;
@@ -20312,106 +20869,106 @@ var game = function (_) {
     }
     return max;
   };
-  protoOf(MobTurn).k1p = function (x, y, tx, ty) {
-    var tmp0_safe_receiver = this.z1n_1;
+  protoOf(MobTurn).b1l = function (x, y, tx, ty) {
+    var tmp0_safe_receiver = this.g1k_1;
     var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.xc();
-    var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.g1m(x, y, tx, ty);
+    var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.d1p(x, y, tx, ty);
     return tmp2_elvis_lhs == null ? true : tmp2_elvis_lhs;
   };
-  protoOf(MobTurn).u1p = function (amount, thief, heavy) {
-    if (this.q1n_1.tj_1 > 0.0)
+  protoOf(MobTurn).h1r = function (amount, thief, heavy) {
+    if (this.x1j_1.tj_1 > 0.0)
       return false;
     // Inline function 'kotlin.math.roundToInt' call
-    var this_0 = amount * TreeRules_instance.j1r(this.q1n_1);
+    var this_0 = amount * TreeRules_instance.h1l(this.x1j_1);
     var tmp$ret$0 = roundToInt(this_0);
     var dmg = coerceAtLeast(tmp$ret$0, 1);
-    var heat = thief && !TreeRules_instance.k1r(this.q1n_1) ? coerceAtLeast_0(this.q1n_1.rk_1 - 35.0, 0.0) : this.q1n_1.rk_1;
-    var _unary__edvuaz = this.w1n_1;
-    this.w1n_1 = add(_unary__edvuaz, get_ONE());
-    this.u1n_1.f(new ArenaFloatingText(_unary__edvuaz, this.q1n_1.ti_1, this.q1n_1.ui_1 - 0.1, '-' + dmg, false));
-    if (heat < this.q1n_1.rk_1) {
-      var _unary__edvuaz_0 = this.w1n_1;
-      this.w1n_1 = add(_unary__edvuaz_0, get_ONE());
-      this.u1n_1.f(new ArenaFloatingText(_unary__edvuaz_0, this.q1n_1.ti_1, this.q1n_1.ui_1 - 0.2, 'Heat stolen', false));
+    var heat = thief && !TreeRules_instance.t1s(this.x1j_1) ? coerceAtLeast_0(this.x1j_1.rk_1 - 35.0, 0.0) : this.x1j_1.rk_1;
+    var _unary__edvuaz = this.d1k_1;
+    this.d1k_1 = add(_unary__edvuaz, get_ONE());
+    this.b1k_1.f(new ArenaFloatingText(_unary__edvuaz, this.x1j_1.ti_1, this.x1j_1.ui_1 - 0.1, '-' + dmg, false));
+    if (heat < this.x1j_1.rk_1) {
+      var _unary__edvuaz_0 = this.d1k_1;
+      this.d1k_1 = add(_unary__edvuaz_0, get_ONE());
+      this.b1k_1.f(new ArenaFloatingText(_unary__edvuaz_0, this.x1j_1.ti_1, this.x1j_1.ui_1 - 0.2, 'Heat stolen', false));
     }
     var tmp = this;
-    var tmp0_$this = this.q1n_1;
-    var tmp1_hp = coerceAtLeast_0(this.q1n_1.xi_1 - dmg, 0.0);
-    tmp.q1n_1 = tmp0_$this.pl(VOID, VOID, VOID, VOID, tmp1_hp, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.45, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.22, heat);
+    var tmp0_$this = this.x1j_1;
+    var tmp1_hp = coerceAtLeast_0(this.x1j_1.xi_1 - dmg, 0.0);
+    tmp.x1j_1 = tmp0_$this.pl(VOID, VOID, VOID, VOID, tmp1_hp, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.45, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.22, heat);
     var tmp_0 = this;
-    var tmp0 = this.x1n_1;
+    var tmp0 = this.e1k_1;
     // Inline function 'kotlin.comparisons.maxOf' call
     var b = heavy ? 12.0 : 8.0;
-    tmp_0.x1n_1 = Math.max(tmp0, b);
+    tmp_0.e1k_1 = Math.max(tmp0, b);
     if (heavy)
-      this.j1o_1 = true;
+      this.q1k_1 = true;
     return true;
   };
-  protoOf(MobTurn).u1o = function (amount, thief, heavy, $super) {
+  protoOf(MobTurn).f1l = function (amount, thief, heavy, $super) {
     thief = thief === VOID ? false : thief;
     heavy = heavy === VOID ? false : heavy;
-    return $super === VOID ? this.u1p(amount, thief, heavy) : $super.u1p.call(this, amount, thief, heavy);
+    return $super === VOID ? this.h1r(amount, thief, heavy) : $super.h1r.call(this, amount, thief, heavy);
   };
-  protoOf(MobTurn).s1o = function (x, y, r) {
-    var _unary__edvuaz = this.w1n_1;
-    this.w1n_1 = add(_unary__edvuaz, get_ONE());
-    this.t1n_1.f(new ArenaSlashArc(_unary__edvuaz, x, y, 0.0, r, 0.28, 0.28, true, ParticleColor_DANGER_getInstance()));
+  protoOf(MobTurn).a1l = function (x, y, r) {
+    var _unary__edvuaz = this.d1k_1;
+    this.d1k_1 = add(_unary__edvuaz, get_ONE());
+    this.a1k_1.f(new ArenaSlashArc(_unary__edvuaz, x, y, 0.0, r, 0.28, 0.28, true, ParticleColor_DANGER_getInstance()));
   };
-  protoOf(MobTurn).t1o = function (x, y, n, color) {
+  protoOf(MobTurn).g1l = function (x, y, n, color) {
     // Inline function 'kotlin.repeat' call
     var inductionVariable = 0;
     if (inductionVariable < n)
       do {
         var index = inductionVariable;
         inductionVariable = inductionVariable + 1 | 0;
-        var a = this.y1n_1.c8() * 2.0 * 3.141592653589793;
-        var v = 0.35 + this.y1n_1.c8() * 0.5;
+        var a = this.f1k_1.c8() * 2.0 * 3.141592653589793;
+        var v = 0.35 + this.f1k_1.c8() * 0.5;
         // Inline function 'kotlin.math.cos' call
         var tmp = Math.cos(a) * v;
         // Inline function 'kotlin.math.sin' call
         var tmp$ret$3 = Math.sin(a);
-        this.v1n_1.f(new ArenaParticle(x, y, tmp, tmp$ret$3 * v, 0.4, 0.4, 4.5, color));
+        this.c1k_1.f(new ArenaParticle(x, y, tmp, tmp$ret$3 * v, 0.4, 0.4, 4.5, color));
       }
        while (inductionVariable < n);
     return Unit_instance;
   };
-  protoOf(MobTurn).w1o = function (x, y, n, color, $super) {
+  protoOf(MobTurn).o1q = function (x, y, n, color, $super) {
     color = color === VOID ? ParticleColor_DANGER_getInstance() : color;
     var tmp;
     if ($super === VOID) {
-      this.t1o(x, y, n, color);
+      this.g1l(x, y, n, color);
       tmp = Unit_instance;
     } else {
-      tmp = $super.t1o.call(this, x, y, n, color);
+      tmp = $super.g1l.call(this, x, y, n, color);
     }
     return tmp;
   };
-  protoOf(MobTurn).l1r = function (kind, shape, x, y, r, wait, damage, life, a, len, w) {
-    if (this.b1o_1.l() < 60) {
-      var _unary__edvuaz = this.w1n_1;
-      this.w1n_1 = add(_unary__edvuaz, get_ONE());
-      this.b1o_1.f(new MobHazard(_unary__edvuaz, kind, shape, x, y, r, a, len, w, wait, wait, life, life, damage));
+  protoOf(MobTurn).u1s = function (kind, shape, x, y, r, wait, damage, life, a, len, w) {
+    if (this.i1k_1.l() < 60) {
+      var _unary__edvuaz = this.d1k_1;
+      this.d1k_1 = add(_unary__edvuaz, get_ONE());
+      this.i1k_1.f(new MobHazard(_unary__edvuaz, kind, shape, x, y, r, a, len, w, wait, wait, life, life, damage));
     }
   };
-  protoOf(MobTurn).v1o = function (kind, shape, x, y, r, wait, damage, life, a, len, w, $super) {
+  protoOf(MobTurn).n1q = function (kind, shape, x, y, r, wait, damage, life, a, len, w, $super) {
     life = life === VOID ? 0.0 : life;
     a = a === VOID ? 0.0 : a;
     len = len === VOID ? 0.0 : len;
     w = w === VOID ? 0.0 : w;
     var tmp;
     if ($super === VOID) {
-      this.l1r(kind, shape, x, y, r, wait, damage, life, a, len, w);
+      this.u1s(kind, shape, x, y, r, wait, damage, life, a, len, w);
       tmp = Unit_instance;
     } else {
-      tmp = $super.l1r.call(this, kind, shape, x, y, r, wait, damage, life, a, len, w);
+      tmp = $super.u1s.call(this, kind, shape, x, y, r, wait, damage, life, a, len, w);
     }
     return tmp;
   };
-  protoOf(MobTurn).c1p = function (sfx) {
+  protoOf(MobTurn).w1k = function (sfx) {
     var tmp = this;
-    var _unary__edvuaz = this.w1n_1;
-    this.w1n_1 = add(_unary__edvuaz, get_ONE());
-    tmp.l1o_1 = new ArenaSoundEvent(_unary__edvuaz, RarityTier_RARE_getInstance(), sfx);
+    var _unary__edvuaz = this.d1k_1;
+    this.d1k_1 = add(_unary__edvuaz, get_ONE());
+    tmp.t1k_1 = new ArenaSoundEvent(_unary__edvuaz, RarityTier_RARE_getInstance(), sfx);
   };
   var static_init_called_29;
   function static_init_29() {
@@ -20448,22 +21005,22 @@ var game = function (_) {
   var $ENTRIES_13;
   function PassiveId(name, ordinal, title, stat, text, ranges) {
     Enum.call(this, name, ordinal);
-    this.m1g_1 = title;
-    this.n1g_1 = stat;
-    this.o1g_1 = text;
-    this.p1g_1 = ranges;
+    this.d1h_1 = title;
+    this.e1h_1 = stat;
+    this.f1h_1 = text;
+    this.g1h_1 = ranges;
   }
-  protoOf(PassiveId).q1g = function () {
-    var tmp0_safe_receiver = this.n1g_1;
-    var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.r1r_1;
+  protoOf(PassiveId).h1h = function () {
+    var tmp0_safe_receiver = this.e1h_1;
+    var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.a1t_1;
     return tmp1_elvis_lhs == null ? 0.001 : tmp1_elvis_lhs;
   };
-  protoOf(PassiveId).t1r = function (kind) {
-    return this.p1g_1.k(coerceIn_1(kind.j1_1, 0, this.p1g_1.l() - 1 | 0));
+  protoOf(PassiveId).c1t = function (kind) {
+    return this.g1h_1.k(coerceIn_1(kind.j1_1, 0, this.g1h_1.l() - 1 | 0));
   };
-  protoOf(PassiveId).u1r = function (roll) {
-    var tmp0_elvis_lhs = this.n1g_1;
-    return (tmp0_elvis_lhs == null ? StatId_CRIT_getInstance() : tmp0_elvis_lhs).v1r(roll * this.q1g());
+  protoOf(PassiveId).d1t = function (roll) {
+    var tmp0_elvis_lhs = this.e1h_1;
+    return (tmp0_elvis_lhs == null ? StatId_CRIT_getInstance() : tmp0_elvis_lhs).e1t(roll * this.h1h());
   };
   function PassiveGem(id, type, kind, roll) {
     this.sr_1 = id;
@@ -20471,16 +21028,16 @@ var game = function (_) {
     this.ur_1 = kind;
     this.vr_1 = roll;
   }
-  protoOf(PassiveGem).w1r = function () {
-    return this.vr_1 >= this.tr_1.t1r(this.ur_1).o8_1;
+  protoOf(PassiveGem).f1t = function () {
+    return this.vr_1 >= this.tr_1.c1t(this.ur_1).o8_1;
   };
-  protoOf(PassiveGem).f1j = function () {
+  protoOf(PassiveGem).c1m = function () {
     // Inline function 'kotlin.text.lowercase' call
     // Inline function 'kotlin.js.asDynamic' call
     return 'pg_' + this.tr_1.i1_1.toLowerCase();
   };
   protoOf(PassiveGem).br = function () {
-    return this.tr_1.m1g_1 + ' gem';
+    return this.tr_1.d1h_1 + ' gem';
   };
   protoOf(PassiveGem).toString = function () {
     return 'PassiveGem(id=' + this.sr_1 + ', type=' + this.tr_1.toString() + ', kind=' + this.ur_1.toString() + ', roll=' + this.vr_1 + ')';
@@ -20508,16 +21065,16 @@ var game = function (_) {
     return true;
   };
   function sam$kotlin_Comparator$0_5(function_0) {
-    this.x1r_1 = function_0;
+    this.g1t_1 = function_0;
   }
   protoOf(sam$kotlin_Comparator$0_5).n6 = function (a, b) {
-    return this.x1r_1(a, b);
+    return this.g1t_1(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_5).compare = function (a, b) {
     return this.n6(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_5).s1 = function () {
-    return this.x1r_1;
+    return this.g1t_1;
   };
   protoOf(sam$kotlin_Comparator$0_5).equals = function (other) {
     var tmp;
@@ -20544,7 +21101,7 @@ var game = function (_) {
     var _iterator__ex2g4s = gems.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
-      if (equals(element.tr_1.n1g_1, s)) {
+      if (equals(element.tr_1.e1h_1, s)) {
         destination.f(element);
       }
     }
@@ -20556,7 +21113,7 @@ var game = function (_) {
       var tmp = sum;
       sum = tmp + element_0.vr_1 | 0;
     }
-    return sum * s.r1r_1;
+    return sum * s.a1t_1;
   }
   function PassiveGems$add$lambda(a, b) {
     // Inline function 'kotlin.comparisons.compareValuesBy' call
@@ -20572,8 +21129,8 @@ var game = function (_) {
         tmp = previousCompare;
       } else {
         // Inline function 'kotlin.comparisons.compareValuesBy' call
-        var tmp_0 = b.vr_1 / b.tr_1.t1r(b.ur_1).o8_1;
-        var tmp$ret$2 = a.vr_1 / a.tr_1.t1r(a.ur_1).o8_1;
+        var tmp_0 = b.vr_1 / b.tr_1.c1t(b.ur_1).o8_1;
+        var tmp$ret$2 = a.vr_1 / a.tr_1.c1t(a.ur_1).o8_1;
         tmp = compareValues(tmp_0, tmp$ret$2);
       }
       return tmp;
@@ -20581,9 +21138,9 @@ var game = function (_) {
   }
   function PassiveGems() {
     PassiveGems_instance = this;
-    this.bz_1 = 40;
-    this.cz_1 = 0.4;
-    this.dz_1 = ItemKind_LIVING_getInstance();
+    this.cz_1 = 40;
+    this.dz_1 = 0.4;
+    this.ez_1 = ItemKind_LIVING_getInstance();
     var tmp = this;
     // Inline function 'kotlin.collections.map' call
     var this_0 = get_entries_7();
@@ -20595,11 +21152,11 @@ var game = function (_) {
       var tmp$ret$2 = item.i1_1;
       destination.f(tmp$ret$2);
     }
-    tmp.ez_1 = plus_0(destination, 'DASH');
+    tmp.fz_1 = plus_0(destination, 'DASH');
   }
-  protoOf(PassiveGems).h1h = function (place, type) {
+  protoOf(PassiveGems).y1h = function (place, type) {
     var tmp;
-    if (this.ez_1.r(place)) {
+    if (this.fz_1.r(place)) {
       var tmp_0;
       if (!type.equals(PassiveId_COOLDOWN_getInstance())) {
         tmp_0 = true;
@@ -20634,12 +21191,12 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(PassiveGems).i1h = function (place, level) {
-    return !(place === 'DASH') ? GemRules_getInstance().u1g(level) : level >= 12 ? 2 : level >= 4 ? 1 : 0;
+  protoOf(PassiveGems).z1h = function (place, level) {
+    return !(place === 'DASH') ? GemRules_getInstance().l1h(level) : level >= 12 ? 2 : level >= 4 ? 1 : 0;
   };
-  protoOf(PassiveGems).g1h = function (g) {
+  protoOf(PassiveGems).x1h = function (g) {
     // Inline function 'kotlin.collections.map' call
-    var this_0 = g.r1f_1;
+    var this_0 = g.i1g_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s = this_0.g();
@@ -20648,27 +21205,27 @@ var game = function (_) {
       var tmp$ret$2 = item.i1_1;
       destination.f(tmp$ret$2);
     }
-    return plus(destination, g.r1f_1.l() < 4 ? listOf('DASH') : emptyList());
+    return plus(destination, g.i1g_1.l() < 4 ? listOf('DASH') : emptyList());
   };
-  protoOf(PassiveGems).y1r = function (kind) {
+  protoOf(PassiveGems).h1t = function (kind) {
     return (kind.cs_1 / 2 | 0) + 1 | 0;
   };
-  protoOf(PassiveGems).t1l = function (act, random) {
+  protoOf(PassiveGems).q1o = function (act, random) {
     // Inline function 'kotlin.let' call
-    var it = LootRules_getInstance().z1k(act, false, random);
-    return it.k1(PassiveGems_getInstance().dz_1) > 0 ? PassiveGems_getInstance().dz_1 : it;
+    var it = LootRules_getInstance().w1n(act, false, random);
+    return it.k1(PassiveGems_getInstance().ez_1) > 0 ? PassiveGems_getInstance().ez_1 : it;
   };
-  protoOf(PassiveGems).v1l = function (act, random_0) {
-    return this.z1r(random(get_entries_13(), random_0), this.t1l(act, random_0), random_0);
+  protoOf(PassiveGems).s1o = function (act, random_0) {
+    return this.i1t(random(get_entries_13(), random_0), this.q1o(act, random_0), random_0);
   };
-  protoOf(PassiveGems).z1r = function (type, kind, random) {
-    var r = type.t1r(kind);
-    return new PassiveGem(ItemRules_getInstance().v1j(), type, kind, random.c8() < 0.03 ? r.o8_1 : r.n8_1 + random.q(r.o8_1 - r.n8_1 | 0) | 0);
+  protoOf(PassiveGems).i1t = function (type, kind, random) {
+    var r = type.c1t(kind);
+    return new PassiveGem(ItemRules_getInstance().s1m(), type, kind, random.c8() < 0.03 ? r.o8_1 : r.n8_1 + random.q(r.o8_1 - r.n8_1 | 0) | 0);
   };
-  protoOf(PassiveGems).fz = function (g) {
-    var on = toSet_0(flatten(g.y1f_1.g1()));
+  protoOf(PassiveGems).gz = function (g) {
+    var on = toSet_0(flatten(g.p1g_1.g1()));
     // Inline function 'kotlin.collections.filter' call
-    var tmp0 = g.x1f_1;
+    var tmp0 = g.o1g_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s = tmp0.g();
@@ -20681,11 +21238,11 @@ var game = function (_) {
     var gems = destination;
     return new HeroStats(stats$sum(gems, StatId_STRENGTH_getInstance()), stats$sum(gems, StatId_FOCUS_getInstance()), stats$sum(gems, StatId_STAMINA_getInstance()), stats$sum(gems, StatId_RESISTANCE_getInstance()), stats$sum(gems, StatId_LEECH_getInstance()), stats$sum(gems, StatId_CRIT_getInstance()), stats$sum(gems, StatId_HEAT_getInstance()));
   };
-  protoOf(PassiveGems).f1h = function (g) {
+  protoOf(PassiveGems).w1h = function (g) {
     // Inline function 'kotlin.let' call
-    var on = toSet_0(flatten(g.y1f_1.g1()));
+    var on = toSet_0(flatten(g.p1g_1.g1()));
     // Inline function 'kotlin.collections.filter' call
-    var tmp0 = g.x1f_1;
+    var tmp0 = g.o1g_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s = tmp0.g();
@@ -20697,8 +21254,8 @@ var game = function (_) {
     }
     return destination;
   };
-  protoOf(PassiveGems).a1s = function (g, place, id, level) {
-    var tmp0 = g.x1f_1;
+  protoOf(PassiveGems).j1t = function (g, place, id, level) {
+    var tmp0 = g.o1g_1;
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
@@ -20721,14 +21278,14 @@ var game = function (_) {
     }
     var gem = tmp;
     // Inline function 'kotlin.collections.orEmpty' call
-    var tmp0_elvis_lhs_0 = g.y1f_1.e1(place);
+    var tmp0_elvis_lhs_0 = g.p1g_1.e1(place);
     var here = tmp0_elvis_lhs_0 == null ? emptyList() : tmp0_elvis_lhs_0;
     if (here.r(id))
-      return g.f1g(VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_4(g.y1f_1, to(place, minus(here, id))));
-    if (!this.g1h(g).r(place) || !this.h1h(place, gem.tr_1) || this.a1h(g, place) >= this.i1h(place, level))
+      return g.w1g(VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_4(g.p1g_1, to(place, minus(here, id))));
+    if (!this.x1h(g).r(place) || !this.y1h(place, gem.tr_1) || this.r1h(g, place) >= this.z1h(place, level))
       return g;
     // Inline function 'kotlin.collections.mapValues' call
-    var this_0 = g.y1f_1;
+    var this_0 = g.p1g_1;
     // Inline function 'kotlin.collections.mapValuesTo' call
     var destination = LinkedHashMap_init_$Create$_0(mapCapacity(this_0.l()));
     // Inline function 'kotlin.collections.associateByTo' call
@@ -20743,11 +21300,11 @@ var game = function (_) {
     // Inline function 'kotlin.collections.orEmpty' call
     var tmp0_elvis_lhs_1 = moved.e1(place);
     var tmp$ret$8 = tmp0_elvis_lhs_1 == null ? emptyList() : tmp0_elvis_lhs_1;
-    return g.f1g(VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_4(moved, to(place, plus_0(tmp$ret$8, id))));
+    return g.w1g(VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_4(moved, to(place, plus_0(tmp$ret$8, id))));
   };
-  protoOf(PassiveGems).a1h = function (g, place) {
+  protoOf(PassiveGems).r1h = function (g, place) {
     // Inline function 'kotlin.collections.orEmpty' call
-    var tmp0_elvis_lhs = g.y1f_1.e1(place);
+    var tmp0_elvis_lhs = g.p1g_1.e1(place);
     var tmp = (tmp0_elvis_lhs == null ? emptyList() : tmp0_elvis_lhs).l();
     var tmp0 = get_entries_7();
     var tmp$ret$1;
@@ -20769,14 +21326,14 @@ var game = function (_) {
       tmp_0 = null;
     } else {
       // Inline function 'kotlin.let' call
-      tmp_0 = g.g1g(tmp0_safe_receiver).l();
+      tmp_0 = g.x1g(tmp0_safe_receiver).l();
     }
     var tmp1_elvis_lhs = tmp_0;
     return tmp + (tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs) | 0;
   };
-  protoOf(PassiveGems).x1l = function (g, found) {
-    var all = plus(found, g.x1f_1);
-    var tmp = this.f1h(g.f1g(VOID, VOID, VOID, VOID, VOID, VOID, all));
+  protoOf(PassiveGems).u1o = function (g, found) {
+    var all = plus(found, g.o1g_1);
+    var tmp = this.w1h(g.w1g(VOID, VOID, VOID, VOID, VOID, VOID, all));
     // Inline function 'kotlin.comparisons.compareByDescending' call
     var tmp_0 = PassiveGems$add$lambda;
     // Inline function 'kotlin.comparisons.thenByDescending' call
@@ -20784,20 +21341,20 @@ var game = function (_) {
     var tmp_1 = PassiveGems$add$lambda_0(this_0);
     var tmp$ret$1 = new sam$kotlin_Comparator$0_5(tmp_1);
     var gone = drop(sortedWith(tmp, tmp$ret$1), 40);
-    var tmp_2 = g.f1g(VOID, VOID, VOID, VOID, VOID, VOID, minus_0(all, toSet_0(gone)));
+    var tmp_2 = g.w1g(VOID, VOID, VOID, VOID, VOID, VOID, minus_0(all, toSet_0(gone)));
     // Inline function 'kotlin.collections.sumOf' call
     var sum = 0;
     var _iterator__ex2g4s = gone.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
       var tmp_3 = sum;
-      sum = tmp_3 + PassiveGems_getInstance().y1r(element.ur_1) | 0;
+      sum = tmp_3 + PassiveGems_getInstance().h1t(element.ur_1) | 0;
     }
     var tmp$ret$2 = sum;
     return to(tmp_2, tmp$ret$2);
   };
-  protoOf(PassiveGems).w1g = function (start, level) {
-    var tmp0_safe_receiver = getOrNull_0(start.r1f_1, 3);
+  protoOf(PassiveGems).n1h = function (start, level) {
+    var tmp0_safe_receiver = getOrNull_0(start.i1g_1, 3);
     var fourth = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.i1_1;
     var tmp;
     var tmp_0;
@@ -20805,27 +21362,27 @@ var game = function (_) {
       tmp_0 = true;
     } else {
       // Inline function 'kotlin.collections.isNullOrEmpty' call
-      var this_0 = start.y1f_1.e1('DASH');
+      var this_0 = start.p1g_1.e1('DASH');
       tmp_0 = this_0 == null || this_0.j();
     }
     if (tmp_0) {
       tmp = start;
     } else {
-      var tmp_1 = minus_2(start.y1f_1, 'DASH');
+      var tmp_1 = minus_2(start.p1g_1, 'DASH');
       // Inline function 'kotlin.collections.orEmpty' call
-      var tmp0_elvis_lhs = start.y1f_1.e1(fourth);
+      var tmp0_elvis_lhs = start.p1g_1.e1(fourth);
       var tmp_2 = tmp0_elvis_lhs == null ? emptyList() : tmp0_elvis_lhs;
       // Inline function 'kotlin.collections.orEmpty' call
-      var tmp0_elvis_lhs_0 = start.y1f_1.e1('DASH');
+      var tmp0_elvis_lhs_0 = start.p1g_1.e1('DASH');
       var tmp$ret$2 = tmp0_elvis_lhs_0 == null ? emptyList() : tmp0_elvis_lhs_0;
-      tmp = start.f1g(VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_4(tmp_1, to(fourth, plus(tmp_2, tmp$ret$2))));
+      tmp = start.w1g(VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_4(tmp_1, to(fourth, plus(tmp_2, tmp$ret$2))));
     }
     var g = tmp;
-    var here = this.g1h(g);
+    var here = this.x1h(g);
     // Inline function 'kotlin.collections.mutableSetOf' call
     var seen = LinkedHashSet_init_$Create$();
     // Inline function 'kotlin.collections.filter' call
-    var tmp0 = this.ez_1;
+    var tmp0 = this.fz_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s = tmp0.g();
@@ -20841,9 +21398,9 @@ var game = function (_) {
     var _iterator__ex2g4s_0 = destination.g();
     while (_iterator__ex2g4s_0.h()) {
       var element_0 = _iterator__ex2g4s_0.i();
-      var room = PassiveGems_getInstance().i1h(element_0, level) - PassiveGems_getInstance().a1h(g.f1g(VOID, VOID, VOID, VOID, VOID, VOID, VOID, emptyMap()), element_0) | 0;
+      var room = PassiveGems_getInstance().z1h(element_0, level) - PassiveGems_getInstance().r1h(g.w1g(VOID, VOID, VOID, VOID, VOID, VOID, VOID, emptyMap()), element_0) | 0;
       // Inline function 'kotlin.collections.orEmpty' call
-      var tmp0_elvis_lhs_1 = g.y1f_1.e1(element_0);
+      var tmp0_elvis_lhs_1 = g.p1g_1.e1(element_0);
       // Inline function 'kotlin.collections.filter' call
       var tmp0_0 = tmp0_elvis_lhs_1 == null ? emptyList() : tmp0_elvis_lhs_1;
       // Inline function 'kotlin.collections.filterTo' call
@@ -20852,7 +21409,7 @@ var game = function (_) {
       while (_iterator__ex2g4s_1.h()) {
         var element_1 = _iterator__ex2g4s_1.i();
         var tmp_3;
-        var tmp0_1 = g.x1f_1;
+        var tmp0_1 = g.o1g_1;
         var tmp$ret$14;
         $l$block_0: {
           // Inline function 'kotlin.collections.any' call
@@ -20869,7 +21426,7 @@ var game = function (_) {
           var _iterator__ex2g4s_2 = tmp0_1.g();
           while (_iterator__ex2g4s_2.h()) {
             var element_2 = _iterator__ex2g4s_2.i();
-            if (element_2.sr_1 === element_1 && PassiveGems_getInstance().h1h(element_0, element_2.tr_1)) {
+            if (element_2.sr_1 === element_1 && PassiveGems_getInstance().y1h(element_0, element_2.tr_1)) {
               tmp$ret$14 = true;
               break $l$block_0;
             }
@@ -20901,7 +21458,7 @@ var game = function (_) {
     }
     var placed = result_0;
     // Inline function 'kotlin.collections.distinctBy' call
-    var this_1 = g.x1f_1;
+    var this_1 = g.o1g_1;
     var set = HashSet_init_$Create$();
     var list = ArrayList_init_$Create$();
     var _iterator__ex2g4s_4 = this_1.g();
@@ -20912,7 +21469,7 @@ var game = function (_) {
         list.f(e);
       }
     }
-    return g.f1g(VOID, VOID, VOID, VOID, VOID, VOID, list, placed);
+    return g.w1g(VOID, VOID, VOID, VOID, VOID, VOID, list, placed);
   };
   var PassiveGems_instance;
   function PassiveGems_getInstance() {
@@ -20928,15 +21485,15 @@ var game = function (_) {
   }
   function SupportGrades() {
     SupportGrades_instance = this;
-    this.b1g_1 = mapOf_0([to(SupportGemId_KINDLE_getInstance(), listOf_0([0.6, 0.66, 0.72, 0.8])), to(SupportGemId_SPLIT_getInstance(), listOf_0([0.75, 0.77, 0.79, 0.82])), to(SupportGemId_ECHO_getInstance(), listOf_0([0.45, 0.48, 0.52, 0.56])), to(SupportGemId_WIDEN_getInstance(), listOf_0([1.35, 1.38, 1.41, 1.45])), to(SupportGemId_CHAIN_getInstance(), listOf_0([0.6, 0.63, 0.66, 0.7])), to(SupportGemId_BACKDRAFT_getInstance(), listOf_0([0.6, 0.66, 0.72, 0.8])), to(SupportGemId_HOMEWARD_getInstance(), listOf_0([0.6, 0.64, 0.68, 0.74])), to(SupportGemId_AFTERGLOW_getInstance(), listOf_0([0.45, 0.48, 0.52, 0.56])), to(SupportGemId_COLD_CORE_getInstance(), listOf_0([1.5, 1.55, 1.6, 1.7])), to(SupportGemId_FORCE_getInstance(), listOf_0([1.3, 1.26, 1.22, 1.16])), to(SupportGemId_SWIFT_getInstance(), listOf_0([1.25, 1.21, 1.17, 1.12])), to(SupportGemId_CHILL_getInstance(), listOf_0([2.0, 2.3, 2.6, 3.0]))]);
+    this.s1g_1 = mapOf_0([to(SupportGemId_KINDLE_getInstance(), listOf_0([0.6, 0.66, 0.72, 0.8])), to(SupportGemId_SPLIT_getInstance(), listOf_0([0.75, 0.77, 0.79, 0.82])), to(SupportGemId_ECHO_getInstance(), listOf_0([0.45, 0.48, 0.52, 0.56])), to(SupportGemId_WIDEN_getInstance(), listOf_0([1.35, 1.38, 1.41, 1.45])), to(SupportGemId_CHAIN_getInstance(), listOf_0([0.6, 0.63, 0.66, 0.7])), to(SupportGemId_BACKDRAFT_getInstance(), listOf_0([0.6, 0.66, 0.72, 0.8])), to(SupportGemId_HOMEWARD_getInstance(), listOf_0([0.6, 0.64, 0.68, 0.74])), to(SupportGemId_AFTERGLOW_getInstance(), listOf_0([0.45, 0.48, 0.52, 0.56])), to(SupportGemId_COLD_CORE_getInstance(), listOf_0([1.5, 1.55, 1.6, 1.7])), to(SupportGemId_FORCE_getInstance(), listOf_0([1.3, 1.26, 1.22, 1.16])), to(SupportGemId_SWIFT_getInstance(), listOf_0([1.25, 1.21, 1.17, 1.12])), to(SupportGemId_CHILL_getInstance(), listOf_0([2.0, 2.3, 2.6, 3.0]))]);
   }
-  protoOf(SupportGrades).c1g = function (gem, kind) {
+  protoOf(SupportGrades).t1g = function (gem, kind) {
     // Inline function 'kotlin.let' call
-    var it = getValue(this.b1g_1, gem);
+    var it = getValue(this.s1g_1, gem);
     return it.k(coerceIn_1(kind.j1_1, 0, it.l() - 1 | 0));
   };
-  protoOf(SupportGrades).b1s = function (gem, kind) {
-    var v = this.c1g(gem, kind);
+  protoOf(SupportGrades).k1t = function (gem, kind) {
+    var v = this.t1g(gem, kind);
     var tmp;
     switch (gem.j1_1) {
       case 0:
@@ -21044,54 +21601,54 @@ var game = function (_) {
     shards = shards === VOID ? 0.0 : shards;
     keystones = keystones === VOID ? emptySet() : keystones;
     skills = skills === VOID ? emptySet() : skills;
-    this.z13_1 = strength;
-    this.a14_1 = speed;
-    this.b14_1 = crit;
-    this.c14_1 = stamina;
-    this.d14_1 = heat;
-    this.e14_1 = quench;
-    this.f14_1 = quenchArea;
-    this.g14_1 = burn;
-    this.h14_1 = focus;
-    this.i14_1 = move;
-    this.j14_1 = white;
-    this.k14_1 = slowCool;
-    this.l14_1 = folds;
-    this.m14_1 = resistance;
-    this.n14_1 = shards;
-    this.o14_1 = keystones;
-    this.p14_1 = skills;
+    this.a14_1 = strength;
+    this.b14_1 = speed;
+    this.c14_1 = crit;
+    this.d14_1 = stamina;
+    this.e14_1 = heat;
+    this.f14_1 = quench;
+    this.g14_1 = quenchArea;
+    this.h14_1 = burn;
+    this.i14_1 = focus;
+    this.j14_1 = move;
+    this.k14_1 = white;
+    this.l14_1 = slowCool;
+    this.m14_1 = folds;
+    this.n14_1 = resistance;
+    this.o14_1 = shards;
+    this.p14_1 = keystones;
+    this.q14_1 = skills;
   }
-  protoOf(TreeGain).c1s = function (o) {
-    return new TreeGain(this.z13_1 + o.z13_1 | 0, this.a14_1 + o.a14_1, this.b14_1 + o.b14_1, this.c14_1 + o.c14_1 | 0, this.d14_1 + o.d14_1, this.e14_1 + o.e14_1, this.f14_1 + o.f14_1, this.g14_1 + o.g14_1, this.h14_1 + o.h14_1 | 0, this.i14_1 + o.i14_1, this.j14_1 + o.j14_1, this.k14_1 + o.k14_1, this.l14_1 + o.l14_1 | 0, this.m14_1 + o.m14_1, this.n14_1 + o.n14_1, plus_2(this.o14_1, o.o14_1), plus_2(this.p14_1, o.p14_1));
+  protoOf(TreeGain).l1t = function (o) {
+    return new TreeGain(this.a14_1 + o.a14_1 | 0, this.b14_1 + o.b14_1, this.c14_1 + o.c14_1, this.d14_1 + o.d14_1 | 0, this.e14_1 + o.e14_1, this.f14_1 + o.f14_1, this.g14_1 + o.g14_1, this.h14_1 + o.h14_1, this.i14_1 + o.i14_1 | 0, this.j14_1 + o.j14_1, this.k14_1 + o.k14_1, this.l14_1 + o.l14_1, this.m14_1 + o.m14_1 | 0, this.n14_1 + o.n14_1, this.o14_1 + o.o14_1, plus_2(this.p14_1, o.p14_1), plus_2(this.q14_1, o.q14_1));
   };
-  protoOf(TreeGain).e1i = function (k) {
-    return this.o14_1.r(k);
-  };
-  protoOf(TreeGain).d1s = function (k) {
+  protoOf(TreeGain).v1i = function (k) {
     return this.p14_1.r(k);
   };
+  protoOf(TreeGain).m1t = function (k) {
+    return this.q14_1.r(k);
+  };
   protoOf(TreeGain).toString = function () {
-    return 'TreeGain(strength=' + this.z13_1 + ', speed=' + this.a14_1 + ', crit=' + this.b14_1 + ', stamina=' + this.c14_1 + ', heat=' + this.d14_1 + ', quench=' + this.e14_1 + ', quenchArea=' + this.f14_1 + ', burn=' + this.g14_1 + ', focus=' + this.h14_1 + ', move=' + this.i14_1 + ', white=' + this.j14_1 + ', slowCool=' + this.k14_1 + ', folds=' + this.l14_1 + ', resistance=' + this.m14_1 + ', shards=' + this.n14_1 + ', keystones=' + toString_1(this.o14_1) + ', skills=' + toString_1(this.p14_1) + ')';
+    return 'TreeGain(strength=' + this.a14_1 + ', speed=' + this.b14_1 + ', crit=' + this.c14_1 + ', stamina=' + this.d14_1 + ', heat=' + this.e14_1 + ', quench=' + this.f14_1 + ', quenchArea=' + this.g14_1 + ', burn=' + this.h14_1 + ', focus=' + this.i14_1 + ', move=' + this.j14_1 + ', white=' + this.k14_1 + ', slowCool=' + this.l14_1 + ', folds=' + this.m14_1 + ', resistance=' + this.n14_1 + ', shards=' + this.o14_1 + ', keystones=' + toString_1(this.p14_1) + ', skills=' + toString_1(this.q14_1) + ')';
   };
   protoOf(TreeGain).hashCode = function () {
-    var result = this.z13_1;
-    result = imul(result, 31) + getNumberHashCode(this.a14_1) | 0;
+    var result = this.a14_1;
     result = imul(result, 31) + getNumberHashCode(this.b14_1) | 0;
-    result = imul(result, 31) + this.c14_1 | 0;
-    result = imul(result, 31) + getNumberHashCode(this.d14_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.c14_1) | 0;
+    result = imul(result, 31) + this.d14_1 | 0;
     result = imul(result, 31) + getNumberHashCode(this.e14_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.f14_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.g14_1) | 0;
-    result = imul(result, 31) + this.h14_1 | 0;
-    result = imul(result, 31) + getNumberHashCode(this.i14_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.h14_1) | 0;
+    result = imul(result, 31) + this.i14_1 | 0;
     result = imul(result, 31) + getNumberHashCode(this.j14_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.k14_1) | 0;
-    result = imul(result, 31) + this.l14_1 | 0;
-    result = imul(result, 31) + getNumberHashCode(this.m14_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.l14_1) | 0;
+    result = imul(result, 31) + this.m14_1 | 0;
     result = imul(result, 31) + getNumberHashCode(this.n14_1) | 0;
-    result = imul(result, 31) + hashCode_0(this.o14_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.o14_1) | 0;
     result = imul(result, 31) + hashCode_0(this.p14_1) | 0;
+    result = imul(result, 31) + hashCode_0(this.q14_1) | 0;
     return result;
   };
   protoOf(TreeGain).equals = function (other) {
@@ -21099,15 +21656,13 @@ var game = function (_) {
       return true;
     if (!(other instanceof TreeGain))
       return false;
-    if (!(this.z13_1 === other.z13_1))
-      return false;
-    if (!equals(this.a14_1, other.a14_1))
+    if (!(this.a14_1 === other.a14_1))
       return false;
     if (!equals(this.b14_1, other.b14_1))
       return false;
-    if (!(this.c14_1 === other.c14_1))
+    if (!equals(this.c14_1, other.c14_1))
       return false;
-    if (!equals(this.d14_1, other.d14_1))
+    if (!(this.d14_1 === other.d14_1))
       return false;
     if (!equals(this.e14_1, other.e14_1))
       return false;
@@ -21115,23 +21670,25 @@ var game = function (_) {
       return false;
     if (!equals(this.g14_1, other.g14_1))
       return false;
-    if (!(this.h14_1 === other.h14_1))
+    if (!equals(this.h14_1, other.h14_1))
       return false;
-    if (!equals(this.i14_1, other.i14_1))
+    if (!(this.i14_1 === other.i14_1))
       return false;
     if (!equals(this.j14_1, other.j14_1))
       return false;
     if (!equals(this.k14_1, other.k14_1))
       return false;
-    if (!(this.l14_1 === other.l14_1))
+    if (!equals(this.l14_1, other.l14_1))
       return false;
-    if (!equals(this.m14_1, other.m14_1))
+    if (!(this.m14_1 === other.m14_1))
       return false;
     if (!equals(this.n14_1, other.n14_1))
       return false;
     if (!equals(this.o14_1, other.o14_1))
       return false;
     if (!equals(this.p14_1, other.p14_1))
+      return false;
+    if (!equals(this.q14_1, other.q14_1))
       return false;
     return true;
   };
@@ -21255,32 +21812,32 @@ var game = function (_) {
   var $ENTRIES_14;
   function TreeArm(name, ordinal, title) {
     Enum.call(this, name, ordinal);
-    this.g1s_1 = title;
+    this.p1t_1 = title;
   }
   function TreeNode(id, title, text, x, y, gain, size, arm) {
     size = size === VOID ? NodeSize_SMALL_getInstance() : size;
     arm = arm === VOID ? TreeArm_NONE_getInstance() : arm;
-    this.h1s_1 = id;
-    this.i1s_1 = title;
-    this.j1s_1 = text;
-    this.k1s_1 = x;
-    this.l1s_1 = y;
-    this.m1s_1 = gain;
-    this.n1s_1 = size;
-    this.o1s_1 = arm;
+    this.q1t_1 = id;
+    this.r1t_1 = title;
+    this.s1t_1 = text;
+    this.t1t_1 = x;
+    this.u1t_1 = y;
+    this.v1t_1 = gain;
+    this.w1t_1 = size;
+    this.x1t_1 = arm;
   }
   protoOf(TreeNode).toString = function () {
-    return 'TreeNode(id=' + this.h1s_1 + ', title=' + this.i1s_1 + ', text=' + this.j1s_1 + ', x=' + this.k1s_1 + ', y=' + this.l1s_1 + ', gain=' + this.m1s_1.toString() + ', size=' + this.n1s_1.toString() + ', arm=' + this.o1s_1.toString() + ')';
+    return 'TreeNode(id=' + this.q1t_1 + ', title=' + this.r1t_1 + ', text=' + this.s1t_1 + ', x=' + this.t1t_1 + ', y=' + this.u1t_1 + ', gain=' + this.v1t_1.toString() + ', size=' + this.w1t_1.toString() + ', arm=' + this.x1t_1.toString() + ')';
   };
   protoOf(TreeNode).hashCode = function () {
-    var result = getStringHashCode(this.h1s_1);
-    result = imul(result, 31) + getStringHashCode(this.i1s_1) | 0;
-    result = imul(result, 31) + getStringHashCode(this.j1s_1) | 0;
-    result = imul(result, 31) + this.k1s_1 | 0;
-    result = imul(result, 31) + this.l1s_1 | 0;
-    result = imul(result, 31) + this.m1s_1.hashCode() | 0;
-    result = imul(result, 31) + this.n1s_1.hashCode() | 0;
-    result = imul(result, 31) + this.o1s_1.hashCode() | 0;
+    var result = getStringHashCode(this.q1t_1);
+    result = imul(result, 31) + getStringHashCode(this.r1t_1) | 0;
+    result = imul(result, 31) + getStringHashCode(this.s1t_1) | 0;
+    result = imul(result, 31) + this.t1t_1 | 0;
+    result = imul(result, 31) + this.u1t_1 | 0;
+    result = imul(result, 31) + this.v1t_1.hashCode() | 0;
+    result = imul(result, 31) + this.w1t_1.hashCode() | 0;
+    result = imul(result, 31) + this.x1t_1.hashCode() | 0;
     return result;
   };
   protoOf(TreeNode).equals = function (other) {
@@ -21288,40 +21845,40 @@ var game = function (_) {
       return true;
     if (!(other instanceof TreeNode))
       return false;
-    if (!(this.h1s_1 === other.h1s_1))
+    if (!(this.q1t_1 === other.q1t_1))
       return false;
-    if (!(this.i1s_1 === other.i1s_1))
+    if (!(this.r1t_1 === other.r1t_1))
       return false;
-    if (!(this.j1s_1 === other.j1s_1))
+    if (!(this.s1t_1 === other.s1t_1))
       return false;
-    if (!(this.k1s_1 === other.k1s_1))
+    if (!(this.t1t_1 === other.t1t_1))
       return false;
-    if (!(this.l1s_1 === other.l1s_1))
+    if (!(this.u1t_1 === other.u1t_1))
       return false;
-    if (!this.m1s_1.equals(other.m1s_1))
+    if (!this.v1t_1.equals(other.v1t_1))
       return false;
-    if (!this.n1s_1.equals(other.n1s_1))
+    if (!this.w1t_1.equals(other.w1t_1))
       return false;
-    if (!this.o1s_1.equals(other.o1s_1))
+    if (!this.x1t_1.equals(other.x1t_1))
       return false;
     return true;
   };
   function TreeBuild(name, play, skills, gear, ids) {
-    this.p1s_1 = name;
-    this.q1s_1 = play;
-    this.r1s_1 = skills;
-    this.s1s_1 = gear;
-    this.t1s_1 = ids;
+    this.y1t_1 = name;
+    this.z1t_1 = play;
+    this.a1u_1 = skills;
+    this.b1u_1 = gear;
+    this.c1u_1 = ids;
   }
   protoOf(TreeBuild).toString = function () {
-    return 'TreeBuild(name=' + this.p1s_1 + ', play=' + this.q1s_1 + ', skills=' + this.r1s_1 + ', gear=' + this.s1s_1 + ', ids=' + toString_1(this.t1s_1) + ')';
+    return 'TreeBuild(name=' + this.y1t_1 + ', play=' + this.z1t_1 + ', skills=' + this.a1u_1 + ', gear=' + this.b1u_1 + ', ids=' + toString_1(this.c1u_1) + ')';
   };
   protoOf(TreeBuild).hashCode = function () {
-    var result = getStringHashCode(this.p1s_1);
-    result = imul(result, 31) + getStringHashCode(this.q1s_1) | 0;
-    result = imul(result, 31) + getStringHashCode(this.r1s_1) | 0;
-    result = imul(result, 31) + getStringHashCode(this.s1s_1) | 0;
-    result = imul(result, 31) + hashCode_0(this.t1s_1) | 0;
+    var result = getStringHashCode(this.y1t_1);
+    result = imul(result, 31) + getStringHashCode(this.z1t_1) | 0;
+    result = imul(result, 31) + getStringHashCode(this.a1u_1) | 0;
+    result = imul(result, 31) + getStringHashCode(this.b1u_1) | 0;
+    result = imul(result, 31) + hashCode_0(this.c1u_1) | 0;
     return result;
   };
   protoOf(TreeBuild).equals = function (other) {
@@ -21329,21 +21886,21 @@ var game = function (_) {
       return true;
     if (!(other instanceof TreeBuild))
       return false;
-    if (!(this.p1s_1 === other.p1s_1))
+    if (!(this.y1t_1 === other.y1t_1))
       return false;
-    if (!(this.q1s_1 === other.q1s_1))
+    if (!(this.z1t_1 === other.z1t_1))
       return false;
-    if (!(this.r1s_1 === other.r1s_1))
+    if (!(this.a1u_1 === other.a1u_1))
       return false;
-    if (!(this.s1s_1 === other.s1s_1))
+    if (!(this.b1u_1 === other.b1u_1))
       return false;
-    if (!equals(this.t1s_1, other.t1s_1))
+    if (!equals(this.c1u_1, other.c1u_1))
       return false;
     return true;
   };
   function near_0($this, id) {
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0 = $this.xy_1;
+    var tmp0 = $this.yy_1;
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
@@ -21364,52 +21921,52 @@ var game = function (_) {
   }
   function PassiveTree() {
     PassiveTree_instance = this;
-    this.my_1 = 'start';
-    this.ny_1 = 35;
-    this.oy_1 = 1;
-    this.py_1 = 11;
+    this.ny_1 = 'start';
+    this.oy_1 = 35;
+    this.py_1 = 1;
     this.qy_1 = 11;
-    this.ry_1 = setOf_0(['twice_turned', 'back_teeth', 'copper_tips', 'wide_flue', 'empty_ladle', 'crack_line', 'last_crease', 'steam_jacket', 'open_road', 'bell_runner']);
-    this.sy_1 = mapOf_0([to('undertow_trough', 14), to('slow_roast', 14), to('shut_the_valve', 14), to('running_the_kiln', 17)]);
-    this.ty_1 = 1386;
-    this.uy_1 = 1397;
-    this.vy_1 = 10;
-    this.wy_1 = listOf_0([new TreeNode('start', 'Ember', 'Where every road begins.', 656, 716, new TreeGain(), NodeSize_BIG_getInstance()), new TreeNode('b_s1', 'Heavier Blows', '+10 Strength', 656, 653, new TreeGain(10), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s2', 'Quick Hands', '5% faster attacks', 656, 598, new TreeGain(VOID, 0.05), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s7', 'Heavier Blows', '+10 Strength', 656, 378, new TreeGain(10), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s8', 'Keen Eye', '3% crit chance', 656, 323, new TreeGain(VOID, VOID, 0.03), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s3', 'Heavier Blows', '+10 Strength', 620, 548, new TreeGain(10), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s4', 'Keen Eye', '3% crit chance', 597, 497, new TreeGain(VOID, VOID, 0.03), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('bare_anvil', 'Bare Anvil', 'Cleave gives 6 more heat when it hits just 1 enemy.', 607, 436, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_BARE_ANVIL_getInstance())), NodeSize_BIG_getInstance(), TreeArm_BLOWS_getInstance()), new TreeNode('b_s5', 'Quick Hands', '5% faster attacks', 692, 548, new TreeGain(VOID, 0.05), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s6', 'Warm Grip', 'Hits give 7% more heat', 715, 497, new TreeGain(VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('hooked_heel', 'Hooked Heel', 'Cleave drags enemies closer when it hits 3 or more.', 705, 436, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_HOOKED_HEEL_getInstance())), NodeSize_BIG_getInstance(), TreeArm_BLOWS_getInstance()), new TreeNode('b_s9', 'Quick Hands', '5% faster attacks', 601, 269, new TreeGain(VOID, 0.05), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s10', 'Heavier Blows', '+10 Strength', 568, 217, new TreeGain(10), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('twice_turned', 'Twice Turned', 'A white Cleave that hits just 1 enemy adds 2 folds.', 528, 163, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_TWICE_TURNED_getInstance())), NodeSize_BIG_getInstance(), TreeArm_BLOWS_getInstance()), new TreeNode('one_good_nail', 'One Good Nail', 'Your white quench deals 60% more to a lone enemy, but 75% less when it hits more.', 500, 39, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_ONE_GOOD_NAIL_getInstance())), NodeSize_KEY_getInstance(), TreeArm_BLOWS_getInstance()), new TreeNode('b_s11', 'Heavier Blows', '+10 Strength', 711, 269, new TreeGain(10), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s12', 'Quick Hands', '5% faster attacks', 744, 217, new TreeGain(VOID, 0.05), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('back_teeth', 'Back Teeth', 'At white heat, Cleave deals 50% more to enemies close to you.', 784, 163, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_BACK_TEETH_getInstance())), NodeSize_BIG_getInstance(), TreeArm_BLOWS_getInstance()), new TreeNode('mill_of_blades', 'Mill of Blades', 'Cleave always goes all the way around and deals 35% more, but reaches 35% less.', 812, 39, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_MILL_OF_BLADES_getInstance())), NodeSize_KEY_getInstance(), TreeArm_BLOWS_getInstance()), new TreeNode('f_s1', 'Spark Craft', '+10 Focus', 716, 697, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 10), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s2', 'Warm Grip', 'Hits give 7% more heat', 768, 680, new TreeGain(VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s7', 'Spark Craft', '+10 Focus', 977, 612, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 10), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s8', 'Warm Grip', 'Hits give 7% more heat', 1030, 595, new TreeGain(VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s3', 'Spark Craft', '+10 Focus', 805, 630, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 10), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s4', 'Quick Hands', '5% faster attacks', 846, 592, new TreeGain(VOID, 0.05), VOID, TreeArm_FIRE_getInstance()), new TreeNode('spark_toll', 'Spark Toll', 'The first enemy each Bolt hits gives 8 more heat.', 907, 583, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_SPARK_TOLL_getInstance())), NodeSize_BIG_getInstance(), TreeArm_FIRE_getInstance()), new TreeNode('f_s5', 'Fed Flame', 'Burning deals 14% more', 827, 698, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.14), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s6', 'Spark Craft', '+10 Focus', 883, 704, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 10), VOID, TreeArm_FIRE_getInstance()), new TreeNode('dry_kindling', 'Dry Kindling', 'Flame Wave gives 10 more heat if it hits a burning enemy.', 937, 676, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_DRY_KINDLING_getInstance())), NodeSize_BIG_getInstance(), TreeArm_FIRE_getInstance()), new TreeNode('f_s9', 'Spark Craft', '+10 Focus', 1064, 526, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 10), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s10', 'Keen Eye', '3% crit chance', 1104, 478, new TreeGain(VOID, VOID, 0.03), VOID, TreeArm_FIRE_getInstance()), new TreeNode('copper_tips', 'Copper Tips', 'Orange and white Bolts deal 35% more to the first enemy they hit.', 1143, 423, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_COPPER_TIPS_getInstance())), NodeSize_BIG_getInstance(), TreeArm_FIRE_getInstance()), new TreeNode('scatter_rivets', 'Scatter Rivets', 'Bolt fires 2 more shots, but every shot stops at the first enemy.', 1251, 358, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_SCATTER_RIVETS_getInstance())), NodeSize_KEY_getInstance(), TreeArm_FIRE_getInstance()), new TreeNode('f_s11', 'Fed Flame', 'Burning deals 14% more', 1098, 630, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.14), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s12', 'Spark Craft', '+10 Focus', 1158, 645, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 10), VOID, TreeArm_FIRE_getInstance()), new TreeNode('wide_flue', 'Wide Flue', 'Orange and white Flame Waves cover half a circle.', 1222, 666, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_WIDE_FLUE_getInstance())), NodeSize_BIG_getInstance(), TreeArm_FIRE_getInstance()), new TreeNode('slow_roast', 'Slow Roast', 'Flame Wave burns three times as hard, but deals no damage when it hits.', 1348, 655, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_SLOW_ROAST_getInstance())), NodeSize_KEY_getInstance(), TreeArm_FIRE_getInstance()), new TreeNode('q_s1', 'Cold Water', 'Your quench deals 7% more', 693, 767, new TreeGain(VOID, VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s2', 'Warm Grip', 'Hits give 7% more heat', 725, 811, new TreeGain(VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s7', 'Cold Water', 'Your quench deals 7% more', 855, 989, new TreeGain(VOID, VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s8', 'Warm Grip', 'Hits give 7% more heat', 887, 1034, new TreeGain(VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s3', 'Quick Hands', '5% faster attacks', 784, 831, new TreeGain(VOID, 0.05), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s4', 'Cold Water', 'Your quench deals 7% more', 832, 859, new TreeGain(VOID, VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('quick_dip', 'Quick Dip', 'A red quench makes all your skills ready.', 860, 913, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_QUICK_DIP_getInstance())), NodeSize_BIG_getInstance(), TreeArm_QUENCH_getInstance()), new TreeNode('q_s5', 'Cold Water', 'Your quench deals 7% more', 726, 873, new TreeGain(VOID, VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s6', 'Wide Splash', 'Your quench reaches 5% further', 737, 928, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('heat_rebate', 'Heat Rebate', 'An orange quench leaves 15 heat if it breaks a shell.', 780, 971, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_HEAT_REBATE_getInstance())), NodeSize_BIG_getInstance(), TreeArm_QUENCH_getInstance()), new TreeNode('q_s9', 'Wide Splash', 'Your quench reaches 5% further', 963, 1045, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s10', 'Cold Water', 'Your quench deals 7% more', 1021, 1068, new TreeGain(VOID, VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('empty_ladle', 'Empty Ladle', 'A white quench without folds reaches 35% further.', 1085, 1089, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_EMPTY_LADLE_getInstance())), NodeSize_BIG_getInstance(), TreeArm_QUENCH_getInstance()), new TreeNode('shallow_bucket', 'Shallow Bucket', 'A red quench leaves 10 heat, but you can never hold folds.', 1180, 1171, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_SHALLOW_BUCKET_getInstance())), NodeSize_KEY_getInstance(), TreeArm_QUENCH_getInstance()), new TreeNode('q_s11', 'Cold Water', 'Your quench deals 7% more', 874, 1110, new TreeGain(VOID, VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s12', 'Wide Splash', 'Your quench reaches 5% further', 878, 1172, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('crack_line', 'Crack Line', 'An orange quench deals 60% more to enemies whose shell it breaks.', 878, 1239, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_CRACK_LINE_getInstance())), NodeSize_BIG_getInstance(), TreeArm_QUENCH_getInstance()), new TreeNode('undertow_trough', 'Undertow Trough', 'An orange quench pulls enemies in and deals 25% more, but a white quench deals nothing.', 927, 1355, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_UNDERTOW_TROUGH_getInstance())), NodeSize_KEY_getInstance(), TreeArm_QUENCH_getInstance()), new TreeNode('e_s1', 'Thick Skin', '+14 Stamina', 619, 767, new TreeGain(VOID, VOID, VOID, 14), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s2', 'Iron Ribs', '+3% Resistance', 587, 811, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.03), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s7', 'Thick Skin', '+14 Stamina', 457, 989, new TreeGain(VOID, VOID, VOID, 14), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s8', 'Iron Ribs', '+3% Resistance', 425, 1034, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.03), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s3', 'Thick Skin', '+14 Stamina', 586, 873, new TreeGain(VOID, VOID, VOID, 14), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s4', 'Iron Ribs', '+3% Resistance', 575, 928, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.03), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('braced_boots', 'Braced Boots', 'Take 15% less damage while your dash is not ready.', 532, 971, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_BRACED_BOOTS_getInstance())), NodeSize_BIG_getInstance(), TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s5', 'Thick Skin', '+14 Stamina', 528, 831, new TreeGain(VOID, VOID, VOID, 14), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s6', 'Slow Coals', 'Your blade cools 10% slower', 480, 859, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.1), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('low_apron', 'Low Apron', 'Below half life, nothing can steal your heat.', 452, 913, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_LOW_APRON_getInstance())), NodeSize_BIG_getInstance(), TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s9', 'Iron Ribs', '+3% Resistance', 438, 1110, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.03), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s10', 'Thick Skin', '+14 Stamina', 434, 1172, new TreeGain(VOID, VOID, VOID, 14), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('last_crease', 'Last Crease', 'A heavy blow leaves you 1 fold if you had 3 or more.', 434, 1239, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_LAST_CREASE_getInstance())), NodeSize_BIG_getInstance(), TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s11', 'Thick Skin', '+14 Stamina', 349, 1045, new TreeGain(VOID, VOID, VOID, 14), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s12', 'Slow Coals', 'Your blade cools 10% slower', 291, 1068, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.1), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('steam_jacket', 'Steam Jacket', 'When white heat runs out by itself, you heal 8% of your life.', 227, 1089, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_STEAM_JACKET_getInstance())), NodeSize_BIG_getInstance(), TreeArm_ENDURANCE_getInstance()), new TreeNode('shut_the_valve', 'Shut the Valve', 'Skills cost no heat, and white heat bursts by itself after 3 seconds. The burst is 20% weaker, and you cannot quench.', 132, 1171, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_SHUT_THE_VALVE_getInstance())), NodeSize_KEY_getInstance(), TreeArm_ENDURANCE_getInstance()), new TreeNode('s_s1', 'Light Feet', 'Move 5% faster', 596, 697, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s2', 'Quick Hands', '5% faster attacks', 544, 680, new TreeGain(VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s7', 'Quick Hands', '5% faster attacks', 335, 612, new TreeGain(VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s8', 'Light Feet', 'Move 5% faster', 282, 595, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s3', 'Light Feet', 'Move 5% faster', 485, 698, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s4', 'Quick Hands', '5% faster attacks', 429, 704, new TreeGain(VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('market_feet', 'Market Feet', 'Move 20% faster with 10 or more kills in a row.', 375, 676, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_MARKET_FEET_getInstance())), NodeSize_BIG_getInstance(), TreeArm_SPEED_getInstance()), new TreeNode('s_s5', 'Warm Grip', 'Hits give 7% more heat', 507, 630, new TreeGain(VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s6', 'Light Feet', 'Move 5% faster', 466, 592, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('hot_crossing', 'Hot Crossing', 'Dash through an attack to gain 12 heat.', 405, 583, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_HOT_CROSSING_getInstance())), NodeSize_BIG_getInstance(), TreeArm_SPEED_getInstance()), new TreeNode('s_s9', 'Light Feet', 'Move 5% faster', 214, 630, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s10', 'Quick Hands', '5% faster attacks', 154, 645, new TreeGain(VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('open_road', 'Open Road', 'Every tenth kill in a row makes your dash ready.', 90, 666, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_OPEN_ROAD_getInstance())), NodeSize_BIG_getInstance(), TreeArm_SPEED_getInstance()), new TreeNode('s_s11', 'Quick Hands', '5% faster attacks', 248, 526, new TreeGain(VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s12', 'Heavier Blows', '+10 Strength', 208, 478, new TreeGain(10), VOID, TreeArm_SPEED_getInstance()), new TreeNode('bell_runner', 'Bell Runner', 'With 10 or more kills in a row, Cleave and Flame Wave reach 30% further.', 169, 423, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_BELL_RUNNER_getInstance())), NodeSize_BIG_getInstance(), TreeArm_SPEED_getInstance()), new TreeNode('running_the_kiln', 'Running the Kiln', 'With 10 or more kills in a row you deal 60% more. Otherwise 15% less.', 61, 358, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_RUNNING_THE_KILN_getInstance())), NodeSize_KEY_getInstance(), TreeArm_SPEED_getInstance())]);
-    this.xy_1 = listOf_0([to('start', 'b_s1'), to('b_s1', 'b_s2'), to('b_s7', 'b_s8'), to('b_s8', 'f_s8'), to('b_s2', 'b_s3'), to('b_s3', 'b_s4'), to('b_s4', 'bare_anvil'), to('bare_anvil', 'b_s7'), to('b_s2', 'b_s5'), to('b_s5', 'b_s6'), to('b_s6', 'hooked_heel'), to('hooked_heel', 'b_s7'), to('b_s8', 'b_s9'), to('b_s9', 'b_s10'), to('b_s10', 'twice_turned'), to('twice_turned', 'one_good_nail'), to('b_s8', 'b_s11'), to('b_s11', 'b_s12'), to('b_s12', 'back_teeth'), to('back_teeth', 'mill_of_blades'), to('start', 'f_s1'), to('f_s1', 'f_s2'), to('f_s7', 'f_s8'), to('f_s8', 'q_s8'), to('f_s2', 'f_s3'), to('f_s3', 'f_s4'), to('f_s4', 'spark_toll'), to('spark_toll', 'f_s7'), to('f_s2', 'f_s5'), to('f_s5', 'f_s6'), to('f_s6', 'dry_kindling'), to('dry_kindling', 'f_s7'), to('f_s8', 'f_s9'), to('f_s9', 'f_s10'), to('f_s10', 'copper_tips'), to('copper_tips', 'scatter_rivets'), to('f_s8', 'f_s11'), to('f_s11', 'f_s12'), to('f_s12', 'wide_flue'), to('wide_flue', 'slow_roast'), to('start', 'q_s1'), to('q_s1', 'q_s2'), to('q_s7', 'q_s8'), to('q_s8', 'e_s8'), to('q_s2', 'q_s3'), to('q_s3', 'q_s4'), to('q_s4', 'quick_dip'), to('quick_dip', 'q_s7'), to('q_s2', 'q_s5'), to('q_s5', 'q_s6'), to('q_s6', 'heat_rebate'), to('heat_rebate', 'q_s7'), to('q_s8', 'q_s9'), to('q_s9', 'q_s10'), to('q_s10', 'empty_ladle'), to('empty_ladle', 'shallow_bucket'), to('q_s8', 'q_s11'), to('q_s11', 'q_s12'), to('q_s12', 'crack_line'), to('crack_line', 'undertow_trough'), to('start', 'e_s1'), to('e_s1', 'e_s2'), to('e_s7', 'e_s8'), to('e_s8', 's_s8'), to('e_s2', 'e_s3'), to('e_s3', 'e_s4'), to('e_s4', 'braced_boots'), to('braced_boots', 'e_s7'), to('e_s2', 'e_s5'), to('e_s5', 'e_s6'), to('e_s6', 'low_apron'), to('low_apron', 'e_s7'), to('e_s8', 'e_s9'), to('e_s9', 'e_s10'), to('e_s10', 'last_crease'), to('e_s8', 'e_s11'), to('e_s11', 'e_s12'), to('e_s12', 'steam_jacket'), to('steam_jacket', 'shut_the_valve'), to('start', 's_s1'), to('s_s1', 's_s2'), to('s_s7', 's_s8'), to('s_s8', 'b_s8'), to('s_s2', 's_s3'), to('s_s3', 's_s4'), to('s_s4', 'market_feet'), to('market_feet', 's_s7'), to('s_s2', 's_s5'), to('s_s5', 's_s6'), to('s_s6', 'hot_crossing'), to('hot_crossing', 's_s7'), to('s_s8', 's_s9'), to('s_s9', 's_s10'), to('s_s10', 'open_road'), to('s_s8', 's_s11'), to('s_s11', 's_s12'), to('s_s12', 'bell_runner'), to('bell_runner', 'running_the_kiln')]);
-    this.yy_1 = listOf_0([new TreeBuild('The Last Nail', 'Clear the small fry first. Stand off to one side so the white circle catches only the boss. Hold Cleave for 3 white swings, then tap Quench before the next heavy hit.', 'Cleave: Swift, Force, Chill. Bolt: Chain, Split, Homeward. Flame Wave: Kindle, Widen, Echo', 'Cold Bite / Flint Step / Boil Over / Far Quench', listOf_0(['b_s1', 'b_s2', 'b_s3', 'b_s4', 'bare_anvil', 'b_s7', 'b_s8', 'b_s9', 'b_s10', 'twice_turned', 'one_good_nail', 'b_s5', 'b_s6', 'hooked_heel', 'e_s1', 'e_s2', 'e_s3', 'e_s4', 'braced_boots', 'e_s5', 'e_s6', 'low_apron', 'e_s7', 'e_s8', 'e_s9', 'e_s10', 'last_crease', 's_s8', 's_s7', 'market_feet', 's_s4', 's_s3', 'hot_crossing', 's_s6', 's_s5'])), new TreeBuild('Inside the Wheel', 'Dash through a warning into the middle. Hold Cleave without turning. Stay close for Back Teeth and tap white Quench before a big hit.', 'Cleave: Widen, Swift, Kindle. Bolt: Chain, Split, Homeward. Flame Wave: Echo, Backdraft, Chill', 'Sledge Rhythm / Flint Step / Boil Over / Three Strikes', listOf_0(['b_s1', 'b_s2', 'b_s3', 'b_s4', 'bare_anvil', 'b_s7', 'b_s8', 'b_s11', 'b_s12', 'back_teeth', 'mill_of_blades', 'b_s5', 'b_s6', 'hooked_heel', 's_s1', 's_s2', 's_s3', 's_s4', 'market_feet', 's_s5', 's_s6', 'hot_crossing', 's_s7', 's_s8', 's_s11', 's_s12', 'bell_runner', 'e_s8', 'e_s7', 'braced_boots', 'e_s4', 'e_s3', 'e_s11', 'e_s12', 'steam_jacket'])), new TreeBuild('Five Hot Nails', 'Walk sideways to spread the five shots. Use Flame Wave to slow the front rank. Step close to a large enemy at orange so several shots land, then dash back and fire a white Quench over the front row.', 'Bolt: Split, Force, Swift. Flame Wave: Chill, Widen, Backdraft. Cleave: Echo, Kindle', 'Flint Step / Boil Over / Far Quench', listOf_0(['f_s1', 'f_s2', 'f_s3', 'f_s4', 'spark_toll', 'f_s7', 'f_s8', 'f_s9', 'f_s10', 'copper_tips', 'scatter_rivets', 'f_s5', 'f_s6', 'dry_kindling', 's_s1', 's_s2', 's_s3', 's_s4', 'market_feet', 's_s5', 's_s6', 'hot_crossing', 's_s7', 's_s8', 's_s9', 's_s10', 'open_road', 'q_s8', 'q_s7', 'quick_dip', 'q_s4', 'q_s3', 'q_s9', 'q_s10', 'empty_ladle'])), new TreeBuild('The Long Bake', 'Run a half circle, slow the leaders with Bolt, then sweep the pack with Flame Wave. Leave them burning while you circle. Refresh with a hotter wave or let white expire in the next pack.', 'Flame Wave: Kindle, Widen, Force. Bolt: Swift, Chill, Chain. Cleave: Echo, Backdraft', 'Flint Step / Boil Over / Far Quench', listOf_0(['f_s1', 'f_s2', 'f_s3', 'f_s4', 'spark_toll', 'f_s7', 'f_s8', 'f_s11', 'f_s12', 'wide_flue', 'slow_roast', 'f_s5', 'f_s6', 'dry_kindling', 'e_s1', 'e_s2', 'e_s3', 'e_s4', 'braced_boots', 'e_s5', 'e_s6', 'low_apron', 'e_s7', 'e_s8', 'e_s11', 'e_s12', 'steam_jacket', 's_s8', 's_s7', 'market_feet', 's_s4', 's_s3', 'hot_crossing', 's_s6', 's_s5'])), new TreeBuild('Three Quick Dips', 'Hold Cleave to red. Tap Quench, strike once, then tap again when ready. Dash between packs. After 3 red releases, step into the biggest group for the promoted white one.', 'Cleave: Swift, Force, Widen. Bolt: Chill, Chain, Split. Flame Wave: Kindle, Echo, Backdraft', 'Cold Bite / Last Coal / Boil Over / Three Strikes', listOf_0(['q_s1', 'q_s2', 'q_s3', 'q_s4', 'quick_dip', 'q_s7', 'q_s8', 'q_s9', 'q_s10', 'empty_ladle', 'shallow_bucket', 'q_s5', 'q_s6', 'heat_rebate', 's_s1', 's_s2', 's_s3', 's_s4', 'market_feet', 's_s5', 's_s6', 'hot_crossing', 's_s7', 's_s8', 's_s9', 's_s10', 'open_road', 'b_s8', 'b_s7', 'bare_anvil', 'b_s4', 'b_s3', 'hooked_heel', 'b_s6', 'b_s5'])), new TreeBuild('The Shell Yard', 'Use Bolt to line up the pack and a slow Cleave to reach orange. Stop swinging. Face the shell, tap Quench to pull the group together, then send Flame Wave through the pile.', 'Cleave: Force, Widen, Backdraft. Bolt: Swift, Chill, Chain. Flame Wave: Kindle, Echo', 'Sledge Rhythm / Last Coal / Bellows Plate / Far Quench', listOf_0(['q_s1', 'q_s2', 'q_s3', 'q_s4', 'quick_dip', 'q_s7', 'q_s8', 'q_s11', 'q_s12', 'crack_line', 'undertow_trough', 'q_s5', 'q_s6', 'heat_rebate', 'f_s1', 'f_s2', 'f_s3', 'f_s4', 'spark_toll', 'f_s5', 'f_s6', 'dry_kindling', 'f_s7', 'f_s8', 'f_s11', 'f_s12', 'wide_flue', 'b_s8', 'b_s7', 'bare_anvil', 'b_s4', 'b_s3', 'hooked_heel', 'b_s6', 'b_s5'])), new TreeBuild('The Walking Kiln', 'Build white on the front line. Keep swinging for folds, then steer toward the next group and face its centre as white expires. Save your right thumb for dash.', 'Cleave: Swift, Widen, Force. Bolt: Chain, Split, Homeward. Flame Wave: Kindle, Echo, Backdraft', 'Sledge Rhythm / Flint Step / Bellows Plate / Far Quench', listOf_0(['e_s1', 'e_s2', 'e_s3', 'e_s4', 'braced_boots', 'e_s7', 'e_s8', 'e_s11', 'e_s12', 'steam_jacket', 'shut_the_valve', 'e_s9', 'e_s10', 'last_crease', 'b_s1', 'b_s2', 'b_s3', 'b_s4', 'bare_anvil', 'b_s7', 'b_s8', 'b_s9', 'b_s10', 'twice_turned', 'b_s11', 'b_s12', 'back_teeth', 's_s8', 's_s7', 'market_feet', 's_s4', 's_s3', 'hot_crossing', 's_s6', 's_s5'])), new TreeBuild('The Fifth Body', 'Circle the weakest enemies and open with Flame Wave. From the tenth kill in a row you deal far more, so never let the row break: dash to the next group before you are done with this one. Save a white Quench for the leader.', 'Flame Wave: Widen, Kindle, Chill. Cleave: Swift, Force, Echo. Bolt: Chain, Split, Homeward', 'Cold Bite / Flint Step / Held Breath / Three Strikes', listOf_0(['s_s1', 's_s2', 's_s3', 's_s4', 'market_feet', 's_s7', 's_s8', 's_s11', 's_s12', 'bell_runner', 'running_the_kiln', 's_s9', 's_s10', 'open_road', 'b_s1', 'b_s2', 'b_s3', 'b_s4', 'bare_anvil', 'b_s5', 'b_s6', 'hooked_heel', 'b_s7', 'b_s8', 'b_s11', 'b_s12', 'back_teeth', 'f_s8', 'f_s7', 'dry_kindling', 'f_s6', 'f_s5', 'f_s11', 'f_s12', 'wide_flue']))]);
+    this.ry_1 = 11;
+    this.sy_1 = setOf_0(['twice_turned', 'back_teeth', 'copper_tips', 'wide_flue', 'empty_ladle', 'crack_line', 'last_crease', 'steam_jacket', 'open_road', 'bell_runner']);
+    this.ty_1 = mapOf_0([to('undertow_trough', 14), to('slow_roast', 14), to('shut_the_valve', 14), to('running_the_kiln', 17)]);
+    this.uy_1 = 1386;
+    this.vy_1 = 1397;
+    this.wy_1 = 10;
+    this.xy_1 = listOf_0([new TreeNode('start', 'Ember', 'Where every road begins.', 656, 716, new TreeGain(), NodeSize_BIG_getInstance()), new TreeNode('b_s1', 'Heavier Blows', '+10 Strength', 656, 653, new TreeGain(10), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s2', 'Quick Hands', '5% faster attacks', 656, 598, new TreeGain(VOID, 0.05), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s7', 'Heavier Blows', '+10 Strength', 656, 378, new TreeGain(10), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s8', 'Keen Eye', '3% crit chance', 656, 323, new TreeGain(VOID, VOID, 0.03), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s3', 'Heavier Blows', '+10 Strength', 620, 548, new TreeGain(10), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s4', 'Keen Eye', '3% crit chance', 597, 497, new TreeGain(VOID, VOID, 0.03), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('bare_anvil', 'Bare Anvil', 'Cleave gives 6 more heat when it hits just 1 enemy.', 607, 436, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_BARE_ANVIL_getInstance())), NodeSize_BIG_getInstance(), TreeArm_BLOWS_getInstance()), new TreeNode('b_s5', 'Quick Hands', '5% faster attacks', 692, 548, new TreeGain(VOID, 0.05), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s6', 'Warm Grip', 'Hits give 7% more heat', 715, 497, new TreeGain(VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('hooked_heel', 'Hooked Heel', 'Cleave drags enemies closer when it hits 3 or more.', 705, 436, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_HOOKED_HEEL_getInstance())), NodeSize_BIG_getInstance(), TreeArm_BLOWS_getInstance()), new TreeNode('b_s9', 'Quick Hands', '5% faster attacks', 601, 269, new TreeGain(VOID, 0.05), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s10', 'Heavier Blows', '+10 Strength', 568, 217, new TreeGain(10), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('twice_turned', 'Twice Turned', 'A white Cleave that hits just 1 enemy adds 2 folds.', 528, 163, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_TWICE_TURNED_getInstance())), NodeSize_BIG_getInstance(), TreeArm_BLOWS_getInstance()), new TreeNode('one_good_nail', 'One Good Nail', 'Your white quench deals 60% more to a lone enemy, but 75% less when it hits more.', 500, 39, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_ONE_GOOD_NAIL_getInstance())), NodeSize_KEY_getInstance(), TreeArm_BLOWS_getInstance()), new TreeNode('b_s11', 'Heavier Blows', '+10 Strength', 711, 269, new TreeGain(10), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('b_s12', 'Quick Hands', '5% faster attacks', 744, 217, new TreeGain(VOID, 0.05), VOID, TreeArm_BLOWS_getInstance()), new TreeNode('back_teeth', 'Back Teeth', 'At white heat, Cleave deals 50% more to enemies close to you.', 784, 163, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_BACK_TEETH_getInstance())), NodeSize_BIG_getInstance(), TreeArm_BLOWS_getInstance()), new TreeNode('mill_of_blades', 'Mill of Blades', 'Cleave always goes all the way around and deals 35% more, but reaches 35% less.', 812, 39, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_MILL_OF_BLADES_getInstance())), NodeSize_KEY_getInstance(), TreeArm_BLOWS_getInstance()), new TreeNode('f_s1', 'Spark Craft', '+10 Focus', 716, 697, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 10), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s2', 'Warm Grip', 'Hits give 7% more heat', 768, 680, new TreeGain(VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s7', 'Spark Craft', '+10 Focus', 977, 612, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 10), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s8', 'Warm Grip', 'Hits give 7% more heat', 1030, 595, new TreeGain(VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s3', 'Spark Craft', '+10 Focus', 805, 630, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 10), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s4', 'Quick Hands', '5% faster attacks', 846, 592, new TreeGain(VOID, 0.05), VOID, TreeArm_FIRE_getInstance()), new TreeNode('spark_toll', 'Spark Toll', 'The first enemy each Bolt hits gives 8 more heat.', 907, 583, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_SPARK_TOLL_getInstance())), NodeSize_BIG_getInstance(), TreeArm_FIRE_getInstance()), new TreeNode('f_s5', 'Fed Flame', 'Burning deals 14% more', 827, 698, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.14), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s6', 'Spark Craft', '+10 Focus', 883, 704, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 10), VOID, TreeArm_FIRE_getInstance()), new TreeNode('dry_kindling', 'Dry Kindling', 'Flame Wave gives 10 more heat if it hits a burning enemy.', 937, 676, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_DRY_KINDLING_getInstance())), NodeSize_BIG_getInstance(), TreeArm_FIRE_getInstance()), new TreeNode('f_s9', 'Spark Craft', '+10 Focus', 1064, 526, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 10), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s10', 'Keen Eye', '3% crit chance', 1104, 478, new TreeGain(VOID, VOID, 0.03), VOID, TreeArm_FIRE_getInstance()), new TreeNode('copper_tips', 'Copper Tips', 'Orange and white Bolts deal 35% more to the first enemy they hit.', 1143, 423, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_COPPER_TIPS_getInstance())), NodeSize_BIG_getInstance(), TreeArm_FIRE_getInstance()), new TreeNode('scatter_rivets', 'Scatter Rivets', 'Bolt fires 2 more shots, but every shot stops at the first enemy.', 1251, 358, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_SCATTER_RIVETS_getInstance())), NodeSize_KEY_getInstance(), TreeArm_FIRE_getInstance()), new TreeNode('f_s11', 'Fed Flame', 'Burning deals 14% more', 1098, 630, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.14), VOID, TreeArm_FIRE_getInstance()), new TreeNode('f_s12', 'Spark Craft', '+10 Focus', 1158, 645, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 10), VOID, TreeArm_FIRE_getInstance()), new TreeNode('wide_flue', 'Wide Flue', 'Orange and white Flame Waves cover half a circle.', 1222, 666, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_WIDE_FLUE_getInstance())), NodeSize_BIG_getInstance(), TreeArm_FIRE_getInstance()), new TreeNode('slow_roast', 'Slow Roast', 'Flame Wave burns three times as hard, but deals no damage when it hits.', 1348, 655, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_SLOW_ROAST_getInstance())), NodeSize_KEY_getInstance(), TreeArm_FIRE_getInstance()), new TreeNode('q_s1', 'Cold Water', 'Your quench deals 7% more', 693, 767, new TreeGain(VOID, VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s2', 'Warm Grip', 'Hits give 7% more heat', 725, 811, new TreeGain(VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s7', 'Cold Water', 'Your quench deals 7% more', 855, 989, new TreeGain(VOID, VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s8', 'Warm Grip', 'Hits give 7% more heat', 887, 1034, new TreeGain(VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s3', 'Quick Hands', '5% faster attacks', 784, 831, new TreeGain(VOID, 0.05), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s4', 'Cold Water', 'Your quench deals 7% more', 832, 859, new TreeGain(VOID, VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('quick_dip', 'Quick Dip', 'A red quench makes all your skills ready.', 860, 913, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_QUICK_DIP_getInstance())), NodeSize_BIG_getInstance(), TreeArm_QUENCH_getInstance()), new TreeNode('q_s5', 'Cold Water', 'Your quench deals 7% more', 726, 873, new TreeGain(VOID, VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s6', 'Wide Splash', 'Your quench reaches 5% further', 737, 928, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('heat_rebate', 'Heat Rebate', 'An orange quench leaves 15 heat if it breaks a shell.', 780, 971, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_HEAT_REBATE_getInstance())), NodeSize_BIG_getInstance(), TreeArm_QUENCH_getInstance()), new TreeNode('q_s9', 'Wide Splash', 'Your quench reaches 5% further', 963, 1045, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s10', 'Cold Water', 'Your quench deals 7% more', 1021, 1068, new TreeGain(VOID, VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('empty_ladle', 'Empty Ladle', 'A white quench without folds reaches 35% further.', 1085, 1089, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_EMPTY_LADLE_getInstance())), NodeSize_BIG_getInstance(), TreeArm_QUENCH_getInstance()), new TreeNode('shallow_bucket', 'Shallow Bucket', 'A red quench leaves 10 heat, but you can never hold folds.', 1180, 1171, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_SHALLOW_BUCKET_getInstance())), NodeSize_KEY_getInstance(), TreeArm_QUENCH_getInstance()), new TreeNode('q_s11', 'Cold Water', 'Your quench deals 7% more', 874, 1110, new TreeGain(VOID, VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('q_s12', 'Wide Splash', 'Your quench reaches 5% further', 878, 1172, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_QUENCH_getInstance()), new TreeNode('crack_line', 'Crack Line', 'An orange quench deals 60% more to enemies whose shell it breaks.', 878, 1239, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_CRACK_LINE_getInstance())), NodeSize_BIG_getInstance(), TreeArm_QUENCH_getInstance()), new TreeNode('undertow_trough', 'Undertow Trough', 'An orange quench pulls enemies in and deals 25% more, but a white quench deals nothing.', 927, 1355, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_UNDERTOW_TROUGH_getInstance())), NodeSize_KEY_getInstance(), TreeArm_QUENCH_getInstance()), new TreeNode('e_s1', 'Thick Skin', '+14 Stamina', 619, 767, new TreeGain(VOID, VOID, VOID, 14), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s2', 'Iron Ribs', '+3% Resistance', 587, 811, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.03), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s7', 'Thick Skin', '+14 Stamina', 457, 989, new TreeGain(VOID, VOID, VOID, 14), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s8', 'Iron Ribs', '+3% Resistance', 425, 1034, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.03), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s3', 'Thick Skin', '+14 Stamina', 586, 873, new TreeGain(VOID, VOID, VOID, 14), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s4', 'Iron Ribs', '+3% Resistance', 575, 928, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.03), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('braced_boots', 'Braced Boots', 'Take 15% less damage while your dash is not ready.', 532, 971, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_BRACED_BOOTS_getInstance())), NodeSize_BIG_getInstance(), TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s5', 'Thick Skin', '+14 Stamina', 528, 831, new TreeGain(VOID, VOID, VOID, 14), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s6', 'Slow Coals', 'Your blade cools 10% slower', 480, 859, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.1), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('low_apron', 'Low Apron', 'Below half life, nothing can steal your heat.', 452, 913, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_LOW_APRON_getInstance())), NodeSize_BIG_getInstance(), TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s9', 'Iron Ribs', '+3% Resistance', 438, 1110, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.03), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s10', 'Thick Skin', '+14 Stamina', 434, 1172, new TreeGain(VOID, VOID, VOID, 14), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('last_crease', 'Last Crease', 'A heavy blow leaves you 1 fold if you had 3 or more.', 434, 1239, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_LAST_CREASE_getInstance())), NodeSize_BIG_getInstance(), TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s11', 'Thick Skin', '+14 Stamina', 349, 1045, new TreeGain(VOID, VOID, VOID, 14), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('e_s12', 'Slow Coals', 'Your blade cools 10% slower', 291, 1068, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.1), VOID, TreeArm_ENDURANCE_getInstance()), new TreeNode('steam_jacket', 'Steam Jacket', 'When white heat runs out by itself, you heal 8% of your life.', 227, 1089, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_STEAM_JACKET_getInstance())), NodeSize_BIG_getInstance(), TreeArm_ENDURANCE_getInstance()), new TreeNode('shut_the_valve', 'Shut the Valve', 'Skills cost no heat, and white heat bursts by itself after 3 seconds. The burst is 20% weaker, and you cannot quench.', 132, 1171, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_SHUT_THE_VALVE_getInstance())), NodeSize_KEY_getInstance(), TreeArm_ENDURANCE_getInstance()), new TreeNode('s_s1', 'Light Feet', 'Move 5% faster', 596, 697, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s2', 'Quick Hands', '5% faster attacks', 544, 680, new TreeGain(VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s7', 'Quick Hands', '5% faster attacks', 335, 612, new TreeGain(VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s8', 'Light Feet', 'Move 5% faster', 282, 595, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s3', 'Light Feet', 'Move 5% faster', 485, 698, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s4', 'Quick Hands', '5% faster attacks', 429, 704, new TreeGain(VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('market_feet', 'Market Feet', 'Move 20% faster with 10 or more kills in a row.', 375, 676, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_MARKET_FEET_getInstance())), NodeSize_BIG_getInstance(), TreeArm_SPEED_getInstance()), new TreeNode('s_s5', 'Warm Grip', 'Hits give 7% more heat', 507, 630, new TreeGain(VOID, VOID, VOID, VOID, 0.07), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s6', 'Light Feet', 'Move 5% faster', 466, 592, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('hot_crossing', 'Hot Crossing', 'Dash through an attack to gain 12 heat.', 405, 583, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_HOT_CROSSING_getInstance())), NodeSize_BIG_getInstance(), TreeArm_SPEED_getInstance()), new TreeNode('s_s9', 'Light Feet', 'Move 5% faster', 214, 630, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s10', 'Quick Hands', '5% faster attacks', 154, 645, new TreeGain(VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('open_road', 'Open Road', 'Every tenth kill in a row makes your dash ready.', 90, 666, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_OPEN_ROAD_getInstance())), NodeSize_BIG_getInstance(), TreeArm_SPEED_getInstance()), new TreeNode('s_s11', 'Quick Hands', '5% faster attacks', 248, 526, new TreeGain(VOID, 0.05), VOID, TreeArm_SPEED_getInstance()), new TreeNode('s_s12', 'Heavier Blows', '+10 Strength', 208, 478, new TreeGain(10), VOID, TreeArm_SPEED_getInstance()), new TreeNode('bell_runner', 'Bell Runner', 'With 10 or more kills in a row, Cleave and Flame Wave reach 30% further.', 169, 423, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(TreeSkill_BELL_RUNNER_getInstance())), NodeSize_BIG_getInstance(), TreeArm_SPEED_getInstance()), new TreeNode('running_the_kiln', 'Running the Kiln', 'With 10 or more kills in a row you deal 60% more. Otherwise 15% less.', 61, 358, new TreeGain(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, setOf(Keystone_RUNNING_THE_KILN_getInstance())), NodeSize_KEY_getInstance(), TreeArm_SPEED_getInstance())]);
+    this.yy_1 = listOf_0([to('start', 'b_s1'), to('b_s1', 'b_s2'), to('b_s7', 'b_s8'), to('b_s8', 'f_s8'), to('b_s2', 'b_s3'), to('b_s3', 'b_s4'), to('b_s4', 'bare_anvil'), to('bare_anvil', 'b_s7'), to('b_s2', 'b_s5'), to('b_s5', 'b_s6'), to('b_s6', 'hooked_heel'), to('hooked_heel', 'b_s7'), to('b_s8', 'b_s9'), to('b_s9', 'b_s10'), to('b_s10', 'twice_turned'), to('twice_turned', 'one_good_nail'), to('b_s8', 'b_s11'), to('b_s11', 'b_s12'), to('b_s12', 'back_teeth'), to('back_teeth', 'mill_of_blades'), to('start', 'f_s1'), to('f_s1', 'f_s2'), to('f_s7', 'f_s8'), to('f_s8', 'q_s8'), to('f_s2', 'f_s3'), to('f_s3', 'f_s4'), to('f_s4', 'spark_toll'), to('spark_toll', 'f_s7'), to('f_s2', 'f_s5'), to('f_s5', 'f_s6'), to('f_s6', 'dry_kindling'), to('dry_kindling', 'f_s7'), to('f_s8', 'f_s9'), to('f_s9', 'f_s10'), to('f_s10', 'copper_tips'), to('copper_tips', 'scatter_rivets'), to('f_s8', 'f_s11'), to('f_s11', 'f_s12'), to('f_s12', 'wide_flue'), to('wide_flue', 'slow_roast'), to('start', 'q_s1'), to('q_s1', 'q_s2'), to('q_s7', 'q_s8'), to('q_s8', 'e_s8'), to('q_s2', 'q_s3'), to('q_s3', 'q_s4'), to('q_s4', 'quick_dip'), to('quick_dip', 'q_s7'), to('q_s2', 'q_s5'), to('q_s5', 'q_s6'), to('q_s6', 'heat_rebate'), to('heat_rebate', 'q_s7'), to('q_s8', 'q_s9'), to('q_s9', 'q_s10'), to('q_s10', 'empty_ladle'), to('empty_ladle', 'shallow_bucket'), to('q_s8', 'q_s11'), to('q_s11', 'q_s12'), to('q_s12', 'crack_line'), to('crack_line', 'undertow_trough'), to('start', 'e_s1'), to('e_s1', 'e_s2'), to('e_s7', 'e_s8'), to('e_s8', 's_s8'), to('e_s2', 'e_s3'), to('e_s3', 'e_s4'), to('e_s4', 'braced_boots'), to('braced_boots', 'e_s7'), to('e_s2', 'e_s5'), to('e_s5', 'e_s6'), to('e_s6', 'low_apron'), to('low_apron', 'e_s7'), to('e_s8', 'e_s9'), to('e_s9', 'e_s10'), to('e_s10', 'last_crease'), to('e_s8', 'e_s11'), to('e_s11', 'e_s12'), to('e_s12', 'steam_jacket'), to('steam_jacket', 'shut_the_valve'), to('start', 's_s1'), to('s_s1', 's_s2'), to('s_s7', 's_s8'), to('s_s8', 'b_s8'), to('s_s2', 's_s3'), to('s_s3', 's_s4'), to('s_s4', 'market_feet'), to('market_feet', 's_s7'), to('s_s2', 's_s5'), to('s_s5', 's_s6'), to('s_s6', 'hot_crossing'), to('hot_crossing', 's_s7'), to('s_s8', 's_s9'), to('s_s9', 's_s10'), to('s_s10', 'open_road'), to('s_s8', 's_s11'), to('s_s11', 's_s12'), to('s_s12', 'bell_runner'), to('bell_runner', 'running_the_kiln')]);
+    this.zy_1 = listOf_0([new TreeBuild('The Last Nail', 'Clear the small fry first. Stand off to one side so the white circle catches only the boss. Hold Cleave for 3 white swings, then tap Quench before the next heavy hit.', 'Cleave: Swift, Force, Chill. Bolt: Chain, Split, Homeward. Flame Wave: Kindle, Widen, Echo', 'Cold Bite / Flint Step / Boil Over / Far Quench', listOf_0(['b_s1', 'b_s2', 'b_s3', 'b_s4', 'bare_anvil', 'b_s7', 'b_s8', 'b_s9', 'b_s10', 'twice_turned', 'one_good_nail', 'b_s5', 'b_s6', 'hooked_heel', 'e_s1', 'e_s2', 'e_s3', 'e_s4', 'braced_boots', 'e_s5', 'e_s6', 'low_apron', 'e_s7', 'e_s8', 'e_s9', 'e_s10', 'last_crease', 's_s8', 's_s7', 'market_feet', 's_s4', 's_s3', 'hot_crossing', 's_s6', 's_s5'])), new TreeBuild('Inside the Wheel', 'Dash through a warning into the middle. Hold Cleave without turning. Stay close for Back Teeth and tap white Quench before a big hit.', 'Cleave: Widen, Swift, Kindle. Bolt: Chain, Split, Homeward. Flame Wave: Echo, Backdraft, Chill', 'Sledge Rhythm / Flint Step / Boil Over / Three Strikes', listOf_0(['b_s1', 'b_s2', 'b_s3', 'b_s4', 'bare_anvil', 'b_s7', 'b_s8', 'b_s11', 'b_s12', 'back_teeth', 'mill_of_blades', 'b_s5', 'b_s6', 'hooked_heel', 's_s1', 's_s2', 's_s3', 's_s4', 'market_feet', 's_s5', 's_s6', 'hot_crossing', 's_s7', 's_s8', 's_s11', 's_s12', 'bell_runner', 'e_s8', 'e_s7', 'braced_boots', 'e_s4', 'e_s3', 'e_s11', 'e_s12', 'steam_jacket'])), new TreeBuild('Five Hot Nails', 'Walk sideways to spread the five shots. Use Flame Wave to slow the front rank. Step close to a large enemy at orange so several shots land, then dash back and fire a white Quench over the front row.', 'Bolt: Split, Force, Swift. Flame Wave: Chill, Widen, Backdraft. Cleave: Echo, Kindle', 'Flint Step / Boil Over / Far Quench', listOf_0(['f_s1', 'f_s2', 'f_s3', 'f_s4', 'spark_toll', 'f_s7', 'f_s8', 'f_s9', 'f_s10', 'copper_tips', 'scatter_rivets', 'f_s5', 'f_s6', 'dry_kindling', 's_s1', 's_s2', 's_s3', 's_s4', 'market_feet', 's_s5', 's_s6', 'hot_crossing', 's_s7', 's_s8', 's_s9', 's_s10', 'open_road', 'q_s8', 'q_s7', 'quick_dip', 'q_s4', 'q_s3', 'q_s9', 'q_s10', 'empty_ladle'])), new TreeBuild('The Long Bake', 'Run a half circle, slow the leaders with Bolt, then sweep the pack with Flame Wave. Leave them burning while you circle. Refresh with a hotter wave or let white expire in the next pack.', 'Flame Wave: Kindle, Widen, Force. Bolt: Swift, Chill, Chain. Cleave: Echo, Backdraft', 'Flint Step / Boil Over / Far Quench', listOf_0(['f_s1', 'f_s2', 'f_s3', 'f_s4', 'spark_toll', 'f_s7', 'f_s8', 'f_s11', 'f_s12', 'wide_flue', 'slow_roast', 'f_s5', 'f_s6', 'dry_kindling', 'e_s1', 'e_s2', 'e_s3', 'e_s4', 'braced_boots', 'e_s5', 'e_s6', 'low_apron', 'e_s7', 'e_s8', 'e_s11', 'e_s12', 'steam_jacket', 's_s8', 's_s7', 'market_feet', 's_s4', 's_s3', 'hot_crossing', 's_s6', 's_s5'])), new TreeBuild('Three Quick Dips', 'Hold Cleave to red. Tap Quench, strike once, then tap again when ready. Dash between packs. After 3 red releases, step into the biggest group for the promoted white one.', 'Cleave: Swift, Force, Widen. Bolt: Chill, Chain, Split. Flame Wave: Kindle, Echo, Backdraft', 'Cold Bite / Last Coal / Boil Over / Three Strikes', listOf_0(['q_s1', 'q_s2', 'q_s3', 'q_s4', 'quick_dip', 'q_s7', 'q_s8', 'q_s9', 'q_s10', 'empty_ladle', 'shallow_bucket', 'q_s5', 'q_s6', 'heat_rebate', 's_s1', 's_s2', 's_s3', 's_s4', 'market_feet', 's_s5', 's_s6', 'hot_crossing', 's_s7', 's_s8', 's_s9', 's_s10', 'open_road', 'b_s8', 'b_s7', 'bare_anvil', 'b_s4', 'b_s3', 'hooked_heel', 'b_s6', 'b_s5'])), new TreeBuild('The Shell Yard', 'Use Bolt to line up the pack and a slow Cleave to reach orange. Stop swinging. Face the shell, tap Quench to pull the group together, then send Flame Wave through the pile.', 'Cleave: Force, Widen, Backdraft. Bolt: Swift, Chill, Chain. Flame Wave: Kindle, Echo', 'Sledge Rhythm / Last Coal / Bellows Plate / Far Quench', listOf_0(['q_s1', 'q_s2', 'q_s3', 'q_s4', 'quick_dip', 'q_s7', 'q_s8', 'q_s11', 'q_s12', 'crack_line', 'undertow_trough', 'q_s5', 'q_s6', 'heat_rebate', 'f_s1', 'f_s2', 'f_s3', 'f_s4', 'spark_toll', 'f_s5', 'f_s6', 'dry_kindling', 'f_s7', 'f_s8', 'f_s11', 'f_s12', 'wide_flue', 'b_s8', 'b_s7', 'bare_anvil', 'b_s4', 'b_s3', 'hooked_heel', 'b_s6', 'b_s5'])), new TreeBuild('The Walking Kiln', 'Build white on the front line. Keep swinging for folds, then steer toward the next group and face its centre as white expires. Save your right thumb for dash.', 'Cleave: Swift, Widen, Force. Bolt: Chain, Split, Homeward. Flame Wave: Kindle, Echo, Backdraft', 'Sledge Rhythm / Flint Step / Bellows Plate / Far Quench', listOf_0(['e_s1', 'e_s2', 'e_s3', 'e_s4', 'braced_boots', 'e_s7', 'e_s8', 'e_s11', 'e_s12', 'steam_jacket', 'shut_the_valve', 'e_s9', 'e_s10', 'last_crease', 'b_s1', 'b_s2', 'b_s3', 'b_s4', 'bare_anvil', 'b_s7', 'b_s8', 'b_s9', 'b_s10', 'twice_turned', 'b_s11', 'b_s12', 'back_teeth', 's_s8', 's_s7', 'market_feet', 's_s4', 's_s3', 'hot_crossing', 's_s6', 's_s5'])), new TreeBuild('The Fifth Body', 'Circle the weakest enemies and open with Flame Wave. From the tenth kill in a row you deal far more, so never let the row break: dash to the next group before you are done with this one. Save a white Quench for the leader.', 'Flame Wave: Widen, Kindle, Chill. Cleave: Swift, Force, Echo. Bolt: Chain, Split, Homeward', 'Cold Bite / Flint Step / Held Breath / Three Strikes', listOf_0(['s_s1', 's_s2', 's_s3', 's_s4', 'market_feet', 's_s7', 's_s8', 's_s11', 's_s12', 'bell_runner', 'running_the_kiln', 's_s9', 's_s10', 'open_road', 'b_s1', 'b_s2', 'b_s3', 'b_s4', 'bare_anvil', 'b_s5', 'b_s6', 'hooked_heel', 'b_s7', 'b_s8', 'b_s11', 'b_s12', 'back_teeth', 'f_s8', 'f_s7', 'dry_kindling', 'f_s6', 'f_s5', 'f_s11', 'f_s12', 'wide_flue']))]);
     var tmp = this;
     // Inline function 'kotlin.collections.associateBy' call
-    var this_0 = this.wy_1;
+    var this_0 = this.xy_1;
     var capacity = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_0, 10)), 16);
     // Inline function 'kotlin.collections.associateByTo' call
     var destination = LinkedHashMap_init_$Create$_0(capacity);
     var _iterator__ex2g4s = this_0.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
-      var tmp$ret$2 = element.h1s_1;
+      var tmp$ret$2 = element.q1t_1;
       destination.v2(tmp$ret$2, element);
     }
-    tmp.zy_1 = destination;
+    tmp.az_1 = destination;
   }
-  protoOf(PassiveTree).u1s = function (node) {
+  protoOf(PassiveTree).d1u = function (node) {
     var tmp;
-    if (node.n1s_1.equals(NodeSize_KEY_getInstance())) {
-      var tmp0_elvis_lhs = this.sy_1.e1(node.h1s_1);
+    if (node.w1t_1.equals(NodeSize_KEY_getInstance())) {
+      var tmp0_elvis_lhs = this.ty_1.e1(node.q1t_1);
       tmp = tmp0_elvis_lhs == null ? 11 : tmp0_elvis_lhs;
-    } else if (this.ry_1.r(node.h1s_1)) {
+    } else if (this.sy_1.r(node.q1t_1)) {
       tmp = 11;
     } else {
       tmp = 1;
     }
     return tmp;
   };
-  protoOf(PassiveTree).v1s = function (level, taken, extra) {
+  protoOf(PassiveTree).e1u = function (level, taken, extra) {
     // Inline function 'kotlin.comparisons.minOf' call
     var a = imul(level - 1 | 0, 1) + extra | 0;
     var tmp$ret$0 = Math.min(a, 35);
-    return coerceAtLeast(tmp$ret$0 - this.w1s(taken).l() | 0, 0);
+    return coerceAtLeast(tmp$ret$0 - this.f1u(taken).l() | 0, 0);
   };
-  protoOf(PassiveTree).w1s = function (taken) {
+  protoOf(PassiveTree).f1u = function (taken) {
     var seen = mutableSetOf(['start']);
     var todo = ArrayDeque_init_$Create$_0(listOf('start'));
     $l$loop: while (true) {
@@ -21427,8 +21984,8 @@ var game = function (_) {
     }
     return minus_1(seen, 'start');
   };
-  protoOf(PassiveTree).x1s = function (level, taken, id, extra) {
-    var tmp0_elvis_lhs = this.zy_1.e1(id);
+  protoOf(PassiveTree).g1u = function (level, taken, id, extra) {
+    var tmp0_elvis_lhs = this.az_1.e1(id);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return false;
@@ -21436,14 +21993,14 @@ var game = function (_) {
       tmp = tmp0_elvis_lhs;
     }
     var node = tmp;
-    if (id === 'start' || taken.r(id) || this.v1s(level, taken, extra) < 1)
+    if (id === 'start' || taken.r(id) || this.e1u(level, taken, extra) < 1)
       return false;
-    if (level < this.u1s(node))
+    if (level < this.d1u(node))
       return false;
     var tmp_0;
-    if (node.n1s_1.equals(NodeSize_KEY_getInstance())) {
+    if (node.w1t_1.equals(NodeSize_KEY_getInstance())) {
       // Inline function 'kotlin.collections.isNotEmpty' call
-      tmp_0 = !this.az(taken).o14_1.j();
+      tmp_0 = !this.bz(taken).p14_1.j();
     } else {
       tmp_0 = false;
     }
@@ -21475,20 +22032,20 @@ var game = function (_) {
     }
     return tmp$ret$1;
   };
-  protoOf(PassiveTree).y1s = function (taken, id) {
-    return taken.r(id) && this.w1s(minus_1(taken, id)).l() === (taken.l() - 1 | 0);
+  protoOf(PassiveTree).h1u = function (taken, id) {
+    return taken.r(id) && this.f1u(minus_1(taken, id)).l() === (taken.l() - 1 | 0);
   };
-  protoOf(PassiveTree).az = function (taken) {
+  protoOf(PassiveTree).bz = function (taken) {
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0 = this.w1s(taken);
+    var tmp0 = this.f1u(taken);
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
     var _iterator__ex2g4s = tmp0.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
-      var tmp0_safe_receiver = PassiveTree_getInstance().zy_1.e1(element);
-      var tmp0_safe_receiver_0 = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.m1s_1;
+      var tmp0_safe_receiver = PassiveTree_getInstance().az_1.e1(element);
+      var tmp0_safe_receiver_0 = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.v1t_1;
       if (tmp0_safe_receiver_0 == null)
         null;
       else {
@@ -21501,7 +22058,7 @@ var game = function (_) {
     var _iterator__ex2g4s_0 = destination.g();
     while (_iterator__ex2g4s_0.h()) {
       var element_0 = _iterator__ex2g4s_0.i();
-      accumulator = accumulator.c1s(element_0);
+      accumulator = accumulator.l1t(element_0);
     }
     return accumulator;
   };
@@ -21681,41 +22238,41 @@ var game = function (_) {
   function SaltCrust(id, x, y, room, holds, gem, cracks) {
     gem = gem === VOID ? null : gem;
     cracks = cracks === VOID ? 0 : cracks;
-    this.v1p_1 = id;
-    this.w1p_1 = x;
-    this.x1p_1 = y;
-    this.y1p_1 = room;
-    this.z1p_1 = holds;
-    this.a1q_1 = gem;
-    this.b1q_1 = cracks;
+    this.i1r_1 = id;
+    this.j1r_1 = x;
+    this.k1r_1 = y;
+    this.l1r_1 = room;
+    this.m1r_1 = holds;
+    this.n1r_1 = gem;
+    this.o1r_1 = cracks;
   }
-  protoOf(SaltCrust).c1q = function () {
-    return this.b1q_1 >= 4;
+  protoOf(SaltCrust).p1r = function () {
+    return this.o1r_1 >= 4;
   };
-  protoOf(SaltCrust).z1s = function (id, x, y, room, holds, gem, cracks) {
+  protoOf(SaltCrust).i1u = function (id, x, y, room, holds, gem, cracks) {
     return new SaltCrust(id, x, y, room, holds, gem, cracks);
   };
-  protoOf(SaltCrust).a1t = function (id, x, y, room, holds, gem, cracks, $super) {
-    id = id === VOID ? this.v1p_1 : id;
-    x = x === VOID ? this.w1p_1 : x;
-    y = y === VOID ? this.x1p_1 : y;
-    room = room === VOID ? this.y1p_1 : room;
-    holds = holds === VOID ? this.z1p_1 : holds;
-    gem = gem === VOID ? this.a1q_1 : gem;
-    cracks = cracks === VOID ? this.b1q_1 : cracks;
-    return $super === VOID ? this.z1s(id, x, y, room, holds, gem, cracks) : $super.z1s.call(this, id, x, y, room, holds, gem, cracks);
+  protoOf(SaltCrust).j1u = function (id, x, y, room, holds, gem, cracks, $super) {
+    id = id === VOID ? this.i1r_1 : id;
+    x = x === VOID ? this.j1r_1 : x;
+    y = y === VOID ? this.k1r_1 : y;
+    room = room === VOID ? this.l1r_1 : room;
+    holds = holds === VOID ? this.m1r_1 : holds;
+    gem = gem === VOID ? this.n1r_1 : gem;
+    cracks = cracks === VOID ? this.o1r_1 : cracks;
+    return $super === VOID ? this.i1u(id, x, y, room, holds, gem, cracks) : $super.i1u.call(this, id, x, y, room, holds, gem, cracks);
   };
   protoOf(SaltCrust).toString = function () {
-    return 'SaltCrust(id=' + this.v1p_1 + ', x=' + this.w1p_1 + ', y=' + this.x1p_1 + ', room=' + this.y1p_1 + ', holds=' + this.z1p_1.toString() + ', gem=' + toString_0(this.a1q_1) + ', cracks=' + this.b1q_1 + ')';
+    return 'SaltCrust(id=' + this.i1r_1 + ', x=' + this.j1r_1 + ', y=' + this.k1r_1 + ', room=' + this.l1r_1 + ', holds=' + this.m1r_1.toString() + ', gem=' + toString_0(this.n1r_1) + ', cracks=' + this.o1r_1 + ')';
   };
   protoOf(SaltCrust).hashCode = function () {
-    var result = this.v1p_1;
-    result = imul(result, 31) + getNumberHashCode(this.w1p_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.x1p_1) | 0;
-    result = imul(result, 31) + this.y1p_1 | 0;
-    result = imul(result, 31) + this.z1p_1.hashCode() | 0;
-    result = imul(result, 31) + (this.a1q_1 == null ? 0 : this.a1q_1.hashCode()) | 0;
-    result = imul(result, 31) + this.b1q_1 | 0;
+    var result = this.i1r_1;
+    result = imul(result, 31) + getNumberHashCode(this.j1r_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.k1r_1) | 0;
+    result = imul(result, 31) + this.l1r_1 | 0;
+    result = imul(result, 31) + this.m1r_1.hashCode() | 0;
+    result = imul(result, 31) + (this.n1r_1 == null ? 0 : this.n1r_1.hashCode()) | 0;
+    result = imul(result, 31) + this.o1r_1 | 0;
     return result;
   };
   protoOf(SaltCrust).equals = function (other) {
@@ -21723,50 +22280,50 @@ var game = function (_) {
       return true;
     if (!(other instanceof SaltCrust))
       return false;
-    if (!(this.v1p_1 === other.v1p_1))
+    if (!(this.i1r_1 === other.i1r_1))
       return false;
-    if (!equals(this.w1p_1, other.w1p_1))
+    if (!equals(this.j1r_1, other.j1r_1))
       return false;
-    if (!equals(this.x1p_1, other.x1p_1))
+    if (!equals(this.k1r_1, other.k1r_1))
       return false;
-    if (!(this.y1p_1 === other.y1p_1))
+    if (!(this.l1r_1 === other.l1r_1))
       return false;
-    if (!this.z1p_1.equals(other.z1p_1))
+    if (!this.m1r_1.equals(other.m1r_1))
       return false;
-    if (!equals(this.a1q_1, other.a1q_1))
+    if (!equals(this.n1r_1, other.n1r_1))
       return false;
-    if (!(this.b1q_1 === other.b1q_1))
+    if (!(this.o1r_1 === other.o1r_1))
       return false;
     return true;
   };
   function HotPool(id, x, y, r, dry) {
     dry = dry === VOID ? 0.0 : dry;
-    this.b1t_1 = id;
-    this.c1t_1 = x;
-    this.d1t_1 = y;
-    this.e1t_1 = r;
-    this.f1t_1 = dry;
+    this.k1u_1 = id;
+    this.l1u_1 = x;
+    this.m1u_1 = y;
+    this.n1u_1 = r;
+    this.o1u_1 = dry;
   }
-  protoOf(HotPool).g1t = function (id, x, y, r, dry) {
+  protoOf(HotPool).p1u = function (id, x, y, r, dry) {
     return new HotPool(id, x, y, r, dry);
   };
-  protoOf(HotPool).h1t = function (id, x, y, r, dry, $super) {
-    id = id === VOID ? this.b1t_1 : id;
-    x = x === VOID ? this.c1t_1 : x;
-    y = y === VOID ? this.d1t_1 : y;
-    r = r === VOID ? this.e1t_1 : r;
-    dry = dry === VOID ? this.f1t_1 : dry;
-    return $super === VOID ? this.g1t(id, x, y, r, dry) : $super.g1t.call(this, id, x, y, r, dry);
+  protoOf(HotPool).q1u = function (id, x, y, r, dry, $super) {
+    id = id === VOID ? this.k1u_1 : id;
+    x = x === VOID ? this.l1u_1 : x;
+    y = y === VOID ? this.m1u_1 : y;
+    r = r === VOID ? this.n1u_1 : r;
+    dry = dry === VOID ? this.o1u_1 : dry;
+    return $super === VOID ? this.p1u(id, x, y, r, dry) : $super.p1u.call(this, id, x, y, r, dry);
   };
   protoOf(HotPool).toString = function () {
-    return 'HotPool(id=' + this.b1t_1 + ', x=' + this.c1t_1 + ', y=' + this.d1t_1 + ', r=' + this.e1t_1 + ', dry=' + this.f1t_1 + ')';
+    return 'HotPool(id=' + this.k1u_1 + ', x=' + this.l1u_1 + ', y=' + this.m1u_1 + ', r=' + this.n1u_1 + ', dry=' + this.o1u_1 + ')';
   };
   protoOf(HotPool).hashCode = function () {
-    var result = this.b1t_1;
-    result = imul(result, 31) + getNumberHashCode(this.c1t_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.d1t_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.e1t_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.f1t_1) | 0;
+    var result = this.k1u_1;
+    result = imul(result, 31) + getNumberHashCode(this.l1u_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.m1u_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.n1u_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.o1u_1) | 0;
     return result;
   };
   protoOf(HotPool).equals = function (other) {
@@ -21774,15 +22331,15 @@ var game = function (_) {
       return true;
     if (!(other instanceof HotPool))
       return false;
-    if (!(this.b1t_1 === other.b1t_1))
+    if (!(this.k1u_1 === other.k1u_1))
       return false;
-    if (!equals(this.c1t_1, other.c1t_1))
+    if (!equals(this.l1u_1, other.l1u_1))
       return false;
-    if (!equals(this.d1t_1, other.d1t_1))
+    if (!equals(this.m1u_1, other.m1u_1))
       return false;
-    if (!equals(this.e1t_1, other.e1t_1))
+    if (!equals(this.n1u_1, other.n1u_1))
       return false;
-    if (!equals(this.f1t_1, other.f1t_1))
+    if (!equals(this.o1u_1, other.o1u_1))
       return false;
     return true;
   };
@@ -21912,40 +22469,40 @@ var game = function (_) {
     return tmp;
   }
   function opened($this, s, c, dice) {
-    var id = {_v: s.uv_1};
-    var act = LootRules_getInstance().l1l(s.tt_1);
+    var id = {_v: s.vv_1};
+    var act = LootRules_getInstance().i1o(s.tt_1);
     var tmp;
-    switch (c.z1p_1.j1_1) {
+    switch (c.m1r_1.j1_1) {
       case 0:
         var _unary__edvuaz = id._v;
         id._v = add(_unary__edvuaz, get_ONE());
-        tmp = s.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_0(s.lu_1, new ArenaGroundLoot(_unary__edvuaz, c.w1p_1, c.x1p_1, VOID, VOID, VOID, VOID, VOID, 8 + dice.q(7) | 0)), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, id._v);
+        tmp = s.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_0(s.mu_1, new ArenaGroundLoot(_unary__edvuaz, c.j1r_1, c.k1r_1, VOID, VOID, VOID, VOID, VOID, 8 + dice.q(7) | 0)), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, id._v);
         break;
       case 1:
         var tmp_0;
-        if (!(c.a1q_1 == null)) {
+        if (!(c.n1r_1 == null)) {
           var _unary__edvuaz_0 = id._v;
           id._v = add(_unary__edvuaz_0, get_ONE());
-          tmp_0 = new ArenaGroundLoot(_unary__edvuaz_0, c.w1p_1, c.x1p_1, VOID, c.a1q_1, PassiveGems_getInstance().t1l(act, dice));
+          tmp_0 = new ArenaGroundLoot(_unary__edvuaz_0, c.j1r_1, c.k1r_1, VOID, c.n1r_1, PassiveGems_getInstance().q1o(act, dice));
         } else {
           var _unary__edvuaz_1 = id._v;
           id._v = add(_unary__edvuaz_1, get_ONE());
-          tmp_0 = new ArenaGroundLoot(_unary__edvuaz_1, c.w1p_1, c.x1p_1, VOID, VOID, VOID, PassiveGems_getInstance().v1l(act, dice));
+          tmp_0 = new ArenaGroundLoot(_unary__edvuaz_1, c.j1r_1, c.k1r_1, VOID, VOID, VOID, PassiveGems_getInstance().s1o(act, dice));
         }
 
-        tmp = s.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_0(s.lu_1, tmp_0), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, id._v);
+        tmp = s.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_0(s.mu_1, tmp_0), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, id._v);
         break;
       case 2:
         var _unary__edvuaz_2 = id._v;
         id._v = add(_unary__edvuaz_2, get_ONE());
-        tmp = s.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_0(s.lu_1, new ArenaGroundLoot(_unary__edvuaz_2, c.w1p_1, c.x1p_1, LootRules_getInstance().n1l(dice, act, LootRules_getInstance().d1l(act > 1)))), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, id._v);
+        tmp = s.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_0(s.mu_1, new ArenaGroundLoot(_unary__edvuaz_2, c.j1r_1, c.k1r_1, LootRules_getInstance().k1o(dice, act, LootRules_getInstance().a1o(act > 1)))), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, id._v);
         break;
       case 3:
         // Inline function 'kotlin.math.roundToInt' call
 
         var this_0 = s.ht_1.yi_1 * 0.25;
         var heal = roundToInt(this_0);
-        tmp = s.g10(VOID, s.ht_1.pl(VOID, VOID, VOID, VOID, coerceAtMost_0(s.ht_1.xi_1 + heal, s.ht_1.yi_1)), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_0(s.mu_1, opened$text(id, c, 'Sweet water +' + heal, true)), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, id._v);
+        tmp = s.h10(VOID, s.ht_1.pl(VOID, VOID, VOID, VOID, coerceAtMost_0(s.ht_1.xi_1 + heal, s.ht_1.yi_1)), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_0(s.nu_1, opened$text(id, c, 'Sweet water +' + heal, true)), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, id._v);
         break;
       case 4:
         var tmp1_safe_receiver = s.tt_1;
@@ -21978,30 +22535,30 @@ var game = function (_) {
             } else {
               // Inline function 'kotlin.math.cos' call
               var tmp$ret$4 = Math.cos(a);
-              var tmp_3 = c.w1p_1 + tmp$ret$4 * 0.13;
+              var tmp_3 = c.j1r_1 + tmp$ret$4 * 0.13;
               // Inline function 'kotlin.math.sin' call
               var tmp$ret$5 = Math.sin(a);
-              tmp_2 = tmp0_safe_receiver.cd(c.w1p_1, c.x1p_1, tmp_3, c.x1p_1 + tmp$ret$5 * 0.13);
+              tmp_2 = tmp0_safe_receiver.cd(c.j1r_1, c.k1r_1, tmp_3, c.k1r_1 + tmp$ret$5 * 0.13);
             }
             var tmp1_elvis_lhs = tmp_2;
-            var _destruct__k2r9zo = tmp1_elvis_lhs == null ? to(c.w1p_1, c.x1p_1) : tmp1_elvis_lhs;
+            var _destruct__k2r9zo = tmp1_elvis_lhs == null ? to(c.j1r_1, c.k1r_1) : tmp1_elvis_lhs;
             var x = _destruct__k2r9zo.r7();
             var y = _destruct__k2r9zo.s7();
             var tmp_4 = MobRules_getInstance();
             var _unary__edvuaz_3 = id._v;
             id._v = add(_unary__edvuaz_3, get_ONE());
-            var e = tmp_4.h1b(_unary__edvuaz_3, ArenaEnemyType_IMP_getInstance(), x, y, s.qv_1, VOID, VOID, VOID, true);
+            var e = tmp_4.i1b(_unary__edvuaz_3, ArenaEnemyType_IMP_getInstance(), x, y, s.rv_1, VOID, VOID, VOID, true);
             var tmp2_$this = ActOneRules_getInstance().jf(e, zone, false);
-            var tmp3_room = c.y1p_1;
-            var tmp4_pack = 1000 + c.v1p_1 | 0;
+            var tmp3_room = c.l1r_1;
+            var tmp4_pack = 1000 + c.i1r_1 | 0;
             var tmp6_mood = MobMood_ALARM_getInstance();
-            var tmp7_mind = e.kh_1.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.35);
+            var tmp7_mind = e.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.35);
             var tmp$ret$3 = tmp2_$this.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.7, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_room, tmp4_pack, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.35, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, a, tmp6_mood, tmp7_mind);
             destination.f(tmp$ret$3);
           }
            while (!(item === last));
         var out = destination;
-        tmp = s.g10(VOID, VOID, plus(s.it_1, out), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_0(s.mu_1, opened$text(id, c, 'Something was asleep in there')), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, id._v);
+        tmp = s.h10(VOID, VOID, plus(s.it_1, out), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_0(s.nu_1, opened$text(id, c, 'Something was asleep in there')), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, id._v);
         break;
       default:
         noWhenBranchMatchedException();
@@ -22028,9 +22585,9 @@ var game = function (_) {
         var _iterator__ex2g4s = tmp0.g();
         while (_iterator__ex2g4s.h()) {
           var element = _iterator__ex2g4s.i();
-          var tmp0_0 = element.w1p_1 - sx;
+          var tmp0_0 = element.j1r_1 - sx;
           // Inline function 'kotlin.math.hypot' call
-          var y = element.x1p_1 - sy;
+          var y = element.k1r_1 - sy;
           if (hypot(tmp0_0, y) < 0.34) {
             tmp$ret$0 = false;
             break $l$block_0;
@@ -22060,9 +22617,9 @@ var game = function (_) {
         var _iterator__ex2g4s = tmp0.g();
         while (_iterator__ex2g4s.h()) {
           var element = _iterator__ex2g4s.i();
-          var tmp0_0 = element.c1t_1 - x;
+          var tmp0_0 = element.l1u_1 - x;
           // Inline function 'kotlin.math.hypot' call
-          var y_0 = element.d1t_1 - y;
+          var y_0 = element.m1u_1 - y;
           if (hypot(tmp0_0, y_0) < 0.55) {
             tmp$ret$0 = false;
             break $l$block_0;
@@ -22082,19 +22639,19 @@ var game = function (_) {
     heal = heal === VOID ? false : heal;
     var _unary__edvuaz = id._v;
     id._v = add(_unary__edvuaz, get_ONE());
-    return new ArenaFloatingText(_unary__edvuaz, $c.w1p_1, $c.x1p_1 - 0.14, t, !heal, heal, VOID, VOID, VOID, 1.2, 1.2);
+    return new ArenaFloatingText(_unary__edvuaz, $c.j1r_1, $c.k1r_1 - 0.14, t, !heal, heal, VOID, VOID, VOID, 1.2, 1.2);
   }
   function SaltRules() {
-    this.i1d_1 = 4;
-    this.j1d_1 = 0.1;
-    this.k1d_1 = 0.25;
-    this.l1d_1 = 5;
-    this.m1d_1 = 0.5;
-    this.n1d_1 = 0.75;
-    this.o1d_1 = 0.9;
-    this.p1d_1 = 9.0;
+    this.j1d_1 = 4;
+    this.k1d_1 = 0.1;
+    this.l1d_1 = 0.25;
+    this.m1d_1 = 5;
+    this.n1d_1 = 0.5;
+    this.o1d_1 = 0.75;
+    this.p1d_1 = 0.9;
+    this.q1d_1 = 9.0;
   }
-  protoOf(SaltRules).i1t = function (stage) {
+  protoOf(SaltRules).r1u = function (stage) {
     var tmp;
     switch (stage.j1_1) {
       case 0:
@@ -22113,10 +22670,10 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(SaltRules).j1t = function (stage) {
+  protoOf(SaltRules).s1u = function (stage) {
     return stage.k1(HeatStage_ORANGE_getInstance()) >= 0 ? 4 : 2;
   };
-  protoOf(SaltRules).k1t = function (zone, map, owned, dice) {
+  protoOf(SaltRules).t1u = function (zone, map, owned, dice) {
     var n = count(this, zone);
     if (n === 0)
       return emptyList();
@@ -22216,7 +22773,7 @@ var game = function (_) {
     }
     return made;
   };
-  protoOf(SaltRules).l1t = function (zone, map, dice) {
+  protoOf(SaltRules).u1u = function (zone, map, dice) {
     if (!zone.equals(ActOneZone_MIRROR_PANS_getInstance()))
       return emptyList();
     // Inline function 'kotlin.collections.mutableListOf' call
@@ -22234,7 +22791,7 @@ var game = function (_) {
           $l$block: {
             var r = 0.15 + dice.c8() * 0.04;
             var tmp = SaltRules_instance;
-            var tmp0_elvis_lhs = tmp.q1d(map, room, dice, SaltRules$hotPools$lambda(made));
+            var tmp0_elvis_lhs = tmp.r1d(map, room, dice, SaltRules$hotPools$lambda(made));
             var tmp_0;
             if (tmp0_elvis_lhs == null) {
               break $l$block;
@@ -22251,7 +22808,7 @@ var game = function (_) {
     }
     return made;
   };
-  protoOf(SaltRules).q1d = function (map, room, dice, free) {
+  protoOf(SaltRules).r1d = function (map, room, dice, free) {
     var r = map.db_1.k(room).tb_1;
     // Inline function 'kotlin.repeat' call
     var inductionVariable = 0;
@@ -22267,7 +22824,7 @@ var game = function (_) {
        while (inductionVariable < 30);
     return null;
   };
-  protoOf(SaltRules).p1e = function (s, to_0) {
+  protoOf(SaltRules).g1f = function (s, to_0) {
     var tmp0 = s.yt_1;
     var tmp$ret$0;
     $l$block: {
@@ -22276,10 +22833,10 @@ var game = function (_) {
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
         var tmp;
-        if (!element.c1q()) {
-          var tmp0_0 = element.w1p_1 - to_0.m7_1;
+        if (!element.p1r()) {
+          var tmp0_0 = element.j1r_1 - to_0.m7_1;
           // Inline function 'kotlin.math.hypot' call
-          var y = element.x1p_1 - to_0.n7_1;
+          var y = element.k1r_1 - to_0.n7_1;
           tmp = hypot(tmp0_0, y) < 0.1 + 0.05;
         } else {
           tmp = false;
@@ -22299,22 +22856,22 @@ var game = function (_) {
       tmp_0 = tmp0_elvis_lhs;
     }
     var c = tmp_0;
-    var dx = to_0.m7_1 - c.w1p_1;
-    var dy = to_0.n7_1 - c.x1p_1;
+    var dx = to_0.m7_1 - c.j1r_1;
+    var dy = to_0.n7_1 - c.k1r_1;
     // Inline function 'kotlin.math.hypot' call
     var d = hypot(dx, dy);
     if (d < 0.001)
       return to_0;
-    var x = c.w1p_1 + dx / d * (0.1 + 0.05);
-    var y_0 = c.x1p_1 + dy / d * (0.1 + 0.05);
+    var x = c.j1r_1 + dx / d * (0.1 + 0.05);
+    var y_0 = c.k1r_1 + dy / d * (0.1 + 0.05);
     var tmp1_safe_receiver = s.vt_1;
     var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.cd(s.ht_1.ti_1, s.ht_1.ui_1, x, y_0);
     return tmp2_elvis_lhs == null ? to(x, y_0) : tmp2_elvis_lhs;
   };
-  protoOf(SaltRules).m1t = function (at, force, dice, hit) {
+  protoOf(SaltRules).v1u = function (at, force, dice, hit) {
     var there = SaltRules$struck$lambda(hit);
-    var poled = at.bu_1.j() ? at : MireRules_instance.h1n(at, dice, there);
-    var s = poled.cu_1.j() ? poled : FloodRules_instance.o1e(poled, force, there);
+    var poled = at.bu_1.j() ? at : MireRules_instance.e1q(at, dice, there);
+    var s = poled.cu_1.j() ? poled : FloodRules_instance.f1f(poled, force, there);
     var tmp0 = s.yt_1;
     var tmp$ret$0;
     $l$block_0: {
@@ -22332,7 +22889,7 @@ var game = function (_) {
       var _iterator__ex2g4s = tmp0.g();
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
-        if (!element.c1q() && hit(element)) {
+        if (!element.p1r() && hit(element)) {
           tmp$ret$0 = false;
           break $l$block_0;
         }
@@ -22351,12 +22908,12 @@ var game = function (_) {
       var item = _iterator__ex2g4s_0.i();
       var tmp$ret$4;
       $l$block_1: {
-        if (item.c1q() || !hit(item)) {
+        if (item.p1r() || !hit(item)) {
           tmp$ret$4 = item;
           break $l$block_1;
         }
-        var next = item.a1t(VOID, VOID, VOID, VOID, VOID, VOID, coerceAtMost(item.b1q_1 + force | 0, 4));
-        if (next.c1q())
+        var next = item.j1u(VOID, VOID, VOID, VOID, VOID, VOID, coerceAtMost(item.o1r_1 + force | 0, 4));
+        if (next.p1r())
           out = opened(SaltRules_instance, out, next, dice);
         tmp$ret$4 = next;
       }
@@ -22365,13 +22922,13 @@ var game = function (_) {
     var crusts = destination;
     var tmp_0 = out;
     // Inline function 'kotlin.comparisons.maxOf' call
-    var a = out.sv_1;
+    var a = out.tv_1;
     var tmp$ret$5 = Math.max(a, 3.0);
-    return tmp_0.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, crusts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp$ret$5);
+    return tmp_0.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, crusts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp$ret$5);
   };
-  protoOf(SaltRules).n1t = function (at, force, dice, hit, $super) {
+  protoOf(SaltRules).w1u = function (at, force, dice, hit, $super) {
     dice = dice === VOID ? Default_getInstance() : dice;
-    return $super === VOID ? this.m1t(at, force, dice, hit) : $super.m1t.call(this, at, force, dice, hit);
+    return $super === VOID ? this.v1u(at, force, dice, hit) : $super.v1u.call(this, at, force, dice, hit);
   };
   var SaltRules_instance;
   function SaltRules_getInstance() {
@@ -22399,18 +22956,18 @@ var game = function (_) {
   }
   function StockItem(item, special) {
     special = special === VOID ? false : special;
-    this.o1t_1 = item;
-    this.p1t_1 = special;
+    this.x1u_1 = item;
+    this.y1u_1 = special;
   }
-  protoOf(StockItem).q1t = function () {
-    return ShopRules_instance.z1t(this.o1t_1, this.p1t_1);
+  protoOf(StockItem).z1u = function () {
+    return ShopRules_instance.i1v(this.x1u_1, this.y1u_1);
   };
   protoOf(StockItem).toString = function () {
-    return 'StockItem(item=' + this.o1t_1.toString() + ', special=' + this.p1t_1 + ')';
+    return 'StockItem(item=' + this.x1u_1.toString() + ', special=' + this.y1u_1 + ')';
   };
   protoOf(StockItem).hashCode = function () {
-    var result = this.o1t_1.hashCode();
-    result = imul(result, 31) + getBooleanHashCode(this.p1t_1) | 0;
+    var result = this.x1u_1.hashCode();
+    result = imul(result, 31) + getBooleanHashCode(this.y1u_1) | 0;
     return result;
   };
   protoOf(StockItem).equals = function (other) {
@@ -22418,35 +22975,35 @@ var game = function (_) {
       return true;
     if (!(other instanceof StockItem))
       return false;
-    if (!this.o1t_1.equals(other.o1t_1))
+    if (!this.x1u_1.equals(other.x1u_1))
       return false;
-    if (!(this.p1t_1 === other.p1t_1))
+    if (!(this.y1u_1 === other.y1u_1))
       return false;
     return true;
   };
   function ShopRules() {
-    this.r1t_1 = 5;
-    this.s1t_1 = 70;
-    this.t1t_1 = 35;
-    this.u1t_1 = 180;
-    this.v1t_1 = 130;
-    this.w1t_1 = 20;
-    this.x1t_1 = 60;
-    this.y1t_1 = 6;
+    this.a1v_1 = 5;
+    this.b1v_1 = 70;
+    this.c1v_1 = 35;
+    this.d1v_1 = 180;
+    this.e1v_1 = 130;
+    this.f1v_1 = 20;
+    this.g1v_1 = 60;
+    this.h1v_1 = 6;
   }
-  protoOf(ShopRules).a1u = function (act) {
+  protoOf(ShopRules).j1v = function (act) {
     return act.je_1.r(ActOneZone_ASHFORD_FIELDS_getInstance());
   };
-  protoOf(ShopRules).b1u = function (act) {
+  protoOf(ShopRules).k1v = function (act) {
     return act.je_1.r(ActOneZone_OLD_MINE_getInstance());
   };
-  protoOf(ShopRules).c1u = function (item) {
+  protoOf(ShopRules).l1v = function (item) {
     return item.gr_1 >= 5 ? null : 70 + imul(35, item.gr_1) | 0;
   };
-  protoOf(ShopRules).d1u = function (item) {
-    return item.m1b(VOID, VOID, VOID, VOID, coerceAtMost(item.gr_1 + 1 | 0, 5));
+  protoOf(ShopRules).m1v = function (item) {
+    return item.n1b(VOID, VOID, VOID, VOID, coerceAtMost(item.gr_1 + 1 | 0, 5));
   };
-  protoOf(ShopRules).e1u = function (item) {
+  protoOf(ShopRules).n1v = function (item) {
     var tmp;
     if (item.er_1.equals(ItemKind_UNIQUE_getInstance())) {
       tmp = emptyList();
@@ -22458,7 +23015,7 @@ var game = function (_) {
       var _iterator__ex2g4s = tmp0.g();
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
-        if (!element.q1j_1 && element.m1j_1.equals(item.dr_1) && !element.equals(item.fr_1) && !element.equals(item.kr_1)) {
+        if (!element.n1m_1 && element.j1m_1.equals(item.dr_1) && !element.equals(item.fr_1) && !element.equals(item.kr_1)) {
           destination.f(element);
         }
       }
@@ -22466,16 +23023,16 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(ShopRules).f1u = function (item, trait) {
+  protoOf(ShopRules).o1v = function (item, trait) {
     var tmp = StatRules_getInstance();
-    var tmp0_kind = !item.er_1.d1j() ? ItemKind_MARKED_getInstance() : item.er_1;
-    var tmp1_look = trait.equals(TraitId_SLEDGE_RHYTHM_getInstance()) ? 3 : trait.m1j_1.equals(EquipmentSlot_WEAPON_getInstance()) ? coerceAtMost(item.hr_1, 2) : item.hr_1;
-    return tmp.g1u(item.m1b(VOID, VOID, tmp0_kind, trait, VOID, tmp1_look));
+    var tmp0_kind = !item.er_1.a1m() ? ItemKind_MARKED_getInstance() : item.er_1;
+    var tmp1_look = trait.equals(TraitId_SLEDGE_RHYTHM_getInstance()) ? 3 : trait.j1m_1.equals(EquipmentSlot_WEAPON_getInstance()) ? coerceAtMost(item.hr_1, 2) : item.hr_1;
+    return tmp.p1v(item.n1b(VOID, VOID, tmp0_kind, trait, VOID, tmp1_look));
   };
-  protoOf(ShopRules).z1t = function (item, special) {
+  protoOf(ShopRules).i1v = function (item, special) {
     return (130 + imul(20, item.gr_1) | 0) + (special ? 60 : 0) | 0;
   };
-  protoOf(ShopRules).h1u = function (level, found, worn, random_0) {
+  protoOf(ShopRules).q1v = function (level, found, worn, random_0) {
     // Inline function 'kotlin.collections.mapNotNull' call
     var tmp0 = worn.g1();
     // Inline function 'kotlin.collections.mapNotNullTo' call
@@ -22500,13 +23057,13 @@ var game = function (_) {
     var _iterator__ex2g4s_0 = tmp0_0.g();
     while (_iterator__ex2g4s_0.h()) {
       var element_0 = _iterator__ex2g4s_0.i();
-      if (!element_0.q1j_1 && (element_0.p1j_1 === 1 || found.r(element_0))) {
+      if (!element_0.n1m_1 && (element_0.m1m_1 === 1 || found.r(element_0))) {
         destination_0.f(element_0);
       }
     }
     var sold = destination_0;
     // Inline function 'kotlin.collections.ifEmpty' call
-    var this_0 = minus_0(Companion_instance_20.i1u(), found);
+    var this_0 = minus_0(Companion_instance_20.r1v(), found);
     var tmp;
     if (this_0.j()) {
       tmp = minus_0(sold, wearing);
@@ -22525,7 +23082,7 @@ var game = function (_) {
     var star = random(tmp$ret$12, random_0);
     var better = level >= 6 ? 1 : 0;
     // Inline function 'kotlin.collections.map' call
-    var this_2 = minus(get_entries_11(), star.m1j_1);
+    var this_2 = minus(get_entries_11(), star.j1m_1);
     // Inline function 'kotlin.collections.mapTo' call
     var destination_1 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_2, 10));
     var _iterator__ex2g4s_1 = this_2.g();
@@ -22537,7 +23094,7 @@ var game = function (_) {
       var _iterator__ex2g4s_2 = sold.g();
       while (_iterator__ex2g4s_2.h()) {
         var element_1 = _iterator__ex2g4s_2.i();
-        if (element_1.m1j_1.equals(item)) {
+        if (element_1.j1m_1.equals(item)) {
           destination_2.f(element_1);
         }
       }
@@ -22552,15 +23109,15 @@ var game = function (_) {
       }
       var tmp$ret$20 = tmp_1;
       var trait = random(tmp$ret$20, random_0);
-      var tmp$ret$16 = new StockItem(LootRules_getInstance().j1l(trait, VOID, random_0).m1b(VOID, VOID, VOID, VOID, better + random_0.q(2) | 0));
+      var tmp$ret$16 = new StockItem(LootRules_getInstance().g1o(trait, VOID, random_0).n1b(VOID, VOID, VOID, VOID, better + random_0.q(2) | 0));
       destination_1.f(tmp$ret$16);
     }
     var rest = destination_1;
-    return plus(listOf(new StockItem(LootRules_getInstance().j1l(star, VOID, random_0).m1b(VOID, VOID, VOID, VOID, 3), true)), rest);
+    return plus(listOf(new StockItem(LootRules_getInstance().g1o(star, VOID, random_0).n1b(VOID, VOID, VOID, VOID, 3), true)), rest);
   };
-  protoOf(ShopRules).j1u = function (level, found, worn, random, $super) {
+  protoOf(ShopRules).s1v = function (level, found, worn, random, $super) {
     random = random === VOID ? Default_getInstance() : random;
-    return $super === VOID ? this.h1u(level, found, worn, random) : $super.h1u.call(this, level, found, worn, random);
+    return $super === VOID ? this.q1v(level, found, worn, random) : $super.q1v.call(this, level, found, worn, random);
   };
   var ShopRules_instance;
   function ShopRules_getInstance() {
@@ -22569,17 +23126,17 @@ var game = function (_) {
   function HeatMove(text, cost, fold) {
     cost = cost === VOID ? 0.0 : cost;
     fold = fold === VOID ? false : fold;
-    this.k1u_1 = text;
-    this.l1u_1 = cost;
-    this.m1u_1 = fold;
+    this.t1v_1 = text;
+    this.u1v_1 = cost;
+    this.v1v_1 = fold;
   }
   protoOf(HeatMove).toString = function () {
-    return 'HeatMove(text=' + this.k1u_1 + ', cost=' + this.l1u_1 + ', fold=' + this.m1u_1 + ')';
+    return 'HeatMove(text=' + this.t1v_1 + ', cost=' + this.u1v_1 + ', fold=' + this.v1v_1 + ')';
   };
   protoOf(HeatMove).hashCode = function () {
-    var result = getStringHashCode(this.k1u_1);
-    result = imul(result, 31) + getNumberHashCode(this.l1u_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.m1u_1) | 0;
+    var result = getStringHashCode(this.t1v_1);
+    result = imul(result, 31) + getNumberHashCode(this.u1v_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.v1v_1) | 0;
     return result;
   };
   protoOf(HeatMove).equals = function (other) {
@@ -22587,77 +23144,77 @@ var game = function (_) {
       return true;
     if (!(other instanceof HeatMove))
       return false;
-    if (!(this.k1u_1 === other.k1u_1))
+    if (!(this.t1v_1 === other.t1v_1))
       return false;
-    if (!equals(this.l1u_1, other.l1u_1))
+    if (!equals(this.u1v_1, other.u1v_1))
       return false;
-    if (!(this.m1u_1 === other.m1u_1))
+    if (!(this.v1v_1 === other.v1v_1))
       return false;
     return true;
   };
   function SkillHeat() {
     SkillHeat_instance = this;
-    this.n1u_1 = 1.3;
-    this.o1u_1 = 0.18;
-    this.p1u_1 = 0.22;
-    this.q1u_1 = 0.17;
-    this.r1u_1 = 0.24;
-    this.s1u_1 = 0.4;
-    this.t1u_1 = 3;
-    this.u1u_1 = 0.7;
-    this.v1u_1 = 1.7;
-    this.w1u_1 = 1.5;
-    this.x1u_1 = 0.6;
-    this.y1u_1 = 0.24;
-    this.z1u_1 = 1.0;
-    this.a1v_1 = 0.13;
-    this.b1v_1 = 1.5;
-    this.c1v_1 = 0.6;
-    this.d1v_1 = 0.8;
-    this.e1v_1 = 8.0;
-    this.f1v_1 = 3;
-    this.g1v_1 = 6;
-    this.h1v_1 = 0.3;
-    this.i1v_1 = 1.5;
-    this.j1v_1 = mapOf_0([to(HeatStage_COLD_getInstance(), new HeatMove('Carries you past danger.')), to(HeatStage_RED_getInstance(), new HeatMove('Shoves light enemies aside and stops their blows.')), to(HeatStage_ORANGE_getInstance(), new HeatMove('Sets everyone you pass on fire.')), to(HeatStage_WHITE_getInstance(), new HeatMove('Cuts everyone you pass.'))]);
-    this.k1v_1 = mapOf_0([to(SkillGemId_CLEAVE_getInstance(), mapOf_0([to(HeatStage_COLD_getInstance(), new HeatMove('An arc in front of you.')), to(HeatStage_RED_getInstance(), new HeatMove('Drags light enemies closer.')), to(HeatStage_ORANGE_getInstance(), new HeatMove('The same cut opens again a moment later.')), to(HeatStage_WHITE_getInstance(), new HeatMove('Cuts all the way around you.'))])), to(SkillGemId_BOLT_getInstance(), mapOf_0([to(HeatStage_COLD_getInstance(), new HeatMove('Stops at the first enemy.')), to(HeatStage_RED_getInstance(), new HeatMove('Bursts and hurts those beside it.')), to(HeatStage_ORANGE_getInstance(), new HeatMove('Flies through everyone.', 4.0)), to(HeatStage_WHITE_getInstance(), new HeatMove('Splits into three that seek new enemies.', 20.0, true))])), to(SkillGemId_FLAME_WAVE_getInstance(), mapOf_0([to(HeatStage_COLD_getInstance(), new HeatMove('A fan of fire.')), to(HeatStage_RED_getInstance(), new HeatMove('Throws light enemies back and stops their blows.')), to(HeatStage_ORANGE_getInstance(), new HeatMove('A narrow tongue that reaches half as far again.', 4.0)), to(HeatStage_WHITE_getInstance(), new HeatMove('Enemies that already burn burst.', 20.0, true))])), to(SkillGemId_SHOCKWAVE_getInstance(), mapOf_0([to(HeatStage_COLD_getInstance(), new HeatMove('A straight wave of stone.')), to(HeatStage_RED_getInstance(), new HeatMove('Throws light enemies aside and stops their blows.')), to(HeatStage_ORANGE_getInstance(), new HeatMove('The cracks set everyone on fire.', 4.0)), to(HeatStage_WHITE_getInstance(), new HeatMove('Three waves at once.', 20.0, true))])), to(SkillGemId_BRINEHOOK_getInstance(), mapOf_0([to(HeatStage_COLD_getInstance(), new HeatMove('Drags light enemies to your feet.')), to(HeatStage_RED_getInstance(), new HeatMove('Stops the blows of those it drags.')), to(HeatStage_ORANGE_getInstance(), new HeatMove('Reaches a third further and sets them on fire.', 4.0)), to(HeatStage_WHITE_getInstance(), new HeatMove('The pile at your feet bursts when the hook is home.', 20.0, true))]))]);
+    this.w1v_1 = 1.3;
+    this.x1v_1 = 0.18;
+    this.y1v_1 = 0.22;
+    this.z1v_1 = 0.17;
+    this.a1w_1 = 0.24;
+    this.b1w_1 = 0.4;
+    this.c1w_1 = 3;
+    this.d1w_1 = 0.7;
+    this.e1w_1 = 1.7;
+    this.f1w_1 = 1.5;
+    this.g1w_1 = 0.6;
+    this.h1w_1 = 0.24;
+    this.i1w_1 = 1.0;
+    this.j1w_1 = 0.13;
+    this.k1w_1 = 1.5;
+    this.l1w_1 = 0.6;
+    this.m1w_1 = 0.8;
+    this.n1w_1 = 8.0;
+    this.o1w_1 = 3;
+    this.p1w_1 = 6;
+    this.q1w_1 = 0.3;
+    this.r1w_1 = 1.5;
+    this.s1w_1 = mapOf_0([to(HeatStage_COLD_getInstance(), new HeatMove('Carries you past danger.')), to(HeatStage_RED_getInstance(), new HeatMove('Shoves light enemies aside and stops their blows.')), to(HeatStage_ORANGE_getInstance(), new HeatMove('Sets everyone you pass on fire.')), to(HeatStage_WHITE_getInstance(), new HeatMove('Cuts everyone you pass.'))]);
+    this.t1w_1 = mapOf_0([to(SkillGemId_CLEAVE_getInstance(), mapOf_0([to(HeatStage_COLD_getInstance(), new HeatMove('An arc in front of you.')), to(HeatStage_RED_getInstance(), new HeatMove('Drags light enemies closer.')), to(HeatStage_ORANGE_getInstance(), new HeatMove('The same cut opens again a moment later.')), to(HeatStage_WHITE_getInstance(), new HeatMove('Cuts all the way around you.'))])), to(SkillGemId_BOLT_getInstance(), mapOf_0([to(HeatStage_COLD_getInstance(), new HeatMove('Stops at the first enemy.')), to(HeatStage_RED_getInstance(), new HeatMove('Bursts and hurts those beside it.')), to(HeatStage_ORANGE_getInstance(), new HeatMove('Flies through everyone.', 4.0)), to(HeatStage_WHITE_getInstance(), new HeatMove('Splits into three that seek new enemies.', 20.0, true))])), to(SkillGemId_FLAME_WAVE_getInstance(), mapOf_0([to(HeatStage_COLD_getInstance(), new HeatMove('A fan of fire.')), to(HeatStage_RED_getInstance(), new HeatMove('Throws light enemies back and stops their blows.')), to(HeatStage_ORANGE_getInstance(), new HeatMove('A narrow tongue that reaches half as far again.', 4.0)), to(HeatStage_WHITE_getInstance(), new HeatMove('Enemies that already burn burst.', 20.0, true))])), to(SkillGemId_SHOCKWAVE_getInstance(), mapOf_0([to(HeatStage_COLD_getInstance(), new HeatMove('A straight wave of stone.')), to(HeatStage_RED_getInstance(), new HeatMove('Throws light enemies aside and stops their blows.')), to(HeatStage_ORANGE_getInstance(), new HeatMove('The cracks set everyone on fire.', 4.0)), to(HeatStage_WHITE_getInstance(), new HeatMove('Three waves at once.', 20.0, true))])), to(SkillGemId_BRINEHOOK_getInstance(), mapOf_0([to(HeatStage_COLD_getInstance(), new HeatMove('Drags light enemies to your feet.')), to(HeatStage_RED_getInstance(), new HeatMove('Stops the blows of those it drags.')), to(HeatStage_ORANGE_getInstance(), new HeatMove('Reaches a third further and sets them on fire.', 4.0)), to(HeatStage_WHITE_getInstance(), new HeatMove('The pile at your feet bursts when the hook is home.', 20.0, true))]))]);
   }
-  protoOf(SkillHeat).l1v = function (skill, stage) {
-    return getValue(getValue(this.k1v_1, skill), stage);
+  protoOf(SkillHeat).u1w = function (skill, stage) {
+    return getValue(getValue(this.t1w_1, skill), stage);
   };
-  protoOf(SkillHeat).m1v = function (move) {
-    return move.k1u_1 + (move.l1u_1 > 0.0 ? ' Costs ' + numberToInt(move.l1u_1) + ' heat' + (move.m1u_1 ? ', adds a fold.' : '.') : '');
+  protoOf(SkillHeat).v1w = function (move) {
+    return move.t1v_1 + (move.u1v_1 > 0.0 ? ' Costs ' + numberToInt(move.u1v_1) + ' heat' + (move.v1v_1 ? ', adds a fold.' : '.') : '');
   };
-  protoOf(SkillHeat).n1v = function (p, mods, echo) {
+  protoOf(SkillHeat).w1w = function (p, mods, echo) {
     var tmp;
-    if (mods.g1f_1) {
+    if (mods.x1f_1) {
       tmp = HeatStage_COLD_getInstance();
     } else {
       var tmp1_elvis_lhs = echo == null ? null : echo.gp_1;
-      tmp = tmp1_elvis_lhs == null ? HeatRules_instance.n1e(p.rk_1) : tmp1_elvis_lhs;
+      tmp = tmp1_elvis_lhs == null ? HeatRules_instance.e1f(p.rk_1) : tmp1_elvis_lhs;
     }
     return tmp;
   };
-  protoOf(SkillHeat).o1v = function (hits) {
+  protoOf(SkillHeat).x1w = function (hits) {
     return coerceAtMost(hits, 6) * 8.0;
   };
-  protoOf(SkillHeat).p1v = function (p, amount, coldHeat) {
+  protoOf(SkillHeat).y1w = function (p, amount, coldHeat) {
     if (coldHeat <= 0.0)
-      return HeatRules_instance.v1h(p, amount);
-    var hot = HeatRules_instance.v1h(p, amount * coldHeat);
+      return HeatRules_instance.m1i(p, amount);
+    var hot = HeatRules_instance.m1i(p, amount * coldHeat);
     var tmp0 = p.rk_1;
     // Inline function 'kotlin.comparisons.maxOf' call
-    var b = HeatStage_WHITE_getInstance().n1h_1 - 1.0;
+    var b = HeatStage_WHITE_getInstance().e1i_1 - 1.0;
     var tmp$ret$0 = Math.max(tmp0, b);
     return hot.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtMost_0(hot.rk_1, tmp$ret$0));
   };
-  protoOf(SkillHeat).q1v = function (p, move, hits) {
-    return move.m1u_1 && hits > 0 ? p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtMost(p.vk_1 + 1 | 0, HeatRules_instance.c1i(p))) : p;
+  protoOf(SkillHeat).z1w = function (p, move, hits) {
+    return move.v1v_1 && hits > 0 ? p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtMost(p.vk_1 + 1 | 0, HeatRules_instance.t1i(p))) : p;
   };
-  protoOf(SkillHeat).r1v = function (p, move) {
-    return move.l1u_1 <= 0.0 || TreeRules_instance.f1i(p) ? p : p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtLeast_0(p.rk_1 - move.l1u_1, 0.0), 0.0);
+  protoOf(SkillHeat).a1x = function (p, move) {
+    return move.u1v_1 <= 0.0 || TreeRules_instance.w1i(p) ? p : p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtLeast_0(p.rk_1 - move.u1v_1, 0.0), 0.0);
   };
-  protoOf(SkillHeat).s1v = function (before, after) {
+  protoOf(SkillHeat).b1x = function (before, after) {
     var tmp0_elvis_lhs = before.rt_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
@@ -22666,11 +23223,11 @@ var game = function (_) {
       tmp = tmp0_elvis_lhs;
     }
     var skill = tmp;
-    if (before.ht_1.zj_1 > 0.0 || !before.pt_1.r1f_1.r(skill) || !before.pt_1.j1g(skill).f1f_1)
+    if (before.ht_1.zj_1 > 0.0 || !before.pt_1.i1g_1.r(skill) || !before.pt_1.a1h(skill).w1f_1)
       return after;
-    var tmp1_pendingEchoes = plus_0(after.qt_1, new PendingEcho(skill, 0.2, HeatRules_instance.n1e(before.ht_1.rk_1), before.pt_1.j1g(skill).l1f_1));
+    var tmp1_pendingEchoes = plus_0(after.qt_1, new PendingEcho(skill, 0.2, HeatRules_instance.e1f(before.ht_1.rk_1), before.pt_1.a1h(skill).c1g_1));
     var tmp2_player = after.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.5);
-    return after.g10(VOID, tmp2_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_pendingEchoes);
+    return after.h10(VOID, tmp2_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_pendingEchoes);
   };
   var SkillHeat_instance;
   function SkillHeat_getInstance() {
@@ -22751,16 +23308,16 @@ var game = function (_) {
     return s.ro(VOID, VOID, x, y, tmp, tmp$ret$2 * v);
   }
   function sam$kotlin_Comparator$0_6(function_0) {
-    this.t1v_1 = function_0;
+    this.c1x_1 = function_0;
   }
   protoOf(sam$kotlin_Comparator$0_6).n6 = function (a, b) {
-    return this.t1v_1(a, b);
+    return this.c1x_1(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_6).compare = function (a, b) {
     return this.n6(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_6).s1 = function () {
-    return this.t1v_1;
+    return this.c1x_1;
   };
   protoOf(sam$kotlin_Comparator$0_6).equals = function (other) {
     var tmp;
@@ -22795,11 +23352,11 @@ var game = function (_) {
     };
   }
   function ShotRules() {
-    this.u1v_1 = 0.75;
-    this.v1v_1 = 0.42;
-    this.w1v_1 = 0.09;
+    this.d1x_1 = 0.75;
+    this.e1x_1 = 0.42;
+    this.f1x_1 = 0.09;
   }
-  protoOf(ShotRules).x1v = function (shot, target, enemies, hero) {
+  protoOf(ShotRules).g1x = function (shot, target, enemies, hero) {
     var pieces_0 = shot.co_1 ? pieces(this, shot, target, enemies) : emptyList();
     var s = shot.ro(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, false);
     if (s.do_1 > 0) {
@@ -22818,9 +23375,9 @@ var game = function (_) {
         return plus_0(pieces_0, tmp0_$this.ro(VOID, VOID, VOID, VOID, VOID, VOID, tmp2_damage, tmp3_life, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_jumps, VOID, VOID, VOID, 0.0));
       }
     }
-    return s.bo_1 ? plus_0(pieces_0, s) : plus(pieces_0, listOfNotNull(this.y1v(s.ro(VOID, VOID, target.mf_1, target.nf_1), hero)));
+    return s.bo_1 ? plus_0(pieces_0, s) : plus(pieces_0, listOfNotNull(this.h1x(s.ro(VOID, VOID, target.mf_1, target.nf_1), hero)));
   };
-  protoOf(ShotRules).y1v = function (s, hero) {
+  protoOf(ShotRules).h1x = function (s, hero) {
     var tmp;
     if (!s.eo_1) {
       tmp = null;
@@ -22836,7 +23393,7 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(ShotRules).z1v = function (s, hero) {
+  protoOf(ShotRules).i1x = function (s, hero) {
     var tmp;
     if (!s.fo_1) {
       tmp = s;
@@ -22893,20 +23450,20 @@ var game = function (_) {
   var $ENTRIES_15;
   function StatId(name, ordinal, title, text, percent, step, ranges) {
     Enum.call(this, name, ordinal);
-    this.o1r_1 = title;
-    this.p1r_1 = text;
-    this.q1r_1 = percent;
-    this.r1r_1 = step;
-    this.s1r_1 = ranges;
+    this.x1s_1 = title;
+    this.y1s_1 = text;
+    this.z1s_1 = percent;
+    this.a1t_1 = step;
+    this.b1t_1 = ranges;
   }
-  protoOf(StatId).a1w = function (tier) {
-    return this.s1r_1.k(coerceIn_1(tier - 1 | 0, 0, this.s1r_1.l() - 1 | 0));
+  protoOf(StatId).j1x = function (tier) {
+    return this.b1t_1.k(coerceIn_1(tier - 1 | 0, 0, this.b1t_1.l() - 1 | 0));
   };
-  protoOf(StatId).b1w = function (roll) {
-    return roll * this.r1r_1;
+  protoOf(StatId).k1x = function (roll) {
+    return roll * this.a1t_1;
   };
-  protoOf(StatId).v1r = function (value) {
-    if (!this.q1r_1) {
+  protoOf(StatId).e1t = function (value) {
+    if (!this.z1s_1) {
       // Inline function 'kotlin.math.roundToInt' call
       return roundToInt(value).toString();
     }
@@ -22926,23 +23483,23 @@ var game = function (_) {
     return '' + tmp + tmp_0 + '%';
   };
   function StatLine(stat, tier, roll) {
-    this.c1w_1 = stat;
-    this.d1w_1 = tier;
-    this.e1w_1 = roll;
+    this.l1x_1 = stat;
+    this.m1x_1 = tier;
+    this.n1x_1 = roll;
   }
   protoOf(StatLine).b1 = function () {
-    return this.c1w_1.b1w(this.e1w_1);
+    return this.l1x_1.k1x(this.n1x_1);
   };
-  protoOf(StatLine).w1r = function () {
-    return this.e1w_1 >= this.c1w_1.a1w(this.d1w_1).o8_1;
+  protoOf(StatLine).f1t = function () {
+    return this.n1x_1 >= this.l1x_1.j1x(this.m1x_1).o8_1;
   };
   protoOf(StatLine).toString = function () {
-    return 'StatLine(stat=' + this.c1w_1.toString() + ', tier=' + this.d1w_1 + ', roll=' + this.e1w_1 + ')';
+    return 'StatLine(stat=' + this.l1x_1.toString() + ', tier=' + this.m1x_1 + ', roll=' + this.n1x_1 + ')';
   };
   protoOf(StatLine).hashCode = function () {
-    var result = this.c1w_1.hashCode();
-    result = imul(result, 31) + this.d1w_1 | 0;
-    result = imul(result, 31) + this.e1w_1 | 0;
+    var result = this.l1x_1.hashCode();
+    result = imul(result, 31) + this.m1x_1 | 0;
+    result = imul(result, 31) + this.n1x_1 | 0;
     return result;
   };
   protoOf(StatLine).equals = function (other) {
@@ -22950,11 +23507,11 @@ var game = function (_) {
       return true;
     if (!(other instanceof StatLine))
       return false;
-    if (!this.c1w_1.equals(other.c1w_1))
+    if (!this.l1x_1.equals(other.l1x_1))
       return false;
-    if (!(this.d1w_1 === other.d1w_1))
+    if (!(this.m1x_1 === other.m1x_1))
       return false;
-    if (!(this.e1w_1 === other.e1w_1))
+    if (!(this.n1x_1 === other.n1x_1))
       return false;
     return true;
   };
@@ -22966,40 +23523,40 @@ var game = function (_) {
     leech = leech === VOID ? 0.0 : leech;
     crit = crit === VOID ? 0.0 : crit;
     heat = heat === VOID ? 0.0 : heat;
-    this.a12_1 = strength;
-    this.b12_1 = focus;
-    this.c12_1 = stamina;
-    this.d12_1 = resistance;
-    this.e12_1 = leech;
-    this.f12_1 = crit;
-    this.g12_1 = heat;
+    this.b12_1 = strength;
+    this.c12_1 = focus;
+    this.d12_1 = stamina;
+    this.e12_1 = resistance;
+    this.f12_1 = leech;
+    this.g12_1 = crit;
+    this.h12_1 = heat;
   }
-  protoOf(HeroStats).h12 = function (o) {
-    return new HeroStats(this.a12_1 + o.a12_1, this.b12_1 + o.b12_1, this.c12_1 + o.c12_1, this.d12_1 + o.d12_1, this.e12_1 + o.e12_1, this.f12_1 + o.f12_1, this.g12_1 + o.g12_1);
+  protoOf(HeroStats).i12 = function (o) {
+    return new HeroStats(this.b12_1 + o.b12_1, this.c12_1 + o.c12_1, this.d12_1 + o.d12_1, this.e12_1 + o.e12_1, this.f12_1 + o.f12_1, this.g12_1 + o.g12_1, this.h12_1 + o.h12_1);
   };
-  protoOf(HeroStats).f1w = function (s) {
+  protoOf(HeroStats).o1x = function (s) {
     var tmp;
     switch (s.j1_1) {
       case 0:
-        tmp = this.a12_1;
-        break;
-      case 1:
         tmp = this.b12_1;
         break;
-      case 2:
+      case 1:
         tmp = this.c12_1;
         break;
-      case 3:
+      case 2:
         tmp = this.d12_1;
         break;
-      case 4:
+      case 3:
         tmp = this.e12_1;
         break;
-      case 5:
+      case 4:
         tmp = this.f12_1;
         break;
-      case 6:
+      case 5:
         tmp = this.g12_1;
+        break;
+      case 6:
+        tmp = this.h12_1;
         break;
       default:
         noWhenBranchMatchedException();
@@ -23008,24 +23565,22 @@ var game = function (_) {
     return tmp;
   };
   protoOf(HeroStats).toString = function () {
-    return 'HeroStats(strength=' + this.a12_1 + ', focus=' + this.b12_1 + ', stamina=' + this.c12_1 + ', resistance=' + this.d12_1 + ', leech=' + this.e12_1 + ', crit=' + this.f12_1 + ', heat=' + this.g12_1 + ')';
+    return 'HeroStats(strength=' + this.b12_1 + ', focus=' + this.c12_1 + ', stamina=' + this.d12_1 + ', resistance=' + this.e12_1 + ', leech=' + this.f12_1 + ', crit=' + this.g12_1 + ', heat=' + this.h12_1 + ')';
   };
   protoOf(HeroStats).hashCode = function () {
-    var result = getNumberHashCode(this.a12_1);
-    result = imul(result, 31) + getNumberHashCode(this.b12_1) | 0;
+    var result = getNumberHashCode(this.b12_1);
     result = imul(result, 31) + getNumberHashCode(this.c12_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.d12_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.e12_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.f12_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.g12_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.h12_1) | 0;
     return result;
   };
   protoOf(HeroStats).equals = function (other) {
     if (this === other)
       return true;
     if (!(other instanceof HeroStats))
-      return false;
-    if (!equals(this.a12_1, other.a12_1))
       return false;
     if (!equals(this.b12_1, other.b12_1))
       return false;
@@ -23038,6 +23593,8 @@ var game = function (_) {
     if (!equals(this.f12_1, other.f12_1))
       return false;
     if (!equals(this.g12_1, other.g12_1))
+      return false;
+    if (!equals(this.h12_1, other.h12_1))
       return false;
     return true;
   };
@@ -23055,7 +23612,7 @@ var game = function (_) {
       var _iterator__ex2g4s_0 = tmp0.g();
       while (_iterator__ex2g4s_0.h()) {
         var element_0 = _iterator__ex2g4s_0.i();
-        if (element_0.c1w_1.equals(s)) {
+        if (element_0.l1x_1.equals(s)) {
           destination.f(element_0);
         }
       }
@@ -23065,31 +23622,31 @@ var game = function (_) {
       while (_iterator__ex2g4s_1.h()) {
         var element_1 = _iterator__ex2g4s_1.i();
         var tmp_0 = sum_0;
-        sum_0 = tmp_0 + element_1.e1w_1 | 0;
+        sum_0 = tmp_0 + element_1.n1x_1 | 0;
       }
       sum = tmp + sum_0 | 0;
     }
-    return sum * s.r1r_1;
+    return sum * s.a1t_1;
   }
   function StatRules() {
     StatRules_instance = this;
-    this.j11_1 = 0.005;
-    this.k11_1 = 0.004;
-    this.l11_1 = 0.005;
-    this.m11_1 = 160.0;
-    this.n11_1 = 0.5;
-    this.o11_1 = 0.6;
+    this.k11_1 = 0.005;
+    this.l11_1 = 0.004;
+    this.m11_1 = 0.005;
+    this.n11_1 = 160.0;
+    this.o11_1 = 0.5;
     this.p11_1 = 0.6;
-    this.q11_1 = -0.5;
-    this.r11_1 = 0.012;
-    this.s11_1 = 0.25;
-    this.t11_1 = 300.0;
-    this.u11_1 = 1.5;
-    this.v11_1 = 0.03;
-    this.w11_1 = 3;
-    this.x11_1 = mapOf_0([to(EquipmentSlot_WEAPON_getInstance(), listOf_0([StatId_STRENGTH_getInstance(), StatId_FOCUS_getInstance(), StatId_CRIT_getInstance(), StatId_LEECH_getInstance(), StatId_HEAT_getInstance()])), to(EquipmentSlot_GLOVES_getInstance(), listOf_0([StatId_STRENGTH_getInstance(), StatId_FOCUS_getInstance(), StatId_CRIT_getInstance(), StatId_LEECH_getInstance()])), to(EquipmentSlot_CUIRASS_getInstance(), listOf_0([StatId_STAMINA_getInstance(), StatId_RESISTANCE_getInstance(), StatId_STRENGTH_getInstance(), StatId_FOCUS_getInstance()])), to(EquipmentSlot_AMULET_getInstance(), listOf_0([StatId_FOCUS_getInstance(), StatId_HEAT_getInstance(), StatId_STAMINA_getInstance(), StatId_RESISTANCE_getInstance()]))]);
+    this.q11_1 = 0.6;
+    this.r11_1 = -0.5;
+    this.s11_1 = 0.012;
+    this.t11_1 = 0.25;
+    this.u11_1 = 300.0;
+    this.v11_1 = 1.5;
+    this.w11_1 = 0.03;
+    this.x11_1 = 3;
+    this.y11_1 = mapOf_0([to(EquipmentSlot_WEAPON_getInstance(), listOf_0([StatId_STRENGTH_getInstance(), StatId_FOCUS_getInstance(), StatId_CRIT_getInstance(), StatId_LEECH_getInstance(), StatId_HEAT_getInstance()])), to(EquipmentSlot_GLOVES_getInstance(), listOf_0([StatId_STRENGTH_getInstance(), StatId_FOCUS_getInstance(), StatId_CRIT_getInstance(), StatId_LEECH_getInstance()])), to(EquipmentSlot_CUIRASS_getInstance(), listOf_0([StatId_STAMINA_getInstance(), StatId_RESISTANCE_getInstance(), StatId_STRENGTH_getInstance(), StatId_FOCUS_getInstance()])), to(EquipmentSlot_AMULET_getInstance(), listOf_0([StatId_FOCUS_getInstance(), StatId_HEAT_getInstance(), StatId_STAMINA_getInstance(), StatId_RESISTANCE_getInstance()]))]);
   }
-  protoOf(StatRules).g1w = function (kind) {
+  protoOf(StatRules).p1x = function (kind) {
     var tmp;
     switch (kind.j1_1) {
       case 0:
@@ -23110,26 +23667,26 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(StatRules).h1w = function (stat, tier, random) {
-    var r = stat.a1w(tier);
+  protoOf(StatRules).q1x = function (stat, tier, random) {
+    var r = stat.j1x(tier);
     return new StatLine(stat, tier, random.c8() < 0.03 ? r.o8_1 : r.n8_1 + random.q(r.o8_1 - r.n8_1 | 0) | 0);
   };
-  protoOf(StatRules).n1b = function (item, tier, random) {
+  protoOf(StatRules).o1b = function (item, tier, random) {
     var lines = toMutableList(item.jr_1);
-    var tmp = getValue(this.x11_1, item.dr_1);
+    var tmp = getValue(this.y11_1, item.dr_1);
     // Inline function 'kotlin.collections.map' call
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(lines, 10));
     var _iterator__ex2g4s = lines.g();
     while (_iterator__ex2g4s.h()) {
       var item_0 = _iterator__ex2g4s.i();
-      var tmp$ret$2 = item_0.c1w_1;
+      var tmp$ret$2 = item_0.l1x_1;
       destination.f(tmp$ret$2);
     }
     var left = toMutableList(minus_0(tmp, toSet_0(destination)));
     $l$loop: while (true) {
       var tmp_0;
-      if (lines.l() < this.g1w(item.er_1)) {
+      if (lines.l() < this.p1x(item.er_1)) {
         // Inline function 'kotlin.collections.isNotEmpty' call
         tmp_0 = !left.j();
       } else {
@@ -23139,61 +23696,61 @@ var game = function (_) {
         break $l$loop;
       }
       var stat = left.b2(random.q(left.l()));
-      lines.f(this.h1w(stat, tier, random));
+      lines.f(this.q1x(stat, tier, random));
     }
-    return lines.l() === item.jr_1.l() ? item : item.m1b(VOID, VOID, VOID, VOID, VOID, VOID, VOID, lines);
+    return lines.l() === item.jr_1.l() ? item : item.n1b(VOID, VOID, VOID, VOID, VOID, VOID, VOID, lines);
   };
-  protoOf(StatRules).g1u = function (item) {
-    return this.n1b(item, 1, Random_0(getStringHashCode(item.cr_1)));
+  protoOf(StatRules).p1v = function (item) {
+    return this.o1b(item, 1, Random_0(getStringHashCode(item.cr_1)));
   };
-  protoOf(StatRules).y11 = function (level) {
+  protoOf(StatRules).z11 = function (level) {
     // Inline function 'kotlin.let' call
     var it = coerceAtLeast(level - 1 | 0, 0);
     return new HeroStats(it, it, it);
   };
-  protoOf(StatRules).z11 = function (items) {
+  protoOf(StatRules).a12 = function (items) {
     return new HeroStats(ofGear$sum(items, StatId_STRENGTH_getInstance()), ofGear$sum(items, StatId_FOCUS_getInstance()), ofGear$sum(items, StatId_STAMINA_getInstance()), ofGear$sum(items, StatId_RESISTANCE_getInstance()), ofGear$sum(items, StatId_LEECH_getInstance()), ofGear$sum(items, StatId_CRIT_getInstance()), ofGear$sum(items, StatId_HEAT_getInstance()));
   };
-  protoOf(StatRules).i12 = function (t) {
-    return new HeroStats(t.z13_1, t.h14_1, t.c14_1, t.m14_1, VOID, t.b14_1, t.d14_1);
+  protoOf(StatRules).j12 = function (t) {
+    return new HeroStats(t.a14_1, t.i14_1, t.d14_1, t.n14_1, VOID, t.c14_1, t.e14_1);
   };
-  protoOf(StatRules).j12 = function (s) {
-    return 1.0 + coerceAtMost_0(s.a12_1, 160.0) * 0.005;
+  protoOf(StatRules).k12 = function (s) {
+    return 1.0 + coerceAtMost_0(s.b12_1, 160.0) * 0.005;
   };
-  protoOf(StatRules).x13 = function (s) {
-    return 1.0 + coerceAtMost_0(s.b12_1, 160.0) * 0.004;
+  protoOf(StatRules).y13 = function (s) {
+    return 1.0 + coerceAtMost_0(s.c12_1, 160.0) * 0.004;
   };
-  protoOf(StatRules).i1w = function (s) {
-    var tmp0 = s.a12_1;
+  protoOf(StatRules).r1x = function (s) {
+    var tmp0 = s.b12_1;
     // Inline function 'kotlin.comparisons.maxOf' call
-    var b = s.b12_1;
+    var b = s.c12_1;
     var tmp$ret$0 = Math.max(tmp0, b);
     return 1.0 + coerceAtMost_0(tmp$ret$0, 160.0) * 0.005;
   };
-  protoOf(StatRules).j1w = function (s) {
-    return this.i1w(s) / this.j12(s);
+  protoOf(StatRules).s1x = function (s) {
+    return this.r1x(s) / this.k12(s);
   };
-  protoOf(StatRules).q14 = function (s) {
-    return 1.0 + s.c12_1 * 0.005;
+  protoOf(StatRules).r14 = function (s) {
+    return 1.0 + s.d12_1 * 0.005;
   };
-  protoOf(StatRules).y13 = function (base, s) {
-    return coerceAtMost_0(base + s.f12_1, 0.5);
+  protoOf(StatRules).z13 = function (base, s) {
+    return coerceAtMost_0(base + s.g12_1, 0.5);
   };
-  protoOf(StatRules).w1h = function (s) {
-    return 1.0 + coerceAtMost_0(s.g12_1, 0.6);
+  protoOf(StatRules).n1i = function (s) {
+    return 1.0 + coerceAtMost_0(s.h12_1, 0.6);
   };
-  protoOf(StatRules).k1w = function (s) {
-    return coerceAtMost_0(s.e12_1, 0.012);
+  protoOf(StatRules).t1x = function (s) {
+    return coerceAtMost_0(s.f12_1, 0.012);
   };
-  protoOf(StatRules).l1w = function (s, gems) {
-    return coerceIn(s.b12_1 / (s.b12_1 + 300.0) + gems, 0.0, 0.25);
+  protoOf(StatRules).u1x = function (s, gems) {
+    return coerceIn(s.c12_1 / (s.c12_1 + 300.0) + gems, 0.0, 0.25);
   };
-  protoOf(StatRules).m1w = function (s, gems, $super) {
+  protoOf(StatRules).v1x = function (s, gems, $super) {
     gems = gems === VOID ? 0.0 : gems;
-    return $super === VOID ? this.l1w(s, gems) : $super.l1w.call(this, s, gems);
+    return $super === VOID ? this.u1x(s, gems) : $super.u1x.call(this, s, gems);
   };
-  protoOf(StatRules).n1w = function (p) {
-    return coerceIn(p.mj_1.d12_1 - p.nj_1, -0.5, 0.6);
+  protoOf(StatRules).w1x = function (p) {
+    return coerceIn(p.mj_1.e12_1 - p.nj_1, -0.5, 0.6);
   };
   var StatRules_instance;
   function StatRules_getInstance() {
@@ -23264,8 +23821,8 @@ var game = function (_) {
   var $ENTRIES_16;
   function QuenchForm(name, ordinal, title, text) {
     Enum.call(this, name, ordinal);
-    this.q1w_1 = title;
-    this.r1w_1 = text;
+    this.z1x_1 = title;
+    this.a1y_1 = text;
   }
   function Storm(stage, left, total, radius, power, from, floor, tick, x, y, touched, felled) {
     tick = tick === VOID ? 0.0 : tick;
@@ -23273,56 +23830,56 @@ var game = function (_) {
     y = y === VOID ? null : y;
     touched = touched === VOID ? emptySet() : touched;
     felled = felled === VOID ? 0 : felled;
-    this.b19_1 = stage;
-    this.c19_1 = left;
-    this.d19_1 = total;
-    this.e19_1 = radius;
-    this.f19_1 = power;
-    this.g19_1 = from;
-    this.h19_1 = floor;
-    this.i19_1 = tick;
-    this.j19_1 = x;
-    this.k19_1 = y;
-    this.l19_1 = touched;
-    this.m19_1 = felled;
+    this.c19_1 = stage;
+    this.d19_1 = left;
+    this.e19_1 = total;
+    this.f19_1 = radius;
+    this.g19_1 = power;
+    this.h19_1 = from;
+    this.i19_1 = floor;
+    this.j19_1 = tick;
+    this.k19_1 = x;
+    this.l19_1 = y;
+    this.m19_1 = touched;
+    this.n19_1 = felled;
   }
-  protoOf(Storm).y1h = function () {
-    return this.h19_1 + coerceAtLeast_0(this.g19_1 - this.h19_1, 0.0) * coerceIn(this.c19_1 / this.d19_1, 0.0, 1.0);
+  protoOf(Storm).p1i = function () {
+    return this.i19_1 + coerceAtLeast_0(this.h19_1 - this.i19_1, 0.0) * coerceIn(this.d19_1 / this.e19_1, 0.0, 1.0);
   };
-  protoOf(Storm).s1w = function (stage, left, total, radius, power, from, floor, tick, x, y, touched, felled) {
+  protoOf(Storm).b1y = function (stage, left, total, radius, power, from, floor, tick, x, y, touched, felled) {
     return new Storm(stage, left, total, radius, power, from, floor, tick, x, y, touched, felled);
   };
-  protoOf(Storm).t1w = function (stage, left, total, radius, power, from, floor, tick, x, y, touched, felled, $super) {
-    stage = stage === VOID ? this.b19_1 : stage;
-    left = left === VOID ? this.c19_1 : left;
-    total = total === VOID ? this.d19_1 : total;
-    radius = radius === VOID ? this.e19_1 : radius;
-    power = power === VOID ? this.f19_1 : power;
-    from = from === VOID ? this.g19_1 : from;
-    floor = floor === VOID ? this.h19_1 : floor;
-    tick = tick === VOID ? this.i19_1 : tick;
-    x = x === VOID ? this.j19_1 : x;
-    y = y === VOID ? this.k19_1 : y;
-    touched = touched === VOID ? this.l19_1 : touched;
-    felled = felled === VOID ? this.m19_1 : felled;
-    return $super === VOID ? this.s1w(stage, left, total, radius, power, from, floor, tick, x, y, touched, felled) : $super.s1w.call(this, stage, left, total, radius, power, from, floor, tick, x, y, touched, felled);
+  protoOf(Storm).c1y = function (stage, left, total, radius, power, from, floor, tick, x, y, touched, felled, $super) {
+    stage = stage === VOID ? this.c19_1 : stage;
+    left = left === VOID ? this.d19_1 : left;
+    total = total === VOID ? this.e19_1 : total;
+    radius = radius === VOID ? this.f19_1 : radius;
+    power = power === VOID ? this.g19_1 : power;
+    from = from === VOID ? this.h19_1 : from;
+    floor = floor === VOID ? this.i19_1 : floor;
+    tick = tick === VOID ? this.j19_1 : tick;
+    x = x === VOID ? this.k19_1 : x;
+    y = y === VOID ? this.l19_1 : y;
+    touched = touched === VOID ? this.m19_1 : touched;
+    felled = felled === VOID ? this.n19_1 : felled;
+    return $super === VOID ? this.b1y(stage, left, total, radius, power, from, floor, tick, x, y, touched, felled) : $super.b1y.call(this, stage, left, total, radius, power, from, floor, tick, x, y, touched, felled);
   };
   protoOf(Storm).toString = function () {
-    return 'Storm(stage=' + this.b19_1.toString() + ', left=' + this.c19_1 + ', total=' + this.d19_1 + ', radius=' + this.e19_1 + ', power=' + this.f19_1 + ', from=' + this.g19_1 + ', floor=' + this.h19_1 + ', tick=' + this.i19_1 + ', x=' + this.j19_1 + ', y=' + this.k19_1 + ', touched=' + toString_1(this.l19_1) + ', felled=' + this.m19_1 + ')';
+    return 'Storm(stage=' + this.c19_1.toString() + ', left=' + this.d19_1 + ', total=' + this.e19_1 + ', radius=' + this.f19_1 + ', power=' + this.g19_1 + ', from=' + this.h19_1 + ', floor=' + this.i19_1 + ', tick=' + this.j19_1 + ', x=' + this.k19_1 + ', y=' + this.l19_1 + ', touched=' + toString_1(this.m19_1) + ', felled=' + this.n19_1 + ')';
   };
   protoOf(Storm).hashCode = function () {
-    var result = this.b19_1.hashCode();
-    result = imul(result, 31) + getNumberHashCode(this.c19_1) | 0;
+    var result = this.c19_1.hashCode();
     result = imul(result, 31) + getNumberHashCode(this.d19_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.e19_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.f19_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.g19_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.h19_1) | 0;
     result = imul(result, 31) + getNumberHashCode(this.i19_1) | 0;
-    result = imul(result, 31) + (this.j19_1 == null ? 0 : getNumberHashCode(this.j19_1)) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.j19_1) | 0;
     result = imul(result, 31) + (this.k19_1 == null ? 0 : getNumberHashCode(this.k19_1)) | 0;
-    result = imul(result, 31) + hashCode_0(this.l19_1) | 0;
-    result = imul(result, 31) + this.m19_1 | 0;
+    result = imul(result, 31) + (this.l19_1 == null ? 0 : getNumberHashCode(this.l19_1)) | 0;
+    result = imul(result, 31) + hashCode_0(this.m19_1) | 0;
+    result = imul(result, 31) + this.n19_1 | 0;
     return result;
   };
   protoOf(Storm).equals = function (other) {
@@ -23330,9 +23887,7 @@ var game = function (_) {
       return true;
     if (!(other instanceof Storm))
       return false;
-    if (!this.b19_1.equals(other.b19_1))
-      return false;
-    if (!equals(this.c19_1, other.c19_1))
+    if (!this.c19_1.equals(other.c19_1))
       return false;
     if (!equals(this.d19_1, other.d19_1))
       return false;
@@ -23352,20 +23907,22 @@ var game = function (_) {
       return false;
     if (!equals(this.l19_1, other.l19_1))
       return false;
-    if (!(this.m19_1 === other.m19_1))
+    if (!equals(this.m19_1, other.m19_1))
+      return false;
+    if (!(this.n19_1 === other.n19_1))
       return false;
     return true;
   };
   function StormRules() {
-    this.u1w_1 = 0.2;
-    this.v1w_1 = 1.7;
-    this.w1w_1 = 0.4;
-    this.x1w_1 = 1.5;
-    this.y1w_1 = 0.35;
-    this.z1w_1 = 0.6;
-    this.a1x_1 = 0.7;
+    this.d1y_1 = 0.2;
+    this.e1y_1 = 1.7;
+    this.f1y_1 = 0.4;
+    this.g1y_1 = 1.5;
+    this.h1y_1 = 0.35;
+    this.i1y_1 = 0.6;
+    this.j1y_1 = 0.7;
   }
-  protoOf(StormRules).b1x = function (stage) {
+  protoOf(StormRules).k1y = function (stage) {
     var tmp;
     switch (stage.j1_1) {
       case 0:
@@ -23386,13 +23943,13 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(StormRules).c1x = function (stage) {
-    return numberToInt(this.b1x(stage) / 0.2 + 0.5);
+  protoOf(StormRules).l1y = function (stage) {
+    return numberToInt(this.k1y(stage) / 0.2 + 0.5);
   };
-  protoOf(StormRules).d1x = function (s) {
-    return s.d19_1 - s.c19_1 >= 0.4;
+  protoOf(StormRules).m1y = function (s) {
+    return s.e19_1 - s.d19_1 >= 0.4;
   };
-  protoOf(StormRules).e1x = function (form, stage) {
+  protoOf(StormRules).n1y = function (form, stage) {
     var tmp;
     switch (form.j1_1) {
       case 0:
@@ -23516,10 +24073,10 @@ var game = function (_) {
   }
   function Companion_20() {
   }
-  protoOf(Companion_20).i1u = function () {
-    return this.e1l(1);
+  protoOf(Companion_20).r1v = function () {
+    return this.b1o(1);
   };
-  protoOf(Companion_20).e1l = function (act) {
+  protoOf(Companion_20).b1o = function (act) {
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = get_entries_17();
     // Inline function 'kotlin.collections.filterTo' call
@@ -23527,13 +24084,13 @@ var game = function (_) {
     var _iterator__ex2g4s = tmp0.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
-      if (!element.q1j_1 && element.p1j_1 <= act) {
+      if (!element.n1m_1 && element.m1m_1 <= act) {
         destination.f(element);
       }
     }
     return destination;
   };
-  protoOf(Companion_20).g1l = function () {
+  protoOf(Companion_20).d1o = function () {
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = get_entries_17();
     // Inline function 'kotlin.collections.filterTo' call
@@ -23541,13 +24098,13 @@ var game = function (_) {
     var _iterator__ex2g4s = tmp0.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
-      if (element.q1j_1) {
+      if (element.n1m_1) {
         destination.f(element);
       }
     }
     return destination;
   };
-  protoOf(Companion_20).f1x = function (raw) {
+  protoOf(Companion_20).o1y = function (raw) {
     var tmp0 = get_entries_17();
     var tmp$ret$0;
     $l$block: {
@@ -23583,43 +24140,43 @@ var game = function (_) {
     act = act === VOID ? 1 : act;
     unique = unique === VOID ? false : unique;
     Enum.call(this, name, ordinal);
-    this.l1j_1 = title;
-    this.m1j_1 = slot;
-    this.n1j_1 = text;
-    this.o1j_1 = livingText;
-    this.p1j_1 = act;
-    this.q1j_1 = unique;
+    this.i1m_1 = title;
+    this.j1m_1 = slot;
+    this.k1m_1 = text;
+    this.l1m_1 = livingText;
+    this.m1m_1 = act;
+    this.n1m_1 = unique;
   }
-  protoOf(TraitId).g1x = function (living) {
-    return living ? this.o1j_1 : this.n1j_1;
+  protoOf(TraitId).p1y = function (living) {
+    return living ? this.l1m_1 : this.k1m_1;
   };
   function HeroPool(x, y, r, life, perSecond) {
-    this.h1x_1 = x;
-    this.i1x_1 = y;
-    this.j1x_1 = r;
-    this.k1x_1 = life;
-    this.l1x_1 = perSecond;
+    this.q1y_1 = x;
+    this.r1y_1 = y;
+    this.s1y_1 = r;
+    this.t1y_1 = life;
+    this.u1y_1 = perSecond;
   }
-  protoOf(HeroPool).m1x = function (x, y, r, life, perSecond) {
+  protoOf(HeroPool).v1y = function (x, y, r, life, perSecond) {
     return new HeroPool(x, y, r, life, perSecond);
   };
-  protoOf(HeroPool).n1x = function (x, y, r, life, perSecond, $super) {
-    x = x === VOID ? this.h1x_1 : x;
-    y = y === VOID ? this.i1x_1 : y;
-    r = r === VOID ? this.j1x_1 : r;
-    life = life === VOID ? this.k1x_1 : life;
-    perSecond = perSecond === VOID ? this.l1x_1 : perSecond;
-    return $super === VOID ? this.m1x(x, y, r, life, perSecond) : $super.m1x.call(this, x, y, r, life, perSecond);
+  protoOf(HeroPool).w1y = function (x, y, r, life, perSecond, $super) {
+    x = x === VOID ? this.q1y_1 : x;
+    y = y === VOID ? this.r1y_1 : y;
+    r = r === VOID ? this.s1y_1 : r;
+    life = life === VOID ? this.t1y_1 : life;
+    perSecond = perSecond === VOID ? this.u1y_1 : perSecond;
+    return $super === VOID ? this.v1y(x, y, r, life, perSecond) : $super.v1y.call(this, x, y, r, life, perSecond);
   };
   protoOf(HeroPool).toString = function () {
-    return 'HeroPool(x=' + this.h1x_1 + ', y=' + this.i1x_1 + ', r=' + this.j1x_1 + ', life=' + this.k1x_1 + ', perSecond=' + this.l1x_1 + ')';
+    return 'HeroPool(x=' + this.q1y_1 + ', y=' + this.r1y_1 + ', r=' + this.s1y_1 + ', life=' + this.t1y_1 + ', perSecond=' + this.u1y_1 + ')';
   };
   protoOf(HeroPool).hashCode = function () {
-    var result = getNumberHashCode(this.h1x_1);
-    result = imul(result, 31) + getNumberHashCode(this.i1x_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.j1x_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.k1x_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.l1x_1) | 0;
+    var result = getNumberHashCode(this.q1y_1);
+    result = imul(result, 31) + getNumberHashCode(this.r1y_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.s1y_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.t1y_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.u1y_1) | 0;
     return result;
   };
   protoOf(HeroPool).equals = function (other) {
@@ -23627,15 +24184,15 @@ var game = function (_) {
       return true;
     if (!(other instanceof HeroPool))
       return false;
-    if (!equals(this.h1x_1, other.h1x_1))
+    if (!equals(this.q1y_1, other.q1y_1))
       return false;
-    if (!equals(this.i1x_1, other.i1x_1))
+    if (!equals(this.r1y_1, other.r1y_1))
       return false;
-    if (!equals(this.j1x_1, other.j1x_1))
+    if (!equals(this.s1y_1, other.s1y_1))
       return false;
-    if (!equals(this.k1x_1, other.k1x_1))
+    if (!equals(this.t1y_1, other.t1y_1))
       return false;
-    if (!equals(this.l1x_1, other.l1x_1))
+    if (!equals(this.u1y_1, other.u1y_1))
       return false;
     return true;
   };
@@ -23645,21 +24202,21 @@ var game = function (_) {
     heat = heat === VOID ? 1.0 : heat;
     alwaysCrits = alwaysCrits === VOID ? false : alwaysCrits;
     knocksBrutes = knocksBrutes === VOID ? false : knocksBrutes;
-    this.o1x_1 = more;
-    this.p1x_1 = cooldown;
-    this.q1x_1 = heat;
-    this.r1x_1 = alwaysCrits;
-    this.s1x_1 = knocksBrutes;
+    this.x1y_1 = more;
+    this.y1y_1 = cooldown;
+    this.z1y_1 = heat;
+    this.a1z_1 = alwaysCrits;
+    this.b1z_1 = knocksBrutes;
   }
   protoOf(SwingRules).toString = function () {
-    return 'SwingRules(more=' + this.o1x_1 + ', cooldown=' + this.p1x_1 + ', heat=' + this.q1x_1 + ', alwaysCrits=' + this.r1x_1 + ', knocksBrutes=' + this.s1x_1 + ')';
+    return 'SwingRules(more=' + this.x1y_1 + ', cooldown=' + this.y1y_1 + ', heat=' + this.z1y_1 + ', alwaysCrits=' + this.a1z_1 + ', knocksBrutes=' + this.b1z_1 + ')';
   };
   protoOf(SwingRules).hashCode = function () {
-    var result = getNumberHashCode(this.o1x_1);
-    result = imul(result, 31) + getNumberHashCode(this.p1x_1) | 0;
-    result = imul(result, 31) + getNumberHashCode(this.q1x_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.r1x_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.s1x_1) | 0;
+    var result = getNumberHashCode(this.x1y_1);
+    result = imul(result, 31) + getNumberHashCode(this.y1y_1) | 0;
+    result = imul(result, 31) + getNumberHashCode(this.z1y_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.a1z_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.b1z_1) | 0;
     return result;
   };
   protoOf(SwingRules).equals = function (other) {
@@ -23667,15 +24224,15 @@ var game = function (_) {
       return true;
     if (!(other instanceof SwingRules))
       return false;
-    if (!equals(this.o1x_1, other.o1x_1))
+    if (!equals(this.x1y_1, other.x1y_1))
       return false;
-    if (!equals(this.p1x_1, other.p1x_1))
+    if (!equals(this.y1y_1, other.y1y_1))
       return false;
-    if (!equals(this.q1x_1, other.q1x_1))
+    if (!equals(this.z1y_1, other.z1y_1))
       return false;
-    if (!(this.r1x_1 === other.r1x_1))
+    if (!(this.a1z_1 === other.a1z_1))
       return false;
-    if (!(this.s1x_1 === other.s1x_1))
+    if (!(this.b1z_1 === other.b1z_1))
       return false;
     return true;
   };
@@ -23689,36 +24246,36 @@ var game = function (_) {
     return $receiver.el_1.e1(t) === true;
   }
   function TraitRules() {
-    this.k12_1 = 2.1;
-    this.l12_1 = 2.0;
+    this.l12_1 = 2.1;
     this.m12_1 = 2.0;
-    this.n12_1 = 0.8;
-    this.o12_1 = 0.5;
-    this.p12_1 = 30.0;
-    this.q12_1 = 50.0;
-    this.r12_1 = 1.0;
-    this.s12_1 = 0.5;
-    this.t12_1 = 3;
-    this.u12_1 = 1.1;
-    this.v12_1 = 1.3333334;
-    this.w12_1 = 0.6;
-    this.x12_1 = 3.0;
-    this.y12_1 = 4;
-    this.z12_1 = 0.75;
-    this.a13_1 = 0.02;
-    this.b13_1 = 30.0;
-    this.c13_1 = 0.35;
-    this.d13_1 = 2.0;
-    this.e13_1 = 0.34;
-    this.f13_1 = 0.48;
-    this.g13_1 = 3.5;
-    this.h13_1 = 0.9;
-    this.i13_1 = 0.17;
-    this.j13_1 = 5.0;
-    this.k13_1 = 0.5;
-    this.l13_1 = 1.3;
+    this.n12_1 = 2.0;
+    this.o12_1 = 0.8;
+    this.p12_1 = 0.5;
+    this.q12_1 = 30.0;
+    this.r12_1 = 50.0;
+    this.s12_1 = 1.0;
+    this.t12_1 = 0.5;
+    this.u12_1 = 3;
+    this.v12_1 = 1.1;
+    this.w12_1 = 1.3333334;
+    this.x12_1 = 0.6;
+    this.y12_1 = 3.0;
+    this.z12_1 = 4;
+    this.a13_1 = 0.75;
+    this.b13_1 = 0.02;
+    this.c13_1 = 30.0;
+    this.d13_1 = 0.35;
+    this.e13_1 = 2.0;
+    this.f13_1 = 0.34;
+    this.g13_1 = 0.48;
+    this.h13_1 = 3.5;
+    this.i13_1 = 0.9;
+    this.j13_1 = 0.17;
+    this.k13_1 = 5.0;
+    this.l13_1 = 0.5;
+    this.m13_1 = 1.3;
   }
-  protoOf(TraitRules).m13 = function (items) {
+  protoOf(TraitRules).n13 = function (items) {
     // Inline function 'kotlin.collections.mapNotNull' call
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination = ArrayList_init_$Create$();
@@ -23756,7 +24313,7 @@ var game = function (_) {
         tmp_1 = null;
       } else {
         // Inline function 'kotlin.let' call
-        tmp_1 = to(tmp0_safe_receiver_1, element_0.e1j());
+        tmp_1 = to(tmp0_safe_receiver_1, element_0.b1m());
       }
       var tmp0_safe_receiver_2 = tmp_1;
       if (tmp0_safe_receiver_2 == null)
@@ -23768,64 +24325,64 @@ var game = function (_) {
     }
     return plus_6(tmp_0, destination_0);
   };
-  protoOf(TraitRules).t1x = function (p) {
+  protoOf(TraitRules).c1z = function (p) {
     return has(this, p, TraitId_RIMEHOOK_getInstance());
   };
-  protoOf(TraitRules).u1x = function (p, hits) {
+  protoOf(TraitRules).d1z = function (p, hits) {
     return hits === 1 && has(this, p, TraitId_LAST_RATION_getInstance()) ? 1.0 + 0.6 : 1.0;
   };
-  protoOf(TraitRules).v1x = function (p) {
+  protoOf(TraitRules).e1z = function (p) {
     return has(this, p, TraitId_GATEKEEPER_getInstance());
   };
-  protoOf(TraitRules).w1x = function (p) {
+  protoOf(TraitRules).f1z = function (p) {
     return has(this, p, TraitId_GATEKEEPER_getInstance()) ? 0.75 : 1.0;
   };
-  protoOf(TraitRules).x1x = function (p, piles) {
+  protoOf(TraitRules).g1z = function (p, piles) {
     return piles === 0 || !has(this, p, TraitId_LAMPLIGHTER_getInstance()) ? p : p.pl(VOID, VOID, VOID, VOID, coerceAtMost_0(p.xi_1 + p.yi_1 * 0.02 * piles, p.yi_1));
   };
-  protoOf(TraitRules).y1x = function (p, stage, caught) {
+  protoOf(TraitRules).h1z = function (p, stage, caught) {
     return stage.equals(HeatStage_WHITE_getInstance()) && caught === 1 && has(this, p, TraitId_NIGHT_LEDGER_getInstance()) ? 1.0 + 0.35 : 1.0;
   };
-  protoOf(TraitRules).z1x = function (p, stage, hits) {
-    return stage.equals(HeatStage_WHITE_getInstance()) && hits >= 4 && has(this, p, TraitId_KITE_TALONS_getInstance()) ? p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtMost(p.vk_1 + 1 | 0, HeatRules_instance.c1i(p))) : p;
+  protoOf(TraitRules).i1z = function (p, stage, hits) {
+    return stage.equals(HeatStage_WHITE_getInstance()) && hits >= 4 && has(this, p, TraitId_KITE_TALONS_getInstance()) ? p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtMost(p.vk_1 + 1 | 0, HeatRules_instance.t1i(p))) : p;
   };
-  protoOf(TraitRules).a1y = function (p) {
+  protoOf(TraitRules).j1z = function (p) {
     var sledge = has(this, p, TraitId_SLEDGE_RHYTHM_getInstance());
-    var coal = !this.b1y(p) ? 1.0 : living(this, p, TraitId_LAST_COAL_getInstance()) ? 3.0 : 2.0;
+    var coal = !this.k1z(p) ? 1.0 : living(this, p, TraitId_LAST_COAL_getInstance()) ? 3.0 : 2.0;
     return new SwingRules(sledge ? 2.1 : 1.0, sledge ? 2.0 : 1.0, (sledge ? 2.0 : 1.0) * coal * (p.gl_1 ? 3.0 : 1.0), p.fl_1 > 0, living(this, p, TraitId_SLEDGE_RHYTHM_getInstance()));
   };
-  protoOf(TraitRules).b1y = function (p) {
+  protoOf(TraitRules).k1z = function (p) {
     return has(this, p, TraitId_LAST_COAL_getInstance()) && p.xi_1 < p.yi_1 * 0.5;
   };
-  protoOf(TraitRules).c1y = function (p, hits) {
+  protoOf(TraitRules).l1z = function (p, hits) {
     return hits > 0 && (p.fl_1 > 0 || p.gl_1) ? p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtLeast(p.fl_1 - 1 | 0, 0), false) : p;
   };
-  protoOf(TraitRules).z1h = function (p) {
-    return has(this, p, TraitId_HELD_BREATH_getInstance()) && !TreeRules_instance.f1i(p);
+  protoOf(TraitRules).q1i = function (p) {
+    return has(this, p, TraitId_HELD_BREATH_getInstance()) && !TreeRules_instance.w1i(p);
   };
-  protoOf(TraitRules).d1y = function (p) {
-    return TreeRules_instance.f1i(p) ? 0.8 : has(this, p, TraitId_BOIL_OVER_getInstance()) ? 1.0 : 0.0;
+  protoOf(TraitRules).m1z = function (p) {
+    return TreeRules_instance.w1i(p) ? 0.8 : has(this, p, TraitId_BOIL_OVER_getInstance()) ? 1.0 : 0.0;
   };
-  protoOf(TraitRules).e1y = function (p) {
-    return !has(this, p, TraitId_HELD_BREATH_getInstance()) || !HeatRules_instance.n1e(p.rk_1).equals(HeatStage_WHITE_getInstance()) ? 0.0 : living(this, p, TraitId_HELD_BREATH_getInstance()) ? 1.0 : 0.5;
+  protoOf(TraitRules).n1z = function (p) {
+    return !has(this, p, TraitId_HELD_BREATH_getInstance()) || !HeatRules_instance.e1f(p.rk_1).equals(HeatStage_WHITE_getInstance()) ? 0.0 : living(this, p, TraitId_HELD_BREATH_getInstance()) ? 1.0 : 0.5;
   };
-  protoOf(TraitRules).i1i = function (p) {
-    var stage = HeatRules_instance.n1e(p.rk_1);
-    return !stage.equals(HeatStage_COLD_getInstance()) && this.f1y(p) >= 3 ? HeatStage_WHITE_getInstance() : stage;
+  protoOf(TraitRules).z1i = function (p) {
+    var stage = HeatRules_instance.e1f(p.rk_1);
+    return !stage.equals(HeatStage_COLD_getInstance()) && this.o1z(p) >= 3 ? HeatStage_WHITE_getInstance() : stage;
   };
-  protoOf(TraitRules).f1y = function (p) {
+  protoOf(TraitRules).o1z = function (p) {
     return !has(this, p, TraitId_THREE_STRIKES_getInstance()) ? 0 : living(this, p, TraitId_THREE_STRIKES_getInstance()) ? coerceAtMost(p.hl_1 + 1 | 0, 3) : coerceAtMost(p.hl_1, 3);
   };
-  protoOf(TraitRules).g1y = function (p) {
-    return this.i1i(p).s1h_1 * (1.0 + p.lj_1.f14_1) * TreeRules_instance.h1y(p, this.i1i(p)) * (living(this, p, TraitId_FAR_QUENCH_getInstance()) ? 1.3333334 : 1.0);
+  protoOf(TraitRules).p1z = function (p) {
+    return this.z1i(p).j1i_1 * (1.0 + p.lj_1.g14_1) * TreeRules_instance.q1z(p, this.z1i(p)) * (living(this, p, TraitId_FAR_QUENCH_getInstance()) ? 1.3333334 : 1.0);
   };
-  protoOf(TraitRules).i1y = function (p) {
+  protoOf(TraitRules).r1z = function (p) {
     return has(this, p, TraitId_FAR_QUENCH_getInstance());
   };
-  protoOf(TraitRules).j1y = function (p, enemies) {
+  protoOf(TraitRules).s1z = function (p, enemies) {
     if (!has(this, p, TraitId_FAR_QUENCH_getInstance()))
       return to(p.ti_1, p.ui_1);
-    var reach = this.g1y(p);
+    var reach = this.p1z(p);
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
@@ -23960,38 +24517,38 @@ var game = function (_) {
     var target = tmp$ret$10;
     return !(target == null) ? to(target.mf_1, target.nf_1) : to(p.ti_1, p.ui_1);
   };
-  protoOf(TraitRules).k1y = function (p, countedAs, auto) {
+  protoOf(TraitRules).t1z = function (p, countedAs, auto) {
     var tmp0_coldBlows = !has(this, p, TraitId_COLD_BITE_getInstance()) ? 0 : living(this, p, TraitId_COLD_BITE_getInstance()) ? 2 : 1;
-    var tmp1_redQuenches = !has(this, p, TraitId_THREE_STRIKES_getInstance()) ? 0 : auto ? p.hl_1 : this.f1y(p) >= 3 ? 0 : countedAs.equals(HeatStage_RED_getInstance()) ? p.hl_1 + 1 | 0 : p.hl_1;
+    var tmp1_redQuenches = !has(this, p, TraitId_THREE_STRIKES_getInstance()) ? 0 : auto ? p.hl_1 : this.o1z(p) >= 3 ? 0 : countedAs.equals(HeatStage_RED_getInstance()) ? p.hl_1 + 1 | 0 : p.hl_1;
     var tmp2_kilnReady = has(this, p, TraitId_KILNFIST_getInstance());
     var tmp3_heat = auto && living(this, p, TraitId_BOIL_OVER_getInstance()) ? 30.0 : countedAs.equals(HeatStage_WHITE_getInstance()) && has(this, p, TraitId_BANKED_COAL_getInstance()) ? 30.0 : 0.0;
     return p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_heat, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_coldBlows, tmp2_kilnReady, tmp1_redQuenches);
   };
-  protoOf(TraitRules).l1y = function (p, stage, x, y) {
+  protoOf(TraitRules).u1z = function (p, stage, x, y) {
     return !has(this, p, TraitId_SLAG_EDGE_getInstance()) || stage.k1(HeatStage_ORANGE_getInstance()) < 0 ? null : new HeroPool(x, y, living(this, p, TraitId_SLAG_EDGE_getInstance()) ? 0.48 : 0.34, 3.5, p.jj_1 * 0.9);
   };
-  protoOf(TraitRules).m1y = function (p) {
+  protoOf(TraitRules).v1z = function (p) {
     return has(this, p, TraitId_TONGS_GRIP_getInstance()) && p.uj_1 > 0.0;
   };
-  protoOf(TraitRules).n1y = function (p) {
+  protoOf(TraitRules).w1z = function (p) {
     return living(this, p, TraitId_TONGS_GRIP_getInstance()) ? 5.0 : 0.0;
   };
-  protoOf(TraitRules).o1y = function (p) {
+  protoOf(TraitRules).x1z = function (p) {
     return !has(this, p, TraitId_BELLOWS_PLATE_getInstance()) ? 0.0 : living(this, p, TraitId_BELLOWS_PLATE_getInstance()) ? 1.3 * 2.0 : 1.3;
   };
-  protoOf(TraitRules).z1i = function (p) {
+  protoOf(TraitRules).w1l = function (p) {
     return has(this, p, TraitId_RUNNING_FIRE_getInstance());
   };
-  protoOf(TraitRules).p1y = function (p) {
+  protoOf(TraitRules).y1z = function (p) {
     return 0.26 * (living(this, p, TraitId_RUNNING_FIRE_getInstance()) ? 1.35 : 1.0);
   };
-  protoOf(TraitRules).q1y = function (p, enemies, shots, hazards) {
-    var crossing = p.lj_1.d1s(TreeSkill_HOT_CROSSING_getInstance()) ? 12.0 : 0.0;
+  protoOf(TraitRules).z1z = function (p, enemies, shots, hazards) {
+    var crossing = p.lj_1.m1t(TreeSkill_HOT_CROSSING_getInstance()) ? 12.0 : 0.0;
     if (!has(this, p, TraitId_FLINT_STEP_getInstance()) && crossing <= 0.0 || p.uj_1 <= 0.0 || p.il_1 > 0.0)
       return 0.0;
-    return !this.t17(p, enemies, shots, hazards) ? 0.0 : crossing + (!has(this, p, TraitId_FLINT_STEP_getInstance()) ? 0.0 : living(this, p, TraitId_FLINT_STEP_getInstance()) ? 50.0 : 30.0);
+    return !this.u17(p, enemies, shots, hazards) ? 0.0 : crossing + (!has(this, p, TraitId_FLINT_STEP_getInstance()) ? 0.0 : living(this, p, TraitId_FLINT_STEP_getInstance()) ? 50.0 : 30.0);
   };
-  protoOf(TraitRules).t17 = function (p, enemies, shots, hazards) {
+  protoOf(TraitRules).u17 = function (p, enemies, shots, hazards) {
     var tmp;
     var tmp$ret$0;
     $l$block_0: {
@@ -24009,7 +24566,7 @@ var game = function (_) {
       var _iterator__ex2g4s = enemies.g();
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
-        var shape = element.ah_1.n15_1;
+        var shape = element.ah_1.o15_1;
         var tmp_1;
         if (element.ah_1.equals(MobMove_NONE_getInstance())) {
           var tmp_2;
@@ -24023,7 +24580,7 @@ var game = function (_) {
           }
           tmp_1 = tmp_2;
         } else {
-          tmp_1 = (!(shape == null) && (element.xf_1 > 0.0 || element.bh_1 > 0.0) && Shapes_instance.m16(shape, element.dh_1, element.eh_1, element.fh_1, element.gh_1, element.hh_1, p.ti_1, p.ui_1));
+          tmp_1 = (!(shape == null) && (element.xf_1 > 0.0 || element.bh_1 > 0.0) && Shapes_instance.n16(shape, element.dh_1, element.eh_1, element.fh_1, element.gh_1, element.hh_1, p.ti_1, p.ui_1));
         }
         if (tmp_1) {
           tmp$ret$0 = true;
@@ -24051,7 +24608,7 @@ var game = function (_) {
         var _iterator__ex2g4s_0 = hazards.g();
         while (_iterator__ex2g4s_0.h()) {
           var element_0 = _iterator__ex2g4s_0.i();
-          if (element_0.l16(p.ti_1, p.ui_1)) {
+          if (element_0.m16(p.ti_1, p.ui_1)) {
             tmp$ret$3 = true;
             break $l$block_2;
           }
@@ -24181,98 +24738,98 @@ var game = function (_) {
     return TraitId_NIGHT_LEDGER_instance;
   }
   function has_0($this, $receiver, s) {
-    return $receiver.lj_1.d1s(s);
+    return $receiver.lj_1.m1t(s);
   }
   function has_1($this, $receiver, k) {
-    return $receiver.lj_1.e1i(k);
+    return $receiver.lj_1.v1i(k);
   }
   function TreeRules() {
-    this.u17_1 = 6.0;
-    this.v17_1 = 3;
-    this.w17_1 = 1.2;
-    this.x17_1 = 2;
-    this.y17_1 = 0.24;
-    this.z17_1 = 1.5;
-    this.a18_1 = 8.0;
-    this.b18_1 = 10.0;
-    this.c18_1 = 1.35;
-    this.d18_1 = 1.57;
-    this.e18_1 = 15.0;
-    this.f18_1 = 1.35;
-    this.g18_1 = 1.6;
-    this.h18_1 = 0.85;
-    this.i18_1 = 3;
-    this.j18_1 = 0.08;
-    this.k18_1 = 1.2;
-    this.l18_1 = 12.0;
-    this.m18_1 = 1.3;
-    this.n18_1 = 1.6;
-    this.o18_1 = 0.25;
-    this.p18_1 = 1.35;
-    this.q18_1 = 0.65;
-    this.r18_1 = 2;
-    this.s18_1 = 3.0;
-    this.t18_1 = 10.0;
-    this.u18_1 = 1.25;
-    this.v18_1 = -2.2;
-    this.w18_1 = 3.0;
-    this.x18_1 = 0.8;
-    this.y18_1 = 1.6;
-    this.z18_1 = 0.85;
+    this.v17_1 = 6.0;
+    this.w17_1 = 3;
+    this.x17_1 = 1.2;
+    this.y17_1 = 2;
+    this.z17_1 = 0.24;
+    this.a18_1 = 1.5;
+    this.b18_1 = 8.0;
+    this.c18_1 = 10.0;
+    this.d18_1 = 1.35;
+    this.e18_1 = 1.57;
+    this.f18_1 = 15.0;
+    this.g18_1 = 1.35;
+    this.h18_1 = 1.6;
+    this.i18_1 = 0.85;
+    this.j18_1 = 3;
+    this.k18_1 = 0.08;
+    this.l18_1 = 1.2;
+    this.m18_1 = 12.0;
+    this.n18_1 = 1.3;
+    this.o18_1 = 1.6;
+    this.p18_1 = 0.25;
+    this.q18_1 = 1.35;
+    this.r18_1 = 0.65;
+    this.s18_1 = 2;
+    this.t18_1 = 3.0;
+    this.u18_1 = 10.0;
+    this.v18_1 = 1.25;
+    this.w18_1 = -2.2;
+    this.x18_1 = 3.0;
+    this.y18_1 = 0.8;
+    this.z18_1 = 1.6;
+    this.a19_1 = 0.85;
   }
-  protoOf(TreeRules).a19 = function (s) {
-    return s.iv_1 > 0.0 ? s.hv_1 : 0;
+  protoOf(TreeRules).b19 = function (s) {
+    return s.jv_1 > 0.0 ? s.iv_1 : 0;
   };
-  protoOf(TreeRules).r1y = function (s) {
-    return this.a19(s) >= 10;
+  protoOf(TreeRules).a20 = function (s) {
+    return this.b19(s) >= 10;
   };
-  protoOf(TreeRules).s1y = function (s) {
-    return !has_1(this, s.ht_1, Keystone_RUNNING_THE_KILN_getInstance()) ? 1.0 : this.r1y(s) ? 1.6 : 0.85;
+  protoOf(TreeRules).b20 = function (s) {
+    return !has_1(this, s.ht_1, Keystone_RUNNING_THE_KILN_getInstance()) ? 1.0 : this.a20(s) ? 1.6 : 0.85;
+  };
+  protoOf(TreeRules).v1d = function (s) {
+    return has_0(this, s.ht_1, TreeSkill_BELL_RUNNER_getInstance()) && this.a20(s) ? 1.3 : 1.0;
   };
   protoOf(TreeRules).u1d = function (s) {
-    return has_0(this, s.ht_1, TreeSkill_BELL_RUNNER_getInstance()) && this.r1y(s) ? 1.3 : 1.0;
+    return has_0(this, s.ht_1, TreeSkill_MARKET_FEET_getInstance()) && this.a20(s) ? 1.2 : 1.0;
   };
-  protoOf(TreeRules).t1d = function (s) {
-    return has_0(this, s.ht_1, TreeSkill_MARKET_FEET_getInstance()) && this.r1y(s) ? 1.2 : 1.0;
-  };
-  protoOf(TreeRules).t1y = function (p, before, after) {
+  protoOf(TreeRules).c20 = function (p, before, after) {
     return has_0(this, p, TreeSkill_OPEN_ROAD_getInstance()) && (after / 10 | 0) > (before / 10 | 0);
   };
-  protoOf(TreeRules).u1y = function (p) {
+  protoOf(TreeRules).d20 = function (p) {
     return has_1(this, p, Keystone_MILL_OF_BLADES_getInstance());
   };
-  protoOf(TreeRules).v1y = function (p) {
-    return this.u1y(p) ? 1.35 : 1.0;
+  protoOf(TreeRules).e20 = function (p) {
+    return this.d20(p) ? 1.35 : 1.0;
   };
-  protoOf(TreeRules).w1y = function (p) {
-    return this.u1y(p) ? 0.65 : 1.0;
+  protoOf(TreeRules).f20 = function (p) {
+    return this.d20(p) ? 0.65 : 1.0;
   };
-  protoOf(TreeRules).x1y = function (p, stage, dist) {
+  protoOf(TreeRules).g20 = function (p, stage, dist) {
     return has_0(this, p, TreeSkill_BACK_TEETH_getInstance()) && stage.equals(HeatStage_WHITE_getInstance()) && dist <= 0.24 ? 1.5 : 1.0;
   };
-  protoOf(TreeRules).y1y = function (p, hits) {
+  protoOf(TreeRules).h20 = function (p, hits) {
     return has_0(this, p, TreeSkill_HOOKED_HEEL_getInstance()) && hits >= 3;
   };
-  protoOf(TreeRules).z1y = function (p, hits) {
+  protoOf(TreeRules).i20 = function (p, hits) {
     var tmp;
     if (!(hits === 1)) {
       tmp = p;
     } else {
-      var turned = has_0(this, p, TreeSkill_TWICE_TURNED_getInstance()) && HeatRules_instance.n1e(p.rk_1).equals(HeatStage_WHITE_getInstance()) ? p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtMost((p.vk_1 + 2 | 0) - 1 | 0, HeatRules_instance.c1i(p))) : p;
-      tmp = has_0(this, p, TreeSkill_BARE_ANVIL_getInstance()) ? HeatRules_instance.v1h(turned, 6.0) : turned;
+      var turned = has_0(this, p, TreeSkill_TWICE_TURNED_getInstance()) && HeatRules_instance.e1f(p.rk_1).equals(HeatStage_WHITE_getInstance()) ? p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtMost((p.vk_1 + 2 | 0) - 1 | 0, HeatRules_instance.t1i(p))) : p;
+      tmp = has_0(this, p, TreeSkill_BARE_ANVIL_getInstance()) ? HeatRules_instance.m1i(turned, 6.0) : turned;
     }
     return tmp;
   };
-  protoOf(TreeRules).a1z = function (p) {
+  protoOf(TreeRules).j20 = function (p) {
     return has_1(this, p, Keystone_SCATTER_RIVETS_getInstance());
   };
-  protoOf(TreeRules).b1z = function (p) {
+  protoOf(TreeRules).k20 = function (p) {
     return has_0(this, p, TreeSkill_SPARK_TOLL_getInstance()) ? 8.0 : 0.0;
   };
-  protoOf(TreeRules).c1z = function (p, stage) {
+  protoOf(TreeRules).l20 = function (p, stage) {
     return has_0(this, p, TreeSkill_COPPER_TIPS_getInstance()) && stage.k1(HeatStage_ORANGE_getInstance()) >= 0 ? 1.35 : 1.0;
   };
-  protoOf(TreeRules).d1z = function (p, stage, half) {
+  protoOf(TreeRules).m20 = function (p, stage, half) {
     var tmp;
     if (has_0(this, p, TreeSkill_WIDE_FLUE_getInstance()) && stage.k1(HeatStage_ORANGE_getInstance()) >= 0) {
       // Inline function 'kotlin.comparisons.maxOf' call
@@ -24282,42 +24839,42 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(TreeRules).e1z = function (p, hitABurning) {
+  protoOf(TreeRules).n20 = function (p, hitABurning) {
     return hitABurning && has_0(this, p, TreeSkill_DRY_KINDLING_getInstance()) ? 10.0 : 0.0;
   };
-  protoOf(TreeRules).f1z = function (p) {
+  protoOf(TreeRules).o20 = function (p) {
     return has_1(this, p, Keystone_SLOW_ROAST_getInstance());
   };
-  protoOf(TreeRules).h1y = function (p, stage) {
+  protoOf(TreeRules).q1z = function (p, stage) {
     return has_0(this, p, TreeSkill_EMPTY_LADLE_getInstance()) && stage.equals(HeatStage_WHITE_getInstance()) && p.vk_1 === 0 ? 1.35 : 1.0;
   };
-  protoOf(TreeRules).g1z = function (p, stage, hits) {
+  protoOf(TreeRules).p20 = function (p, stage, hits) {
     return has_1(this, p, Keystone_ONE_GOOD_NAIL_getInstance()) && stage.equals(HeatStage_WHITE_getInstance()) ? hits === 1 ? 1.6 : 0.25 : has_1(this, p, Keystone_UNDERTOW_TROUGH_getInstance()) && stage.equals(HeatStage_ORANGE_getInstance()) ? 1.25 : has_1(this, p, Keystone_UNDERTOW_TROUGH_getInstance()) && stage.equals(HeatStage_WHITE_getInstance()) ? 0.0 : 1.0;
   };
-  protoOf(TreeRules).h1z = function (p, stage) {
+  protoOf(TreeRules).q20 = function (p, stage) {
     return has_0(this, p, TreeSkill_CRACK_LINE_getInstance()) && stage.equals(HeatStage_ORANGE_getInstance()) ? 1.6 : 1.0;
   };
-  protoOf(TreeRules).i1z = function (p, stage, push) {
+  protoOf(TreeRules).r20 = function (p, stage, push) {
     return has_1(this, p, Keystone_UNDERTOW_TROUGH_getInstance()) && stage.equals(HeatStage_ORANGE_getInstance()) ? -2.2 : push;
   };
-  protoOf(TreeRules).j1z = function (p, stage, cracked, auto) {
+  protoOf(TreeRules).s20 = function (p, stage, cracked, auto) {
     var left = auto ? 0.0 : stage.equals(HeatStage_RED_getInstance()) && has_1(this, p, Keystone_SHALLOW_BUCKET_getInstance()) ? 10.0 : stage.equals(HeatStage_ORANGE_getInstance()) && cracked && has_0(this, p, TreeSkill_HEAT_REBATE_getInstance()) ? 15.0 : 0.0;
     var hot = left > p.rk_1 ? p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, left) : p;
     return stage.equals(HeatStage_RED_getInstance()) && !auto && has_0(this, p, TreeSkill_QUICK_DIP_getInstance()) ? hot.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0, VOID, 0.0, VOID, 0.0, VOID, 0.0, VOID, 0.0) : hot;
   };
-  protoOf(TreeRules).f1i = function (p) {
+  protoOf(TreeRules).w1i = function (p) {
     return has_1(this, p, Keystone_SHUT_THE_VALVE_getInstance());
   };
-  protoOf(TreeRules).k1z = function (p) {
+  protoOf(TreeRules).t20 = function (p) {
     return has_0(this, p, TreeSkill_STEAM_JACKET_getInstance()) ? p.yi_1 * 0.08 : 0.0;
   };
-  protoOf(TreeRules).j1r = function (p) {
-    return (1.0 - StatRules_getInstance().n1w(p)) * (has_0(this, p, TreeSkill_BRACED_BOOTS_getInstance()) && p.ok_1 > 0.0 ? 0.85 : 1.0) * (!(p.cl_1 == null) ? 0.6 : 1.0);
+  protoOf(TreeRules).h1l = function (p) {
+    return (1.0 - StatRules_getInstance().w1x(p)) * (has_0(this, p, TreeSkill_BRACED_BOOTS_getInstance()) && p.ok_1 > 0.0 ? 0.85 : 1.0) * (!(p.cl_1 == null) ? 0.6 : 1.0);
   };
-  protoOf(TreeRules).k1r = function (p) {
+  protoOf(TreeRules).t1s = function (p) {
     return has_0(this, p, TreeSkill_LOW_APRON_getInstance()) && p.xi_1 < p.yi_1 * 0.5;
   };
-  protoOf(TreeRules).l1z = function (p) {
+  protoOf(TreeRules).u20 = function (p) {
     return has_0(this, p, TreeSkill_LAST_CREASE_getInstance()) && p.vk_1 >= 3 ? 1 : 0;
   };
   var TreeRules_instance;
@@ -24325,16 +24882,16 @@ var game = function (_) {
     return TreeRules_instance;
   }
   function sam$kotlin_Comparator$0_7(function_0) {
-    this.m1z_1 = function_0;
+    this.v20_1 = function_0;
   }
   protoOf(sam$kotlin_Comparator$0_7).n6 = function (a, b) {
-    return this.m1z_1(a, b);
+    return this.v20_1(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_7).compare = function (a, b) {
     return this.n6(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_7).s1 = function () {
-    return this.m1z_1;
+    return this.v20_1;
   };
   protoOf(sam$kotlin_Comparator$0_7).equals = function (other) {
     var tmp;
@@ -24410,11 +24967,11 @@ var game = function (_) {
     };
   }
   function VaultRules() {
-    this.gz_1 = 4;
-    this.hz_1 = 40;
+    this.hz_1 = 4;
     this.iz_1 = 40;
+    this.jz_1 = 40;
   }
-  protoOf(VaultRules).n1z = function (v) {
+  protoOf(VaultRules).w20 = function (v) {
     // Inline function 'kotlin.collections.List' call
     // Inline function 'kotlin.collections.MutableList' call
     var list = ArrayList_init_$Create$_0(4);
@@ -24437,8 +24994,8 @@ var game = function (_) {
        while (inductionVariable < 4);
     return list;
   };
-  protoOf(VaultRules).o1z = function (s, id, shelf) {
-    var tmp0 = s.pu_1;
+  protoOf(VaultRules).x20 = function (s, id, shelf) {
+    var tmp0 = s.qu_1;
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
@@ -24460,10 +25017,10 @@ var game = function (_) {
       tmp = tmp0_elvis_lhs;
     }
     var item = tmp;
-    var v = this.n1z(s.qu_1);
+    var v = this.w20(s.ru_1);
     if (!(0 <= shelf ? shelf <= (v.l() - 1 | 0) : false) || v.k(shelf).l() >= 40)
       return s;
-    var tmp_0 = minus(s.pu_1, item);
+    var tmp_0 = minus(s.qu_1, item);
     // Inline function 'kotlin.collections.mapIndexed' call
     // Inline function 'kotlin.collections.mapIndexedTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(v, 10));
@@ -24476,10 +25033,10 @@ var game = function (_) {
       var tmp$ret$4 = checkIndexOverflow(_unary__edvuaz) === shelf ? plus(listOf(item), item_0) : item_0;
       destination.f(tmp$ret$4);
     }
-    return s.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_0, destination);
+    return s.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_0, destination);
   };
-  protoOf(VaultRules).p1z = function (s, id) {
-    var v = this.n1z(s.qu_1);
+  protoOf(VaultRules).y20 = function (s, id) {
+    var v = this.w20(s.ru_1);
     var tmp0 = flatten(v);
     var tmp$ret$0;
     $l$block: {
@@ -24502,9 +25059,9 @@ var game = function (_) {
       tmp = tmp0_elvis_lhs;
     }
     var item = tmp;
-    if (s.pu_1.l() >= 40)
+    if (s.qu_1.l() >= 40)
       return s;
-    var tmp_0 = plus(listOf(item), s.pu_1);
+    var tmp_0 = plus(listOf(item), s.qu_1);
     // Inline function 'kotlin.collections.map' call
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(v, 10));
@@ -24514,10 +25071,10 @@ var game = function (_) {
       var tmp$ret$4 = minus(item_0, item);
       destination.f(tmp$ret$4);
     }
-    return s.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_0, destination);
+    return s.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_0, destination);
   };
-  protoOf(VaultRules).q1z = function (s, id, shelf) {
-    var v = this.n1z(s.qu_1);
+  protoOf(VaultRules).z20 = function (s, id, shelf) {
+    var v = this.w20(s.ru_1);
     var tmp0 = flatten(v);
     var tmp$ret$0;
     $l$block: {
@@ -24554,11 +25111,11 @@ var game = function (_) {
       var tmp$ret$4 = checkIndexOverflow(_unary__edvuaz) === shelf ? plus(listOf(item), item_0) : minus(item_0, item);
       destination.f(tmp$ret$4);
     }
-    return s.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, destination);
+    return s.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, destination);
   };
-  protoOf(VaultRules).r1z = function (s, shelf) {
+  protoOf(VaultRules).a21 = function (s, shelf) {
     // Inline function 'kotlin.collections.map' call
-    var this_0 = s.pu_1;
+    var this_0 = s.qu_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s = this_0.g();
@@ -24573,11 +25130,11 @@ var game = function (_) {
     while (_iterator__ex2g4s_0.h()) {
       var element = _iterator__ex2g4s_0.i();
       var q = accumulator;
-      accumulator = VaultRules_instance.o1z(q, element, shelf);
+      accumulator = VaultRules_instance.x20(q, element, shelf);
     }
     return accumulator;
   };
-  protoOf(VaultRules).s1z = function (items) {
+  protoOf(VaultRules).b21 = function (items) {
     // Inline function 'kotlin.comparisons.compareByDescending' call
     var tmp = VaultRules$sorted$lambda;
     // Inline function 'kotlin.comparisons.thenBy' call
@@ -24592,9 +25149,9 @@ var game = function (_) {
     var tmp$ret$3 = new sam$kotlin_Comparator$0_7(tmp_2);
     return sortedWith(items, tmp$ret$3);
   };
-  protoOf(VaultRules).t1z = function (s, shelf) {
+  protoOf(VaultRules).c21 = function (s, shelf) {
     // Inline function 'kotlin.collections.mapIndexed' call
-    var this_0 = this.n1z(s.qu_1);
+    var this_0 = this.w20(s.ru_1);
     // Inline function 'kotlin.collections.mapIndexedTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var index = 0;
@@ -24603,16 +25160,16 @@ var game = function (_) {
       var item = _iterator__ex2g4s.i();
       var _unary__edvuaz = index;
       index = _unary__edvuaz + 1 | 0;
-      var tmp$ret$2 = checkIndexOverflow(_unary__edvuaz) === shelf ? VaultRules_instance.s1z(item) : item;
+      var tmp$ret$2 = checkIndexOverflow(_unary__edvuaz) === shelf ? VaultRules_instance.b21(item) : item;
       destination.f(tmp$ret$2);
     }
-    return s.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, destination);
+    return s.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, destination);
   };
-  protoOf(VaultRules).jz = function (bag, vault) {
+  protoOf(VaultRules).kz = function (bag, vault) {
     if (bag.l() <= 40)
       return to(bag, vault);
     // Inline function 'kotlin.collections.map' call
-    var this_0 = this.n1z(vault);
+    var this_0 = this.w20(vault);
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s = this_0.g();
@@ -24675,10 +25232,10 @@ var game = function (_) {
   }
   function Village() {
     Village_instance = this;
-    this.u1z_1 = 2.0;
-    this.v1z_1 = new ActMap(listOf(new MapRoom(new MapRect(-2.0, -2.0, 2.0, 2.0), RoomKind_START_getInstance())), listOf(new MapRect(-0.17, -2.75, 0.17, -1.86)), plus(plus(plus(plus(block(this, -1.08, -1.52, 1.08, 0.76), block(this, 1.5, -0.2, 0.72, 0.9)), block(this, -1.55, 0.55, 0.72, 0.94)), block(this, 1.05, -1.5, 0.72, 0.4)), listOf_0([new MapPillar(0.05, 0.1, 0.24), new MapPillar(-0.95, 0.42, 0.1), new MapPillar(1.35, 1.2, 0.17), new MapPillar(0.35, 1.66, 0.2), new MapPillar(0.62, 1.66, 0.2), new MapPillar(1.72, 0.62, 0.18), new MapPillar(-1.68, -0.62, 0.14), new MapPillar(-1.5, 1.5, 0.16), new MapPillar(-0.4, -1.2, 0.13)])), emptyList(), emptyList());
-    this.w1z_1 = 0.0;
-    this.x1z_1 = -1.45;
+    this.d21_1 = 2.0;
+    this.e21_1 = new ActMap(listOf(new MapRoom(new MapRect(-2.0, -2.0, 2.0, 2.0), RoomKind_START_getInstance())), listOf(new MapRect(-0.17, -2.75, 0.17, -1.86)), plus(plus(plus(plus(block(this, -1.08, -1.52, 1.08, 0.76), block(this, 1.5, -0.2, 0.72, 0.9)), block(this, -1.55, 0.55, 0.72, 0.94)), block(this, 1.05, -1.5, 0.72, 0.4)), listOf_0([new MapPillar(0.05, 0.1, 0.24), new MapPillar(-0.95, 0.42, 0.1), new MapPillar(1.35, 1.2, 0.17), new MapPillar(0.35, 1.66, 0.2), new MapPillar(0.62, 1.66, 0.2), new MapPillar(1.72, 0.62, 0.18), new MapPillar(-1.68, -0.62, 0.14), new MapPillar(-1.5, 1.5, 0.16), new MapPillar(-0.4, -1.2, 0.13)])), emptyList(), emptyList());
+    this.f21_1 = 0.0;
+    this.g21_1 = -1.45;
   }
   var Village_instance;
   function Village_getInstance() {
@@ -24687,54 +25244,54 @@ var game = function (_) {
     return Village_instance;
   }
   function swing($this, e, a, n) {
-    var _destruct__k2r9zo = $this.z1o_1.k(n);
+    var _destruct__k2r9zo = $this.r1q_1.k(n);
     var half = _destruct__k2r9zo.r7();
     var reach = _destruct__k2r9zo.s7();
-    return MobAttacks_instance.p1o(e, MobMove_COMBO_getInstance(), a, reach, VOID, VOID, n === 0 ? 0.75 : 0.65).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, half, VOID, VOID, e.kh_1.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, n));
+    return MobAttacks_instance.q1j(e, MobMove_COMBO_getInstance(), a, reach, VOID, VOID, n === 0 ? 0.75 : 0.65).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, half, VOID, VOID, e.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, n));
   }
   function rain($this, e, a) {
-    return MobAttacks_instance.p1o(e, MobMove_RAIN_getInstance(), a).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 13.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMove_RAIN_getInstance()));
+    return MobAttacks_instance.q1j(e, MobMove_RAIN_getInstance(), a).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 13.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMove_RAIN_getInstance()));
   }
   function floor_0($this, e, a) {
-    return MobAttacks_instance.p1o(e, MobMove_FLOOR_getInstance(), a).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 12.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMove_FLOOR_getInstance()));
+    return MobAttacks_instance.q1j(e, MobMove_FLOOR_getInstance(), a).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 12.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, MobMove_FLOOR_getInstance()));
   }
   function Warden() {
     Warden_instance = this;
-    this.x1o_1 = 0.6;
-    this.y1o_1 = 0.25;
-    this.z1o_1 = listOf_0([new Triple(0.85, 0.42, 0.7), new Triple(0.85, 0.42, 0.7), new Triple(1.25, 0.5, 1.1)]);
+    this.p1q_1 = 0.6;
+    this.q1q_1 = 0.25;
+    this.r1q_1 = listOf_0([new Triple(0.85, 0.42, 0.7), new Triple(0.85, 0.42, 0.7), new Triple(1.25, 0.5, 1.1)]);
   }
-  protoOf(Warden).f1q = function (t, e) {
-    var p = t.q1n_1;
+  protoOf(Warden).v1j = function (t, e) {
+    var p = t.x1j_1;
     var m = e.kh_1;
     var life = e.of_1 / e.pf_1;
     var tmp0 = p.ui_1 - e.nf_1;
     // Inline function 'kotlin.math.atan2' call
     var x = p.ti_1 - e.mf_1;
     var a = Math.atan2(tmp0, x);
-    var dist = t.b1p(e);
+    var dist = t.v1k(e);
     if (m.vm_1 === 0 && life <= 0.6) {
-      t.k1o_1 = 'Embers fall!';
+      t.s1k_1 = 'Embers fall!';
       var tmp = t;
       // Inline function 'kotlin.comparisons.maxOf' call
-      var a_0 = t.x1n_1;
-      tmp.x1n_1 = Math.max(a_0, 14.0);
-      t.c1p(CombatSfx_BOSS_ENRAGE_getInstance());
+      var a_0 = t.e1k_1;
+      tmp.e1k_1 = Math.max(a_0, 14.0);
+      t.w1k(CombatSfx_BOSS_ENRAGE_getInstance());
       var tmp0_speed = e.rf_1 * 1.15;
       // Inline function 'kotlin.let' call
       var it = rain(this, e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_speed, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, true), a);
-      return it.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, it.kh_1.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1));
+      return it.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, it.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1));
     }
     if (m.vm_1 === 1 && life <= 0.25) {
-      t.k1o_1 = 'The floor burns!';
+      t.s1k_1 = 'The floor burns!';
       var tmp_0 = t;
       // Inline function 'kotlin.comparisons.maxOf' call
-      var a_1 = t.x1n_1;
-      tmp_0.x1n_1 = Math.max(a_1, 14.0);
-      t.c1p(CombatSfx_BOSS_ENRAGE_getInstance());
+      var a_1 = t.e1k_1;
+      tmp_0.e1k_1 = Math.max(a_1, 14.0);
+      t.w1k(CombatSfx_BOSS_ENRAGE_getInstance());
       // Inline function 'kotlin.let' call
       var it_0 = floor_0(this, e, a);
-      return it_0.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, it_0.kh_1.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 2));
+      return it_0.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, it_0.kh_1.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 2));
     }
     if (e.sf_1 > 0.0)
       return null;
@@ -24750,7 +25307,7 @@ var game = function (_) {
       var element_0 = to(MobMove_SLAM_getInstance(), 2.0);
       options.f(element_0);
     }
-    var run = dist > 0.4 ? MobAttacks_instance.l1p(t, e, MobMove_RUSH_getInstance(), a, dist) : null;
+    var run = dist > 0.4 ? MobAttacks_instance.c1l(t, e, MobMove_RUSH_getInstance(), a, dist) : null;
     if (!(run == null)) {
       // Inline function 'kotlin.collections.plusAssign' call
       var element_1 = to(MobMove_RUSH_getInstance(), 3.0);
@@ -24786,7 +25343,7 @@ var game = function (_) {
     var fresh = tmp_1;
     if (fresh.j())
       return null;
-    var tmp_2 = t.y1n_1.c8();
+    var tmp_2 = t.f1k_1.c8();
     // Inline function 'kotlin.collections.sumOf' call
     var sum = 0;
     var _iterator__ex2g4s_0 = fresh.g();
@@ -24813,26 +25370,26 @@ var game = function (_) {
     var tmp1_safe_receiver = tmp$ret$20;
     var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.m7_1;
     var move = tmp2_elvis_lhs == null ? last(fresh).m7_1 : tmp2_elvis_lhs;
-    var next = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.q1o(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, move));
+    var next = e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, m.r1j(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, move));
     switch (move.j1_1) {
       case 12:
         return swing(this, next, a, 0);
       case 13:
-        return MobAttacks_instance.p1o(next, move, a);
+        return MobAttacks_instance.q1j(next, move, a);
       case 14:
-        return MobAttacks_instance.l1p(t, next, move, a, dist);
+        return MobAttacks_instance.c1l(t, next, move, a, dist);
       case 15:
         return rain(this, next, a);
       default:
         return floor_0(this, next, a);
     }
   };
-  protoOf(Warden).t1p = function (t, e, left) {
+  protoOf(Warden).g1r = function (t, e, left) {
     var _iterator__ex2g4s = listOf_0([2.3, 1.55, 0.8]).g();
     while (_iterator__ex2g4s.h()) {
       var at = _iterator__ex2g4s.i();
       if (e.xf_1 > at && left <= at) {
-        var spin = t.y1n_1.c8() * 6.0;
+        var spin = t.f1k_1.c8() * 6.0;
         // Inline function 'kotlin.repeat' call
         var inductionVariable = 0;
         if (inductionVariable < 5)
@@ -24840,35 +25397,35 @@ var game = function (_) {
             var index = inductionVariable;
             inductionVariable = inductionVariable + 1 | 0;
             var a = spin + index * 3.141592653589793 / 2.0;
-            var r = index === 0 ? 0.0 : 0.32 + t.y1n_1.c8() * 0.18;
+            var r = index === 0 ? 0.0 : 0.32 + t.f1k_1.c8() * 0.18;
             var tmp = HazardKind_EMBER_RAIN_getInstance();
             var tmp_0 = TelShape_CIRCLE_getInstance();
-            var tmp_1 = t.q1n_1.ti_1;
+            var tmp_1 = t.x1j_1.ti_1;
             // Inline function 'kotlin.math.cos' call
             var tmp_2 = tmp_1 + Math.cos(a) * r;
-            var tmp_3 = t.q1n_1.ui_1;
+            var tmp_3 = t.x1j_1.ui_1;
             // Inline function 'kotlin.math.sin' call
             var tmp$ret$3 = Math.sin(a);
-            t.v1o(tmp, tmp_0, tmp_2, tmp_3 + tmp$ret$3 * r, 0.13, 1.0, e.qf_1 * MobMove_RAIN_getInstance().r15_1);
+            t.n1q(tmp, tmp_0, tmp_2, tmp_3 + tmp$ret$3 * r, 0.13, 1.0, e.qf_1 * MobMove_RAIN_getInstance().s15_1);
           }
            while (inductionVariable < 5);
       }
     }
   };
-  protoOf(Warden).a1p = function (t, e) {
-    var p = t.q1n_1;
+  protoOf(Warden).e1l = function (t, e) {
+    var p = t.x1j_1;
     switch (e.ah_1.j1_1) {
       case 12:
-        if (Shapes_instance.m16(TelShape_CONE_getInstance(), e.mf_1, e.nf_1, e.fh_1, e.gh_1, e.hh_1, p.ti_1, p.ui_1)) {
-          t.u1o(e.qf_1 * this.z1o_1.k(e.kh_1.tm_1).a9_1);
+        if (Shapes_instance.n16(TelShape_CONE_getInstance(), e.mf_1, e.nf_1, e.fh_1, e.gh_1, e.hh_1, p.ti_1, p.ui_1)) {
+          t.f1l(e.qf_1 * this.r1q_1.k(e.kh_1.tm_1).a9_1);
         }
 
         var tmp = t;
         // Inline function 'kotlin.comparisons.maxOf' call
 
-        var a = t.x1n_1;
-        tmp.x1n_1 = Math.max(a, 7.0);
-        t.c1p(CombatSfx_BOSS_SLAM_getInstance());
+        var a = t.e1k_1;
+        tmp.e1k_1 = Math.max(a, 7.0);
+        t.w1k(CombatSfx_BOSS_SLAM_getInstance());
         // Inline function 'kotlin.math.cos' call
 
         var x = e.fh_1;
@@ -24878,7 +25435,7 @@ var game = function (_) {
 
         var x_0 = e.fh_1;
         var tmp$ret$2 = Math.sin(x_0);
-        t.w1o(tmp_0, e.nf_1 + tmp$ret$2 * 0.3, 6);
+        t.o1q(tmp_0, e.nf_1 + tmp$ret$2 * 0.3, 6);
         if (e.kh_1.tm_1 >= 2)
           return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.5);
         var tmp0 = p.ui_1 - e.nf_1;
@@ -24893,40 +25450,40 @@ var game = function (_) {
         // Inline function 'kotlin.math.sin' call
 
         var tmp$ret$5 = Math.sin(a_0);
-        var _destruct__k2r9zo = t.j1p(e.mf_1, e.nf_1, tmp_1, e.nf_1 + tmp$ret$5 * 0.08, MobFeet_instance.e1p(e) * 0.7);
+        var _destruct__k2r9zo = t.y1q(e.mf_1, e.nf_1, tmp_1, e.nf_1 + tmp$ret$5 * 0.08, MobFeet_instance.t1q(e) * 0.7);
         var x_2 = _destruct__k2r9zo.r7();
         var y = _destruct__k2r9zo.s7();
-        return swing(this, t.b1p(e) > 0.3 ? e.lh(VOID, VOID, x_2, y, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0) : e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0), a_0, e.kh_1.tm_1 + 1 | 0);
+        return swing(this, t.v1k(e) > 0.3 ? e.lh(VOID, VOID, x_2, y, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0) : e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0), a_0, e.kh_1.tm_1 + 1 | 0);
       case 13:
         var tmp_2 = t;
         // Inline function 'kotlin.comparisons.maxOf' call
 
-        var a_1 = t.i1o_1;
-        tmp_2.i1o_1 = Math.max(a_1, 0.045);
+        var a_1 = t.p1k_1;
+        tmp_2.p1k_1 = Math.max(a_1, 0.045);
         var tmp_3 = t;
         // Inline function 'kotlin.comparisons.maxOf' call
 
-        var a_2 = t.x1n_1;
-        tmp_3.x1n_1 = Math.max(a_2, 16.0);
-        t.c1p(CombatSfx_BOSS_SLAM_getInstance());
-        t.s1o(e.mf_1, e.nf_1, e.gh_1);
-        t.w1o(e.mf_1, e.nf_1, 14);
-        if (t.b1p(e) <= e.gh_1 * 0.93) {
-          t.u1o(e.qf_1 * MobMove_SLAM_getInstance().r15_1, VOID, true);
+        var a_2 = t.e1k_1;
+        tmp_3.e1k_1 = Math.max(a_2, 16.0);
+        t.w1k(CombatSfx_BOSS_SLAM_getInstance());
+        t.a1l(e.mf_1, e.nf_1, e.gh_1);
+        t.o1q(e.mf_1, e.nf_1, 14);
+        if (t.v1k(e) <= e.gh_1 * 0.93) {
+          t.f1l(e.qf_1 * MobMove_SLAM_getInstance().s15_1, VOID, true);
         }
 
-        t.v1o(HazardKind_SHOCK_getInstance(), TelShape_RING_getInstance(), e.mf_1, e.nf_1, 0.8, e.kh_1.vm_1 >= 2 ? 0.55 : 0.75, e.qf_1 * 0.6, VOID, VOID, VOID, 0.34);
+        t.n1q(HazardKind_SHOCK_getInstance(), TelShape_RING_getInstance(), e.mf_1, e.nf_1, 0.8, e.kh_1.vm_1 >= 2 ? 0.55 : 0.75, e.qf_1 * 0.6, VOID, VOID, VOID, 0.34);
         return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 2.4);
       case 16:
-        var tmp1_safe_receiver = t.z1n_1;
+        var tmp1_safe_receiver = t.g1k_1;
         var tmp2_safe_receiver = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.db_1;
         var tmp3_safe_receiver = tmp2_safe_receiver == null ? null : getOrNull_0(tmp2_safe_receiver, e.fg_1);
         var tmp4_elvis_lhs = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.tb_1;
         var r = tmp4_elvis_lhs == null ? new MapRect(-0.92, -0.92, 0.92, 0.92) : tmp4_elvis_lhs;
-        var alongX = t.y1n_1.b8();
+        var alongX = t.f1k_1.b8();
         var from = alongX ? r.mb_1 : r.lb_1;
         var span = alongX ? r.ob_1 - r.mb_1 : r.nb_1 - r.lb_1;
-        var shift = t.y1n_1.c8() * 0.12;
+        var shift = t.f1k_1.c8() * 0.12;
         // Inline function 'kotlin.repeat' call
 
         var inductionVariable = 0;
@@ -24935,7 +25492,7 @@ var game = function (_) {
             var index = inductionVariable;
             inductionVariable = inductionVariable + 1 | 0;
             var c = from + span * (0.08 + shift + index * 0.24);
-            t.l1r(HazardKind_FLOOR_getInstance(), TelShape_LANE_getInstance(), alongX ? r.lb_1 : c, alongX ? c : r.mb_1, 0.0, 1.4, e.qf_1 * MobMove_FLOOR_getInstance().r15_1, 5.0, alongX ? 0.0 : 3.141592653589793 / 2.0, alongX ? r.nb_1 - r.lb_1 : r.ob_1 - r.mb_1, span * 0.055);
+            t.u1s(HazardKind_FLOOR_getInstance(), TelShape_LANE_getInstance(), alongX ? r.lb_1 : c, alongX ? c : r.mb_1, 0.0, 1.4, e.qf_1 * MobMove_FLOOR_getInstance().s15_1, 5.0, alongX ? 0.0 : 3.141592653589793 / 2.0, alongX ? r.nb_1 - r.lb_1 : r.ob_1 - r.mb_1, span * 0.055);
           }
            while (inductionVariable < 4);
         return e.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.8);
@@ -24967,68 +25524,68 @@ var game = function (_) {
     stock = stock === VOID ? emptyList() : stock;
     firing = firing === VOID ? new FiringProgress() : firing;
     converted = converted === VOID ? null : converted;
-    this.sw_1 = backpack;
-    this.tw_1 = vault;
-    this.uw_1 = equipped;
-    this.vw_1 = heroLevel;
-    this.ww_1 = shards;
-    this.xw_1 = bestScore;
-    this.yw_1 = gems;
-    this.zw_1 = xp;
-    this.ax_1 = act;
-    this.bx_1 = foundTraits;
-    this.cx_1 = livingGiven;
-    this.dx_1 = dry;
-    this.ex_1 = passives;
-    this.fx_1 = choice;
-    this.gx_1 = stock;
-    this.hx_1 = firing;
-    this.ix_1 = converted;
+    this.tw_1 = backpack;
+    this.uw_1 = vault;
+    this.vw_1 = equipped;
+    this.ww_1 = heroLevel;
+    this.xw_1 = shards;
+    this.yw_1 = bestScore;
+    this.zw_1 = gems;
+    this.ax_1 = xp;
+    this.bx_1 = act;
+    this.cx_1 = foundTraits;
+    this.dx_1 = livingGiven;
+    this.ex_1 = dry;
+    this.fx_1 = passives;
+    this.gx_1 = choice;
+    this.hx_1 = stock;
+    this.ix_1 = firing;
+    this.jx_1 = converted;
   }
-  protoOf(HeroLoadout).y1z = function (backpack, vault, equipped, heroLevel, shards, bestScore, gems, xp, act, foundTraits, livingGiven, dry, passives, choice, stock, firing, converted) {
+  protoOf(HeroLoadout).h21 = function (backpack, vault, equipped, heroLevel, shards, bestScore, gems, xp, act, foundTraits, livingGiven, dry, passives, choice, stock, firing, converted) {
     return new HeroLoadout(backpack, vault, equipped, heroLevel, shards, bestScore, gems, xp, act, foundTraits, livingGiven, dry, passives, choice, stock, firing, converted);
   };
-  protoOf(HeroLoadout).z1z = function (backpack, vault, equipped, heroLevel, shards, bestScore, gems, xp, act, foundTraits, livingGiven, dry, passives, choice, stock, firing, converted, $super) {
-    backpack = backpack === VOID ? this.sw_1 : backpack;
-    vault = vault === VOID ? this.tw_1 : vault;
-    equipped = equipped === VOID ? this.uw_1 : equipped;
-    heroLevel = heroLevel === VOID ? this.vw_1 : heroLevel;
-    shards = shards === VOID ? this.ww_1 : shards;
-    bestScore = bestScore === VOID ? this.xw_1 : bestScore;
-    gems = gems === VOID ? this.yw_1 : gems;
-    xp = xp === VOID ? this.zw_1 : xp;
-    act = act === VOID ? this.ax_1 : act;
-    foundTraits = foundTraits === VOID ? this.bx_1 : foundTraits;
-    livingGiven = livingGiven === VOID ? this.cx_1 : livingGiven;
-    dry = dry === VOID ? this.dx_1 : dry;
-    passives = passives === VOID ? this.ex_1 : passives;
-    choice = choice === VOID ? this.fx_1 : choice;
-    stock = stock === VOID ? this.gx_1 : stock;
-    firing = firing === VOID ? this.hx_1 : firing;
-    converted = converted === VOID ? this.ix_1 : converted;
-    return $super === VOID ? this.y1z(backpack, vault, equipped, heroLevel, shards, bestScore, gems, xp, act, foundTraits, livingGiven, dry, passives, choice, stock, firing, converted) : $super.y1z.call(this, backpack, vault, equipped, heroLevel, shards, bestScore, gems, xp, act, foundTraits, livingGiven, dry, passives, choice, stock, firing, converted);
+  protoOf(HeroLoadout).i21 = function (backpack, vault, equipped, heroLevel, shards, bestScore, gems, xp, act, foundTraits, livingGiven, dry, passives, choice, stock, firing, converted, $super) {
+    backpack = backpack === VOID ? this.tw_1 : backpack;
+    vault = vault === VOID ? this.uw_1 : vault;
+    equipped = equipped === VOID ? this.vw_1 : equipped;
+    heroLevel = heroLevel === VOID ? this.ww_1 : heroLevel;
+    shards = shards === VOID ? this.xw_1 : shards;
+    bestScore = bestScore === VOID ? this.yw_1 : bestScore;
+    gems = gems === VOID ? this.zw_1 : gems;
+    xp = xp === VOID ? this.ax_1 : xp;
+    act = act === VOID ? this.bx_1 : act;
+    foundTraits = foundTraits === VOID ? this.cx_1 : foundTraits;
+    livingGiven = livingGiven === VOID ? this.dx_1 : livingGiven;
+    dry = dry === VOID ? this.ex_1 : dry;
+    passives = passives === VOID ? this.fx_1 : passives;
+    choice = choice === VOID ? this.gx_1 : choice;
+    stock = stock === VOID ? this.hx_1 : stock;
+    firing = firing === VOID ? this.ix_1 : firing;
+    converted = converted === VOID ? this.jx_1 : converted;
+    return $super === VOID ? this.h21(backpack, vault, equipped, heroLevel, shards, bestScore, gems, xp, act, foundTraits, livingGiven, dry, passives, choice, stock, firing, converted) : $super.h21.call(this, backpack, vault, equipped, heroLevel, shards, bestScore, gems, xp, act, foundTraits, livingGiven, dry, passives, choice, stock, firing, converted);
   };
   protoOf(HeroLoadout).toString = function () {
-    return 'HeroLoadout(backpack=' + toString_1(this.sw_1) + ', vault=' + toString_1(this.tw_1) + ', equipped=' + toString_1(this.uw_1) + ', heroLevel=' + this.vw_1 + ', shards=' + this.ww_1 + ', bestScore=' + this.xw_1 + ', gems=' + this.yw_1.toString() + ', xp=' + this.zw_1 + ', act=' + this.ax_1.toString() + ', foundTraits=' + toString_1(this.bx_1) + ', livingGiven=' + this.cx_1 + ', dry=' + this.dx_1 + ', passives=' + toString_1(this.ex_1) + ', choice=' + toString_1(this.fx_1) + ', stock=' + toString_1(this.gx_1) + ', firing=' + this.hx_1.toString() + ', converted=' + toString_0(this.ix_1) + ')';
+    return 'HeroLoadout(backpack=' + toString_1(this.tw_1) + ', vault=' + toString_1(this.uw_1) + ', equipped=' + toString_1(this.vw_1) + ', heroLevel=' + this.ww_1 + ', shards=' + this.xw_1 + ', bestScore=' + this.yw_1 + ', gems=' + this.zw_1.toString() + ', xp=' + this.ax_1 + ', act=' + this.bx_1.toString() + ', foundTraits=' + toString_1(this.cx_1) + ', livingGiven=' + this.dx_1 + ', dry=' + this.ex_1 + ', passives=' + toString_1(this.fx_1) + ', choice=' + toString_1(this.gx_1) + ', stock=' + toString_1(this.hx_1) + ', firing=' + this.ix_1.toString() + ', converted=' + toString_0(this.jx_1) + ')';
   };
   protoOf(HeroLoadout).hashCode = function () {
-    var result = hashCode_0(this.sw_1);
-    result = imul(result, 31) + hashCode_0(this.tw_1) | 0;
+    var result = hashCode_0(this.tw_1);
     result = imul(result, 31) + hashCode_0(this.uw_1) | 0;
-    result = imul(result, 31) + this.vw_1 | 0;
+    result = imul(result, 31) + hashCode_0(this.vw_1) | 0;
     result = imul(result, 31) + this.ww_1 | 0;
     result = imul(result, 31) + this.xw_1 | 0;
-    result = imul(result, 31) + this.yw_1.hashCode() | 0;
-    result = imul(result, 31) + getNumberHashCode(this.zw_1) | 0;
-    result = imul(result, 31) + this.ax_1.hashCode() | 0;
-    result = imul(result, 31) + hashCode_0(this.bx_1) | 0;
-    result = imul(result, 31) + getBooleanHashCode(this.cx_1) | 0;
-    result = imul(result, 31) + this.dx_1 | 0;
-    result = imul(result, 31) + hashCode_0(this.ex_1) | 0;
+    result = imul(result, 31) + this.yw_1 | 0;
+    result = imul(result, 31) + this.zw_1.hashCode() | 0;
+    result = imul(result, 31) + getNumberHashCode(this.ax_1) | 0;
+    result = imul(result, 31) + this.bx_1.hashCode() | 0;
+    result = imul(result, 31) + hashCode_0(this.cx_1) | 0;
+    result = imul(result, 31) + getBooleanHashCode(this.dx_1) | 0;
+    result = imul(result, 31) + this.ex_1 | 0;
     result = imul(result, 31) + hashCode_0(this.fx_1) | 0;
     result = imul(result, 31) + hashCode_0(this.gx_1) | 0;
-    result = imul(result, 31) + this.hx_1.hashCode() | 0;
-    result = imul(result, 31) + (this.ix_1 == null ? 0 : this.ix_1.hashCode()) | 0;
+    result = imul(result, 31) + hashCode_0(this.hx_1) | 0;
+    result = imul(result, 31) + this.ix_1.hashCode() | 0;
+    result = imul(result, 31) + (this.jx_1 == null ? 0 : this.jx_1.hashCode()) | 0;
     return result;
   };
   protoOf(HeroLoadout).equals = function (other) {
@@ -25036,52 +25593,52 @@ var game = function (_) {
       return true;
     if (!(other instanceof HeroLoadout))
       return false;
-    if (!equals(this.sw_1, other.sw_1))
-      return false;
     if (!equals(this.tw_1, other.tw_1))
       return false;
     if (!equals(this.uw_1, other.uw_1))
       return false;
-    if (!(this.vw_1 === other.vw_1))
+    if (!equals(this.vw_1, other.vw_1))
       return false;
     if (!(this.ww_1 === other.ww_1))
       return false;
     if (!(this.xw_1 === other.xw_1))
       return false;
-    if (!this.yw_1.equals(other.yw_1))
+    if (!(this.yw_1 === other.yw_1))
       return false;
-    if (!equals(this.zw_1, other.zw_1))
+    if (!this.zw_1.equals(other.zw_1))
       return false;
-    if (!this.ax_1.equals(other.ax_1))
+    if (!equals(this.ax_1, other.ax_1))
       return false;
-    if (!equals(this.bx_1, other.bx_1))
+    if (!this.bx_1.equals(other.bx_1))
       return false;
-    if (!(this.cx_1 === other.cx_1))
+    if (!equals(this.cx_1, other.cx_1))
       return false;
     if (!(this.dx_1 === other.dx_1))
       return false;
-    if (!equals(this.ex_1, other.ex_1))
+    if (!(this.ex_1 === other.ex_1))
       return false;
     if (!equals(this.fx_1, other.fx_1))
       return false;
     if (!equals(this.gx_1, other.gx_1))
       return false;
-    if (!this.hx_1.equals(other.hx_1))
+    if (!equals(this.hx_1, other.hx_1))
       return false;
-    if (!equals(this.ix_1, other.ix_1))
+    if (!this.ix_1.equals(other.ix_1))
+      return false;
+    if (!equals(this.jx_1, other.jx_1))
       return false;
     return true;
   };
   function Converted(items, shards) {
-    this.a20_1 = items;
-    this.b20_1 = shards;
+    this.j21_1 = items;
+    this.k21_1 = shards;
   }
   protoOf(Converted).toString = function () {
-    return 'Converted(items=' + this.a20_1 + ', shards=' + this.b20_1 + ')';
+    return 'Converted(items=' + this.j21_1 + ', shards=' + this.k21_1 + ')';
   };
   protoOf(Converted).hashCode = function () {
-    var result = this.a20_1;
-    result = imul(result, 31) + this.b20_1 | 0;
+    var result = this.j21_1;
+    result = imul(result, 31) + this.k21_1 | 0;
     return result;
   };
   protoOf(Converted).equals = function (other) {
@@ -25089,9 +25646,9 @@ var game = function (_) {
       return true;
     if (!(other instanceof Converted))
       return false;
-    if (!(this.a20_1 === other.a20_1))
+    if (!(this.j21_1 === other.j21_1))
       return false;
-    if (!(this.b20_1 === other.b20_1))
+    if (!(this.k21_1 === other.k21_1))
       return false;
     return true;
   };
@@ -25100,9 +25657,9 @@ var game = function (_) {
     if (obj == null) {
       tmp = new FiringProgress();
     } else {
-      var tmp_0 = coerceIn_1(obj.d20('done', 0), 0, 12);
+      var tmp_0 = coerceIn_1(obj.m21('done', 0), 0, 12);
       // Inline function 'kotlin.collections.mapNotNull' call
-      var tmp0 = objects($this, obj.e20('cards'));
+      var tmp0 = objects($this, obj.n21('cards'));
       // Inline function 'kotlin.collections.mapNotNullTo' call
       var destination = ArrayList_init_$Create$();
       // Inline function 'kotlin.collections.forEach' call
@@ -25110,7 +25667,7 @@ var game = function (_) {
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
         // Inline function 'kotlin.collections.mapNotNull' call
-        var tmp0_0 = names(Companion_instance_21, element.e20('flaws'));
+        var tmp0_0 = names(Companion_instance_21, element.n21('flaws'));
         // Inline function 'kotlin.collections.mapNotNullTo' call
         var destination_0 = ArrayList_init_$Create$();
         // Inline function 'kotlin.collections.forEach' call
@@ -25147,7 +25704,7 @@ var game = function (_) {
           var _iterator__ex2g4s_2 = tmp0_2.g();
           while (_iterator__ex2g4s_2.h()) {
             var element_2 = _iterator__ex2g4s_2.i();
-            if (element_2.i1_1 === element.f20('prize')) {
+            if (element_2.i1_1 === element.o21('prize')) {
               tmp$ret$14 = element_2;
               break $l$block_0;
             }
@@ -25162,7 +25719,7 @@ var game = function (_) {
           var _iterator__ex2g4s_3 = tmp0_3.g();
           while (_iterator__ex2g4s_3.h()) {
             var element_3 = _iterator__ex2g4s_3.i();
-            if (element_3.i1_1 === element.f20('zone')) {
+            if (element_3.i1_1 === element.o21('zone')) {
               tmp$ret$16 = element_3;
               break $l$block_1;
             }
@@ -25170,7 +25727,7 @@ var game = function (_) {
           tmp$ret$16 = null;
         }
         var zone = tmp$ret$16;
-        var tmp0_safe_receiver_0 = !(zone == null) && !(prize == null) ? new Firing(coerceIn_1(element.d20('step', 1), 1, 12), zone, flaws, prize) : null;
+        var tmp0_safe_receiver_0 = !(zone == null) && !(prize == null) ? new Firing(coerceIn_1(element.m21('step', 1), 1, 12), zone, flaws, prize) : null;
         if (tmp0_safe_receiver_0 == null)
           null;
         else {
@@ -25183,7 +25740,7 @@ var game = function (_) {
     return tmp;
   }
   function withStock($this, root, hero, raw) {
-    var saved = root.e20('stock');
+    var saved = root.n21('stock');
     var tmp;
     if (!(saved == null)) {
       // Inline function 'kotlin.collections.mapNotNull' call
@@ -25200,7 +25757,7 @@ var game = function (_) {
           tmp_0 = null;
         } else {
           // Inline function 'kotlin.let' call
-          tmp_0 = new StockItem(tmp0_safe_receiver, element.g20('special', false));
+          tmp_0 = new StockItem(tmp0_safe_receiver, element.p21('special', false));
         }
         var tmp0_safe_receiver_0 = tmp_0;
         if (tmp0_safe_receiver_0 == null)
@@ -25211,22 +25768,22 @@ var game = function (_) {
         }
       }
       tmp = destination;
-    } else if (ShopRules_instance.a1u(hero.ax_1)) {
-      tmp = ShopRules_instance.h1u(hero.vw_1, hero.bx_1, hero.uw_1, Random_0(getStringHashCode(raw)));
+    } else if (ShopRules_instance.j1v(hero.bx_1)) {
+      tmp = ShopRules_instance.q1v(hero.ww_1, hero.cx_1, hero.vw_1, Random_0(getStringHashCode(raw)));
     } else {
       tmp = emptyList();
     }
-    return hero.z1z(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp);
+    return hero.i21(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp);
   }
   function decodeHero($this, root) {
-    var heroLevel = coerceIn_1(root.d20('characterLevel', 1), 1, 100);
-    var shards = coerceAtLeast(root.d20('shards', 0), 0);
-    var base = new HeroLoadout(VOID, VOID, VOID, heroLevel, VOID, coerceAtLeast(root.d20('bestScore', 0), 0), GemRules_getInstance().ly(decodeGems($this, root.h20('gems')).f1g(VOID, VOID, ownedSupports($this, root, heroLevel)), heroLevel, 1), coerceAtLeast(root.d20('xp', 0), 0), decodeAct($this, root.h20('act1')), VOID, VOID, VOID, PassiveTree_getInstance().w1s(toSet_0(names($this, root.e20('tree')))));
-    if (root.d20('v', 1) < 2)
+    var heroLevel = coerceIn_1(root.m21('characterLevel', 1), 1, 100);
+    var shards = coerceAtLeast(root.m21('shards', 0), 0);
+    var base = new HeroLoadout(VOID, VOID, VOID, heroLevel, VOID, coerceAtLeast(root.m21('bestScore', 0), 0), GemRules_getInstance().my(decodeGems($this, root.q21('gems')).w1g(VOID, VOID, ownedSupports($this, root, heroLevel)), heroLevel, 1), coerceAtLeast(root.m21('xp', 0), 0), decodeAct($this, root.q21('act1')), VOID, VOID, VOID, PassiveTree_getInstance().f1u(toSet_0(names($this, root.n21('tree')))));
+    if (root.m21('v', 1) < 2)
       return convertOld($this, root, base, shards);
     var unreadable = {_v: 0};
     // Inline function 'kotlin.collections.map' call
-    var this_0 = decodeHero$items(unreadable, root.e20('backpack'));
+    var this_0 = decodeHero$items(unreadable, root.n21('backpack'));
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s = this_0.g();
@@ -25237,14 +25794,14 @@ var game = function (_) {
     }
     var bag = destination;
     // Inline function 'kotlin.collections.map' call
-    var this_1 = objects($this, root.e20('vault'));
+    var this_1 = objects($this, root.n21('vault'));
     // Inline function 'kotlin.collections.mapTo' call
     var destination_0 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_1, 10));
     var _iterator__ex2g4s_0 = this_1.g();
     while (_iterator__ex2g4s_0.h()) {
       var item_0 = _iterator__ex2g4s_0.i();
       // Inline function 'kotlin.collections.map' call
-      var this_2 = decodeHero$items(unreadable, item_0.e20('items'));
+      var this_2 = decodeHero$items(unreadable, item_0.n21('items'));
       // Inline function 'kotlin.collections.mapTo' call
       var destination_1 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_2, 10));
       var _iterator__ex2g4s_1 = this_2.g();
@@ -25257,7 +25814,7 @@ var game = function (_) {
     }
     var vault = destination_0;
     // Inline function 'kotlin.collections.map' call
-    var this_3 = decodeHero$items(unreadable, root.e20('choice'));
+    var this_3 = decodeHero$items(unreadable, root.n21('choice'));
     // Inline function 'kotlin.collections.mapTo' call
     var destination_2 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_3, 10));
     var _iterator__ex2g4s_2 = this_3.g();
@@ -25265,11 +25822,11 @@ var game = function (_) {
       var item_2 = _iterator__ex2g4s_2.i();
       var item_3 = item_2.r7();
       var obj = item_2.s7();
-      var tmp$ret$11 = new PendingChoice(item_3, coerceAtLeast(obj.d20('pair', 1), 1));
+      var tmp$ret$11 = new PendingChoice(item_3, coerceAtLeast(obj.m21('pair', 1), 1));
       destination_2.f(tmp$ret$11);
     }
     var choice = destination_2;
-    var eqObj = root.h20('equipped');
+    var eqObj = root.q21('equipped');
     // Inline function 'kotlin.collections.mapNotNull' call
     var tmp0 = get_entries_11();
     // Inline function 'kotlin.collections.mapNotNullTo' call
@@ -25280,7 +25837,7 @@ var game = function (_) {
       var element = _iterator__ex2g4s_3.i();
       var tmp$ret$16;
       $l$block: {
-        var tmp1_elvis_lhs = eqObj == null ? null : eqObj.h20(element.i1_1);
+        var tmp1_elvis_lhs = eqObj == null ? null : eqObj.q21(element.i1_1);
         var tmp;
         if (tmp1_elvis_lhs == null) {
           tmp$ret$16 = null;
@@ -25328,14 +25885,14 @@ var game = function (_) {
     var tmp_3 = armed($this, worn);
     var tmp_4 = shards + imul(unreadable._v, 10) | 0;
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0_0 = names($this, root.e20('found'));
+    var tmp0_0 = names($this, root.n21('found'));
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination_4 = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
     var _iterator__ex2g4s_4 = tmp0_0.g();
     while (_iterator__ex2g4s_4.h()) {
       var element_0 = _iterator__ex2g4s_4.i();
-      var tmp0_safe_receiver_0 = Companion_instance_20.f1x(element_0);
+      var tmp0_safe_receiver_0 = Companion_instance_20.o1y(element_0);
       if (tmp0_safe_receiver_0 == null)
         null;
       else {
@@ -25360,7 +25917,7 @@ var game = function (_) {
         destination_5.f(tmp0_safe_receiver_1);
       }
     }
-    return base.z1z(bag, vault, tmp_3, VOID, tmp_4, VOID, VOID, VOID, VOID, plus_2(tmp_5, destination_5), root.g20('livingGiven', false), root.d20('dry', 2), VOID, choice);
+    return base.i21(bag, vault, tmp_3, VOID, tmp_4, VOID, VOID, VOID, VOID, plus_2(tmp_5, destination_5), root.p21('livingGiven', false), root.m21('dry', 2), VOID, choice);
   }
   function armed($this, worn) {
     var tmp;
@@ -25370,13 +25927,13 @@ var game = function (_) {
     if ((isInterface(worn, KtMap) ? worn : THROW_CCE()).c1(key)) {
       tmp = worn;
     } else {
-      tmp = plus_4(worn, to(EquipmentSlot_WEAPON_getInstance(), ItemRules_getInstance().y1j()));
+      tmp = plus_4(worn, to(EquipmentSlot_WEAPON_getInstance(), ItemRules_getInstance().v1m()));
     }
     return tmp;
   }
   function convertOld($this, root, base, shards) {
-    var eqObj = root.h20('equipped');
-    var tmp = objects($this, root.e20('backpack'));
+    var eqObj = root.q21('equipped');
+    var tmp = objects($this, root.n21('backpack'));
     // Inline function 'kotlin.collections.mapNotNull' call
     var tmp0 = listOf_0(['WEAPON', 'HELM', 'CUIRASS', 'GLOVES', 'RING', 'AMULET']);
     // Inline function 'kotlin.collections.mapNotNullTo' call
@@ -25385,7 +25942,7 @@ var game = function (_) {
     var _iterator__ex2g4s = tmp0.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
-      var tmp0_safe_receiver = eqObj == null ? null : eqObj.h20(element);
+      var tmp0_safe_receiver = eqObj == null ? null : eqObj.q21(element);
       if (tmp0_safe_receiver == null)
         null;
       else {
@@ -25407,7 +25964,7 @@ var game = function (_) {
         var _iterator__ex2g4s_1 = tmp0_0.g();
         while (_iterator__ex2g4s_1.h()) {
           var element_1 = _iterator__ex2g4s_1.i();
-          if (element_1.i1_1 === element_0.i20('rarity', '')) {
+          if (element_1.i1_1 === element_0.r21('rarity', '')) {
             tmp$ret$9 = element_1;
             break $l$block;
           }
@@ -25427,7 +25984,7 @@ var game = function (_) {
       var tmp_1 = sum_0;
       // Inline function 'kotlin.collections.sumOf' call
       var sum_1 = 0;
-      var progression = until(0, coerceIn_1(root.d20(element_2, 0), 0, 5));
+      var progression = until(0, coerceIn_1(root.m21(element_2, 0), 0, 5));
       var inductionVariable = progression.n8_1;
       var last = progression.o8_1;
       if (inductionVariable <= last)
@@ -25443,7 +26000,7 @@ var game = function (_) {
     }
     var forMasteries = sum_0;
     var paid = forItems + forMasteries | 0;
-    return base.z1z(VOID, VOID, armed($this, emptyMap()), VOID, shards + paid | 0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, new Converted(old.l(), paid));
+    return base.i21(VOID, VOID, armed($this, emptyMap()), VOID, shards + paid | 0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, new Converted(old.l(), paid));
   }
   function objects($this, arr) {
     var tmp;
@@ -25451,7 +26008,7 @@ var game = function (_) {
       tmp = emptyList();
     } else {
       // Inline function 'kotlin.collections.mapNotNull' call
-      var tmp0 = until(0, arr.k20());
+      var tmp0 = until(0, arr.t21());
       // Inline function 'kotlin.collections.mapNotNullTo' call
       var destination = ArrayList_init_$Create$();
       // Inline function 'kotlin.collections.forEach' call
@@ -25462,7 +26019,7 @@ var game = function (_) {
           var element = inductionVariable;
           inductionVariable = inductionVariable + 1 | 0;
           var it = element;
-          var tmp0_safe_receiver = arr.l20(it);
+          var tmp0_safe_receiver = arr.u21(it);
           if (tmp0_safe_receiver == null)
             null;
           else {
@@ -25482,7 +26039,7 @@ var game = function (_) {
     var _iterator__ex2g4s = names.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
-      this_0.m20(element);
+      this_0.v21(element);
     }
     return this_0;
   }
@@ -25492,7 +26049,7 @@ var game = function (_) {
       tmp = emptyList();
     } else {
       // Inline function 'kotlin.collections.map' call
-      var this_0 = until(0, arr.k20());
+      var this_0 = until(0, arr.t21());
       // Inline function 'kotlin.collections.mapTo' call
       var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
       var inductionVariable = this_0.n8_1;
@@ -25502,7 +26059,7 @@ var game = function (_) {
           var item = inductionVariable;
           inductionVariable = inductionVariable + 1 | 0;
           var it = item;
-          var tmp$ret$2 = arr.n20(it);
+          var tmp$ret$2 = arr.w21(it);
           destination.f(tmp$ret$2);
         }
          while (!(item === last));
@@ -25515,9 +26072,9 @@ var game = function (_) {
     if (obj == null) {
       tmp = Companion_instance_13.vd();
     } else {
-      var tmp_0 = Companion_instance_13.wd(names($this, obj.e20('zones')), names($this, obj.e20('accepted')), names($this, obj.e20('done')), names($this, obj.e20('services')));
+      var tmp_0 = Companion_instance_13.wd(names($this, obj.n21('zones')), names($this, obj.n21('accepted')), names($this, obj.n21('done')), names($this, obj.n21('services')));
       // Inline function 'kotlin.let' call
-      var o = obj.h20('favours');
+      var o = obj.q21('favours');
       // Inline function 'kotlin.collections.mapNotNull' call
       var tmp0 = get_entries_3();
       // Inline function 'kotlin.collections.mapNotNullTo' call
@@ -25533,7 +26090,7 @@ var game = function (_) {
           var _iterator__ex2g4s_0 = tmp0_0.g();
           while (_iterator__ex2g4s_0.h()) {
             var element_0 = _iterator__ex2g4s_0.i();
-            if (element_0.i1_1 === (o == null ? null : o.f20(element.i1_1))) {
+            if (element_0.i1_1 === (o == null ? null : o.o21(element.i1_1))) {
               tmp$ret$7 = element_0;
               break $l$block;
             }
@@ -25562,10 +26119,10 @@ var game = function (_) {
     return tmp;
   }
   function ownedSupports($this, root, level) {
-    var tmp0_elvis_lhs = root.e20('ownedSupports');
+    var tmp0_elvis_lhs = root.n21('ownedSupports');
     var tmp;
     if (tmp0_elvis_lhs == null) {
-      return GemRules_getInstance().d1h(level);
+      return GemRules_getInstance().u1h(level);
     } else {
       tmp = tmp0_elvis_lhs;
     }
@@ -25606,16 +26163,16 @@ var game = function (_) {
     var obj = JSONObject_init_$Create$();
     var skills = JSONArray_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
-    var _iterator__ex2g4s = gems.r1f_1.g();
+    var _iterator__ex2g4s = gems.i1g_1.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
-      skills.m20(element.i1_1);
+      skills.v21(element.i1_1);
     }
-    obj.o20('skills', skills);
+    obj.x21('skills', skills);
     var supports = JSONObject_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.iterator' call
-    var _iterator__ex2g4s_0 = gems.s1f_1.h1().g();
+    var _iterator__ex2g4s_0 = gems.j1g_1.h1().g();
     while (_iterator__ex2g4s_0.h()) {
       var element_0 = _iterator__ex2g4s_0.i();
       // Inline function 'kotlin.collections.component1' call
@@ -25627,14 +26184,14 @@ var game = function (_) {
       var _iterator__ex2g4s_1 = list.g();
       while (_iterator__ex2g4s_1.h()) {
         var element_1 = _iterator__ex2g4s_1.i();
-        arr.m20(element_1.i1_1);
+        arr.v21(element_1.i1_1);
       }
-      supports.o20(skill.i1_1, arr);
+      supports.x21(skill.i1_1, arr);
     }
-    obj.o20('supports', supports);
-    obj.o20('form', gems.u1f_1.i1_1);
+    obj.x21('supports', supports);
+    obj.x21('form', gems.l1g_1.i1_1);
     // Inline function 'kotlin.collections.map' call
-    var this_0 = gems.v1f_1;
+    var this_0 = gems.m1g_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s_2 = this_0.g();
@@ -25643,9 +26200,9 @@ var game = function (_) {
       var tmp$ret$11 = item.i1_1;
       destination.f(tmp$ret$11);
     }
-    obj.o20('formGems', nameArray($this, destination));
+    obj.x21('formGems', nameArray($this, destination));
     // Inline function 'kotlin.collections.map' call
-    var this_1 = gems.z1f_1;
+    var this_1 = gems.q1g_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination_0 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_1, 10));
     var _iterator__ex2g4s_3 = this_1.g();
@@ -25654,44 +26211,44 @@ var game = function (_) {
       var tmp$ret$14 = item_0.i1_1;
       destination_0.f(tmp$ret$14);
     }
-    obj.o20('abilities', nameArray($this, destination_0));
+    obj.x21('abilities', nameArray($this, destination_0));
     // Inline function 'kotlin.also' call
     var this_2 = JSONObject_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.iterator' call
-    var _iterator__ex2g4s_4 = gems.w1f_1.h1().g();
+    var _iterator__ex2g4s_4 = gems.n1g_1.h1().g();
     while (_iterator__ex2g4s_4.h()) {
       var element_2 = _iterator__ex2g4s_4.i();
       // Inline function 'kotlin.collections.component1' call
       var g = element_2.a1();
       // Inline function 'kotlin.collections.component2' call
       var k = element_2.b1();
-      this_2.o20(g.i1_1, k.i1_1);
+      this_2.x21(g.i1_1, k.i1_1);
     }
-    obj.o20('grades', this_2);
+    obj.x21('grades', this_2);
     // Inline function 'kotlin.also' call
     var this_3 = JSONArray_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
-    var _iterator__ex2g4s_5 = gems.x1f_1.g();
+    var _iterator__ex2g4s_5 = gems.o1g_1.g();
     while (_iterator__ex2g4s_5.h()) {
       var element_3 = _iterator__ex2g4s_5.i();
-      this_3.m20(JSONObject_init_$Create$().o20('id', element_3.sr_1).o20('type', element_3.tr_1.i1_1).o20('kind', element_3.ur_1.i1_1).o20('roll', element_3.vr_1));
+      this_3.v21(JSONObject_init_$Create$().x21('id', element_3.sr_1).x21('type', element_3.tr_1.i1_1).x21('kind', element_3.ur_1.i1_1).x21('roll', element_3.vr_1));
     }
-    obj.o20('passives', this_3);
+    obj.x21('passives', this_3);
     // Inline function 'kotlin.also' call
     var this_4 = JSONObject_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.iterator' call
-    var _iterator__ex2g4s_6 = gems.y1f_1.h1().g();
+    var _iterator__ex2g4s_6 = gems.p1g_1.h1().g();
     while (_iterator__ex2g4s_6.h()) {
       var element_4 = _iterator__ex2g4s_6.i();
       // Inline function 'kotlin.collections.component1' call
       var place = element_4.a1();
       // Inline function 'kotlin.collections.component2' call
       var l = element_4.b1();
-      this_4.o20(place, nameArray(Companion_instance_21, l));
+      this_4.x21(place, nameArray(Companion_instance_21, l));
     }
-    obj.o20('placed', this_4);
+    obj.x21('placed', this_4);
     return obj;
   }
   function kindOf($this, name) {
@@ -25702,7 +26259,7 @@ var game = function (_) {
       var _iterator__ex2g4s = tmp0.g();
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
-        if (element.i1_1 === name && element.k1(PassiveGems_getInstance().dz_1) <= 0) {
+        if (element.i1_1 === name && element.k1(PassiveGems_getInstance().ez_1) <= 0) {
           tmp$ret$0 = element;
           break $l$block;
         }
@@ -25715,7 +26272,7 @@ var game = function (_) {
     if (obj == null)
       return new GemLoadout();
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0 = names($this, obj.e20('skills'));
+    var tmp0 = names($this, obj.n21('skills'));
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
@@ -25745,7 +26302,7 @@ var game = function (_) {
       }
     }
     var skills = destination;
-    var supportsObj = obj.h20('supports');
+    var supportsObj = obj.q21('supports');
     // Inline function 'kotlin.collections.associateWith' call
     var this_0 = get_entries_7();
     var result = LinkedHashMap_init_$Create$_0(coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_0, 10)), 16));
@@ -25755,7 +26312,7 @@ var game = function (_) {
       var element_1 = _iterator__ex2g4s_1.i();
       var tmp = Companion_instance_21;
       // Inline function 'kotlin.collections.mapNotNull' call
-      var tmp0_1 = names(tmp, supportsObj == null ? null : supportsObj.e20(element_1.i1_1));
+      var tmp0_1 = names(tmp, supportsObj == null ? null : supportsObj.n21(element_1.i1_1));
       // Inline function 'kotlin.collections.mapNotNullTo' call
       var destination_0 = ArrayList_init_$Create$();
       // Inline function 'kotlin.collections.forEach' call
@@ -25805,7 +26362,7 @@ var game = function (_) {
       var _iterator__ex2g4s_5 = tmp0_3.g();
       while (_iterator__ex2g4s_5.h()) {
         var element_4 = _iterator__ex2g4s_5.i();
-        if (element_4.i1_1 === obj.i20('form', '')) {
+        if (element_4.i1_1 === obj.r21('form', '')) {
           tmp$ret$25 = element_4;
           break $l$block_1;
         }
@@ -25815,7 +26372,7 @@ var game = function (_) {
     var tmp0_elvis_lhs = tmp$ret$25;
     var tmp1_form = tmp0_elvis_lhs == null ? QuenchForm_PLAIN_getInstance() : tmp0_elvis_lhs;
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0_4 = names($this, obj.e20('formGems'));
+    var tmp0_4 = names($this, obj.n21('formGems'));
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination_1 = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
@@ -25845,7 +26402,7 @@ var game = function (_) {
       }
     }
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0_6 = names($this, obj.e20('abilities'));
+    var tmp0_6 = names($this, obj.n21('abilities'));
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination_2 = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
@@ -25884,8 +26441,8 @@ var game = function (_) {
     while (_iterator__ex2g4s_10.h()) {
       var element_9 = _iterator__ex2g4s_10.i();
       var tmp_0 = Companion_instance_21;
-      var tmp0_safe_receiver_3 = obj.h20('grades');
-      var tmp1_safe_receiver = kindOf(tmp_0, tmp0_safe_receiver_3 == null ? null : tmp0_safe_receiver_3.i20(element_9.i1_1, ''));
+      var tmp0_safe_receiver_3 = obj.q21('grades');
+      var tmp1_safe_receiver = kindOf(tmp_0, tmp0_safe_receiver_3 == null ? null : tmp0_safe_receiver_3.r21(element_9.i1_1, ''));
       var tmp_1;
       if (tmp1_safe_receiver == null) {
         tmp_1 = null;
@@ -25903,7 +26460,7 @@ var game = function (_) {
     }
     var tmp4_grades = toMap(destination_3);
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0_9 = objects($this, obj.e20('passives'));
+    var tmp0_9 = objects($this, obj.n21('passives'));
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination_4 = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
@@ -25919,7 +26476,7 @@ var game = function (_) {
           var _iterator__ex2g4s_12 = tmp0_10.g();
           while (_iterator__ex2g4s_12.h()) {
             var element_11 = _iterator__ex2g4s_12.i();
-            if (element_11.i1_1 === element_10.i20('type', '')) {
+            if (element_11.i1_1 === element_10.r21('type', '')) {
               tmp$ret$59 = element_11;
               break $l$block_4;
             }
@@ -25935,7 +26492,7 @@ var game = function (_) {
           tmp_2 = tmp0_elvis_lhs_0;
         }
         var type = tmp_2;
-        var tmp1_elvis_lhs = kindOf(Companion_instance_21, element_10.i20('kind', ''));
+        var tmp1_elvis_lhs = kindOf(Companion_instance_21, element_10.r21('kind', ''));
         var tmp_3;
         if (tmp1_elvis_lhs == null) {
           tmp$ret$58 = null;
@@ -25945,15 +26502,15 @@ var game = function (_) {
         }
         var kind = tmp_3;
         // Inline function 'kotlin.text.ifBlank' call
-        var this_1 = element_10.i20('id', '');
+        var this_1 = element_10.r21('id', '');
         var tmp_4;
         if (isBlank(this_1)) {
-          tmp_4 = ItemRules_getInstance().v1j();
+          tmp_4 = ItemRules_getInstance().s1m();
         } else {
           tmp_4 = this_1;
         }
         var tmp$ret$61 = tmp_4;
-        tmp$ret$58 = new PassiveGem(tmp$ret$61, type, kind, coerceIn_1(element_10.d20('roll', 0), type.t1r(kind).n8_1, type.t1r(kind).o8_1));
+        tmp$ret$58 = new PassiveGem(tmp$ret$61, type, kind, coerceIn_1(element_10.m21('roll', 0), type.c1t(kind).n8_1, type.c1t(kind).o8_1));
       }
       var tmp0_safe_receiver_5 = tmp$ret$58;
       if (tmp0_safe_receiver_5 == null)
@@ -25964,15 +26521,15 @@ var game = function (_) {
       }
     }
     // Inline function 'kotlin.collections.associateWith' call
-    var this_2 = PassiveGems_getInstance().ez_1;
+    var this_2 = PassiveGems_getInstance().fz_1;
     var result_1 = LinkedHashMap_init_$Create$_0(coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_2, 10)), 16));
     // Inline function 'kotlin.collections.associateWithTo' call
     var _iterator__ex2g4s_13 = this_2.g();
     while (_iterator__ex2g4s_13.h()) {
       var element_12 = _iterator__ex2g4s_13.i();
       var tmp_5 = Companion_instance_21;
-      var tmp0_safe_receiver_6 = obj.h20('placed');
-      var tmp$ret$67 = names(tmp_5, tmp0_safe_receiver_6 == null ? null : tmp0_safe_receiver_6.e20(element_12));
+      var tmp0_safe_receiver_6 = obj.q21('placed');
+      var tmp$ret$67 = names(tmp_5, tmp0_safe_receiver_6 == null ? null : tmp0_safe_receiver_6.n21(element_12));
       result_1.v2(element_12, tmp$ret$67);
     }
     // Inline function 'kotlin.collections.filterValues' call
@@ -25991,26 +26548,26 @@ var game = function (_) {
   function encodeItem($this, item) {
     // Inline function 'kotlin.apply' call
     var this_0 = JSONObject_init_$Create$();
-    this_0.o20('id', item.cr_1);
-    this_0.o20('slot', item.dr_1.i1_1);
-    this_0.o20('kind', item.er_1.i1_1);
+    this_0.x21('id', item.cr_1);
+    this_0.x21('slot', item.dr_1.i1_1);
+    this_0.x21('kind', item.er_1.i1_1);
     var tmp0_safe_receiver = item.fr_1;
     if (tmp0_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
-      this_0.o20('trait', tmp0_safe_receiver.i1_1);
+      this_0.x21('trait', tmp0_safe_receiver.i1_1);
     }
     var tmp1_safe_receiver = item.kr_1;
     if (tmp1_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
-      this_0.o20('also', tmp1_safe_receiver.i1_1);
+      this_0.x21('also', tmp1_safe_receiver.i1_1);
     }
-    this_0.o20('quality', item.gr_1);
-    this_0.o20('look', item.hr_1);
-    this_0.o20('locked', item.ir_1);
+    this_0.x21('quality', item.gr_1);
+    this_0.x21('look', item.hr_1);
+    this_0.x21('locked', item.ir_1);
     // Inline function 'kotlin.apply' call
     var this_1 = JSONArray_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
@@ -26019,12 +26576,12 @@ var game = function (_) {
       var element = _iterator__ex2g4s.i();
       // Inline function 'kotlin.apply' call
       var this_2 = JSONObject_init_$Create$();
-      this_2.o20('s', element.c1w_1.i1_1);
-      this_2.o20('t', element.d1w_1);
-      this_2.o20('v', element.e1w_1);
-      this_1.m20(this_2);
+      this_2.x21('s', element.l1x_1.i1_1);
+      this_2.x21('t', element.m1x_1);
+      this_2.x21('v', element.n1x_1);
+      this_1.v21(this_2);
     }
-    this_0.o20('lines', this_1);
+    this_0.x21('lines', this_1);
     return this_0;
   }
   function decodeItem($this, obj) {
@@ -26035,7 +26592,7 @@ var game = function (_) {
       var _iterator__ex2g4s = tmp0.g();
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
-        if (element.i1_1 === obj.i20('slot', '')) {
+        if (element.i1_1 === obj.r21('slot', '')) {
           tmp$ret$0 = element;
           break $l$block;
         }
@@ -26057,7 +26614,7 @@ var game = function (_) {
       var _iterator__ex2g4s_0 = tmp0_0.g();
       while (_iterator__ex2g4s_0.h()) {
         var element_0 = _iterator__ex2g4s_0.i();
-        if (element_0.i1_1 === obj.i20('kind', '')) {
+        if (element_0.i1_1 === obj.r21('kind', '')) {
           tmp$ret$2 = element_0;
           break $l$block_0;
         }
@@ -26073,21 +26630,21 @@ var game = function (_) {
     }
     var kind = tmp_0;
     // Inline function 'kotlin.takeIf' call
-    var this_0 = Companion_instance_20.f1x(obj.i20('trait', ''));
+    var this_0 = Companion_instance_20.o1y(obj.r21('trait', ''));
     var tmp_1;
-    if (kind.d1j()) {
+    if (kind.a1m()) {
       tmp_1 = this_0;
     } else {
       tmp_1 = null;
     }
     var trait = tmp_1;
     var tmp_2;
-    if (kind.d1j()) {
+    if (kind.a1m()) {
       var tmp_3;
-      if (!equals(trait == null ? null : trait.m1j_1, slot)) {
+      if (!equals(trait == null ? null : trait.j1m_1, slot)) {
         tmp_3 = true;
       } else {
-        tmp_3 = !(trait.q1j_1 === kind.equals(ItemKind_UNIQUE_getInstance()));
+        tmp_3 = !(trait.n1m_1 === kind.equals(ItemKind_UNIQUE_getInstance()));
       }
       tmp_2 = tmp_3;
     } else {
@@ -26096,7 +26653,7 @@ var game = function (_) {
     if (tmp_2)
       return null;
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0_1 = objects($this, obj.e20('lines'));
+    var tmp0_1 = objects($this, obj.n21('lines'));
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
@@ -26112,7 +26669,7 @@ var game = function (_) {
           var _iterator__ex2g4s_2 = tmp0_2.g();
           while (_iterator__ex2g4s_2.h()) {
             var element_2 = _iterator__ex2g4s_2.i();
-            if (element_2.i1_1 === element_1.i20('s', '')) {
+            if (element_2.i1_1 === element_1.r21('s', '')) {
               tmp$ret$11 = element_2;
               break $l$block_1;
             }
@@ -26128,8 +26685,8 @@ var game = function (_) {
           tmp_4 = tmp0_elvis_lhs_0;
         }
         var stat = tmp_4;
-        var tier = coerceIn_1(element_1.d20('t', 1), 1, 3);
-        tmp$ret$10 = new StatLine(stat, tier, coerceIn_1(element_1.d20('v', 0), stat.a1w(tier).n8_1, stat.a1w(tier).o8_1));
+        var tier = coerceIn_1(element_1.m21('t', 1), 1, 3);
+        tmp$ret$10 = new StatLine(stat, tier, coerceIn_1(element_1.m21('v', 0), stat.j1x(tier).n8_1, stat.j1x(tier).o8_1));
       }
       var tmp0_safe_receiver = tmp$ret$10;
       if (tmp0_safe_receiver == null)
@@ -26145,33 +26702,33 @@ var game = function (_) {
     var _iterator__ex2g4s_3 = destination.g();
     while (_iterator__ex2g4s_3.h()) {
       var e = _iterator__ex2g4s_3.i();
-      var key = e.c1w_1;
+      var key = e.l1x_1;
       if (set.f(key)) {
         list.f(e);
       }
     }
-    var lines = take(list, StatRules_getInstance().g1w(kind));
+    var lines = take(list, StatRules_getInstance().p1x(kind));
     var tmp_5 = StatRules_getInstance();
     // Inline function 'kotlin.text.ifBlank' call
-    var this_1 = obj.i20('id', '');
+    var this_1 = obj.r21('id', '');
     var tmp_6;
     if (isBlank(this_1)) {
-      tmp_6 = ItemRules_getInstance().v1j();
+      tmp_6 = ItemRules_getInstance().s1m();
     } else {
       tmp_6 = this_1;
     }
     var tmp_7 = tmp_6;
-    var tmp_8 = coerceIn_1(obj.d20('quality', 0), 0, 5);
-    var tmp_9 = coerceIn_1(obj.d20('look', 1), 1, 3);
-    var tmp_10 = obj.g20('locked', false);
+    var tmp_8 = coerceIn_1(obj.m21('quality', 0), 0, 5);
+    var tmp_9 = coerceIn_1(obj.m21('look', 1), 1, 3);
+    var tmp_10 = obj.p21('locked', false);
     // Inline function 'kotlin.takeIf' call
-    var this_2 = Companion_instance_20.f1x(obj.i20('also', ''));
+    var this_2 = Companion_instance_20.o1y(obj.r21('also', ''));
     var tmp_11;
     var tmp_12;
     var tmp_13;
     var tmp_14;
     if (kind.equals(ItemKind_LEGENDARY_getInstance())) {
-      tmp_14 = equals(this_2 == null ? null : this_2.m1j_1, slot);
+      tmp_14 = equals(this_2 == null ? null : this_2.j1m_1, slot);
     } else {
       tmp_14 = false;
     }
@@ -26181,7 +26738,7 @@ var game = function (_) {
       tmp_13 = false;
     }
     if (tmp_13) {
-      tmp_12 = !this_2.q1j_1;
+      tmp_12 = !this_2.n1m_1;
     } else {
       tmp_12 = false;
     }
@@ -26191,7 +26748,7 @@ var game = function (_) {
       tmp_11 = null;
     }
     var tmp$ret$19 = tmp_11;
-    return tmp_5.g1u(new Item(tmp_7, slot, kind, trait, tmp_8, tmp_9, tmp_10, lines, tmp$ret$19));
+    return tmp_5.p1v(new Item(tmp_7, slot, kind, trait, tmp_8, tmp_9, tmp_10, lines, tmp$ret$19));
   }
   function decodeHero$items(unreadable, arr) {
     // Inline function 'kotlin.collections.mapNotNull' call
@@ -26224,34 +26781,34 @@ var game = function (_) {
     return destination;
   }
   function Companion_21() {
-    this.wz_1 = 'emberforge_loot_save_v1';
-    this.xz_1 = 'hero_loadout_json';
-    this.yz_1 = 'hero_loadout_json_backup';
-    this.zz_1 = 2;
-    this.a10_1 = 6;
-    this.b10_1 = 15;
+    this.xz_1 = 'emberforge_loot_save_v1';
+    this.yz_1 = 'hero_loadout_json';
+    this.zz_1 = 'hero_loadout_json_backup';
+    this.a10_1 = 2;
+    this.b10_1 = 6;
+    this.c10_1 = 15;
   }
-  protoOf(Companion_21).c10 = function () {
-    return new HeroLoadout(VOID, VOID, mapOf(to(EquipmentSlot_WEAPON_getInstance(), ItemRules_getInstance().y1j())), VOID, 25);
+  protoOf(Companion_21).d10 = function () {
+    return new HeroLoadout(VOID, VOID, mapOf(to(EquipmentSlot_WEAPON_getInstance(), ItemRules_getInstance().v1m())), VOID, 25);
   };
-  protoOf(Companion_21).p20 = function (loadout) {
+  protoOf(Companion_21).y21 = function (loadout) {
     var root = JSONObject_init_$Create$();
-    root.o20('v', 2);
-    root.o20('characterLevel', loadout.vw_1);
-    root.o20('shards', loadout.ww_1);
-    root.o20('bestScore', loadout.xw_1);
+    root.x21('v', 2);
+    root.x21('characterLevel', loadout.ww_1);
+    root.x21('shards', loadout.xw_1);
+    root.x21('bestScore', loadout.yw_1);
     var bagArr = JSONArray_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
-    var _iterator__ex2g4s = loadout.sw_1.g();
+    var _iterator__ex2g4s = loadout.tw_1.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
-      bagArr.m20(encodeItem(Companion_instance_21, element));
+      bagArr.v21(encodeItem(Companion_instance_21, element));
     }
-    root.o20('backpack', bagArr);
+    root.x21('backpack', bagArr);
     // Inline function 'kotlin.also' call
     var this_0 = JSONArray_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
-    var _iterator__ex2g4s_0 = loadout.tw_1.g();
+    var _iterator__ex2g4s_0 = loadout.uw_1.g();
     while (_iterator__ex2g4s_0.h()) {
       var element_0 = _iterator__ex2g4s_0.i();
       var tmp = JSONObject_init_$Create$();
@@ -26261,52 +26818,52 @@ var game = function (_) {
       var _iterator__ex2g4s_1 = element_0.g();
       while (_iterator__ex2g4s_1.h()) {
         var element_1 = _iterator__ex2g4s_1.i();
-        this_1.m20(encodeItem(Companion_instance_21, element_1));
+        this_1.v21(encodeItem(Companion_instance_21, element_1));
       }
-      this_0.m20(tmp.o20('items', this_1));
+      this_0.v21(tmp.x21('items', this_1));
     }
-    root.o20('vault', this_0);
+    root.x21('vault', this_0);
     var eqObj = JSONObject_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.iterator' call
-    var _iterator__ex2g4s_2 = loadout.uw_1.h1().g();
+    var _iterator__ex2g4s_2 = loadout.vw_1.h1().g();
     while (_iterator__ex2g4s_2.h()) {
       var element_2 = _iterator__ex2g4s_2.i();
       // Inline function 'kotlin.collections.component1' call
       var slot = element_2.a1();
       // Inline function 'kotlin.collections.component2' call
       var item = element_2.b1();
-      eqObj.o20(slot.i1_1, encodeItem(Companion_instance_21, item));
+      eqObj.x21(slot.i1_1, encodeItem(Companion_instance_21, item));
     }
-    root.o20('equipped', eqObj);
+    root.x21('equipped', eqObj);
     // Inline function 'kotlin.also' call
     var this_2 = JSONArray_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
-    var _iterator__ex2g4s_3 = loadout.fx_1.g();
+    var _iterator__ex2g4s_3 = loadout.gx_1.g();
     while (_iterator__ex2g4s_3.h()) {
       var element_3 = _iterator__ex2g4s_3.i();
-      this_2.m20(encodeItem(Companion_instance_21, element_3.s1j_1).o20('pair', element_3.t1j_1));
+      this_2.v21(encodeItem(Companion_instance_21, element_3.p1m_1).x21('pair', element_3.q1m_1));
     }
-    root.o20('choice', this_2);
+    root.x21('choice', this_2);
     // Inline function 'kotlin.also' call
     var this_3 = JSONArray_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
-    var _iterator__ex2g4s_4 = loadout.gx_1.g();
+    var _iterator__ex2g4s_4 = loadout.hx_1.g();
     while (_iterator__ex2g4s_4.h()) {
       var element_4 = _iterator__ex2g4s_4.i();
-      this_3.m20(encodeItem(Companion_instance_21, element_4.o1t_1).o20('special', element_4.p1t_1));
+      this_3.v21(encodeItem(Companion_instance_21, element_4.x1u_1).x21('special', element_4.y1u_1));
     }
-    root.o20('stock', this_3);
+    root.x21('stock', this_3);
     // Inline function 'kotlin.apply' call
     var this_4 = JSONObject_init_$Create$();
-    this_4.o20('done', loadout.hx_1.w19_1);
+    this_4.x21('done', loadout.ix_1.x19_1);
     // Inline function 'kotlin.also' call
     var this_5 = JSONArray_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
-    var _iterator__ex2g4s_5 = loadout.hx_1.x19_1.g();
+    var _iterator__ex2g4s_5 = loadout.ix_1.y19_1.g();
     while (_iterator__ex2g4s_5.h()) {
       var element_5 = _iterator__ex2g4s_5.i();
-      var tmp_0 = JSONObject_init_$Create$().o20('step', element_5.ff_1).o20('zone', element_5.gf_1.i1_1).o20('prize', element_5.if_1.i1_1);
+      var tmp_0 = JSONObject_init_$Create$().x21('step', element_5.ff_1).x21('zone', element_5.gf_1.i1_1).x21('prize', element_5.if_1.i1_1);
       var tmp_1 = Companion_instance_21;
       // Inline function 'kotlin.collections.map' call
       var this_6 = element_5.hf_1;
@@ -26318,12 +26875,12 @@ var game = function (_) {
         var tmp$ret$31 = item_0.i1_1;
         destination.f(tmp$ret$31);
       }
-      this_5.m20(tmp_0.o20('flaws', nameArray(tmp_1, destination)));
+      this_5.v21(tmp_0.x21('flaws', nameArray(tmp_1, destination)));
     }
-    this_4.o20('cards', this_5);
-    root.o20('firing', this_4);
+    this_4.x21('cards', this_5);
+    root.x21('firing', this_4);
     // Inline function 'kotlin.collections.map' call
-    var this_7 = loadout.bx_1;
+    var this_7 = loadout.cx_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination_0 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_7, 10));
     var _iterator__ex2g4s_7 = this_7.g();
@@ -26332,13 +26889,13 @@ var game = function (_) {
       var tmp$ret$34 = item_1.i1_1;
       destination_0.f(tmp$ret$34);
     }
-    root.o20('found', nameArray(this, destination_0));
-    root.o20('tree', nameArray(this, toList(loadout.ex_1)));
-    root.o20('livingGiven', loadout.cx_1);
-    root.o20('dry', loadout.dx_1);
-    root.o20('gems', encodeGems(this, loadout.yw_1));
+    root.x21('found', nameArray(this, destination_0));
+    root.x21('tree', nameArray(this, toList(loadout.fx_1)));
+    root.x21('livingGiven', loadout.dx_1);
+    root.x21('dry', loadout.ex_1);
+    root.x21('gems', encodeGems(this, loadout.zw_1));
     // Inline function 'kotlin.collections.map' call
-    var this_8 = loadout.yw_1.t1f_1;
+    var this_8 = loadout.zw_1.k1g_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination_1 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_8, 10));
     var _iterator__ex2g4s_8 = this_8.g();
@@ -26347,13 +26904,13 @@ var game = function (_) {
       var tmp$ret$37 = item_2.i1_1;
       destination_1.f(tmp$ret$37);
     }
-    root.o20('ownedSupports', nameArray(this, destination_1));
-    root.o20('xp', numberToInt(loadout.zw_1));
+    root.x21('ownedSupports', nameArray(this, destination_1));
+    root.x21('xp', numberToInt(loadout.ax_1));
     // Inline function 'kotlin.apply' call
     var this_9 = JSONObject_init_$Create$();
     var tmp_2 = Companion_instance_21;
     // Inline function 'kotlin.collections.map' call
-    var this_10 = loadout.ax_1.je_1;
+    var this_10 = loadout.bx_1.je_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination_2 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_10, 10));
     var _iterator__ex2g4s_9 = this_10.g();
@@ -26362,10 +26919,10 @@ var game = function (_) {
       var tmp$ret$42 = item_3.i1_1;
       destination_2.f(tmp$ret$42);
     }
-    this_9.o20('zones', nameArray(tmp_2, destination_2));
+    this_9.x21('zones', nameArray(tmp_2, destination_2));
     var tmp_3 = Companion_instance_21;
     // Inline function 'kotlin.collections.map' call
-    var this_11 = loadout.ax_1.ke_1;
+    var this_11 = loadout.bx_1.ke_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination_3 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_11, 10));
     var _iterator__ex2g4s_10 = this_11.g();
@@ -26374,10 +26931,10 @@ var game = function (_) {
       var tmp$ret$45 = item_4.i1_1;
       destination_3.f(tmp$ret$45);
     }
-    this_9.o20('accepted', nameArray(tmp_3, destination_3));
+    this_9.x21('accepted', nameArray(tmp_3, destination_3));
     var tmp_4 = Companion_instance_21;
     // Inline function 'kotlin.collections.map' call
-    var this_12 = loadout.ax_1.le_1;
+    var this_12 = loadout.bx_1.le_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination_4 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_12, 10));
     var _iterator__ex2g4s_11 = this_12.g();
@@ -26386,10 +26943,10 @@ var game = function (_) {
       var tmp$ret$48 = item_5.i1_1;
       destination_4.f(tmp$ret$48);
     }
-    this_9.o20('done', nameArray(tmp_4, destination_4));
+    this_9.x21('done', nameArray(tmp_4, destination_4));
     var tmp_5 = Companion_instance_21;
     // Inline function 'kotlin.collections.map' call
-    var this_13 = loadout.ax_1.me_1;
+    var this_13 = loadout.bx_1.me_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination_5 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_13, 10));
     var _iterator__ex2g4s_12 = this_13.g();
@@ -26398,27 +26955,27 @@ var game = function (_) {
       var tmp$ret$51 = item_6.i1_1;
       destination_5.f(tmp$ret$51);
     }
-    this_9.o20('services', nameArray(tmp_5, destination_5));
+    this_9.x21('services', nameArray(tmp_5, destination_5));
     // Inline function 'kotlin.also' call
     var this_14 = JSONObject_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.iterator' call
-    var _iterator__ex2g4s_13 = loadout.ax_1.ne_1.h1().g();
+    var _iterator__ex2g4s_13 = loadout.bx_1.ne_1.h1().g();
     while (_iterator__ex2g4s_13.h()) {
       var element_6 = _iterator__ex2g4s_13.i();
       // Inline function 'kotlin.collections.component1' call
       var f = element_6.a1();
       // Inline function 'kotlin.collections.component2' call
       var st = element_6.b1();
-      this_14.o20(f.i1_1, st.i1_1);
+      this_14.x21(f.i1_1, st.i1_1);
     }
-    this_9.o20('favours', this_14);
-    root.o20('act1', this_9);
+    this_9.x21('favours', this_14);
+    root.x21('act1', this_9);
     return root.toString();
   };
-  protoOf(Companion_21).q20 = function (raw) {
+  protoOf(Companion_21).z21 = function (raw) {
     var root = JSONObject_init_$Create$_0(raw);
-    return withStock(this, root, decodeHero(this, root), raw).z1z(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, decodeFiring(this, root.h20('firing')));
+    return withStock(this, root, decodeHero(this, root), raw).i21(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, decodeFiring(this, root.q21('firing')));
   };
   var Companion_instance_21;
   function Companion_getInstance_15() {
@@ -26431,8 +26988,8 @@ var game = function (_) {
     return tmp1_elvis_lhs == null ? to(coerceIn(nx, -0.92, 0.92), coerceIn(ny, -0.92, 0.92)) : tmp1_elvis_lhs;
   }
   function stepGems($this, state, dt) {
-    var nextId = state.uv_1;
-    var texts = toMutableList(state.mu_1);
+    var nextId = state.vv_1;
+    var texts = toMutableList(state.nu_1);
     // Inline function 'kotlin.collections.map' call
     var this_0 = state.it_1;
     // Inline function 'kotlin.collections.mapTo' call
@@ -26452,7 +27009,7 @@ var game = function (_) {
           tmp$ret$2 = item.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, timer, VOID, tick);
           break $l$block_0;
         }
-        var dmg = DamageMath_instance.k1h(item.cg_1 * (1.0 + state.ht_1.lj_1.g14_1) * coerceAtMost_0(0.5 - coerceAtLeast_0(tick, 0.0), 0.5));
+        var dmg = DamageMath_instance.b1i(item.cg_1 * (1.0 + state.ht_1.lj_1.h14_1) * coerceAtMost_0(0.5 - coerceAtLeast_0(tick, 0.0), 0.5));
         var _unary__edvuaz = nextId;
         nextId = add(_unary__edvuaz, get_ONE());
         texts.f(new ArenaFloatingText(_unary__edvuaz, item.mf_1, item.nf_1 - 0.05, '' + dmg, false, VOID, VOID, VOID, VOID, 0.5, 0.5));
@@ -26528,8 +27085,8 @@ var game = function (_) {
     var tmp7_bladestormCd = coerceAtLeast_0(state.ht_1.nk_1 - dt, 0.0);
     var tmp9_player = tmp0_$this.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp4_afterglowCd, VOID, VOID, VOID, VOID, VOID, tmp1_flameCd, VOID, tmp2_shockCd, VOID, tmp3_hookCd, VOID, tmp5_chainCd, tmp6_critHealCd, tmp7_bladestormCd);
     var tmp10_nextId = nextId;
-    var next = state.g10(VOID, tmp9_player, enemies, VOID, VOID, VOID, VOID, waves, VOID, VOID, destination_2, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp10_nextId);
-    next = LeechRules_instance.v1d(FloodRules_instance.v1d(MireRules_instance.v1d(stepHooks($this, stepShocks($this, dashThrough($this, next), dt), dt), dt), dt), dt);
+    var next = state.h10(VOID, tmp9_player, enemies, VOID, VOID, VOID, VOID, waves, VOID, VOID, destination_2, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp10_nextId);
+    next = Hinge_instance.w1d(LeechRules_instance.w1d(FloodRules_instance.w1d(MireRules_instance.w1d(stepHooks($this, stepShocks($this, dashThrough($this, next), dt), dt), dt), dt), dt), dt);
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
     var destination_3 = ArrayList_init_$Create$();
@@ -26544,7 +27101,7 @@ var game = function (_) {
     var _iterator__ex2g4s_4 = destination_3.g();
     while (_iterator__ex2g4s_4.h()) {
       var element_2 = _iterator__ex2g4s_4.i();
-      next = ArenaEngine_instance.z20(next, element_2.ep_1, element_2);
+      next = ArenaEngine_instance.i22(next, element_2.ep_1, element_2);
     }
     return next;
   }
@@ -26643,7 +27200,7 @@ var game = function (_) {
   function withEcho($this, state, skill, mods, stage, isEcho) {
     if (isEcho)
       return state;
-    var again = listOfNotNull_0([skill.equals(SkillGemId_CLEAVE_getInstance()) && stage.equals(HeatStage_ORANGE_getInstance()) ? new PendingEcho(skill, 0.17, stage, 0.22) : null, mods.w1e_1 ? new PendingEcho(skill, 0.28, stage, mods.h1f_1) : null]);
+    var again = listOfNotNull_0([skill.equals(SkillGemId_CLEAVE_getInstance()) && stage.equals(HeatStage_ORANGE_getInstance()) ? new PendingEcho(skill, 0.17, stage, 0.22) : null, mods.n1f_1 ? new PendingEcho(skill, 0.28, stage, mods.y1f_1) : null]);
     var tmp0_pendingEchoes = plus(state.qt_1, again);
     // Inline function 'kotlin.let' call
     var p = state.ht_1;
@@ -26692,7 +27249,7 @@ var game = function (_) {
       tmp_7 = Math.max(a_3, 0.3);
     }
     var tmp1_player = p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_0, VOID, tmp_2, VOID, tmp_4, VOID, tmp_6, VOID, tmp_7);
-    return state.g10(VOID, tmp1_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_pendingEchoes, skill);
+    return state.h10(VOID, tmp1_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_pendingEchoes, skill);
   }
   function dashThrough($this, state) {
     var p = state.ht_1;
@@ -26730,8 +27287,8 @@ var game = function (_) {
     var hit = toSet_0(destination_0);
     if (hit.j())
       return state;
-    var nextId = state.uv_1;
-    var texts = toMutableList(state.mu_1);
+    var nextId = state.vv_1;
+    var texts = toMutableList(state.nu_1);
     // Inline function 'kotlin.collections.map' call
     var this_0 = state.it_1;
     // Inline function 'kotlin.collections.mapTo' call
@@ -26750,7 +27307,7 @@ var game = function (_) {
           case 1:
             var side = p.vj_1 * (item_0.nf_1 - p.ui_1) - p.wj_1 * (item_0.mf_1 - p.ti_1) >= 0.0 ? 1.0 : -1.0;
             var tmp_1;
-            if (MobRules_getInstance().g1d(item_0)) {
+            if (MobRules_getInstance().h1d(item_0)) {
               tmp_1 = item_0;
             } else {
               var tmp_2 = ArenaEngine_instance;
@@ -26762,10 +27319,10 @@ var game = function (_) {
             tmp_0 = tmp_1;
             break;
           case 2:
-            tmp_0 = ignite(ArenaEngine_instance, item_0, DamageMath_instance.k1h(rollAttackDamage(ArenaEngine_instance, p, 1.0), VOID, shellMult(ArenaEngine_instance, item_0)), 0.6).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.12);
+            tmp_0 = ignite(ArenaEngine_instance, item_0, DamageMath_instance.b1i(rollAttackDamage(ArenaEngine_instance, p, 1.0), VOID, shellMult(ArenaEngine_instance, item_0)), 0.6).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.12);
             break;
           default:
-            var dmg = DamageMath_instance.k1h(rollAttackDamage(ArenaEngine_instance, p, 1.0), VOID, 0.8 * shellMult(ArenaEngine_instance, item_0));
+            var dmg = DamageMath_instance.b1i(rollAttackDamage(ArenaEngine_instance, p, 1.0), VOID, 0.8 * shellMult(ArenaEngine_instance, item_0));
             var _unary__edvuaz = nextId;
             nextId = add(_unary__edvuaz, get_ONE());
             texts.f(new ArenaFloatingText(_unary__edvuaz, item_0.mf_1, item_0.nf_1 - 0.1, '' + dmg, false));
@@ -26779,7 +27336,7 @@ var game = function (_) {
     var enemies = destination_1;
     var tmp0_nextId = nextId;
     var tmp1_player = p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_2(p.yj_1, hit));
-    return state.g10(VOID, tmp1_player, enemies, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_nextId);
+    return state.h10(VOID, tmp1_player, enemies, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_nextId);
   }
   function ignite($this, $receiver, damage, fraction, chill) {
     chill = chill === VOID ? 0.0 : chill;
@@ -26839,8 +27396,8 @@ var game = function (_) {
   }
   function readyIn($this, max, mods, p, felled) {
     // Inline function 'kotlin.let' call
-    var it = coerceAtLeast_0(max * mods.y1e_1 / coerceAtLeast_0(p.ij_1, 1.0), 0.5);
-    return mods.b1f_1 && felled ? 0.16 : it;
+    var it = coerceAtLeast_0(max * mods.p1f_1 / coerceAtLeast_0(p.ij_1, 1.0), 0.5);
+    return mods.s1f_1 && felled ? 0.16 : it;
   }
   function touches($this, w, e, reach) {
     var _destruct__k2r9zo = AbilityRules_getInstance().bb(w.c9_1, w.d9_1, w.e9_1, e.mf_1, e.nf_1);
@@ -26856,17 +27413,17 @@ var game = function (_) {
     return tmp;
   }
   function stepShocks($this, state, dt) {
-    if (state.bv_1.j())
+    if (state.cv_1.j())
       return state;
-    var mods = state.pt_1.j1g(SkillGemId_SHOCKWAVE_getInstance());
-    var id = state.uv_1;
+    var mods = state.pt_1.a1h(SkillGemId_SHOCKWAVE_getInstance());
+    var id = state.vv_1;
     var p = state.ht_1;
     var enemies = toMutableList(state.it_1);
-    var texts = toMutableList(state.mu_1);
+    var texts = toMutableList(state.nu_1);
     var felled = false;
     var landed = 0;
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0 = state.bv_1;
+    var tmp0 = state.cv_1;
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
@@ -26886,7 +27443,7 @@ var game = function (_) {
             if (e.of_1 <= 0.0 || e.xl() || w.k9_1.r(e.kf_1) || !touches(ArenaEngine_instance, w, e, w.m9())) {
               tmp = true;
             } else {
-              var tmp0_0 = state.bv_1;
+              var tmp0_0 = state.cv_1;
               var tmp$ret$5;
               $l$block_0: {
                 // Inline function 'kotlin.collections.any' call
@@ -26925,7 +27482,7 @@ var game = function (_) {
               tmp_2 = false;
             }
             if (tmp_2) {
-              var tmp0_2 = state.bv_1;
+              var tmp0_2 = state.cv_1;
               var tmp$ret$8;
               $l$block_2: {
                 // Inline function 'kotlin.collections.any' call
@@ -26958,9 +27515,9 @@ var game = function (_) {
             w = w.o9(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_1(w.k9_1, e.kf_1));
             landed = landed + 1 | 0;
             var crit = Default_getInstance().c8() < p.gj_1;
-            var dmg = DamageMath_instance.k1h(rollAttackDamage(ArenaEngine_instance, p, 1.0) * 1.9, VOID, w.i9_1 * shellMult(ArenaEngine_instance, e), crit ? p.hj_1 : 1.0);
+            var dmg = DamageMath_instance.b1i(rollAttackDamage(ArenaEngine_instance, p, 1.0) * 1.9, VOID, w.i9_1 * shellMult(ArenaEngine_instance, e), crit ? p.hj_1 : 1.0);
             var side = AbilityRules_getInstance().bb(w.c9_1, w.d9_1, w.e9_1, e.mf_1, e.nf_1).s7();
-            var thrown = w.h9_1.equals(HeatStage_RED_getInstance()) && !MobRules_getInstance().g1d(e);
+            var thrown = w.h9_1.equals(HeatStage_RED_getInstance()) && !MobRules_getInstance().h1d(e);
             var s = side >= 0.0 ? 1.0 : -1.0;
             var tmp_4;
             if (thrown) {
@@ -26987,15 +27544,15 @@ var game = function (_) {
             var tmp_6 = ArenaEngine_instance;
             // Inline function 'kotlin.let' call
             var it = e.lh(VOID, VOID, VOID, VOID, e.of_1 - dmg, VOID, VOID, VOID, VOID, 0.16, VOID, kx, ky);
-            var tmp$ret$14 = mods.a1f_1 ? crushed(ArenaEngine_instance, it) : thrown ? struck(ArenaEngine_instance, it) : it;
-            enemies.t(i, ignite(tmp_6, tmp$ret$14, dmg, mods.x1e_1 + (w.h9_1.equals(HeatStage_ORANGE_getInstance()) ? 0.5 : 0.0), mods.n1f_1));
+            var tmp$ret$14 = mods.r1f_1 ? crushed(ArenaEngine_instance, it) : thrown ? struck(ArenaEngine_instance, it) : it;
+            enemies.t(i, ignite(tmp_6, tmp$ret$14, dmg, mods.o1f_1 + (w.h9_1.equals(HeatStage_ORANGE_getInstance()) ? 0.5 : 0.0), mods.e1g_1));
             if (enemies.k(i).of_1 <= 0.0)
               felled = true;
             var _unary__edvuaz = id;
             id = add(_unary__edvuaz, get_ONE());
             texts.f(new ArenaFloatingText(_unary__edvuaz, e.mf_1, e.nf_1 - 0.1, crit ? 'CRIT ' + dmg + '!' : '' + dmg, crit, VOID, VOID, VOID, VOID, VOID, VOID, w.h9_1.j1_1));
             if (w.l9_1 && w.k9_1.l() <= 6)
-              p = SkillHeat_getInstance().p1v(p, 8.0, mods.m1f_1);
+              p = SkillHeat_getInstance().y1w(p, 8.0, mods.d1g_1);
           }
            while (inductionVariable <= last);
       }
@@ -27016,7 +27573,7 @@ var game = function (_) {
       }
     }
     var shocks = destination;
-    if (mods.b1f_1 && felled) {
+    if (mods.s1f_1 && felled) {
       var tmp_8 = p;
       // Inline function 'kotlin.comparisons.minOf' call
       var a = p.hk_1;
@@ -27028,19 +27585,19 @@ var game = function (_) {
     var tmp_9;
     if (landed > 0) {
       // Inline function 'kotlin.comparisons.maxOf' call
-      var a_0 = state.sv_1;
+      var a_0 = state.tv_1;
       tmp_9 = Math.max(a_0, 6.0);
     } else {
-      tmp_9 = state.sv_1;
+      tmp_9 = state.tv_1;
     }
     var tmp2_shakeMagnitude = tmp_9;
-    return state.g10(VOID, tmp0_player, enemies, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, shocks, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp2_shakeMagnitude, VOID, tmp1_nextId);
+    return state.h10(VOID, tmp0_player, enemies, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, shocks, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp2_shakeMagnitude, VOID, tmp1_nextId);
   }
   function stepHooks($this, state, dt) {
-    if (state.cv_1.j())
+    if (state.dv_1.j())
       return state;
     // Inline function 'kotlin.collections.map' call
-    var this_0 = state.cv_1;
+    var this_0 = state.dv_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s = this_0.g();
@@ -27061,7 +27618,7 @@ var game = function (_) {
       }
     }
     var home = destination_0;
-    var s = state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, minus_0(old, toSet_0(home)));
+    var s = state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, minus_0(old, toSet_0(home)));
     var p = state.ht_1;
     // Inline function 'kotlin.collections.filter' call
     // Inline function 'kotlin.collections.filterTo' call
@@ -27083,8 +27640,8 @@ var game = function (_) {
     var _iterator__ex2g4s_2 = destination_1.g();
     while (_iterator__ex2g4s_2.h()) {
       var h = _iterator__ex2g4s_2.i();
-      var id = s.uv_1;
-      var texts = toMutableList(s.mu_1);
+      var id = s.vv_1;
+      var texts = toMutableList(s.nu_1);
       var tmp0_$this = s;
       // Inline function 'kotlin.collections.map' call
       var this_1 = s.it_1;
@@ -27108,7 +27665,7 @@ var game = function (_) {
             tmp$ret$12 = item_0;
             break $l$block;
           }
-          var dmg = DamageMath_instance.k1h(rollAttackDamage(ArenaEngine_instance, p, 1.0) * 1.2, VOID, h.v9_1 * shellMult(ArenaEngine_instance, item_0));
+          var dmg = DamageMath_instance.b1i(rollAttackDamage(ArenaEngine_instance, p, 1.0) * 1.2, VOID, h.v9_1 * shellMult(ArenaEngine_instance, item_0));
           var _unary__edvuaz = id;
           id = add(_unary__edvuaz, get_ONE());
           texts.f(new ArenaFloatingText(_unary__edvuaz, item_0.mf_1, item_0.nf_1 - 0.1, '' + dmg, false, VOID, VOID, VOID, VOID, VOID, VOID, 3));
@@ -27118,9 +27675,9 @@ var game = function (_) {
       }
       var tmp2_nextId = id;
       // Inline function 'kotlin.comparisons.maxOf' call
-      var a = s.sv_1;
+      var a = s.tv_1;
       var tmp3_shakeMagnitude = Math.max(a, 9.0);
-      s = tmp0_$this.g10(VOID, VOID, destination_2, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_shakeMagnitude, VOID, tmp2_nextId);
+      s = tmp0_$this.h10(VOID, VOID, destination_2, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_shakeMagnitude, VOID, tmp2_nextId);
     }
     return s;
   }
@@ -27128,20 +27685,20 @@ var game = function (_) {
     if (!state.gt_1.equals(ArenaPhase_PLAYING_getInstance()))
       return state;
     var dt = coerceIn(dtRaw, 0.001, 0.045);
-    var nextId = state.uv_1;
-    var shake = coerceAtLeast_0(state.sv_1 - dt * 36.0, 0.0);
-    var waveBanner = coerceAtLeast_0(state.mv_1 - dt, 0.0);
-    var pickupBanner = coerceAtLeast_0(state.wv_1 - dt, 0.0);
-    var latestPickup = pickupBanner > 0.0 ? state.vv_1 : null;
-    var activeBannerTimer = coerceAtLeast_0(state.yv_1 - dt, 0.0);
-    var activeBannerText = activeBannerTimer > 0.0 ? state.xv_1 : null;
+    var nextId = state.vv_1;
+    var shake = coerceAtLeast_0(state.tv_1 - dt * 36.0, 0.0);
+    var waveBanner = coerceAtLeast_0(state.nv_1 - dt, 0.0);
+    var pickupBanner = coerceAtLeast_0(state.xv_1 - dt, 0.0);
+    var latestPickup = pickupBanner > 0.0 ? state.wv_1 : null;
+    var activeBannerTimer = coerceAtLeast_0(state.zv_1 - dt, 0.0);
+    var activeBannerText = activeBannerTimer > 0.0 ? state.yv_1 : null;
     var soundEvent = null;
-    if (state.rv_1 > 0.0) {
-      var tmp0_hitStopRemaining = coerceAtLeast_0(state.rv_1 - dt, 0.0);
+    if (state.sv_1 > 0.0) {
+      var tmp0_hitStopRemaining = coerceAtLeast_0(state.sv_1 - dt, 0.0);
       var tmp1_shakeMagnitude = shake;
       var tmp3_activeBannerTimer = activeBannerTimer;
       var tmp4_activeBannerText = activeBannerText;
-      return state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, waveBanner, VOID, VOID, VOID, VOID, tmp0_hitStopRemaining, tmp1_shakeMagnitude, VOID, VOID, latestPickup, pickupBanner, tmp4_activeBannerText, tmp3_activeBannerTimer);
+      return state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, waveBanner, VOID, VOID, VOID, VOID, tmp0_hitStopRemaining, tmp1_shakeMagnitude, VOID, VOID, latestPickup, pickupBanner, tmp4_activeBannerText, tmp3_activeBannerTimer);
     }
     var speedScale = coerceAtLeast_0(state.ht_1.ij_1, 1.0);
     var tmp5_$this = state.ht_1;
@@ -27156,15 +27713,15 @@ var game = function (_) {
     // Inline function 'kotlin.let' call
     var p = tmp5_$this.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp6_invulnTimer, tmp7_dashTimer, VOID, VOID, VOID, VOID, VOID, VOID, tmp8_cleaveCd, VOID, tmp9_boltCd, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp10_dashCd, VOID, tmp11_hurtFlash, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp13_bladestormTickCd, VOID, tmp12_crimsonPulseTimer);
     var player = p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, coerceAtLeast_0(p.il_1 - dt, 0.0));
-    var burstPower = HeatRules_instance.d1i(player, dt) ? TraitRules_instance.d1y(player) : 0.0;
+    var burstPower = HeatRules_instance.u1i(player, dt) ? TraitRules_instance.m1z(player) : 0.0;
     var burstFrom = player;
-    if (HeatRules_instance.d1i(player, dt)) {
+    if (HeatRules_instance.u1i(player, dt)) {
       // Inline function 'kotlin.let' call
-      var it = TreeRules_instance.k1z(player);
+      var it = TreeRules_instance.t20(player);
       if (it > 0.0)
         player = player.pl(VOID, VOID, VOID, VOID, coerceAtMost_0(player.xi_1 + it, player.yi_1));
     }
-    player = HeatRules_instance.x1h(player, dt);
+    player = HeatRules_instance.o1i(player, dt);
     var tmp14_safe_receiver = player.bl_1;
     if (tmp14_safe_receiver == null)
       null;
@@ -27214,7 +27771,7 @@ var game = function (_) {
       var d = coerceAtLeast_0(tmp$ret$9, 0.01);
       tmp_2 = new Pair((rope.oi_1 - player.ti_1) / d * 1.9, (rope.pi_1 - player.ui_1) / d * 1.9);
     } else if (player.uj_1 > 0.0) {
-      tmp_2 = new Pair(player.vj_1 * 2.55 * TraitRules_instance.w1x(player), player.wj_1 * 2.55 * TraitRules_instance.w1x(player));
+      tmp_2 = new Pair(player.vj_1 * 2.55 * TraitRules_instance.f1z(player), player.wj_1 * 2.55 * TraitRules_instance.f1z(player));
     } else {
       // Inline function 'kotlin.math.hypot' call
       var mag = hypot(moveX, moveY);
@@ -27224,7 +27781,7 @@ var game = function (_) {
         var ny = moveY / mag;
         player = player.pl(VOID, VOID, nx, ny);
         var striking = player.bk_1 > 0.0 && player.ck_1 - player.bk_1 < 0.18;
-        var speedFactor = coerceAtMost_0(mag, 1.0) * player.pj_1 * HordeRules_getInstance().c1j(TreeRules_instance.a19(state)) * TreeRules_instance.t1d(state) * MireRules_instance.t1d(state) * FloodRules_instance.t1d(state) * (striking ? 0.7 : 1.0);
+        var speedFactor = coerceAtMost_0(mag, 1.0) * player.pj_1 * HordeRules_getInstance().z1l(TreeRules_instance.b19(state)) * TreeRules_instance.u1d(state) * MireRules_instance.u1d(state) * FloodRules_instance.u1d(state) * (striking ? 0.7 : 1.0);
         tmp_3 = new Pair(nx * speedFactor, ny * speedFactor);
       } else {
         tmp_3 = new Pair(0.0, 0.0);
@@ -27234,15 +27791,15 @@ var game = function (_) {
     var _destruct__k2r9zo = tmp_2;
     var vx = _destruct__k2r9zo.r7();
     var vy = _destruct__k2r9zo.s7();
-    var _destruct__k2r9zo_0 = FloodRules_instance.p1e(state, SaltRules_instance.p1e(state, walk($this, state, player.ti_1, player.ui_1, player.ti_1 + vx * dt, player.ui_1 + vy * dt)));
+    var _destruct__k2r9zo_0 = FloodRules_instance.g1f(state, SaltRules_instance.g1f(state, walk($this, state, player.ti_1, player.ui_1, player.ti_1 + vx * dt, player.ui_1 + vy * dt)));
     var heroX = _destruct__k2r9zo_0.r7();
     var heroY = _destruct__k2r9zo_0.s7();
     player = player.pl(heroX, heroY);
-    var struck_0 = TraitRules_instance.q1y(player, state.it_1, state.jt_1, state.fu_1);
+    var struck_0 = TraitRules_instance.z1z(player, state.it_1, state.jt_1, state.gu_1);
     if (struck_0 > 0.0)
-      player = HeatRules_instance.v1h(player, struck_0).pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.0);
+      player = HeatRules_instance.m1i(player, struck_0).pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.0);
     var enemies = toMutableList(state.it_1);
-    if (TraitRules_instance.m1y(player)) {
+    if (TraitRules_instance.v1z(player)) {
       var inductionVariable = 0;
       var last = enemies.l() - 1 | 0;
       if (inductionVariable <= last)
@@ -27251,7 +27808,7 @@ var game = function (_) {
           inductionVariable = inductionVariable + 1 | 0;
           var e = enemies.k(i);
           var tmp_4;
-          if (!e.eg_1 || MobRules_getInstance().g1d(e)) {
+          if (!e.eg_1 || MobRules_getInstance().h1d(e)) {
             tmp_4 = true;
           } else {
             var tmp0_2 = e.mf_1 - state.ht_1.ti_1;
@@ -27264,14 +27821,14 @@ var game = function (_) {
           var _destruct__k2r9zo_1 = walk($this, state, e.mf_1, e.nf_1, e.mf_1 + heroX - state.ht_1.ti_1, e.nf_1 + heroY - state.ht_1.ui_1);
           var ex = _destruct__k2r9zo_1.r7();
           var ey = _destruct__k2r9zo_1.s7();
-          if (!state.av_1.r(e.kf_1))
-            player = HeatRules_instance.v1h(player, TraitRules_instance.n1y(player));
+          if (!state.bv_1.r(e.kf_1))
+            player = HeatRules_instance.m1i(player, TraitRules_instance.w1z(player));
           enemies.t(i, staggered($this, e.lh(VOID, VOID, ex, ey), 0.45));
         }
          while (inductionVariable <= last);
     }
     var tmp_5;
-    if (!TraitRules_instance.m1y(player)) {
+    if (!TraitRules_instance.v1z(player)) {
       tmp_5 = emptySet();
     } else {
       // Inline function 'kotlin.collections.filter' call
@@ -27302,11 +27859,11 @@ var game = function (_) {
         var tmp$ret$18 = item.kf_1;
         destination_0.f(tmp$ret$18);
       }
-      tmp_5 = plus_2(state.av_1, destination_0);
+      tmp_5 = plus_2(state.bv_1, destination_0);
     }
     var dragged = tmp_5;
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0_4 = state.yu_1;
+    var tmp0_4 = state.zu_1;
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination_1 = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
@@ -27314,7 +27871,7 @@ var game = function (_) {
     while (_iterator__ex2g4s_2.h()) {
       var element_1 = _iterator__ex2g4s_2.i();
       // Inline function 'kotlin.takeIf' call
-      var this_0 = element_1.k1x_1 - dt;
+      var this_0 = element_1.t1y_1 - dt;
       var tmp_7;
       if (this_0 > 0.0) {
         tmp_7 = this_0;
@@ -27327,7 +27884,7 @@ var game = function (_) {
         tmp_8 = null;
       } else {
         // Inline function 'kotlin.let' call
-        tmp_8 = element_1.n1x(VOID, VOID, VOID, tmp0_safe_receiver);
+        tmp_8 = element_1.w1y(VOID, VOID, VOID, tmp0_safe_receiver);
       }
       var tmp0_safe_receiver_0 = tmp_8;
       if (tmp0_safe_receiver_0 == null)
@@ -27338,7 +27895,7 @@ var game = function (_) {
       }
     }
     var pools = destination_1;
-    var _iterator__ex2g4s_3 = state.yu_1.g();
+    var _iterator__ex2g4s_3 = state.zu_1.g();
     while (_iterator__ex2g4s_3.h()) {
       var q = _iterator__ex2g4s_3.i();
       var inductionVariable_0 = 0;
@@ -27351,15 +27908,15 @@ var game = function (_) {
           var e_0 = enemies.k(i_0);
           var tmp_9;
           if (e_0.eg_1 && !e_0.xl()) {
-            var tmp0_5 = e_0.mf_1 - q.h1x_1;
+            var tmp0_5 = e_0.mf_1 - q.q1y_1;
             // Inline function 'kotlin.math.hypot' call
-            var y_3 = e_0.nf_1 - q.i1x_1;
-            tmp_9 = hypot(tmp0_5, y_3) <= q.j1x_1;
+            var y_3 = e_0.nf_1 - q.r1y_1;
+            tmp_9 = hypot(tmp0_5, y_3) <= q.s1y_1;
           } else {
             tmp_9 = false;
           }
           if (tmp_9) {
-            var tmp_10 = e_0.of_1 - q.l1x_1 * dt * shellMult(ArenaEngine_instance, e_0);
+            var tmp_10 = e_0.of_1 - q.u1y_1 * dt * shellMult(ArenaEngine_instance, e_0);
             // Inline function 'kotlin.comparisons.maxOf' call
             var a = e_0.bg_1;
             var tmp_11 = Math.max(a, 0.3);
@@ -27427,7 +27984,7 @@ var game = function (_) {
     }
     var rifts = toMutableList(destination_4);
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0_9 = state.mu_1;
+    var tmp0_9 = state.nu_1;
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination_5 = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
@@ -27454,7 +28011,7 @@ var game = function (_) {
       texts.f(new ArenaFloatingText(_unary__edvuaz, tmp_12, tmp_13, '+' + tmp$ret$63 + ' heat', true));
     }
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0_10 = state.nu_1;
+    var tmp0_10 = state.ou_1;
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination_6 = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
@@ -27472,7 +28029,7 @@ var game = function (_) {
     }
     var particles = toMutableList(destination_6);
     // Inline function 'kotlin.collections.map' call
-    var this_1 = state.lu_1;
+    var this_1 = state.mu_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination_7 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_1, 10));
     var _iterator__ex2g4s_9 = this_1.g();
@@ -27482,13 +28039,13 @@ var game = function (_) {
       destination_7.f(tmp$ret$73);
     }
     var loot = toMutableList(destination_7);
-    var shards = state.fv_1;
-    var livingGiven = state.tu_1;
-    var wave = state.kv_1;
-    var kills = state.nv_1;
-    var score = state.ov_1;
-    var comboTimer = coerceAtLeast_0(state.iv_1 - dt, 0.0);
-    var comboCount = comboTimer > 0.0 ? state.hv_1 : 0;
+    var shards = state.gv_1;
+    var livingGiven = state.uu_1;
+    var wave = state.lv_1;
+    var kills = state.ov_1;
+    var score = state.pv_1;
+    var comboTimer = coerceAtLeast_0(state.jv_1 - dt, 0.0);
+    var comboCount = comboTimer > 0.0 ? state.iv_1 : 0;
     var hitStop = 0.0;
     var hasBloodCrown = player.nl_1.r(LegendaryId_BLOODFORGED_CROWN_getInstance());
     var hasStormkeeper = player.nl_1.r(LegendaryId_STORMKEEPER_getInstance());
@@ -27629,23 +28186,23 @@ var game = function (_) {
         }
       }
        while (inductionVariable_2 <= last_2);
-    var mobs = new MobTurn(state, player, enemies, projectiles, arcs, texts, particles, nextId, shake, MobBrain_getInstance().s1q_1);
-    MobBrain_getInstance().u1q(mobs, dt);
-    player = mobs.q1n_1;
-    nextId = mobs.w1n_1;
-    shake = mobs.x1n_1;
+    var mobs = new MobTurn(state, player, enemies, projectiles, arcs, texts, particles, nextId, shake, MobBrain_getInstance().x1k_1);
+    MobBrain_getInstance().e1s(mobs, dt);
+    player = mobs.x1j_1;
+    nextId = mobs.d1k_1;
+    shake = mobs.e1k_1;
     var tmp0_11 = hitStop;
     // Inline function 'kotlin.comparisons.maxOf' call
-    var b = mobs.i1o_1;
+    var b = mobs.p1k_1;
     hitStop = Math.max(tmp0_11, b);
-    var tmp18_safe_receiver = mobs.l1o_1;
+    var tmp18_safe_receiver = mobs.t1k_1;
     if (tmp18_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
       soundEvent = tmp18_safe_receiver;
     }
-    var tmp19_safe_receiver = mobs.k1o_1;
+    var tmp19_safe_receiver = mobs.s1k_1;
     if (tmp19_safe_receiver == null)
       null;
     else {
@@ -27667,7 +28224,7 @@ var game = function (_) {
       }
       // Inline function 'kotlin.let' call
       var it_0 = flying.f7();
-      var tmp20_elvis_lhs = it_0.on_1 ? ShotRules_instance.z1v(it_0, player) : it_0;
+      var tmp20_elvis_lhs = it_0.on_1 ? ShotRules_instance.i1x(it_0, player) : it_0;
       var tmp_23;
       if (tmp20_elvis_lhs == null) {
         continue $l$loop_4;
@@ -27688,10 +28245,10 @@ var game = function (_) {
           while (_iterator__ex2g4s_10.h()) {
             var element_7 = _iterator__ex2g4s_10.i();
             var tmp_25;
-            if (!element_7.c1q() && !p_0.po_1.r(element_7.v1p_1)) {
-              var tmp0_13 = flew.pn_1 - element_7.w1p_1;
+            if (!element_7.p1r() && !p_0.po_1.r(element_7.i1r_1)) {
+              var tmp0_13 = flew.pn_1 - element_7.j1r_1;
               // Inline function 'kotlin.math.hypot' call
-              var y_4 = flew.qn_1 - element_7.x1p_1;
+              var y_4 = flew.qn_1 - element_7.k1r_1;
               tmp_25 = hypot(tmp0_13, y_4) <= 0.1 + p_0.vn_1;
             } else {
               tmp_25 = false;
@@ -27707,9 +28264,9 @@ var game = function (_) {
       }
       var salt = tmp_24;
       if (!(salt == null)) {
-        chipped.f(to(salt.v1p_1, SaltRules_instance.i1t(p_0.ao_1)));
+        chipped.f(to(salt.i1r_1, SaltRules_instance.r1u(p_0.ao_1)));
       }
-      var np = !(salt == null) ? flew.ro(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_1(p_0.po_1, salt.v1p_1)) : flew;
+      var np = !(salt == null) ? flew.ro(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_1(p_0.po_1, salt.i1r_1)) : flew;
       var tmp_26;
       if (np.un_1 <= 0.0) {
         tmp_26 = true;
@@ -27736,7 +28293,7 @@ var game = function (_) {
       }
       if (tmp_26) {
         if (p_0.on_1) {
-          var tmp21_safe_receiver = ShotRules_instance.y1v(p_0, player);
+          var tmp21_safe_receiver = ShotRules_instance.h1x(p_0, player);
           if (tmp21_safe_receiver == null)
             null;
           else {
@@ -27789,7 +28346,7 @@ var game = function (_) {
             if (!np.bo_1 || np.do_1 > 0)
               stopped = e_4;
             var isCrit = player.jl_1 > 0.0 || Default_getInstance().c8() < player.gj_1;
-            var dmg_1 = DamageMath_instance.k1h(np.tn_1, VOID, shellMult($this, e_4) * (np.wn_1.j() && hitIds.l() === 1 ? TreeRules_instance.c1z(player, np.ao_1) : 1.0), isCrit ? player.hj_1 : 1.0);
+            var dmg_1 = DamageMath_instance.b1i(np.tn_1, VOID, shellMult($this, e_4) * (np.wn_1.j() && hitIds.l() === 1 ? TreeRules_instance.l20(player, np.ao_1) : 1.0), isCrit ? player.hj_1 : 1.0);
             var chilled = hasFrostHeart ? 2.6 : e_4.uf_1;
             enemies.t(idx_0, ignite($this, e_4.lh(VOID, VOID, VOID, VOID, e_4.of_1 - dmg_1, VOID, VOID, VOID, VOID, 0.14, chilled, np.rn_1 * 0.2, np.sn_1 * 0.2), dmg_1, np.xn_1, np.zn_1));
             var _unary__edvuaz_3 = nextId;
@@ -27828,14 +28385,14 @@ var game = function (_) {
                 nextId = triggerChainTempest($this, enemies, idx_0, player, lightnings, texts, particles, nextId);
               }
             }
-            if (hasVoidcaller && Default_getInstance().c8() < LegendaryId_VOIDCALLER_getInstance().r1k_1 && rifts.l() < 2) {
+            if (hasVoidcaller && Default_getInstance().c8() < LegendaryId_VOIDCALLER_getInstance().o1n_1 && rifts.l() < 2) {
               var _unary__edvuaz_4 = nextId;
               nextId = add(_unary__edvuaz_4, get_ONE());
               rifts.f(new ArenaVoidRift(_unary__edvuaz_4, e_4.mf_1, e_4.nf_1, 0.58, 1.25, 1.25, 0.05));
               activeBannerText = 'RIFT SINGULARITY!';
               activeBannerTimer = 1.1;
             }
-            if (hasMagmaReaver && player.jl_1 <= 0.0 && player.nk_1 <= 0.0 && Default_getInstance().c8() < LegendaryId_MAGMA_REAVER_getInstance().r1k_1 * 0.7) {
+            if (hasMagmaReaver && player.jl_1 <= 0.0 && player.nk_1 <= 0.0 && Default_getInstance().c8() < LegendaryId_MAGMA_REAVER_getInstance().o1n_1 * 0.7) {
               player = player.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 6.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 2.0, 0.0);
               activeBannerText = 'BLADESTORM! (2s ALL CRIT)';
               activeBannerTimer = 2.0;
@@ -27881,7 +28438,7 @@ var game = function (_) {
                   }
                   if (tmp_33)
                     continue $l$loop_3;
-                  var part = DamageMath_instance.k1h(np.tn_1, VOID, 0.4 * shellMult($this, o));
+                  var part = DamageMath_instance.b1i(np.tn_1, VOID, 0.4 * shellMult($this, o));
                   var tmp_34;
                   if (np.io_1 > 0.0) {
                     warmed = warmed + 1 | 0;
@@ -27890,7 +28447,7 @@ var game = function (_) {
                     tmp_34 = false;
                   }
                   if (tmp_34)
-                    player = SkillHeat_getInstance().p1v(player, np.io_1, np.mo_1);
+                    player = SkillHeat_getInstance().y1w(player, np.io_1, np.mo_1);
                   enemies.t(j, ignite($this, o.lh(VOID, VOID, VOID, VOID, o.of_1 - part, VOID, VOID, VOID, VOID, 0.14), part, np.xn_1, np.zn_1));
                   var _unary__edvuaz_7 = nextId;
                   nextId = add(_unary__edvuaz_7, get_ONE());
@@ -27902,11 +28459,11 @@ var game = function (_) {
                  while (inductionVariable_6 <= last_5);
             }
             if (np.jo_1 && hitIds.l() === (np.wn_1.l() + 1 | 0))
-              player = SkillHeat_getInstance().q1v(player, SkillHeat_getInstance().l1v(SkillGemId_BOLT_getInstance(), HeatStage_WHITE_getInstance()), 1);
+              player = SkillHeat_getInstance().z1w(player, SkillHeat_getInstance().u1w(SkillGemId_BOLT_getInstance(), HeatStage_WHITE_getInstance()), 1);
             if (hitIds.l() === 1 && np.yn_1 > 0.0)
-              player = SkillHeat_getInstance().p1v(player, np.yn_1, np.mo_1);
+              player = SkillHeat_getInstance().y1w(player, np.yn_1, np.mo_1);
             if (np.io_1 > 0.0 && hitIds.l() <= 3)
-              player = SkillHeat_getInstance().p1v(player, np.io_1, np.mo_1);
+              player = SkillHeat_getInstance().y1w(player, np.io_1, np.mo_1);
           }
         }
         var at = stopped;
@@ -27915,7 +28472,7 @@ var game = function (_) {
           nextProjectiles.f(flown);
         else {
           // Inline function 'kotlin.collections.forEach' call
-          var _iterator__ex2g4s_12 = ShotRules_instance.x1v(flown, at, enemies, player).g();
+          var _iterator__ex2g4s_12 = ShotRules_instance.g1x(flown, at, enemies, player).g();
           while (_iterator__ex2g4s_12.h()) {
             var element_9 = _iterator__ex2g4s_12.i();
             var tmp_35;
@@ -27936,11 +28493,11 @@ var game = function (_) {
         if (hypot(tmp0_17, y_7) <= 0.085 + np.vn_1) {
           if (player.tj_1 <= 0.0) {
             // Inline function 'kotlin.math.roundToInt' call
-            var this_6 = np.tn_1 * TreeRules_instance.j1r(player);
+            var this_6 = np.tn_1 * TreeRules_instance.h1l(player);
             var dmg_2 = roundToInt(this_6);
             var tmp30_$this = player;
             var tmp31_hp = coerceAtLeast_0(player.xi_1 - dmg_2, 0.0);
-            var tmp32_heat = TreeRules_instance.k1r(player) ? player.rk_1 : coerceAtLeast_0(player.rk_1 - 20.0, 0.0);
+            var tmp32_heat = TreeRules_instance.t1s(player) ? player.rk_1 : coerceAtLeast_0(player.rk_1 - 20.0, 0.0);
             player = tmp30_$this.pl(VOID, VOID, VOID, VOID, tmp31_hp, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.42, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.22, tmp32_heat);
             // Inline function 'kotlin.comparisons.maxOf' call
             var a_7 = shake;
@@ -27954,12 +28511,12 @@ var game = function (_) {
         nextProjectiles.f(np);
       }
     }
-    mobs.w1n_1 = nextId;
-    MobBrain_getInstance().x1q(mobs, deadEnemyIds);
-    nextId = mobs.w1n_1;
+    mobs.d1k_1 = nextId;
+    MobBrain_getInstance().h1s(mobs, deadEnemyIds);
+    nextId = mobs.d1k_1;
     // Inline function 'kotlin.collections.mutableListOf' call
     var survivingEnemies = ArrayList_init_$Create$();
-    var white = HordeRules_getInstance().y1i(state.ht_1);
+    var white = HordeRules_getInstance().v1l(state.ht_1);
     // Inline function 'kotlin.collections.mutableListOf' call
     var fallen = ArrayList_init_$Create$();
     var _iterator__ex2g4s_13 = enemies.g();
@@ -27968,7 +28525,7 @@ var game = function (_) {
       if (e_5.of_1 <= 0.0 || deadEnemyIds.r(e_5.kf_1)) {
         kills = kills + 1 | 0;
         comboCount = comboCount + 1 | 0;
-        if (TreeRules_instance.t1y(player, comboCount - 1 | 0, comboCount))
+        if (TreeRules_instance.c20(player, comboCount - 1 | 0, comboCount))
           player = player.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.0);
         comboTimer = 3.5;
         if (white) {
@@ -27982,7 +28539,7 @@ var game = function (_) {
         score = tmp_36 + roundToInt(this_7) | 0;
         player = player.pl(VOID, VOID, VOID, VOID, VOID, VOID, player.zi_1 + e_5.lf_1.ji_1 * 0.35 * e_5.xg_1);
         if (e_5.qg_1 > 0.0)
-          player = HeatRules_instance.v1h(player, e_5.qg_1);
+          player = HeatRules_instance.m1i(player, e_5.qg_1);
         if (hasBloodCrown) {
           // Inline function 'kotlin.math.roundToInt' call
           var this_8 = player.yi_1 * 0.1;
@@ -28018,12 +28575,12 @@ var game = function (_) {
           if (living)
             livingGiven = true;
           var tmp_38 = LootRules_getInstance();
-          var spots = tmp_38.y1l(e_5.mf_1, e_5.nf_1, ArenaEngine$stepCore$lambda_0(state, e_5));
+          var spots = tmp_38.v1o(e_5.mf_1, e_5.nf_1, ArenaEngine$stepCore$lambda_0(state, e_5));
           var tmp33_safe_receiver = state.tt_1;
           var tmp34_safe_receiver = tmp33_safe_receiver == null ? null : tmp33_safe_receiver.ue_1;
           var fine = equals(tmp34_safe_receiver == null ? null : tmp34_safe_receiver.if_1, FiringPrize_FINE_STEEL_getInstance());
           // Inline function 'kotlin.collections.map' call
-          var this_9 = LootRules_getInstance().m1l(state.su_1, living, VOID, LootRules_getInstance().l1l(state.tt_1), LootRules_getInstance().d1l(LootRules_getInstance().l1l(state.tt_1) > 1));
+          var this_9 = LootRules_getInstance().j1o(state.tu_1, living, VOID, LootRules_getInstance().i1o(state.tt_1), LootRules_getInstance().a1o(LootRules_getInstance().i1o(state.tt_1) > 1));
           // Inline function 'kotlin.collections.mapTo' call
           var destination_9 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_9, 10));
           var _iterator__ex2g4s_15 = this_9.g();
@@ -28034,7 +28591,7 @@ var game = function (_) {
               // Inline function 'kotlin.comparisons.maxOf' call
               var a_9 = item_1.gr_1;
               var tmp$ret$134 = Math.max(a_9, 3);
-              tmp_39 = item_1.m1b(VOID, VOID, VOID, VOID, tmp$ret$134);
+              tmp_39 = item_1.n1b(VOID, VOID, VOID, VOID, tmp$ret$134);
             } else {
               tmp_39 = item_1;
             }
@@ -28055,7 +28612,7 @@ var game = function (_) {
           nextId = add(_unary__edvuaz_12, get_ONE());
           soundEvent = new ArenaSoundEvent(_unary__edvuaz_12, living ? RarityTier_MYTHIC_getInstance() : RarityTier_UNIQUE_getInstance());
         }
-        var pile = LootRules_getInstance().q1l(e_5);
+        var pile = LootRules_getInstance().n1o(e_5);
         if (pile > 0) {
           var _unary__edvuaz_13 = nextId;
           nextId = add(_unary__edvuaz_13, get_ONE());
@@ -28079,12 +28636,12 @@ var game = function (_) {
         if (e_5.lg_1) {
           var _unary__edvuaz_17 = nextId;
           nextId = add(_unary__edvuaz_17, get_ONE());
-          loot.f(new ArenaGroundLoot(_unary__edvuaz_17, e_5.mf_1, e_5.nf_1, LootRules_getInstance().o1l(VOID, LootRules_getInstance().l1l(state.tt_1), LootRules_getInstance().d1l(LootRules_getInstance().l1l(state.tt_1) > 1))));
+          loot.f(new ArenaGroundLoot(_unary__edvuaz_17, e_5.mf_1, e_5.nf_1, LootRules_getInstance().l1o(VOID, LootRules_getInstance().i1o(state.tt_1), LootRules_getInstance().a1o(LootRules_getInstance().i1o(state.tt_1) > 1))));
         }
         if (e_5.mg_1) {
           var _unary__edvuaz_18 = nextId;
           nextId = add(_unary__edvuaz_18, get_ONE());
-          loot.f(new ArenaGroundLoot(_unary__edvuaz_18, e_5.mf_1, e_5.nf_1, LootRules_getInstance().c1l(LootRules_getInstance().l1l(state.tt_1), false)));
+          loot.f(new ArenaGroundLoot(_unary__edvuaz_18, e_5.mf_1, e_5.nf_1, LootRules_getInstance().z1n(LootRules_getInstance().i1o(state.tt_1), false)));
         }
         if (!(e_5.ng_1 == null) || e_5.lg_1) {
           var _unary__edvuaz_19 = nextId;
@@ -28097,7 +28654,7 @@ var game = function (_) {
     }
     // Inline function 'kotlin.collections.isNotEmpty' call
     if (!fallen.j()) {
-      survivingEnemies = toMutableList(HordeRules_getInstance().a1j(survivingEnemies, fallen, TraitRules_instance.p1y(state.ht_1)));
+      survivingEnemies = toMutableList(HordeRules_getInstance().x1l(survivingEnemies, fallen, TraitRules_instance.y1z(state.ht_1)));
       // Inline function 'kotlin.collections.forEach' call
       var _iterator__ex2g4s_17 = take(fallen, 5).g();
       while (_iterator__ex2g4s_17.h()) {
@@ -28172,7 +28729,7 @@ var game = function (_) {
         if (tmp_40)
           continue $l$loop_5;
         clearedRooms = plus_1(clearedRooms, room);
-        wave = coerceAtMost(clearedRooms.l(), state.lv_1 - 1 | 0) + 1 | 0;
+        wave = coerceAtMost(clearedRooms.l(), state.mv_1 - 1 | 0) + 1 | 0;
         player = player.pl(VOID, VOID, VOID, VOID, coerceAtMost_0(player.xi_1 + player.yi_1 * 0.15, player.yi_1));
       }
       // Inline function 'kotlin.collections.map' call
@@ -28239,7 +28796,7 @@ var game = function (_) {
     if (tmp$ret$152) {
       tmp_44 = true;
     } else {
-      tmp_44 = kills > state.nv_1;
+      tmp_44 = kills > state.ov_1;
     }
     if (tmp_44) {
       tmp_43 = 1.5;
@@ -28248,19 +28805,19 @@ var game = function (_) {
     }
     var landing = tmp_43;
     var tmp36_$this = player;
-    var tmp37_hp = landing > 0.0 && player.xi_1 > 0.0 ? coerceAtMost_0(player.xi_1 + player.yi_1 * StatRules_getInstance().k1w(player.mj_1) * dt, player.yi_1) : player.xi_1;
+    var tmp37_hp = landing > 0.0 && player.xi_1 > 0.0 ? coerceAtMost_0(player.xi_1 + player.yi_1 * StatRules_getInstance().t1x(player.mj_1) * dt, player.yi_1) : player.xi_1;
     player = tmp36_$this.pl(VOID, VOID, VOID, VOID, tmp37_hp, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, landing);
     var wasHurt = player.qk_1 > state.ht_1.qk_1;
     if (wasHurt) {
       var tmp0_21 = burstPower;
       // Inline function 'kotlin.comparisons.maxOf' call
-      var b_0 = TraitRules_instance.e1y(burstFrom);
+      var b_0 = TraitRules_instance.n1z(burstFrom);
       burstPower = Math.max(tmp0_21, b_0);
     }
     var foldsBefore = player.vk_1;
-    if (wasHurt && player.vk_1 > 0 && (burstPower > 0.0 || !TraitRules_instance.v1x(player)))
-      player = player.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, burstPower > 0.0 ? 0 : mobs.j1o_1 || player.qj_1.r(FiringFlaw_BRITTLE_STEEL_getInstance()) ? TreeRules_instance.l1z(player) : player.vk_1 - 1 | 0, VOID, player.xk_1 + (burstPower > 0.0 ? 0 : 1) | 0);
-    var wave2 = burstPower > 0.0 ? 0.0 : TraitRules_instance.o1y(player) * (foldsBefore - player.vk_1 | 0);
+    if (wasHurt && player.vk_1 > 0 && (burstPower > 0.0 || !TraitRules_instance.e1z(player)))
+      player = player.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, burstPower > 0.0 ? 0 : mobs.q1k_1 || player.qj_1.r(FiringFlaw_BRITTLE_STEEL_getInstance()) ? TreeRules_instance.u20(player) : player.vk_1 - 1 | 0, VOID, player.xk_1 + (burstPower > 0.0 ? 0 : 1) | 0);
+    var wave2 = burstPower > 0.0 ? 0.0 : TraitRules_instance.x1z(player) * (foldsBefore - player.vk_1 | 0);
     if (wave2 > 0.0) {
       var _unary__edvuaz_23 = nextId;
       nextId = add(_unary__edvuaz_23, get_ONE());
@@ -28300,7 +28857,7 @@ var game = function (_) {
       var _iterator__ex2g4s_24 = tmp0_23.g();
       while (_iterator__ex2g4s_24.h()) {
         var element_14 = _iterator__ex2g4s_24.i();
-        if (element_14.f1t_1 > 0.0) {
+        if (element_14.o1u_1 > 0.0) {
           tmp$ret$159 = false;
           break $l$block_8;
         }
@@ -28317,7 +28874,7 @@ var game = function (_) {
       var _iterator__ex2g4s_25 = this_12.g();
       while (_iterator__ex2g4s_25.h()) {
         var item_6 = _iterator__ex2g4s_25.i();
-        var tmp$ret$163 = item_6.f1t_1 > 0.0 ? item_6.h1t(VOID, VOID, VOID, VOID, coerceAtLeast_0(item_6.f1t_1 - dt, 0.0)) : item_6;
+        var tmp$ret$163 = item_6.o1u_1 > 0.0 ? item_6.q1u(VOID, VOID, VOID, VOID, coerceAtLeast_0(item_6.o1u_1 - dt, 0.0)) : item_6;
         destination_13.f(tmp$ret$163);
       }
       tmp_46 = destination_13;
@@ -28328,36 +28885,37 @@ var game = function (_) {
     var tmp42_livingGiven = livingGiven;
     var tmp43_chests = chests;
     var tmp44_clearedRooms = clearedRooms;
-    var tmp45_attackGap = mobs.d1o_1;
-    var tmp46_hazards = mobs.b1o_1;
-    var tmp47_links = mobs.c1o_1;
-    var tmp48_floorBurnCd = mobs.e1o_1;
-    var tmp49_heroTrack = mobs.f1o_1;
-    var tmp50_shards = shards;
-    var tmp51_wave = wave;
-    var tmp53_kills = kills;
-    var tmp54_score = score;
-    var tmp0_24 = state.gv_1;
+    var tmp45_attackGap = mobs.k1k_1;
+    var tmp46_hazards = mobs.i1k_1;
+    var tmp47_walls = mobs.r1k_1;
+    var tmp48_links = mobs.j1k_1;
+    var tmp49_floorBurnCd = mobs.l1k_1;
+    var tmp50_heroTrack = mobs.m1k_1;
+    var tmp51_shards = shards;
+    var tmp52_wave = wave;
+    var tmp54_kills = kills;
+    var tmp55_score = score;
+    var tmp0_24 = state.hv_1;
     // Inline function 'kotlin.comparisons.maxOf' call
     var b_1 = score;
-    var tmp55_bestScore = Math.max(tmp0_24, b_1);
-    var tmp56_comboCount = comboCount;
-    var tmp57_comboTimer = comboTimer;
-    var tmp58_elapsedSeconds = state.pv_1 + dt;
-    var tmp59_hitStopRemaining = hitStop;
-    var tmp60_shakeMagnitude = shake;
+    var tmp56_bestScore = Math.max(tmp0_24, b_1);
+    var tmp57_comboCount = comboCount;
+    var tmp58_comboTimer = comboTimer;
+    var tmp59_elapsedSeconds = state.qv_1 + dt;
+    var tmp60_hitStopRemaining = hitStop;
+    var tmp61_shakeMagnitude = shake;
     var tmp38_elvis_lhs = soundEvent;
-    var tmp61_soundEvent = tmp38_elvis_lhs == null ? state.tv_1 : tmp38_elvis_lhs;
-    var tmp62_nextId = nextId;
-    var tmp63_activeBannerText = activeBannerText;
-    var tmp64_activeBannerTimer = activeBannerTimer;
+    var tmp62_soundEvent = tmp38_elvis_lhs == null ? state.uv_1 : tmp38_elvis_lhs;
+    var tmp63_nextId = nextId;
+    var tmp64_activeBannerText = activeBannerText;
+    var tmp65_activeBannerTimer = activeBannerTimer;
     // Inline function 'kotlin.let' call
-    var out = state.g10(VOID, tmp40_player, tmp41_enemies, nextProjectiles, arcs, lightnings, rifts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp43_chests, tmp44_clearedRooms, VOID, tmp39_hotPools, VOID, VOID, VOID, VOID, VOID, tmp46_hazards, tmp47_links, tmp48_floorBurnCd, tmp49_heroTrack, tmp45_attackGap, VOID, remainingLoot, texts, particles, VOID, VOID, VOID, VOID, VOID, tmp42_livingGiven, VOID, VOID, VOID, VOID, pools, VOID, dragged, VOID, VOID, VOID, VOID, tmp50_shards, tmp55_bestScore, tmp56_comboCount, tmp57_comboTimer, VOID, tmp51_wave, VOID, waveBanner, tmp53_kills, tmp54_score, tmp58_elapsedSeconds, VOID, tmp59_hitStopRemaining, tmp60_shakeMagnitude, tmp61_soundEvent, tmp62_nextId, latestPickup, pickupBanner, tmp63_activeBannerText, tmp64_activeBannerTimer);
+    var out = state.h10(VOID, tmp40_player, tmp41_enemies, nextProjectiles, arcs, lightnings, rifts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp43_chests, tmp44_clearedRooms, VOID, tmp39_hotPools, VOID, VOID, VOID, VOID, VOID, tmp47_walls, tmp46_hazards, tmp48_links, tmp49_floorBurnCd, tmp50_heroTrack, tmp45_attackGap, VOID, remainingLoot, texts, particles, VOID, VOID, VOID, VOID, VOID, tmp42_livingGiven, VOID, VOID, VOID, VOID, pools, VOID, dragged, VOID, VOID, VOID, VOID, tmp51_shards, tmp56_bestScore, tmp57_comboCount, tmp58_comboTimer, VOID, tmp52_wave, VOID, waveBanner, tmp54_kills, tmp55_score, tmp59_elapsedSeconds, VOID, tmp60_hitStopRemaining, tmp61_shakeMagnitude, tmp62_soundEvent, tmp63_nextId, latestPickup, pickupBanner, tmp64_activeBannerText, tmp65_activeBannerTimer);
     // Inline function 'kotlin.collections.isNotEmpty' call
-    if (!mobs.m1o_1.j()) {
+    if (!mobs.u1k_1.j()) {
       var tmp_48 = SaltRules_instance;
       var tmp_49 = out;
-      out = tmp_48.n1t(tmp_49, 4, VOID, ArenaEngine$stepCore$lambda_1(mobs));
+      out = tmp_48.w1u(tmp_49, 4, VOID, ArenaEngine$stepCore$lambda_1(mobs));
     }
     var _iterator__ex2g4s_26 = chipped.g();
     while (_iterator__ex2g4s_26.h()) {
@@ -28366,22 +28924,22 @@ var game = function (_) {
       var force = _destruct__k2r9zo_3.s7();
       var tmp_50 = SaltRules_instance;
       var tmp_51 = out;
-      out = tmp_50.n1t(tmp_51, force, VOID, ArenaEngine$stepCore$lambda_2(id));
+      out = tmp_50.w1u(tmp_51, force, VOID, ArenaEngine$stepCore$lambda_2(id));
     }
     var next = out;
     if (next.ht_1.xi_1 <= 0.0)
-      return next.g10(ArenaPhase_DEFEAT_getInstance());
+      return next.h10(ArenaPhase_DEFEAT_getInstance());
     var levelled = gainLevels($this, walkOverLoot($this, next));
     if (!(next.vt_1 == null) && clearedRooms.r(next.vt_1.yc()))
       return finishZone($this, levelled);
     if (burstPower <= 0.0)
       return levelled;
-    return burst($this, levelled.g10(VOID, levelled.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, burstFrom.rk_1, VOID, VOID, VOID, burstFrom.vk_1)), burstPower, true);
+    return burst($this, levelled.h10(VOID, levelled.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, burstFrom.rk_1, VOID, VOID, VOID, burstFrom.vk_1)), burstPower, true);
   }
   function walkOverLoot($this, state) {
     var p = state.ht_1;
     // Inline function 'kotlin.collections.filter' call
-    var tmp0 = state.lu_1;
+    var tmp0 = state.mu_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s = tmp0.g();
@@ -28403,7 +28961,7 @@ var game = function (_) {
     var drops = destination;
     if (drops.j())
       return state;
-    var nextId = state.uv_1;
+    var nextId = state.vv_1;
     var tmp$ret$4;
     $l$block_0: {
       // Inline function 'kotlin.collections.maxByOrNull' call
@@ -28483,7 +29041,7 @@ var game = function (_) {
       }
     }
     var item_0 = lastOrNull(destination_1);
-    var tmp1_$this = LootRules_getInstance().e10(state, drops);
+    var tmp1_$this = LootRules_getInstance().f10(state, drops);
     var tmp_2 = TraitRules_instance;
     var tmp$ret$24;
     $l$block_1: {
@@ -28509,16 +29067,16 @@ var game = function (_) {
       }
       tmp$ret$24 = count;
     }
-    var tmp2_player = tmp_2.x1x(p, tmp$ret$24);
-    var tmp3_floatingTexts = plus(state.mu_1, texts);
-    var tmp4_particles = plus(state.nu_1, burst);
-    var tmp5_latestPickup = item_0 == null ? state.vv_1 : item_0;
-    var tmp6_pickupBannerTimer = !(item_0 == null) ? 2.8 : state.wv_1;
+    var tmp2_player = tmp_2.g1z(p, tmp$ret$24);
+    var tmp3_floatingTexts = plus(state.nu_1, texts);
+    var tmp4_particles = plus(state.ou_1, burst);
+    var tmp5_latestPickup = item_0 == null ? state.wv_1 : item_0;
+    var tmp6_pickupBannerTimer = !(item_0 == null) ? 2.8 : state.xv_1;
     var _unary__edvuaz_0 = nextId;
     nextId = add(_unary__edvuaz_0, get_ONE());
     var tmp7_soundEvent = new ArenaSoundEvent(_unary__edvuaz_0, best.wr());
     var tmp8_nextId = nextId;
-    return tmp1_$this.g10(VOID, tmp2_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_floatingTexts, tmp4_particles, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp7_soundEvent, tmp8_nextId, tmp5_latestPickup, tmp6_pickupBannerTimer);
+    return tmp1_$this.h10(VOID, tmp2_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_floatingTexts, tmp4_particles, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp7_soundEvent, tmp8_nextId, tmp5_latestPickup, tmp6_pickupBannerTimer);
   }
   function gainLevels($this, state) {
     var next = state;
@@ -28530,13 +29088,13 @@ var game = function (_) {
     var level = state.ht_1.bj_1 + 1 | 0;
     var tmp0_$this = state.ht_1;
     var tmp1_xp = state.ht_1.zi_1 - state.ht_1.aj_1;
-    var tmp2_xpToNext = Companion_instance_15.qw(level);
-    var p = withGear(tmp0_$this.pl(VOID, VOID, VOID, VOID, VOID, VOID, tmp1_xp, tmp2_xpToNext, level), state.ru_1);
+    var tmp2_xpToNext = Companion_instance_15.rw(level);
+    var p = withGear(tmp0_$this.pl(VOID, VOID, VOID, VOID, VOID, VOID, tmp1_xp, tmp2_xpToNext, level), state.su_1);
     var tmp7_player = p.pl(VOID, VOID, VOID, VOID, coerceAtMost_0(p.xi_1 + p.yi_1 * 0.3, p.yi_1));
     var tmp;
     var tmp3_safe_receiver = state.tt_1;
     if (!((tmp3_safe_receiver == null ? null : tmp3_safe_receiver.ue_1) == null)) {
-      tmp = state.qv_1;
+      tmp = state.rv_1;
     } else {
       var tmp4_safe_receiver = state.tt_1;
       var tmp5_safe_receiver = tmp4_safe_receiver == null ? null : tmp4_safe_receiver.re_1;
@@ -28544,13 +29102,13 @@ var game = function (_) {
       tmp = tmp6_elvis_lhs == null ? level : tmp6_elvis_lhs;
     }
     var tmp8_enemyLevel = tmp;
-    var tmp9_levelUps = state.dv_1 + 1 | 0;
-    var tmp10_soundEvent = new ArenaSoundEvent(state.uv_1, RarityTier_UNIQUE_getInstance(), CombatSfx_LEVEL_UP_getInstance());
+    var tmp9_levelUps = state.ev_1 + 1 | 0;
+    var tmp10_soundEvent = new ArenaSoundEvent(state.vv_1, RarityTier_UNIQUE_getInstance(), CombatSfx_LEVEL_UP_getInstance());
     var tmp11_activeBannerText = 'LEVEL ' + level;
     // Inline function 'kotlin.Long.plus' call
-    var this_0 = state.uv_1;
+    var this_0 = state.vv_1;
     var tmp12_nextId = add(this_0, fromInt(1));
-    return state.g10(VOID, tmp7_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp9_levelUps, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp8_enemyLevel, VOID, VOID, tmp10_soundEvent, tmp12_nextId, VOID, VOID, tmp11_activeBannerText, 1.6);
+    return state.h10(VOID, tmp7_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp9_levelUps, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp8_enemyLevel, VOID, VOID, tmp10_soundEvent, tmp12_nextId, VOID, VOID, tmp11_activeBannerText, 1.6);
   }
   function finishZone($this, at) {
     // Inline function 'kotlin.collections.filter' call
@@ -28628,7 +29186,7 @@ var game = function (_) {
     var missed = plus(tmp_0, destination_4);
     var tmp_1 = LootRules_getInstance();
     // Inline function 'kotlin.collections.filter' call
-    var tmp0_2 = at.lu_1;
+    var tmp0_2 = at.mu_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination_5 = ArrayList_init_$Create$();
     var _iterator__ex2g4s_5 = tmp0_2.g();
@@ -28638,7 +29196,7 @@ var game = function (_) {
         destination_5.f(element_2);
       }
     }
-    var state = tmp_1.e10(at, plus(destination_5, missed));
+    var state = tmp_1.f10(at, plus(destination_5, missed));
     var tmp0_safe_receiver_1 = state.tt_1;
     var tmp_2;
     if (tmp0_safe_receiver_1 == null) {
@@ -28654,42 +29212,42 @@ var game = function (_) {
       tmp_3 = null;
     } else {
       // Inline function 'kotlin.let' call
-      tmp_3 = !(firing == null) ? new ActOneResult(state.st_1, new ActReward(FiringRules_instance.y1a(firing))) : ActOneRules_getInstance().oh(state.st_1, run);
+      tmp_3 = !(firing == null) ? new ActOneResult(state.st_1, new ActReward(FiringRules_instance.z1a(firing))) : ActOneRules_getInstance().oh(state.st_1, run);
     }
     var result = tmp_3;
     var tmp4_elvis_lhs = result == null ? null : result.ye_1;
     var act = tmp4_elvis_lhs == null ? state.st_1 : tmp4_elvis_lhs;
-    var far = LootRules_getInstance().l1l(run);
-    var dry = far > 1 ? state.uu_1 + 1 | 0 : state.uu_1;
+    var far = LootRules_getInstance().i1o(run);
+    var dry = far > 1 ? state.vu_1 + 1 | 0 : state.vu_1;
     var great = dry >= 3;
     var tmp10_phase = ArenaPhase_VICTORY_getInstance();
     var tmp11_groundLoot = emptyList();
     var tmp12_dry = great ? 0 : dry;
-    var tmp_4 = plus(LootRules_getInstance().pw(state.lu_1), great ? LootRules_getInstance().i1l(state.su_1, far, 9) : emptyList());
+    var tmp_4 = plus(LootRules_getInstance().qw(state.mu_1), great ? LootRules_getInstance().f1o(state.tu_1, far, 9) : emptyList());
     var tmp_5;
     if (equals(firing == null ? null : firing.if_1, FiringPrize_LIVING_getInstance())) {
-      tmp_5 = FiringRules_instance.o1b(state.su_1, firing.ff_1);
+      tmp_5 = FiringRules_instance.p1b(state.tu_1, firing.ff_1);
     } else {
       tmp_5 = emptyList();
     }
     var tmp13_choice = plus(tmp_4, tmp_5);
-    var tmp14_firing = !(firing == null) ? FiringRules_instance.d1b(state.xu_1, firing) : FiringRules_instance.uz(state.xu_1, act);
-    var tmp15_stock = ShopRules_instance.j1u(state.ht_1.bj_1, state.su_1, state.ru_1);
+    var tmp14_firing = !(firing == null) ? FiringRules_instance.e1b(state.yu_1, firing) : FiringRules_instance.vz(state.yu_1, act);
+    var tmp15_stock = ShopRules_instance.s1v(state.ht_1.bj_1, state.tu_1, state.su_1);
     var tmp16_actReward = result == null ? null : result.ze_1;
     var tmp8_safe_receiver = result == null ? null : result.ze_1;
     var tmp9_elvis_lhs = tmp8_safe_receiver == null ? null : tmp8_safe_receiver.gd_1;
-    var tmp17_shards = state.fv_1 + (tmp9_elvis_lhs == null ? 0 : tmp9_elvis_lhs) | 0;
-    var tmp18_soundEvent = new ArenaSoundEvent(state.uv_1, RarityTier_MYTHIC_getInstance(), CombatSfx_VICTORY_getInstance());
+    var tmp17_shards = state.gv_1 + (tmp9_elvis_lhs == null ? 0 : tmp9_elvis_lhs) | 0;
+    var tmp18_soundEvent = new ArenaSoundEvent(state.vv_1, RarityTier_MYTHIC_getInstance(), CombatSfx_VICTORY_getInstance());
     // Inline function 'kotlin.Long.plus' call
-    var this_0 = state.uv_1;
+    var this_0 = state.vv_1;
     var tmp19_nextId = add(this_0, fromInt(1));
-    return state.g10(tmp10_phase, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, act, run, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp16_actReward, tmp11_groundLoot, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp12_dry, tmp13_choice, tmp15_stock, tmp14_firing, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp17_shards, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp18_soundEvent, tmp19_nextId);
+    return state.h10(tmp10_phase, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, act, run, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp16_actReward, tmp11_groundLoot, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp12_dry, tmp13_choice, tmp15_stock, tmp14_firing, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp17_shards, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp18_soundEvent, tmp19_nextId);
   }
   function shellMult($this, $receiver) {
     return ($receiver.jg_1 ? 0.45 : 1.0) * $receiver.zg_1;
   }
   function struck($this, $receiver) {
-    return MobRules_getInstance().g1d($receiver) || $receiver.ig_1 > 0.0 ? $receiver : staggered($this, $receiver, 0.2).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.4);
+    return MobRules_getInstance().h1d($receiver) || $receiver.ig_1 > 0.0 ? $receiver : staggered($this, $receiver, 0.2).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.4);
   }
   function crushed($this, $receiver) {
     return $receiver.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) || $receiver.ig_1 > 0.0 ? $receiver : staggered($this, $receiver, 0.5).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1.4);
@@ -28709,13 +29267,13 @@ var game = function (_) {
   }
   function startStorm($this, state) {
     var p = state.ht_1;
-    var stage = TraitRules_instance.i1i(p);
-    var _destruct__k2r9zo = TraitRules_instance.j1y(p, state.it_1);
+    var stage = TraitRules_instance.z1i(p);
+    var _destruct__k2r9zo = TraitRules_instance.s1z(p, state.it_1);
     var cx = _destruct__k2r9zo.r7();
     var cy = _destruct__k2r9zo.s7();
-    var thrown = TraitRules_instance.i1y(p);
-    var time = StormRules_instance.b1x(stage);
-    var storm = new Storm(stage, time, time, TraitRules_instance.g1y(p) * state.pt_1.r1g().u1e_1 * FloodRules_instance.u1d(state), HeatRules_instance.h1i(p) * 1.7 / StormRules_instance.c1x(stage), p.rk_1, 0.0, 0.2, thrown ? cx : null, thrown ? cy : null);
+    var thrown = TraitRules_instance.r1z(p);
+    var time = StormRules_instance.k1y(stage);
+    var storm = new Storm(stage, time, time, TraitRules_instance.p1z(p) * state.pt_1.i1h().l1f_1 * FloodRules_instance.v1d(state), HeatRules_instance.y1i(p) * 1.7 / StormRules_instance.l1y(stage), p.rk_1, 0.0, 0.2, thrown ? cx : null, thrown ? cy : null);
     var tmp0 = state.it_1;
     var tmp$ret$0;
     $l$block: {
@@ -28742,9 +29300,9 @@ var game = function (_) {
       tmp$ret$0 = count;
     }
     var shells = tmp$ret$0;
-    var cut = stormCut($this, state.g10(VOID, p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, storm)));
+    var cut = stormCut($this, state.h10(VOID, p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, storm)));
     var tmp_0 = TreeRules_instance;
-    var tmp_1 = TraitRules_instance.k1y(p, stage, false);
+    var tmp_1 = TraitRules_instance.t1z(p, stage, false);
     var tmp0_0 = cut.it_1;
     var tmp$ret$2;
     $l$block_0: {
@@ -28770,20 +29328,20 @@ var game = function (_) {
       }
       tmp$ret$2 = count_0;
     }
-    var after = tmp_0.j1z(tmp_1, stage, tmp$ret$2 < shells, false);
-    var tmp1_pools = plus(cut.yu_1, listOfNotNull(TraitRules_instance.l1y(p, stage, cx, cy)));
+    var after = tmp_0.s20(tmp_1, stage, tmp$ret$2 < shells, false);
+    var tmp1_pools = plus(cut.zu_1, listOfNotNull(TraitRules_instance.u1z(p, stage, cx, cy)));
     var tmp_3 = p.zk_1 + 1 | 0;
     var tmp0_safe_receiver = cut.ht_1.cl_1;
-    var tmp2_player = after.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, p.rk_1, 0.0, VOID, 0.0, 0, p.vk_1, VOID, VOID, tmp_3, stage, VOID, tmp0_safe_receiver == null ? null : tmp0_safe_receiver.t1w(VOID, VOID, VOID, VOID, VOID, VOID, after.rk_1));
-    var tmp0_1 = cut.sv_1;
+    var tmp2_player = after.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, p.rk_1, 0.0, VOID, 0.0, 0, p.vk_1, VOID, VOID, tmp_3, stage, VOID, tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c1y(VOID, VOID, VOID, VOID, VOID, VOID, after.rk_1));
+    var tmp0_1 = cut.tv_1;
     // Inline function 'kotlin.comparisons.maxOf' call
     var b = 3.0 * stage.j1_1;
     var tmp3_shakeMagnitude = Math.max(tmp0_1, b);
-    var tmp4_soundEvent = new ArenaSoundEvent(cut.uv_1, RarityTier_RARE_getInstance(), CombatSfx_FROST_NOVA_getInstance());
+    var tmp4_soundEvent = new ArenaSoundEvent(cut.vv_1, RarityTier_RARE_getInstance(), CombatSfx_FROST_NOVA_getInstance());
     // Inline function 'kotlin.Long.plus' call
-    var this_0 = cut.uv_1;
+    var this_0 = cut.vv_1;
     var tmp5_nextId = add(this_0, fromInt(1));
-    return cut.g10(VOID, tmp2_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_pools, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_shakeMagnitude, tmp4_soundEvent, tmp5_nextId);
+    return cut.h10(VOID, tmp2_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_pools, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_shakeMagnitude, tmp4_soundEvent, tmp5_nextId);
   }
   function stepStorm($this, state, dt) {
     var tmp0_elvis_lhs = state.ht_1.cl_1;
@@ -28794,11 +29352,11 @@ var game = function (_) {
       tmp = tmp0_elvis_lhs;
     }
     var storm = tmp;
-    var left = storm.c19_1 - dt;
+    var left = storm.d19_1 - dt;
     if (left <= 0.0)
-      return endStorm($this, state.g10(VOID, state.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, storm.t1w(VOID, 0.0))));
-    var tick = storm.i19_1 - dt;
-    var s = state.g10(VOID, state.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, storm.t1w(VOID, left, VOID, VOID, VOID, VOID, VOID, tick > 0.0 ? tick : tick + 0.2)));
+      return endStorm($this, state.h10(VOID, state.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, storm.c1y(VOID, 0.0))));
+    var tick = storm.j19_1 - dt;
+    var s = state.h10(VOID, state.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, storm.c1y(VOID, left, VOID, VOID, VOID, VOID, VOID, tick > 0.0 ? tick : tick + 0.2)));
     return tick > 0.0 ? s : stormCut($this, s);
   }
   function endStorm($this, state) {
@@ -28811,10 +29369,10 @@ var game = function (_) {
       tmp = tmp0_elvis_lhs;
     }
     var storm = tmp;
-    var tmp1_heat = storm.y1h();
-    var tmp3_stormRest = (storm.d19_1 - storm.c19_1) * 1.5;
-    var tmp4_dashCd = HeatRules_instance.j1i(p, storm.b19_1) ? 0.0 : p.ok_1;
-    return state.g10(VOID, p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp4_dashCd, VOID, VOID, tmp1_heat, 0.0, VOID, 0.0, VOID, VOID, VOID, 0.6, VOID, VOID, VOID, null, tmp3_stormRest));
+    var tmp1_heat = storm.p1i();
+    var tmp3_stormRest = (storm.e19_1 - storm.d19_1) * 1.5;
+    var tmp4_dashCd = HeatRules_instance.a1j(p, storm.c19_1) ? 0.0 : p.ok_1;
+    return state.h10(VOID, p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp4_dashCd, VOID, VOID, tmp1_heat, 0.0, VOID, 0.0, VOID, VOID, VOID, 0.6, VOID, VOID, VOID, null, tmp3_stormRest));
   }
   function countFelled($this, was, now) {
     var tmp0_elvis_lhs = now.ht_1.cl_1;
@@ -28872,7 +29430,7 @@ var game = function (_) {
       tmp$ret$6 = count;
     }
     var n = tmp$ret$6;
-    return n === 0 ? now : now.g10(VOID, now.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, storm.t1w(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, storm.m19_1 + n | 0)));
+    return n === 0 ? now : now.h10(VOID, now.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, storm.c1y(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, storm.n19_1 + n | 0)));
   }
   function stormCut($this, state) {
     var p = state.ht_1;
@@ -28884,11 +29442,11 @@ var game = function (_) {
       tmp = tmp0_elvis_lhs;
     }
     var storm = tmp;
-    var stage = storm.b19_1;
-    var mods = state.pt_1.r1g();
-    var tmp1_elvis_lhs = storm.j19_1;
+    var stage = storm.c19_1;
+    var mods = state.pt_1.i1h();
+    var tmp1_elvis_lhs = storm.k19_1;
     var cx = tmp1_elvis_lhs == null ? p.ti_1 : tmp1_elvis_lhs;
-    var tmp2_elvis_lhs = storm.k19_1;
+    var tmp2_elvis_lhs = storm.l19_1;
     var cy = tmp2_elvis_lhs == null ? p.ui_1 : tmp2_elvis_lhs;
     var tmp0 = state.it_1;
     var tmp$ret$0;
@@ -28916,11 +29474,11 @@ var game = function (_) {
       tmp$ret$0 = count;
     }
     var caught = tmp$ret$0;
-    var treePower = TreeRules_instance.g1z(p, stage, caught) * TreeRules_instance.s1y(state) * TraitRules_instance.y1x(p, stage, caught);
-    var push = (stage.equals(HeatStage_RED_getInstance()) && TraitRules_instance.t1x(p) ? -2.0 : TreeRules_instance.i1z(p, stage, stage.equals(HeatStage_RED_getInstance()) ? 2.4 : 0.0)) * 0.35;
+    var treePower = TreeRules_instance.p20(p, stage, caught) * TreeRules_instance.b20(state) * TraitRules_instance.h1z(p, stage, caught);
+    var push = (stage.equals(HeatStage_RED_getInstance()) && TraitRules_instance.c1z(p) ? -2.0 : TreeRules_instance.r20(p, stage, stage.equals(HeatStage_RED_getInstance()) ? 2.4 : 0.0)) * 0.35;
     var crit = Default_getInstance().c8() < p.gj_1;
-    var nextId = state.uv_1;
-    var texts = toMutableList(state.mu_1);
+    var nextId = state.vv_1;
+    var texts = toMutableList(state.nu_1);
     // Inline function 'kotlin.collections.map' call
     var this_0 = state.it_1;
     // Inline function 'kotlin.collections.mapTo' call
@@ -28934,16 +29492,16 @@ var game = function (_) {
           tmp$ret$4 = item;
           break $l$block_0;
         }
-        var e = MobRules_getInstance().f1r(item);
-        var first = !storm.l19_1.r(e.kf_1);
+        var e = MobRules_getInstance().p1s(item);
+        var first = !storm.m19_1.r(e.kf_1);
         var dx = e.mf_1 - cx;
         var dy = e.nf_1 - cy;
         // Inline function 'kotlin.math.hypot' call
         var tmp$ret$5 = hypot(dx, dy);
         var dist = coerceAtLeast_0(tmp$ret$5, 0.01);
         var cracks = e.jg_1 && stage.k1(HeatStage_ORANGE_getInstance()) >= 0;
-        var shell = cracks ? e.zg_1 * TreeRules_instance.h1z(p, stage) : shellMult(ArenaEngine_instance, e);
-        var dmg = treePower <= 0.0 ? 0 : DamageMath_instance.j1h(rollAttackDamage(ArenaEngine_instance, p, 1.0), p.kj_1, StatRules_getInstance().j1w(p.mj_1) * storm.f19_1 * treePower * shell, crit ? p.hj_1 : 1.0);
+        var shell = cracks ? e.zg_1 * TreeRules_instance.q20(p, stage) : shellMult(ArenaEngine_instance, e);
+        var dmg = treePower <= 0.0 ? 0 : DamageMath_instance.a1i(rollAttackDamage(ArenaEngine_instance, p, 1.0), p.kj_1, StatRules_getInstance().s1x(p.mj_1) * storm.g19_1 * treePower * shell, crit ? p.hj_1 : 1.0);
         if (dmg > 0) {
           var _unary__edvuaz = nextId;
           nextId = add(_unary__edvuaz, get_ONE());
@@ -28954,7 +29512,7 @@ var game = function (_) {
           nextId = add(_unary__edvuaz_0, get_ONE());
           texts.f(new ArenaFloatingText(_unary__edvuaz_0, e.mf_1, e.nf_1 - 0.2, 'CRACKED', true, VOID, VOID, VOID, VOID, 1.1, 1.1));
         }
-        var shoved = !(push === 0.0) && !MobRules_getInstance().g1d(e) && (push > 0.0 || dist > 0.18);
+        var shoved = !(push === 0.0) && !MobRules_getInstance().h1d(e) && (push > 0.0 || dist > 0.18);
         var tmp0_hp = e.of_1 - dmg;
         var tmp1_shell = e.jg_1 && !cracks;
         var tmp2_knockVx = shoved ? dx / dist * push : e.vf_1;
@@ -28962,8 +29520,8 @@ var game = function (_) {
         var hit = e.lh(VOID, VOID, VOID, VOID, tmp0_hp, VOID, VOID, VOID, VOID, 0.12, VOID, tmp2_knockVx, tmp3_knockVy, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_shell);
         var tmp_1 = ArenaEngine_instance;
         // Inline function 'kotlin.let' call
-        var it = e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) ? first && stage.equals(HeatStage_WHITE_getInstance()) && e.ig_1 <= 0.0 ? staggered(ArenaEngine_instance, hit, stage.t1h_1).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 6.0) : hit : cracks ? staggered(ArenaEngine_instance, hit, 2.2) : e.jg_1 ? mods.a1f_1 ? crushed(ArenaEngine_instance, hit) : hit : first ? staggered(ArenaEngine_instance, hit, stage.t1h_1) : mods.a1f_1 ? crushed(ArenaEngine_instance, hit) : struck(ArenaEngine_instance, hit);
-        var tmp$ret$6 = first ? MobRules_getInstance().e1r(it) : it;
+        var it = cracks && e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) ? staggered(ArenaEngine_instance, hit, 1.9).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 6.0) : e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) ? first && stage.equals(HeatStage_WHITE_getInstance()) && e.ig_1 <= 0.0 ? staggered(ArenaEngine_instance, hit, stage.k1i_1).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 6.0) : hit : cracks ? staggered(ArenaEngine_instance, hit, 2.2) : e.jg_1 ? mods.r1f_1 ? crushed(ArenaEngine_instance, hit) : hit : first ? staggered(ArenaEngine_instance, hit, stage.k1i_1) : mods.r1f_1 ? crushed(ArenaEngine_instance, hit) : struck(ArenaEngine_instance, hit);
+        var tmp$ret$6 = first ? MobRules_getInstance().o1s(it) : it;
         tmp$ret$4 = scorched(tmp_1, tmp$ret$6, dmg, mods);
       }
       destination.f(tmp$ret$4);
@@ -28987,7 +29545,7 @@ var game = function (_) {
           var tmp0_1 = element_0.pn_1 - cx;
           // Inline function 'kotlin.math.hypot' call
           var y = element_0.qn_1 - cy;
-          tmp_3 = hypot(tmp0_1, y) > storm.e19_1;
+          tmp_3 = hypot(tmp0_1, y) > storm.f19_1;
         }
         if (tmp_3) {
           destination_0.f(element_0);
@@ -29017,13 +29575,13 @@ var game = function (_) {
       var tmp$ret$17 = item_0.kf_1;
       destination_2.f(tmp$ret$17);
     }
-    var tmp4_player = p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, storm.t1w(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_2(storm.l19_1, destination_2)));
+    var tmp4_player = p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, storm.c1y(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_2(storm.m19_1, destination_2)));
     // Inline function 'kotlin.let' call
-    var it_0 = state.g10(VOID, tmp4_player, enemies, shots, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_nextId);
-    return quenchedFloor(ArenaEngine_instance, it_0, p, cx, cy, storm.e19_1, storm.f19_1 * StormRules_instance.c1x(stage) / 1.7, stage);
+    var it_0 = state.h10(VOID, tmp4_player, enemies, shots, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_nextId);
+    return quenchedFloor(ArenaEngine_instance, it_0, p, cx, cy, storm.f19_1, storm.g19_1 * StormRules_instance.l1y(stage) / 1.7, stage);
   }
   function quenchedFloor($this, state, p, cx, cy, radius, power, stage) {
-    var _destruct__k2r9zo = MireRules_instance.i1n(state, stage, cx, cy, radius);
+    var _destruct__k2r9zo = MireRules_instance.f1q(state, stage, cx, cy, radius);
     var firm = _destruct__k2r9zo.r7();
     var held = _destruct__k2r9zo.s7();
     var tmp;
@@ -29040,14 +29598,14 @@ var game = function (_) {
         var tmp$ret$2 = held.r(item.kf_1) && !item.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) ? staggered(ArenaEngine_instance, item, 1.1) : item;
         destination.f(tmp$ret$2);
       }
-      tmp = firm.g10(VOID, VOID, destination);
+      tmp = firm.h10(VOID, VOID, destination);
     }
     var caught = tmp;
     var tmp_0 = SaltRules_instance;
     var tmp_1 = FloodRules_instance;
-    var tmp_2 = tmp_1.o1e(caught, 4, ArenaEngine$quenchedFloor$lambda(cx, cy, radius));
-    var tmp_3 = SaltRules_instance.j1t(stage);
-    var out = tmp_0.n1t(tmp_2, tmp_3, VOID, ArenaEngine$quenchedFloor$lambda_0(cx, cy, radius));
+    var tmp_2 = tmp_1.f1f(caught, 4, ArenaEngine$quenchedFloor$lambda(cx, cy, radius));
+    var tmp_3 = SaltRules_instance.s1u(stage);
+    var out = tmp_0.w1u(tmp_2, tmp_3, VOID, ArenaEngine$quenchedFloor$lambda_0(cx, cy, radius));
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = out.zt_1;
     // Inline function 'kotlin.collections.filterTo' call
@@ -29056,10 +29614,10 @@ var game = function (_) {
     while (_iterator__ex2g4s_0.h()) {
       var element = _iterator__ex2g4s_0.i();
       var tmp_4;
-      if (element.f1t_1 <= 0.0) {
-        var tmp0_0 = element.c1t_1 - cx;
+      if (element.o1u_1 <= 0.0) {
+        var tmp0_0 = element.l1u_1 - cx;
         // Inline function 'kotlin.math.hypot' call
-        var y = element.d1t_1 - cy;
+        var y = element.m1u_1 - cy;
         tmp_4 = hypot(tmp0_0, y) <= radius;
       } else {
         tmp_4 = false;
@@ -29071,9 +29629,9 @@ var game = function (_) {
     var up = destination_0;
     if (up.j())
       return out;
-    var reach = 0.5 * state.pt_1.r1g().u1e_1;
-    var nextId = out.uv_1;
-    var texts = toMutableList(out.mu_1);
+    var reach = 0.5 * state.pt_1.i1h().l1f_1;
+    var nextId = out.vv_1;
+    var texts = toMutableList(out.nu_1);
     // Inline function 'kotlin.collections.map' call
     var this_1 = out.it_1;
     // Inline function 'kotlin.collections.mapTo' call
@@ -29100,9 +29658,9 @@ var game = function (_) {
           var _iterator__ex2g4s_2 = up.g();
           while (_iterator__ex2g4s_2.h()) {
             var element_0 = _iterator__ex2g4s_2.i();
-            var tmp0_1 = element_0.c1t_1 - item_0.mf_1;
+            var tmp0_1 = element_0.l1u_1 - item_0.mf_1;
             // Inline function 'kotlin.math.hypot' call
-            var y_0 = element_0.d1t_1 - item_0.nf_1;
+            var y_0 = element_0.m1u_1 - item_0.nf_1;
             if (hypot(tmp0_1, y_0) <= reach + item_0.lf_1.ii_1) {
               count = count + 1 | 0;
               checkCountOverflow(count);
@@ -29115,14 +29673,14 @@ var game = function (_) {
           tmp$ret$9 = item_0;
           break $l$block_0;
         }
-        var e = MobRules_getInstance().f1r(item_0);
+        var e = MobRules_getInstance().p1s(item_0);
         var cracks = e.jg_1 && stage.k1(HeatStage_ORANGE_getInstance()) >= 0;
-        var dmg = DamageMath_instance.k1h(rollAttackDamage(ArenaEngine_instance, p, 1.0), p.kj_1, StatRules_getInstance().j1w(p.mj_1) * power * 0.75 * near * (cracks ? e.zg_1 : shellMult(ArenaEngine_instance, e)));
+        var dmg = DamageMath_instance.b1i(rollAttackDamage(ArenaEngine_instance, p, 1.0), p.kj_1, StatRules_getInstance().s1x(p.mj_1) * power * 0.75 * near * (cracks ? e.zg_1 : shellMult(ArenaEngine_instance, e)));
         var _unary__edvuaz = nextId;
         nextId = add(_unary__edvuaz, get_ONE());
         texts.f(new ArenaFloatingText(_unary__edvuaz, e.mf_1, e.nf_1 - 0.16, '' + dmg, false, VOID, VOID, VOID, VOID, VOID, VOID, 5));
         var hit = e.lh(VOID, VOID, VOID, VOID, e.of_1 - dmg, VOID, VOID, VOID, VOID, 0.2, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.jg_1 && !cracks);
-        tmp$ret$9 = e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) ? hit : cracks ? staggered(ArenaEngine_instance, hit, 2.2) : e.jg_1 ? hit : staggered(ArenaEngine_instance, hit, 0.9);
+        tmp$ret$9 = cracks && e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) ? staggered(ArenaEngine_instance, hit, 1.9).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 6.0) : e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) ? hit : cracks ? staggered(ArenaEngine_instance, hit, 2.2) : e.jg_1 ? hit : staggered(ArenaEngine_instance, hit, 0.9);
       }
       destination_1.f(tmp$ret$9);
     }
@@ -29133,12 +29691,12 @@ var game = function (_) {
     var _iterator__ex2g4s_3 = up.g();
     while (_iterator__ex2g4s_3.h()) {
       var item_1 = _iterator__ex2g4s_3.i();
-      var tmp$ret$15 = item_1.b1t_1;
+      var tmp$ret$15 = item_1.k1u_1;
       destination_2.f(tmp$ret$15);
     }
     var dried = toSet_0(destination_2);
     // Inline function 'kotlin.comparisons.maxOf' call
-    var a = out.sv_1;
+    var a = out.tv_1;
     var tmp0_shakeMagnitude = Math.max(a, 9.0);
     // Inline function 'kotlin.collections.map' call
     // Inline function 'kotlin.collections.mapTo' call
@@ -29148,7 +29706,7 @@ var game = function (_) {
       var item_2 = _iterator__ex2g4s_4.i();
       var _unary__edvuaz_0 = nextId;
       nextId = add(_unary__edvuaz_0, get_ONE());
-      var tmp$ret$19 = new ArenaSlashArc(_unary__edvuaz_0, item_2.c1t_1, item_2.d1t_1, 0.0, reach, 0.4, 0.4, true, ParticleColor_FROST_getInstance());
+      var tmp$ret$19 = new ArenaSlashArc(_unary__edvuaz_0, item_2.l1u_1, item_2.m1u_1, 0.0, reach, 0.4, 0.4, true, ParticleColor_FROST_getInstance());
       destination_3.f(tmp$ret$19);
     }
     var tmp1_slashArcs = plus(out.kt_1, destination_3);
@@ -29159,40 +29717,40 @@ var game = function (_) {
     var _iterator__ex2g4s_5 = this_2.g();
     while (_iterator__ex2g4s_5.h()) {
       var item_3 = _iterator__ex2g4s_5.i();
-      var tmp$ret$22 = dried.r(item_3.b1t_1) ? item_3.h1t(VOID, VOID, VOID, VOID, 9.0) : item_3;
+      var tmp$ret$22 = dried.r(item_3.k1u_1) ? item_3.q1u(VOID, VOID, VOID, VOID, 9.0) : item_3;
       destination_4.f(tmp$ret$22);
     }
     var tmp3_nextId = nextId;
-    return out.g10(VOID, VOID, enemies, VOID, tmp1_slashArcs, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, destination_4, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_shakeMagnitude, VOID, tmp3_nextId);
+    return out.h10(VOID, VOID, enemies, VOID, tmp1_slashArcs, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, destination_4, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_shakeMagnitude, VOID, tmp3_nextId);
   }
   function scorched($this, $receiver, damage, mods) {
     var tmp;
-    if (mods.z1e_1) {
+    if (mods.q1f_1) {
       var tmp0 = $receiver.uf_1;
       // Inline function 'kotlin.comparisons.maxOf' call
-      var b = mods.n1f_1;
+      var b = mods.e1g_1;
       var tmp$ret$0 = Math.max(tmp0, b);
       tmp = $receiver.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp$ret$0);
     } else {
       tmp = $receiver;
     }
     var cold = tmp;
-    if (mods.x1e_1 <= 0.0 || damage <= 0)
+    if (mods.o1f_1 <= 0.0 || damage <= 0)
       return cold;
     var burning = $receiver.bg_1 > 0.0;
-    return cold.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 3.0, (burning ? $receiver.cg_1 : 0.0) + damage * mods.x1e_1 * 0.7 / 3.0, burning ? $receiver.dg_1 : 0.5);
+    return cold.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 3.0, (burning ? $receiver.cg_1 : 0.0) + damage * mods.o1f_1 * 0.7 / 3.0, burning ? $receiver.dg_1 : 0.5);
   }
   function burst($this, state, power, auto) {
     power = power === VOID ? 1.0 : power;
     auto = auto === VOID ? false : auto;
     var p = state.ht_1;
-    var stage = TraitRules_instance.i1i(p);
-    var mods = state.pt_1.r1g();
-    var radius = TraitRules_instance.g1y(p) * mods.u1e_1 * FloodRules_instance.u1d(state);
-    var _destruct__k2r9zo = TraitRules_instance.j1y(p, state.it_1);
+    var stage = TraitRules_instance.z1i(p);
+    var mods = state.pt_1.i1h();
+    var radius = TraitRules_instance.p1z(p) * mods.l1f_1 * FloodRules_instance.v1d(state);
+    var _destruct__k2r9zo = TraitRules_instance.s1z(p, state.it_1);
     var cx = _destruct__k2r9zo.r7();
     var cy = _destruct__k2r9zo.s7();
-    var push = stage.equals(HeatStage_RED_getInstance()) && TraitRules_instance.t1x(p) ? -2.0 : TreeRules_instance.i1z(p, stage, stage.equals(HeatStage_RED_getInstance()) ? 2.4 : 1.1);
+    var push = stage.equals(HeatStage_RED_getInstance()) && TraitRules_instance.c1z(p) ? -2.0 : TreeRules_instance.r20(p, stage, stage.equals(HeatStage_RED_getInstance()) ? 2.4 : 1.1);
     var tmp0 = state.it_1;
     var tmp$ret$0;
     $l$block: {
@@ -29228,12 +29786,12 @@ var game = function (_) {
       tmp$ret$0 = count;
     }
     var caught = tmp$ret$0;
-    var treePower = TreeRules_instance.g1z(p, stage, caught) * TreeRules_instance.s1y(state) * TraitRules_instance.y1x(p, stage, caught);
+    var treePower = TreeRules_instance.p20(p, stage, caught) * TreeRules_instance.b20(state) * TraitRules_instance.h1z(p, stage, caught);
     var cracked = false;
     var crit = Default_getInstance().c8() < p.gj_1;
-    var nextId = state.uv_1;
-    var texts = toMutableList(state.mu_1);
-    var particles = toMutableList(state.nu_1);
+    var nextId = state.vv_1;
+    var texts = toMutableList(state.nu_1);
+    var particles = toMutableList(state.ou_1);
     // Inline function 'kotlin.collections.map' call
     var this_0 = state.it_1;
     // Inline function 'kotlin.collections.mapTo' call
@@ -29256,7 +29814,7 @@ var game = function (_) {
           tmp$ret$5 = item;
           break $l$block_0;
         }
-        var e = MobRules_getInstance().f1r(item);
+        var e = MobRules_getInstance().p1s(item);
         var dx = e.mf_1 - (stage.equals(HeatStage_RED_getInstance()) ? p.ti_1 : cx);
         var dy = e.nf_1 - (stage.equals(HeatStage_RED_getInstance()) ? p.ui_1 : cy);
         // Inline function 'kotlin.math.hypot' call
@@ -29265,8 +29823,8 @@ var game = function (_) {
         var cracks = e.jg_1 && stage.k1(HeatStage_ORANGE_getInstance()) >= 0;
         if (cracks)
           cracked = true;
-        var shell = cracks ? e.zg_1 * TreeRules_instance.h1z(p, stage) : shellMult(ArenaEngine_instance, e);
-        var dmg = treePower <= 0.0 ? 0 : DamageMath_instance.j1h(rollAttackDamage(ArenaEngine_instance, p, 1.0), p.kj_1, StatRules_getInstance().j1w(p.mj_1) * HeatRules_instance.h1i(p) * power * treePower * shell, crit ? p.hj_1 : 1.0);
+        var shell = cracks ? e.zg_1 * TreeRules_instance.q20(p, stage) : shellMult(ArenaEngine_instance, e);
+        var dmg = treePower <= 0.0 ? 0 : DamageMath_instance.a1i(rollAttackDamage(ArenaEngine_instance, p, 1.0), p.kj_1, StatRules_getInstance().s1x(p.mj_1) * HeatRules_instance.y1i(p) * power * treePower * shell, crit ? p.hj_1 : 1.0);
         if (dmg > 0) {
           var _unary__edvuaz = nextId;
           nextId = add(_unary__edvuaz, get_ONE());
@@ -29278,11 +29836,11 @@ var game = function (_) {
           texts.f(new ArenaFloatingText(_unary__edvuaz_0, e.mf_1, e.nf_1 - 0.2, 'CRACKED', true, VOID, VOID, VOID, VOID, 1.1, 1.1));
         }
         var hit = e.lh(VOID, VOID, VOID, VOID, e.of_1 - dmg, VOID, VOID, VOID, VOID, 0.2, VOID, dx / dist * push, dy / dist * push, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, e.jg_1 && !cracks);
-        var tmp0_2 = e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) ? stage.equals(HeatStage_WHITE_getInstance()) && e.ig_1 <= 0.0 ? staggered(ArenaEngine_instance, hit, stage.t1h_1).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 6.0) : hit : cracks ? staggered(ArenaEngine_instance, hit, 2.2) : e.jg_1 ? mods.a1f_1 ? crushed(ArenaEngine_instance, hit) : hit : stage.equals(HeatStage_RED_getInstance()) && e.sg_1.equals(MobRank_ELITE_getInstance()) ? e.ig_1 > 0.0 ? hit : staggered(ArenaEngine_instance, hit, stage.t1h_1).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, stage.t1h_1 + 1.4) : staggered(ArenaEngine_instance, hit, stage.t1h_1);
+        var tmp0_2 = cracks && e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) ? staggered(ArenaEngine_instance, hit, 1.9).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 6.0) : e.lf_1.equals(ArenaEnemyType_BOSS_getInstance()) ? stage.equals(HeatStage_WHITE_getInstance()) && e.ig_1 <= 0.0 ? staggered(ArenaEngine_instance, hit, stage.k1i_1).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 6.0) : hit : cracks ? staggered(ArenaEngine_instance, hit, 2.2) : e.jg_1 ? mods.r1f_1 ? crushed(ArenaEngine_instance, hit) : hit : stage.equals(HeatStage_RED_getInstance()) && e.sg_1.equals(MobRank_ELITE_getInstance()) ? e.ig_1 > 0.0 ? hit : staggered(ArenaEngine_instance, hit, stage.k1i_1).lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, stage.k1i_1 + 1.4) : staggered(ArenaEngine_instance, hit, stage.k1i_1);
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.let' call
-        var it = MobRules_getInstance().e1r(tmp0_2);
-        tmp$ret$5 = dmg > 0 ? ignite(ArenaEngine_instance, it, dmg, mods.x1e_1, mods.n1f_1) : it;
+        var it = MobRules_getInstance().o1s(tmp0_2);
+        tmp$ret$5 = dmg > 0 ? ignite(ArenaEngine_instance, it, dmg, mods.o1f_1, mods.e1g_1) : it;
       }
       destination.f(tmp$ret$5);
     }
@@ -29303,13 +29861,13 @@ var game = function (_) {
         particles.f(new ArenaParticle(cx, cy, tmp_2, tmp$ret$15 * sp, 0.5, 0.5, 5.0, (index % 3 | 0) === 0 ? ParticleColor_GOLD_getInstance() : ParticleColor_EMBER_getInstance()));
       }
        while (inductionVariable < times);
-    var tmp0_pools = plus(state.yu_1, listOfNotNull(TraitRules_instance.l1y(p, stage, cx, cy)));
-    var tmp1_player = TreeRules_instance.j1z(TraitRules_instance.k1y(p, stage, auto), stage, cracked, auto).pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, HeatRules_instance.j1i(p, stage) ? 0.0 : p.ok_1, VOID, VOID, VOID, 0.0, VOID, 0.0, 0, p.vk_1, VOID, 0.6, p.zk_1 + 1 | 0, stage);
+    var tmp0_pools = plus(state.zu_1, listOfNotNull(TraitRules_instance.u1z(p, stage, cx, cy)));
+    var tmp1_player = TreeRules_instance.s20(TraitRules_instance.t1z(p, stage, auto), stage, cracked, auto).pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, HeatRules_instance.a1j(p, stage) ? 0.0 : p.ok_1, VOID, VOID, VOID, 0.0, VOID, 0.0, 0, p.vk_1, VOID, 0.6, p.zk_1 + 1 | 0, stage);
     var _unary__edvuaz_1 = nextId;
     nextId = add(_unary__edvuaz_1, get_ONE());
     var tmp2_slashArcs = plus_0(state.kt_1, new ArenaSlashArc(_unary__edvuaz_1, cx, cy, 0.0, radius, 0.35, 0.35, true, ParticleColor_GOLD_getInstance()));
     var tmp3_hitStopRemaining = 0.03 * stage.j1_1;
-    var tmp0_3 = state.sv_1;
+    var tmp0_3 = state.tv_1;
     // Inline function 'kotlin.comparisons.maxOf' call
     var b = 5.0 * stage.j1_1;
     var tmp4_shakeMagnitude = Math.max(tmp0_3, b);
@@ -29318,23 +29876,23 @@ var game = function (_) {
     var tmp5_soundEvent = new ArenaSoundEvent(_unary__edvuaz_2, RarityTier_RARE_getInstance(), CombatSfx_FROST_NOVA_getInstance());
     var tmp6_nextId = nextId;
     // Inline function 'kotlin.let' call
-    var it_0 = state.g10(VOID, tmp1_player, enemies, VOID, tmp2_slashArcs, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, particles, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_pools, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_hitStopRemaining, tmp4_shakeMagnitude, tmp5_soundEvent, tmp6_nextId);
-    return quenchedFloor(ArenaEngine_instance, it_0, p, cx, cy, radius, HeatRules_instance.h1i(p) * power, stage);
+    var it_0 = state.h10(VOID, tmp1_player, enemies, VOID, tmp2_slashArcs, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, particles, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_pools, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_hitStopRemaining, tmp4_shakeMagnitude, tmp5_soundEvent, tmp6_nextId);
+    return quenchedFloor(ArenaEngine_instance, it_0, p, cx, cy, radius, HeatRules_instance.y1i(p) * power, stage);
   }
   function regeared($this, $receiver) {
     var left = $receiver.ht_1.yi_1 > 0.0 ? coerceIn($receiver.ht_1.xi_1 / $receiver.ht_1.yi_1, 0.0, 1.0) : 1.0;
-    var p = withGear($receiver.ht_1, $receiver.ru_1);
-    return $receiver.g10(VOID, p.pl(VOID, VOID, VOID, VOID, p.yi_1 * left));
+    var p = withGear($receiver.ht_1, $receiver.su_1);
+    return $receiver.h10(VOID, p.pl(VOID, VOID, VOID, VOID, p.yi_1 * left));
   }
   function withGems($this, $receiver, g) {
-    var tmp0_player = $receiver.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, PassiveGems_getInstance().fz(g));
-    return regeared($this, $receiver.g10(VOID, tmp0_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, g));
+    var tmp0_player = $receiver.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, PassiveGems_getInstance().gz(g));
+    return regeared($this, $receiver.h10(VOID, tmp0_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, g));
   }
   function canPay($this, $receiver, price) {
-    return $receiver.tt_1 == null && $receiver.fv_1 >= price;
+    return $receiver.tt_1 == null && $receiver.gv_1 >= price;
   }
   function atForge($this, state, itemId, work) {
-    var tmp0 = plus(state.ru_1.g1(), state.pu_1);
+    var tmp0 = plus(state.su_1.g1(), state.qu_1);
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
@@ -29366,11 +29924,11 @@ var game = function (_) {
     var _destruct__k2r9zo = tmp_0;
     var made = _destruct__k2r9zo.r7();
     var price = _destruct__k2r9zo.s7();
-    if (!ShopRules_instance.b1u(state.st_1) || !canPay($this, state, price))
+    if (!ShopRules_instance.k1v(state.st_1) || !canPay($this, state, price))
       return state;
-    var tmp2_shards = state.fv_1 - price | 0;
+    var tmp2_shards = state.gv_1 - price | 0;
     // Inline function 'kotlin.collections.map' call
-    var this_0 = state.pu_1;
+    var this_0 = state.qu_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s_0 = this_0.g();
@@ -29380,7 +29938,7 @@ var game = function (_) {
       destination.f(tmp$ret$4);
     }
     // Inline function 'kotlin.collections.mapValues' call
-    var this_1 = state.ru_1;
+    var this_1 = state.su_1;
     // Inline function 'kotlin.collections.mapValuesTo' call
     var destination_0 = LinkedHashMap_init_$Create$_0(mapCapacity(this_1.l()));
     // Inline function 'kotlin.collections.associateByTo' call
@@ -29391,35 +29949,35 @@ var game = function (_) {
       var tmp$ret$9 = atForge$swap(itemId, made, element_0.b1());
       destination_0.v2(tmp_1, tmp$ret$9);
     }
-    var tmp5_foundTraits = plus_2(state.su_1, setOfNotNull(made.fr_1));
-    return regeared($this, state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, destination, VOID, destination_0, tmp5_foundTraits, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp2_shards));
+    var tmp5_foundTraits = plus_2(state.tu_1, setOfNotNull(made.fr_1));
+    return regeared($this, state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, destination, VOID, destination_0, tmp5_foundTraits, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp2_shards));
   }
   function enter($this, state, run) {
     var zone = run.re_1;
     var firing = run.ue_1;
     var planned = Companion_instance_10.wc(zone);
-    var map = HordeRules_getInstance().x1i(planned, HordeRules_getInstance().w1i(zone, firing), MobBrain_getInstance().s1q_1);
+    var map = HordeRules_getInstance().u1l(planned, HordeRules_getInstance().t1l(zone, firing), MobBrain_getInstance().x1k_1);
     var level = !(firing == null) ? 10 : zone.md(state.ht_1.bj_1);
     // Inline function 'kotlin.let' call
-    var it = Companion_instance_15.rw(state.d10(), zone.nc_1);
+    var it = Companion_instance_15.sw(state.e10(), zone.nc_1);
     var tmp0_choice = emptyList();
     // Inline function 'kotlin.collections.sumOf' call
     var sum = 0;
-    var _iterator__ex2g4s = it.vu_1.g();
+    var _iterator__ex2g4s = it.wu_1.g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
       var tmp = sum;
-      sum = tmp + element.s1j_1.er_1.cs_1 | 0;
+      sum = tmp + element.p1m_1.er_1.cs_1 | 0;
     }
     var tmp$ret$2 = sum;
-    var tmp1_shards = it.fv_1 + tmp$ret$2 | 0;
-    var tmp2_levelUps = state.dv_1;
-    var tmp3_pickups = state.ev_1;
-    var base = it.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_choice, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp2_levelUps, tmp3_pickups, tmp1_shards, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, level);
-    var _destruct__k2r9zo = !(firing == null) ? to(emptyList(), emptyList()) : MireRules_instance.e1n(zone, map, MobBrain_getInstance().s1q_1);
+    var tmp1_shards = it.gv_1 + tmp$ret$2 | 0;
+    var tmp2_levelUps = state.ev_1;
+    var tmp3_pickups = state.fv_1;
+    var base = it.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_choice, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp2_levelUps, tmp3_pickups, tmp1_shards, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, level);
+    var _destruct__k2r9zo = !(firing == null) ? to(emptyList(), emptyList()) : MireRules_instance.b1q(zone, map, MobBrain_getInstance().x1k_1);
     var soft = _destruct__k2r9zo.r7();
     var poles = _destruct__k2r9zo.s7();
-    var crusts = !(firing == null) ? emptyList() : SaltRules_instance.k1t(zone, map, base.pt_1.t1f_1, MobBrain_getInstance().s1q_1);
+    var crusts = !(firing == null) ? emptyList() : SaltRules_instance.t1u(zone, map, base.pt_1.k1g_1, MobBrain_getInstance().x1k_1);
     var tmp_0;
     if (!(firing == null)) {
       tmp_0 = to(emptyList(), emptyList());
@@ -29431,18 +29989,18 @@ var game = function (_) {
       var _iterator__ex2g4s_0 = crusts.g();
       while (_iterator__ex2g4s_0.h()) {
         var item = _iterator__ex2g4s_0.i();
-        var tmp$ret$6 = to(item.w1p_1, item.x1p_1);
+        var tmp$ret$6 = to(item.j1r_1, item.k1r_1);
         destination.f(tmp$ret$6);
       }
-      tmp_0 = tmp_1.h1d(zone, map, destination, MobBrain_getInstance().s1q_1);
+      tmp_0 = tmp_1.i1d(zone, map, destination, MobBrain_getInstance().x1k_1);
     }
     var _destruct__k2r9zo_0 = tmp_0;
     var wheels = _destruct__k2r9zo_0.r7();
     var mouths = _destruct__k2r9zo_0.s7();
     // Inline function 'kotlin.let' call
-    var it_0 = MobRules_getInstance().h1r(zone, map, level, MobBrain_getInstance().s1q_1);
+    var it_0 = MobRules_getInstance().r1s(zone, map, level, MobBrain_getInstance().x1k_1);
     // Inline function 'kotlin.collections.map' call
-    var this_0 = !(firing == null) ? FiringRules_instance.e1b(it_0, map, firing, MobBrain_getInstance().s1q_1) : it_0;
+    var this_0 = !(firing == null) ? FiringRules_instance.f1b(it_0, map, firing, MobBrain_getInstance().x1k_1) : it_0;
     // Inline function 'kotlin.collections.mapTo' call
     var destination_0 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s_1 = this_0.g();
@@ -29467,7 +30025,16 @@ var game = function (_) {
       var tmp$ret$14 = ActOneRules_getInstance().jf(item_1, zone, !(firing == null));
       destination_1.f(tmp$ret$14);
     }
-    var enemies = destination_1;
+    // Inline function 'kotlin.collections.map' call
+    // Inline function 'kotlin.collections.mapTo' call
+    var destination_2 = ArrayList_init_$Create$_0(collectionSizeOrDefault(destination_1, 10));
+    var _iterator__ex2g4s_3 = destination_1.g();
+    while (_iterator__ex2g4s_3.h()) {
+      var item_2 = _iterator__ex2g4s_3.i();
+      var tmp$ret$17 = Hinge_instance.t1j(item_2, zone);
+      destination_2.f(tmp$ret$17);
+    }
+    var enemies = destination_2;
     var tmp1_$this = base.ht_1;
     var tmp2_x = map.db_1.k(0).tb_1.pb() + 0.2;
     var tmp3_y = map.db_1.k(0).tb_1.qb() + 0.2;
@@ -29477,22 +30044,22 @@ var game = function (_) {
     var tmp5_pressure = ActOneRules_getInstance().ef(zone, firing);
     var tmp_3 = tmp1_$this.pl(tmp2_x, tmp3_y, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp5_pressure, VOID, VOID, tmp4_flaws);
     // Inline function 'kotlin.let' call
-    var it_1 = LootRules_getInstance().w1l(enemies, map, base.su_1, base.pt_1.t1f_1, VOID, LootRules_getInstance().l1l(run), base.pt_1.w1f_1, AbilityRules_getInstance().kb(base.pt_1.z1f_1, LootRules_getInstance().l1l(run), MobBrain_getInstance().s1q_1));
-    var tmp_4 = !(firing == null) ? FiringRules_instance.i1b(it_1, firing, MobBrain_getInstance().s1q_1) : it_1;
+    var it_1 = LootRules_getInstance().t1o(enemies, map, base.tu_1, base.pt_1.k1g_1, VOID, LootRules_getInstance().i1o(run), base.pt_1.n1g_1, AbilityRules_getInstance().kb(base.pt_1.q1g_1, LootRules_getInstance().i1o(run), MobBrain_getInstance().x1k_1));
+    var tmp_4 = !(firing == null) ? FiringRules_instance.j1b(it_1, firing, MobBrain_getInstance().x1k_1) : it_1;
     // Inline function 'kotlin.collections.map' call
     var this_1 = map.hb_1;
     // Inline function 'kotlin.collections.mapTo' call
-    var destination_2 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_1, 10));
-    var _iterator__ex2g4s_3 = this_1.g();
-    while (_iterator__ex2g4s_3.h()) {
-      var item_2 = _iterator__ex2g4s_3.i();
-      var tmp$ret$20 = new ArenaChest(item_2.m7_1, item_2.n7_1);
-      destination_2.f(tmp$ret$20);
+    var destination_3 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_1, 10));
+    var _iterator__ex2g4s_4 = this_1.g();
+    while (_iterator__ex2g4s_4.h()) {
+      var item_3 = _iterator__ex2g4s_4.i();
+      var tmp$ret$23 = new ArenaChest(item_3.m7_1, item_3.n7_1);
+      destination_3.f(tmp$ret$23);
     }
-    return base.g10(VOID, tmp_3, tmp_4, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, run, VOID, map, destination_2, VOID, crusts, !(firing == null) ? emptyList() : SaltRules_instance.l1t(zone, map, MobBrain_getInstance().s1q_1), soft, poles, wheels, mouths, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1, map.zc().l(), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, new Long(10000, 0));
+    return base.h10(VOID, tmp_3, tmp_4, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, run, VOID, map, destination_3, VOID, crusts, !(firing == null) ? emptyList() : SaltRules_instance.u1u(zone, map, MobBrain_getInstance().x1k_1), soft, poles, wheels, mouths, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1, map.zc().l(), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, new Long(10000, 0));
   }
   function giveReward($this, state, reward) {
-    return gainLevels($this, state.g10(VOID, state.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, state.ht_1.zi_1 + reward.hd_1), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, state.fv_1 + reward.gd_1 | 0));
+    return gainLevels($this, state.h10(VOID, state.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, state.ht_1.zi_1 + reward.hd_1), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, state.gv_1 + reward.gd_1 | 0));
   }
   function rollAttackDamage($this, player, lowHpMult) {
     var wMin = coerceAtLeast_0(player.cj_1, 1.0);
@@ -29554,16 +30121,16 @@ var game = function (_) {
     return r;
   }
   function sam$kotlin_Comparator$0_8(function_0) {
-    this.a21_1 = function_0;
+    this.j22_1 = function_0;
   }
   protoOf(sam$kotlin_Comparator$0_8).n6 = function (a, b) {
-    return this.a21_1(a, b);
+    return this.j22_1(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_8).compare = function (a, b) {
     return this.n6(a, b);
   };
   protoOf(sam$kotlin_Comparator$0_8).s1 = function () {
-    return this.a21_1;
+    return this.j22_1;
   };
   protoOf(sam$kotlin_Comparator$0_8).equals = function (other) {
     var tmp;
@@ -29609,7 +30176,7 @@ var game = function (_) {
         while (_iterator__ex2g4s.h()) {
           var element = _iterator__ex2g4s.i();
           // Inline function 'kotlin.let' call
-          var destruct = AbilityRules_getInstance().bb(element.c9_1, element.d9_1, element.e9_1, c.w1p_1, c.x1p_1);
+          var destruct = AbilityRules_getInstance().bb(element.c9_1, element.d9_1, element.e9_1, c.j1r_1, c.k1r_1);
           var a = destruct.r7();
           var b = destruct.s7();
           var tmp_0;
@@ -29632,7 +30199,7 @@ var game = function (_) {
   function ArenaEngine$triggerBrinehook$lambda($p, $angle, $length) {
     return function (c) {
       // Inline function 'kotlin.let' call
-      var destruct = AbilityRules_getInstance().bb($p.ti_1, $p.ui_1, $angle, c.w1p_1, c.x1p_1);
+      var destruct = AbilityRules_getInstance().bb($p.ti_1, $p.ui_1, $angle, c.j1r_1, c.k1r_1);
       var a = destruct.r7();
       var b = destruct.s7();
       var tmp;
@@ -29660,19 +30227,19 @@ var game = function (_) {
     // Inline function 'kotlin.math.abs' call
     var x_0 = wrapAngle(tmp, tmp$ret$1 - angle);
     var off = Math.abs(x_0);
-    return off <= half || dist < 0.12 ? 1.0 : mods.d1f_1 && off >= 3.141592653589793 - half ? mods.j1f_1 : 0.0;
+    return off <= half || dist < 0.12 ? 1.0 : mods.u1f_1 && off >= 3.141592653589793 - half ? mods.a1g_1 : 0.0;
   }
   function ArenaEngine$triggerFlameWave$lambda($p, $range, $angle, $half) {
     return function (c) {
       var tmp;
-      var tmp0 = c.w1p_1 - $p.ti_1;
+      var tmp0 = c.j1r_1 - $p.ti_1;
       // Inline function 'kotlin.math.hypot' call
-      var y = c.x1p_1 - $p.ui_1;
+      var y = c.k1r_1 - $p.ui_1;
       if (hypot(tmp0, y) <= $range + 0.1) {
         var tmp_0 = ArenaEngine_instance;
-        var tmp0_0 = c.x1p_1 - $p.ui_1;
+        var tmp0_0 = c.k1r_1 - $p.ui_1;
         // Inline function 'kotlin.math.atan2' call
-        var x = c.w1p_1 - $p.ti_1;
+        var x = c.j1r_1 - $p.ti_1;
         var tmp$ret$1 = Math.atan2(tmp0_0, x);
         // Inline function 'kotlin.math.abs' call
         var x_0 = wrapAngle(tmp_0, tmp$ret$1 - $angle);
@@ -29704,28 +30271,28 @@ var game = function (_) {
   }
   function ArenaEngine$stepCore$lambda_1($mobs) {
     return function (it) {
-      return $mobs.m1o_1.r(it.v1p_1);
+      return $mobs.u1k_1.r(it.i1r_1);
     };
   }
   function ArenaEngine$stepCore$lambda_2($id) {
     return function (it) {
-      return it.v1p_1 === $id;
+      return it.i1r_1 === $id;
     };
   }
   function triggerCleave$chips(p, reach, around, aimAngle, c) {
     var tmp;
-    var tmp0 = c.w1p_1 - p._v.ti_1;
+    var tmp0 = c.j1r_1 - p._v.ti_1;
     // Inline function 'kotlin.math.hypot' call
-    var y = c.x1p_1 - p._v.ui_1;
+    var y = c.k1r_1 - p._v.ui_1;
     if (hypot(tmp0, y) <= reach + 0.1) {
       var tmp_0;
       if (around) {
         tmp_0 = true;
       } else {
         var tmp_1 = ArenaEngine_instance;
-        var tmp0_0 = c.x1p_1 - p._v.ui_1;
+        var tmp0_0 = c.k1r_1 - p._v.ui_1;
         // Inline function 'kotlin.math.atan2' call
-        var x = c.w1p_1 - p._v.ti_1;
+        var x = c.j1r_1 - p._v.ti_1;
         var tmp$ret$1 = Math.atan2(tmp0_0, x);
         // Inline function 'kotlin.math.abs' call
         var x_0 = wrapAngle(tmp_1, tmp$ret$1 - aimAngle);
@@ -29748,7 +30315,7 @@ var game = function (_) {
       var tmp0 = e.mf_1 - cx;
       // Inline function 'kotlin.math.hypot' call
       var y = e.nf_1 - cy;
-      tmp = hypot(tmp0, y) <= storm.e19_1 + e.lf_1.ii_1;
+      tmp = hypot(tmp0, y) <= storm.f19_1 + e.lf_1.ii_1;
     } else {
       tmp = false;
     }
@@ -29764,18 +30331,18 @@ var game = function (_) {
   }
   function ArenaEngine$quenchedFloor$lambda_0($cx, $cy, $radius) {
     return function (it) {
-      var tmp0 = it.w1p_1 - $cx;
+      var tmp0 = it.j1r_1 - $cx;
       // Inline function 'kotlin.math.hypot' call
-      var y = it.x1p_1 - $cy;
+      var y = it.k1r_1 - $cy;
       return hypot(tmp0, y) <= $radius + 0.1;
     };
   }
   function toggleLock$flip($itemId, i) {
-    return i.cr_1 === $itemId ? i.m1b(VOID, VOID, VOID, VOID, VOID, VOID, !i.ir_1) : i;
+    return i.cr_1 === $itemId ? i.n1b(VOID, VOID, VOID, VOID, VOID, VOID, !i.ir_1) : i;
   }
   function ArenaEngine$strengthenItem$lambda($toStep) {
     return function (item) {
-      var tmp0_safe_receiver = ShopRules_instance.c1u(item);
+      var tmp0_safe_receiver = ShopRules_instance.l1v(item);
       var tmp;
       if (tmp0_safe_receiver == null) {
         tmp = null;
@@ -29795,37 +30362,37 @@ var game = function (_) {
         tmp_1 = null;
       } else {
         // Inline function 'kotlin.let' call
-        tmp_1 = to(ShopRules_instance.d1u(item), tmp1_safe_receiver);
+        tmp_1 = to(ShopRules_instance.m1v(item), tmp1_safe_receiver);
       }
       return tmp_1;
     };
   }
   function ArenaEngine$changeTrait$lambda($trait, $state) {
     return function (item) {
-      return ShopRules_instance.e1u(item).r($trait) && $state.su_1.r($trait) ? to(ShopRules_instance.f1u(item, $trait), 180) : null;
+      return ShopRules_instance.n1v(item).r($trait) && $state.tu_1.r($trait) ? to(ShopRules_instance.o1v(item, $trait), 180) : null;
     };
   }
   function atForge$swap($itemId, made, i) {
     return i.cr_1 === $itemId ? made : i;
   }
   function ArenaEngine() {
-    this.r20_1 = 0.92;
-    this.s20_1 = 100;
-    this.t20_1 = 0.18;
-    this.u20_1 = 0.7;
-    this.v20_1 = 0.3;
-    this.w20_1 = 1;
-    this.x20_1 = 2;
-    this.y20_1 = 9;
+    this.a22_1 = 0.92;
+    this.b22_1 = 100;
+    this.c22_1 = 0.18;
+    this.d22_1 = 0.7;
+    this.e22_1 = 0.3;
+    this.f22_1 = 1;
+    this.g22_1 = 2;
+    this.h22_1 = 9;
   }
-  protoOf(ArenaEngine).b21 = function (state, dtRaw, moveX, moveY) {
-    var frozen = !state.gt_1.equals(ArenaPhase_PLAYING_getInstance()) || state.rv_1 > 0.0;
+  protoOf(ArenaEngine).k22 = function (state, dtRaw, moveX, moveY) {
+    var frozen = !state.gt_1.equals(ArenaPhase_PLAYING_getInstance()) || state.sv_1 > 0.0;
     var ready = frozen ? state : stepStorm(this, stepGems(this, state, coerceIn(dtRaw, 0.001, 0.045)), coerceIn(dtRaw, 0.001, 0.045));
     var next = countFelled(this, state, stepCore(this, ready, dtRaw, moveX, moveY));
-    var more = (next.fv_1 - ready.fv_1 | 0) * next.ht_1.lj_1.n14_1;
-    return FavourRules_instance.s17(state, more > 0.0 ? next.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, next.fv_1 + numberToInt(more + Default_getInstance().c8()) | 0) : next);
+    var more = (next.gv_1 - ready.gv_1 | 0) * next.ht_1.lj_1.o14_1;
+    return FavourRules_instance.t17(state, more > 0.0 ? next.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, next.gv_1 + numberToInt(more + Default_getInstance().c8()) | 0) : next);
   };
-  protoOf(ArenaEngine).z20 = function (state, skill, echo) {
+  protoOf(ArenaEngine).i22 = function (state, skill, echo) {
     var tmp;
     if (echo == null && !(state.ht_1.cl_1 == null)) {
       tmp = state;
@@ -29833,19 +30400,19 @@ var game = function (_) {
       var tmp_0;
       switch (skill.j1_1) {
         case 0:
-          tmp_0 = this.c21(state, echo);
+          tmp_0 = this.l22(state, echo);
           break;
         case 1:
-          tmp_0 = this.d21(state, echo);
+          tmp_0 = this.m22(state, echo);
           break;
         case 2:
-          tmp_0 = this.e21(state, echo);
+          tmp_0 = this.n22(state, echo);
           break;
         case 3:
-          tmp_0 = this.f21(state, echo);
+          tmp_0 = this.o22(state, echo);
           break;
         case 4:
-          tmp_0 = this.g21(state, echo);
+          tmp_0 = this.p22(state, echo);
           break;
         default:
           noWhenBranchMatchedException();
@@ -29855,38 +30422,38 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(ArenaEngine).h21 = function (state, skill, echo, $super) {
+  protoOf(ArenaEngine).q22 = function (state, skill, echo, $super) {
     echo = echo === VOID ? null : echo;
-    return $super === VOID ? this.z20(state, skill, echo) : $super.z20.call(this, state, skill, echo);
+    return $super === VOID ? this.i22(state, skill, echo) : $super.i22.call(this, state, skill, echo);
   };
-  protoOf(ArenaEngine).i21 = function (state, skill) {
-    return state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, GemRules_getInstance().x1g(state.pt_1, skill, state.ht_1.bj_1));
+  protoOf(ArenaEngine).r22 = function (state, skill) {
+    return state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, GemRules_getInstance().o1h(state.pt_1, skill, state.ht_1.bj_1));
   };
-  protoOf(ArenaEngine).j21 = function (state, form) {
-    return GemRules_getInstance().ky(state.st_1) === 0 || !(state.ht_1.cl_1 == null) ? state : state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, state.pt_1.f1g(VOID, VOID, VOID, form));
+  protoOf(ArenaEngine).s22 = function (state, form) {
+    return GemRules_getInstance().ly(state.st_1) === 0 || !(state.ht_1.cl_1 == null) ? state : state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, state.pt_1.w1g(VOID, VOID, VOID, form));
   };
-  protoOf(ArenaEngine).k21 = function (state, support) {
-    return state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, GemRules_getInstance().b1h(state.pt_1, support, GemRules_getInstance().ky(state.st_1)));
+  protoOf(ArenaEngine).t22 = function (state, support) {
+    return state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, GemRules_getInstance().s1h(state.pt_1, support, GemRules_getInstance().ly(state.st_1)));
   };
-  protoOf(ArenaEngine).l21 = function (state, skill, support) {
-    return state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, GemRules_getInstance().z1g(state.pt_1, skill, support, state.ht_1.bj_1));
+  protoOf(ArenaEngine).u22 = function (state, skill, support) {
+    return state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, GemRules_getInstance().q1h(state.pt_1, skill, support, state.ht_1.bj_1));
   };
-  protoOf(ArenaEngine).f21 = function (state, echo) {
+  protoOf(ArenaEngine).o22 = function (state, echo) {
     if (!state.gt_1.equals(ArenaPhase_PLAYING_getInstance()))
       return state;
     var isEcho = !(echo == null);
     var p = state.ht_1;
-    if (!isEcho && (p.hk_1 > 0.0 || !state.pt_1.r1f_1.r(SkillGemId_SHOCKWAVE_getInstance())))
+    if (!isEcho && (p.hk_1 > 0.0 || !state.pt_1.i1g_1.r(SkillGemId_SHOCKWAVE_getInstance())))
       return state;
-    var mods = state.pt_1.j1g(SkillGemId_SHOCKWAVE_getInstance());
-    var stage = SkillHeat_getInstance().n1v(p, mods, echo);
-    var move = SkillHeat_getInstance().l1v(SkillGemId_SHOCKWAVE_getInstance(), stage);
-    var length = 0.9 * mods.u1e_1 * TreeRules_instance.u1d(state);
-    var half = 0.15 * mods.u1e_1;
+    var mods = state.pt_1.a1h(SkillGemId_SHOCKWAVE_getInstance());
+    var stage = SkillHeat_getInstance().w1w(p, mods, echo);
+    var move = SkillHeat_getInstance().u1w(SkillGemId_SHOCKWAVE_getInstance(), stage);
+    var length = 0.9 * mods.l1f_1 * TreeRules_instance.v1d(state);
+    var half = 0.15 * mods.l1f_1;
     var angle = lineAim(this, state, length);
     var tmp1_elvis_lhs = echo == null ? null : echo.hp_1;
-    var power = mods.t1e_1 * (tmp1_elvis_lhs == null ? 1.0 : tmp1_elvis_lhs) * TreeRules_instance.s1y(state);
-    var id = {_v: state.uv_1};
+    var power = mods.k1f_1 * (tmp1_elvis_lhs == null ? 1.0 : tmp1_elvis_lhs) * TreeRules_instance.b20(state);
+    var id = {_v: state.vv_1};
     var fan = stage.equals(HeatStage_WHITE_getInstance()) ? listOf_0([0.0, -0.45, 0.45]) : listOf(0.0);
     // Inline function 'kotlin.collections.map' call
     // Inline function 'kotlin.collections.mapTo' call
@@ -29897,7 +30464,7 @@ var game = function (_) {
       var tmp$ret$2 = triggerShockwave$wave(id, p, state, length, half, stage, power, isEcho, angle + item);
       destination.f(tmp$ret$2);
     }
-    var waves = plus(destination, mods.d1f_1 ? listOf(triggerShockwave$wave(id, p, state, length, half, stage, power, isEcho, angle + 3.141592653589793, mods.j1f_1)) : emptyList());
+    var waves = plus(destination, mods.u1f_1 ? listOf(triggerShockwave$wave(id, p, state, length, half, stage, power, isEcho, angle + 3.141592653589793, mods.a1g_1)) : emptyList());
     var tmp0 = state.it_1;
     var tmp$ret$3;
     $l$block: {
@@ -29953,39 +30520,39 @@ var game = function (_) {
       tmp$ret$3 = count;
     }
     var inWay = tmp$ret$3;
-    var tmp_2 = isEcho ? p : SkillHeat_getInstance().q1v(SkillHeat_getInstance().r1v(p, move), move, inWay);
+    var tmp_2 = isEcho ? p : SkillHeat_getInstance().z1w(SkillHeat_getInstance().a1x(p, move), move, inWay);
     // Inline function 'kotlin.math.cos' call
     var tmp_3 = Math.cos(angle);
     // Inline function 'kotlin.math.sin' call
     var tmp$ret$8 = Math.sin(angle);
     var tmp_4 = tmp_2.pl(VOID, VOID, tmp_3, tmp$ret$8, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, isEcho ? p.hk_1 : readyIn(this, p.ik_1, mods, p, false));
-    var tmp_5 = plus(state.bv_1, waves);
+    var tmp_5 = plus(state.cv_1, waves);
     // Inline function 'kotlin.comparisons.maxOf' call
-    var a = state.sv_1;
+    var a = state.tv_1;
     var tmp$ret$9 = Math.max(a, 8.0);
-    var cast = state.g10(VOID, tmp_4, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_5, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp$ret$9, VOID, id._v);
+    var cast = state.h10(VOID, tmp_4, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_5, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp$ret$9, VOID, id._v);
     var tmp_6 = SaltRules_instance;
-    var tmp_7 = SaltRules_instance.i1t(stage);
-    var salted = tmp_6.n1t(cast, tmp_7, VOID, ArenaEngine$triggerShockwave$lambda(waves));
+    var tmp_7 = SaltRules_instance.r1u(stage);
+    var salted = tmp_6.w1u(cast, tmp_7, VOID, ArenaEngine$triggerShockwave$lambda(waves));
     return withEcho(this, salted, SkillGemId_SHOCKWAVE_getInstance(), mods, stage, isEcho);
   };
-  protoOf(ArenaEngine).g21 = function (state, echo) {
+  protoOf(ArenaEngine).p22 = function (state, echo) {
     if (!state.gt_1.equals(ArenaPhase_PLAYING_getInstance()))
       return state;
     var isEcho = !(echo == null);
     var p = state.ht_1;
-    if (!isEcho && (p.jk_1 > 0.0 || !state.pt_1.r1f_1.r(SkillGemId_BRINEHOOK_getInstance())))
+    if (!isEcho && (p.jk_1 > 0.0 || !state.pt_1.i1g_1.r(SkillGemId_BRINEHOOK_getInstance())))
       return state;
-    var mods = state.pt_1.j1g(SkillGemId_BRINEHOOK_getInstance());
-    var stage = SkillHeat_getInstance().n1v(p, mods, echo);
-    var move = SkillHeat_getInstance().l1v(SkillGemId_BRINEHOOK_getInstance(), stage);
-    var far = 0.95 * TreeRules_instance.u1d(state) * (stage.equals(HeatStage_ORANGE_getInstance()) ? 1.3 : 1.0);
+    var mods = state.pt_1.a1h(SkillGemId_BRINEHOOK_getInstance());
+    var stage = SkillHeat_getInstance().w1w(p, mods, echo);
+    var move = SkillHeat_getInstance().u1w(SkillGemId_BRINEHOOK_getInstance(), stage);
+    var far = 0.95 * TreeRules_instance.v1d(state) * (stage.equals(HeatStage_ORANGE_getInstance()) ? 1.3 : 1.0);
     var angle = lineAim(this, state, far);
     var length = AbilityRules_getInstance().cb(state.vt_1, p.ti_1, p.ui_1, angle, far);
     var tmp1_elvis_lhs = echo == null ? null : echo.hp_1;
-    var power = mods.t1e_1 * (tmp1_elvis_lhs == null ? 1.0 : tmp1_elvis_lhs) * TreeRules_instance.s1y(state);
-    var id = state.uv_1;
-    var texts = toMutableList(state.mu_1);
+    var power = mods.k1f_1 * (tmp1_elvis_lhs == null ? 1.0 : tmp1_elvis_lhs) * TreeRules_instance.b20(state);
+    var id = state.vv_1;
+    var texts = toMutableList(state.nu_1);
     // Inline function 'kotlin.collections.mutableSetOf' call
     var caught = LinkedHashSet_init_$Create$();
     // Inline function 'kotlin.collections.map' call
@@ -30015,7 +30582,7 @@ var game = function (_) {
         var element = item.kf_1;
         caught.f(element);
         var crit = Default_getInstance().c8() < p.gj_1;
-        var dmg = DamageMath_instance.k1h(rollAttackDamage(ArenaEngine_instance, p, 1.0) * 2.1, VOID, power * shellMult(ArenaEngine_instance, item), crit ? p.hj_1 : 1.0);
+        var dmg = DamageMath_instance.b1i(rollAttackDamage(ArenaEngine_instance, p, 1.0) * 2.1, VOID, power * shellMult(ArenaEngine_instance, item), crit ? p.hj_1 : 1.0);
         var _unary__edvuaz = id;
         id = add(_unary__edvuaz, get_ONE());
         texts.f(new ArenaFloatingText(_unary__edvuaz, item.mf_1, item.nf_1 - 0.1, crit ? 'CRIT ' + dmg + '!' : '' + dmg, crit, VOID, VOID, VOID, VOID, VOID, VOID, stage.j1_1));
@@ -30024,19 +30591,19 @@ var game = function (_) {
         var y = item.nf_1 - p.ui_1;
         var tmp$ret$6 = hypot(tmp0, y);
         var d = coerceAtLeast_0(tmp$ret$6, 0.01);
-        var firm = MobRules_getInstance().g1d(item);
+        var firm = MobRules_getInstance().h1d(item);
         var v = firm ? 0.0 : coerceAtLeast_0((d - 0.2) * 10.0, 0.0);
         var tmp_0 = ArenaEngine_instance;
         // Inline function 'kotlin.let' call
         var it = item.lh(VOID, VOID, VOID, VOID, item.of_1 - dmg, VOID, VOID, VOID, VOID, 0.16, VOID, (p.ti_1 - item.mf_1) / d * v, (p.ui_1 - item.nf_1) / d * v);
-        var tmp$ret$7 = mods.a1f_1 ? crushed(ArenaEngine_instance, it) : stage.k1(HeatStage_RED_getInstance()) >= 0 && !firm ? struck(ArenaEngine_instance, it) : it;
-        tmp$ret$3 = ignite(tmp_0, tmp$ret$7, dmg, mods.x1e_1 + (stage.equals(HeatStage_ORANGE_getInstance()) ? 0.5 : 0.0), mods.n1f_1);
+        var tmp$ret$7 = mods.r1f_1 ? crushed(ArenaEngine_instance, it) : stage.k1(HeatStage_RED_getInstance()) >= 0 && !firm ? struck(ArenaEngine_instance, it) : it;
+        tmp$ret$3 = ignite(tmp_0, tmp$ret$7, dmg, mods.o1f_1 + (stage.equals(HeatStage_ORANGE_getInstance()) ? 0.5 : 0.0), mods.e1g_1);
       }
       destination.f(tmp$ret$3);
     }
     var enemies = destination;
     var hits = caught.l();
-    var tmp_1 = isEcho ? p : SkillHeat_getInstance().p1v(SkillHeat_getInstance().q1v(SkillHeat_getInstance().r1v(p, move), move, hits), SkillHeat_getInstance().o1v(hits), mods.m1f_1);
+    var tmp_1 = isEcho ? p : SkillHeat_getInstance().y1w(SkillHeat_getInstance().z1w(SkillHeat_getInstance().a1x(p, move), move, hits), SkillHeat_getInstance().x1w(hits), mods.d1g_1);
     // Inline function 'kotlin.math.cos' call
     var tmp_2 = Math.cos(angle);
     // Inline function 'kotlin.math.sin' call
@@ -30073,35 +30640,35 @@ var game = function (_) {
     var tmp_6 = tmp_1.pl(VOID, VOID, tmp_2, tmp_3, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_4);
     var _unary__edvuaz_0 = id;
     id = add(_unary__edvuaz_0, get_ONE());
-    var tmp_7 = plus_0(state.cv_1, new Hook(_unary__edvuaz_0, p.ti_1, p.ui_1, angle, length, stage, power, caught));
+    var tmp_7 = plus_0(state.dv_1, new Hook(_unary__edvuaz_0, p.ti_1, p.ui_1, angle, length, stage, power, caught));
     var tmp_8 = hits > 0 ? 0.02 : 0.0;
     var tmp_9;
     if (hits > 0) {
       // Inline function 'kotlin.comparisons.maxOf' call
-      var a_0 = state.sv_1;
+      var a_0 = state.tv_1;
       tmp_9 = Math.max(a_0, 5.0);
     } else {
-      tmp_9 = state.sv_1;
+      tmp_9 = state.tv_1;
     }
-    var cast = state.g10(VOID, tmp_6, enemies, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_7, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_8, tmp_9, VOID, id);
+    var cast = state.h10(VOID, tmp_6, enemies, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_7, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_8, tmp_9, VOID, id);
     var tmp_10 = SaltRules_instance;
-    var tmp_11 = SaltRules_instance.i1t(stage);
-    var salted = tmp_10.n1t(cast, tmp_11, VOID, ArenaEngine$triggerBrinehook$lambda(p, angle, length));
+    var tmp_11 = SaltRules_instance.r1u(stage);
+    var salted = tmp_10.w1u(cast, tmp_11, VOID, ArenaEngine$triggerBrinehook$lambda(p, angle, length));
     return withEcho(this, salted, SkillGemId_BRINEHOOK_getInstance(), mods, stage, isEcho);
   };
-  protoOf(ArenaEngine).e21 = function (state, echo) {
+  protoOf(ArenaEngine).n22 = function (state, echo) {
     if (!state.gt_1.equals(ArenaPhase_PLAYING_getInstance()))
       return state;
     var isEcho = !(echo == null);
-    if (!isEcho && (state.ht_1.fk_1 > 0.0 || !state.pt_1.r1f_1.r(SkillGemId_FLAME_WAVE_getInstance())))
+    if (!isEcho && (state.ht_1.fk_1 > 0.0 || !state.pt_1.i1g_1.r(SkillGemId_FLAME_WAVE_getInstance())))
       return state;
-    var mods = state.pt_1.j1g(SkillGemId_FLAME_WAVE_getInstance());
+    var mods = state.pt_1.a1h(SkillGemId_FLAME_WAVE_getInstance());
     var p = state.ht_1;
-    var nextId = state.uv_1;
-    var stage = SkillHeat_getInstance().n1v(p, mods, echo);
-    var move = SkillHeat_getInstance().l1v(SkillGemId_FLAME_WAVE_getInstance(), stage);
-    var range = 0.58 * mods.u1e_1 * TreeRules_instance.u1d(state) * (stage.equals(HeatStage_ORANGE_getInstance()) ? 1.5 : 1.0);
-    var half = TreeRules_instance.d1z(p, stage, stage.equals(HeatStage_ORANGE_getInstance()) ? 0.6 : 0.87);
+    var nextId = state.vv_1;
+    var stage = SkillHeat_getInstance().w1w(p, mods, echo);
+    var move = SkillHeat_getInstance().u1w(SkillGemId_FLAME_WAVE_getInstance(), stage);
+    var range = 0.58 * mods.l1f_1 * TreeRules_instance.v1d(state) * (stage.equals(HeatStage_ORANGE_getInstance()) ? 1.5 : 1.0);
+    var half = TreeRules_instance.m20(p, stage, stage.equals(HeatStage_ORANGE_getInstance()) ? 0.6 : 0.87);
     var tmp0_safe_receiver = aimTarget(this, state);
     var tmp;
     if (tmp0_safe_receiver == null) {
@@ -30134,10 +30701,10 @@ var game = function (_) {
     }
     var angle = tmp_1;
     var tmp2_elvis_lhs = echo == null ? null : echo.hp_1;
-    var power = mods.t1e_1 * (tmp2_elvis_lhs == null ? 1.0 : tmp2_elvis_lhs) * TreeRules_instance.s1y(state);
-    var roasts = TreeRules_instance.f1z(p);
-    var texts = toMutableList(state.mu_1);
-    var particles = toMutableList(state.nu_1);
+    var power = mods.k1f_1 * (tmp2_elvis_lhs == null ? 1.0 : tmp2_elvis_lhs) * TreeRules_instance.b20(state);
+    var roasts = TreeRules_instance.o20(p);
+    var texts = toMutableList(state.nu_1);
+    var particles = toMutableList(state.ou_1);
     var hits = 0;
     var anyCrit = false;
     var tmp_2;
@@ -30219,20 +30786,20 @@ var game = function (_) {
         var crit = p.jl_1 > 0.0 || Default_getInstance().c8() < p.gj_1;
         if (crit)
           anyCrit = true;
-        var dmg = DamageMath_instance.k1h(p.fj_1 * 1.6, VOID, power * (share + pop) * shellMult(ArenaEngine_instance, item), crit ? p.hj_1 : 1.0);
+        var dmg = DamageMath_instance.b1i(p.fj_1 * 1.6, VOID, power * (share + pop) * shellMult(ArenaEngine_instance, item), crit ? p.hj_1 : 1.0);
         if (!roasts) {
           var _unary__edvuaz = nextId;
           nextId = add(_unary__edvuaz, get_ONE());
           texts.f(new ArenaFloatingText(_unary__edvuaz, item.mf_1, item.nf_1 - 0.1, crit ? 'CRIT ' + dmg + '!' : '' + dmg, crit, VOID, VOID, VOID, VOID, VOID, VOID, stage.j1_1));
         }
         var d = coerceAtLeast_0(dist, 0.01);
-        var thrown = stage.equals(HeatStage_RED_getInstance()) && !MobRules_getInstance().g1d(item);
+        var thrown = stage.equals(HeatStage_RED_getInstance()) && !MobRules_getInstance().h1d(item);
         var push = thrown ? 1.7 : 0.5;
         var tmp_6 = ArenaEngine_instance;
         // Inline function 'kotlin.let' call
         var it = item.lh(VOID, VOID, VOID, VOID, roasts ? item.of_1 : item.of_1 - dmg, VOID, VOID, VOID, VOID, 0.16, VOID, dx / d * push, dy / d * push);
-        var tmp$ret$15 = mods.a1f_1 ? crushed(ArenaEngine_instance, it) : thrown ? struck(ArenaEngine_instance, it) : it;
-        tmp$ret$10 = ignite(tmp_6, tmp$ret$15, dmg, mods.x1e_1 * (roasts ? 3.0 : 1.0), mods.n1f_1);
+        var tmp$ret$15 = mods.r1f_1 ? crushed(ArenaEngine_instance, it) : thrown ? struck(ArenaEngine_instance, it) : it;
+        tmp$ret$10 = ignite(tmp_6, tmp$ret$15, dmg, mods.o1f_1 * (roasts ? 3.0 : 1.0), mods.e1g_1);
       }
       destination_0.f(tmp$ret$10);
     }
@@ -30262,7 +30829,7 @@ var game = function (_) {
       }
       tmp$ret$17 = false;
     }
-    var kindled = tmp_7.e1z(p, tmp$ret$17);
+    var kindled = tmp_7.n20(p, tmp$ret$17);
     // Inline function 'kotlin.repeat' call
     var inductionVariable = 0;
     if (inductionVariable < 12)
@@ -30278,10 +30845,10 @@ var game = function (_) {
       }
        while (inductionVariable < 12);
     // Inline function 'kotlin.let' call
-    var it_0 = coerceAtLeast_0(p.gk_1 * mods.y1e_1 * (1.0 - StatRules_getInstance().l1w(p.mj_1, mods.o1f_1)) / coerceAtLeast_0(p.ij_1, 1.0), 0.5);
+    var it_0 = coerceAtLeast_0(p.gk_1 * mods.p1f_1 * (1.0 - StatRules_getInstance().u1x(p.mj_1, mods.f1g_1)) / coerceAtLeast_0(p.ij_1, 1.0), 0.5);
     var tmp_10;
     var tmp_11;
-    if (mods.b1f_1) {
+    if (mods.s1f_1) {
       var tmp$ret$25;
       $l$block_5: {
         // Inline function 'kotlin.collections.any' call
@@ -30315,7 +30882,7 @@ var game = function (_) {
       tmp_10 = it_0;
     }
     var cd = tmp_10;
-    var tmp_13 = isEcho ? p : SkillHeat_getInstance().p1v(SkillHeat_getInstance().q1v(SkillHeat_getInstance().r1v(p, move), move, hits), SkillHeat_getInstance().o1v(hits) + kindled, mods.m1f_1);
+    var tmp_13 = isEcho ? p : SkillHeat_getInstance().y1w(SkillHeat_getInstance().z1w(SkillHeat_getInstance().a1x(p, move), move, hits), SkillHeat_getInstance().x1w(hits) + kindled, mods.d1g_1);
     // Inline function 'kotlin.math.cos' call
     var tmp_14 = Math.cos(angle);
     // Inline function 'kotlin.math.sin' call
@@ -30334,7 +30901,7 @@ var game = function (_) {
     }
     var tmp_15 = new ArenaFlameWave(_unary__edvuaz_0, p.ti_1, p.ui_1, angle, range, VOID, VOID, stage, half, destination_1);
     var tmp_16;
-    if (mods.d1f_1) {
+    if (mods.u1f_1) {
       var _unary__edvuaz_1 = nextId;
       nextId = add(_unary__edvuaz_1, get_ONE());
       tmp_16 = new ArenaFlameWave(_unary__edvuaz_1, p.ti_1, p.ui_1, angle + 3.141592653589793, range, VOID, VOID, stage, half);
@@ -30346,37 +30913,37 @@ var game = function (_) {
     var tmp_17;
     if (hits > 0) {
       // Inline function 'kotlin.comparisons.maxOf' call
-      var a_0 = state.sv_1;
+      var a_0 = state.tv_1;
       tmp_17 = Math.max(a_0, 7.0);
     } else {
-      tmp_17 = state.sv_1;
+      tmp_17 = state.tv_1;
     }
     var tmp6_shakeMagnitude = tmp_17;
     var _unary__edvuaz_2 = nextId;
     nextId = add(_unary__edvuaz_2, get_ONE());
     var tmp7_soundEvent = new ArenaSoundEvent(_unary__edvuaz_2, RarityTier_RARE_getInstance(), CombatSfx_FLAME_WAVE_getInstance());
     var tmp8_nextId = nextId;
-    var cast = state.g10(VOID, tmp3_player, enemies, VOID, VOID, VOID, VOID, tmp4_flameWaves, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, particles, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp5_hitStopRemaining, tmp6_shakeMagnitude, tmp7_soundEvent, tmp8_nextId);
+    var cast = state.h10(VOID, tmp3_player, enemies, VOID, VOID, VOID, VOID, tmp4_flameWaves, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, particles, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp5_hitStopRemaining, tmp6_shakeMagnitude, tmp7_soundEvent, tmp8_nextId);
     var tmp_18 = SaltRules_instance;
-    var tmp_19 = SaltRules_instance.i1t(stage);
-    var salted = tmp_18.n1t(cast, tmp_19, VOID, ArenaEngine$triggerFlameWave$lambda(p, range, angle, half));
+    var tmp_19 = SaltRules_instance.r1u(stage);
+    var salted = tmp_18.w1u(cast, tmp_19, VOID, ArenaEngine$triggerFlameWave$lambda(p, range, angle, half));
     return withEcho(this, salted, SkillGemId_FLAME_WAVE_getInstance(), mods, stage, isEcho);
   };
-  protoOf(ArenaEngine).c21 = function (state, echo) {
+  protoOf(ArenaEngine).l22 = function (state, echo) {
     if (!state.gt_1.equals(ArenaPhase_PLAYING_getInstance()))
       return state;
     var isEcho = !(echo == null);
-    if (!isEcho && (state.ht_1.bk_1 > 0.0 || !state.pt_1.r1f_1.r(SkillGemId_CLEAVE_getInstance())))
+    if (!isEcho && (state.ht_1.bk_1 > 0.0 || !state.pt_1.i1g_1.r(SkillGemId_CLEAVE_getInstance())))
       return state;
-    var mods = state.pt_1.j1g(SkillGemId_CLEAVE_getInstance());
-    var heat = SkillHeat_getInstance().n1v(state.ht_1, mods, echo);
-    var around = heat.equals(HeatStage_WHITE_getInstance()) || TreeRules_instance.u1y(state.ht_1);
-    var swing = TraitRules_instance.a1y(state.ht_1);
-    var tmp = mods.t1e_1 * HeatRules_instance.g1i(state.ht_1, heat) * swing.o1x_1;
+    var mods = state.pt_1.a1h(SkillGemId_CLEAVE_getInstance());
+    var heat = SkillHeat_getInstance().w1w(state.ht_1, mods, echo);
+    var around = heat.equals(HeatStage_WHITE_getInstance()) || TreeRules_instance.d20(state.ht_1);
+    var swing = TraitRules_instance.j1z(state.ht_1);
+    var tmp = mods.k1f_1 * HeatRules_instance.x1i(state.ht_1, heat) * swing.x1y_1;
     var tmp1_elvis_lhs = echo == null ? null : echo.hp_1;
-    var power = tmp * (tmp1_elvis_lhs == null ? 1.0 : tmp1_elvis_lhs) * TreeRules_instance.s1y(state) * TreeRules_instance.v1y(state.ht_1);
-    var reach = state.ht_1.rj_1 * mods.u1e_1 * heat.p1h_1 * TreeRules_instance.u1d(state) * TreeRules_instance.w1y(state.ht_1);
-    var nextId = state.uv_1;
+    var power = tmp * (tmp1_elvis_lhs == null ? 1.0 : tmp1_elvis_lhs) * TreeRules_instance.b20(state) * TreeRules_instance.e20(state.ht_1);
+    var reach = state.ht_1.rj_1 * mods.l1f_1 * heat.g1i_1 * TreeRules_instance.v1d(state) * TreeRules_instance.f20(state.ht_1);
+    var nextId = state.vv_1;
     var p = {_v: state.ht_1};
     var hasBloodCrown = p._v.nl_1.r(LegendaryId_BLOODFORGED_CROWN_getInstance());
     var hasStormkeeper = p._v.nl_1.r(LegendaryId_STORMKEEPER_getInstance());
@@ -30418,10 +30985,10 @@ var game = function (_) {
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
         var tmp_2;
-        if (!element.c1q()) {
-          var tmp0_2 = element.w1p_1 - p._v.ti_1;
+        if (!element.p1r()) {
+          var tmp0_2 = element.j1r_1 - p._v.ti_1;
           // Inline function 'kotlin.math.hypot' call
-          var y_1 = element.x1p_1 - p._v.ui_1;
+          var y_1 = element.k1r_1 - p._v.ui_1;
           tmp_2 = hypot(tmp0_2, y_1) <= reach + 0.1;
         } else {
           tmp_2 = false;
@@ -30444,15 +31011,15 @@ var game = function (_) {
           break $l$block_0;
         }
         var it = minElem;
-        var tmp0_3 = it.w1p_1 - p._v.ti_1;
+        var tmp0_3 = it.j1r_1 - p._v.ti_1;
         // Inline function 'kotlin.math.hypot' call
-        var y_2 = it.x1p_1 - p._v.ui_1;
+        var y_2 = it.k1r_1 - p._v.ui_1;
         var minValue = hypot(tmp0_3, y_2);
         do {
           var e = iterator.i();
-          var tmp0_4 = e.w1p_1 - p._v.ti_1;
+          var tmp0_4 = e.j1r_1 - p._v.ti_1;
           // Inline function 'kotlin.math.hypot' call
-          var y_3 = e.x1p_1 - p._v.ui_1;
+          var y_3 = e.k1r_1 - p._v.ui_1;
           var v = hypot(tmp0_4, y_3);
           if (compareTo(minValue, v) > 0) {
             minElem = e;
@@ -30467,22 +31034,22 @@ var game = function (_) {
       if (salt == null) {
         tmp_3 = 0.0;
       } else {
-        var tmp0_5 = salt.w1p_1 - p._v.ti_1;
+        var tmp0_5 = salt.j1r_1 - p._v.ti_1;
         // Inline function 'kotlin.math.hypot' call
-        var y_4 = salt.x1p_1 - p._v.ui_1;
+        var y_4 = salt.k1r_1 - p._v.ui_1;
         tmp_3 = hypot(tmp0_5, y_4);
       }
       var d_0 = tmp_3;
-      aimX = !(salt == null) && d_0 > 0.01 ? (salt.w1p_1 - p._v.ti_1) / d_0 : p._v.vi_1;
-      aimY = !(salt == null) && d_0 > 0.01 ? (salt.x1p_1 - p._v.ui_1) / d_0 : p._v.wi_1;
+      aimX = !(salt == null) && d_0 > 0.01 ? (salt.j1r_1 - p._v.ti_1) / d_0 : p._v.vi_1;
+      aimY = !(salt == null) && d_0 > 0.01 ? (salt.k1r_1 - p._v.ui_1) / d_0 : p._v.wi_1;
     }
     var tmp0_6 = aimY;
     // Inline function 'kotlin.math.atan2' call
     var x = aimX;
     var aimAngle = Math.atan2(tmp0_6, x);
     var enemies = toMutableList(state.it_1);
-    var texts = toMutableList(state.mu_1);
-    var particles = toMutableList(state.nu_1);
+    var texts = toMutableList(state.nu_1);
+    var particles = toMutableList(state.ou_1);
     var lightnings = toMutableList(state.lt_1);
     var rifts = toMutableList(state.mt_1);
     var hitCount = 0;
@@ -30543,10 +31110,10 @@ var game = function (_) {
       }
       tmp$ret$13 = count;
     }
-    var bite = tmp_4.u1x(tmp_5, tmp$ret$13);
+    var bite = tmp_4.d1z(tmp_5, tmp$ret$13);
     var anyCrit = false;
-    var bannerText = state.xv_1;
-    var bannerTimer = state.yv_1;
+    var bannerText = state.yv_1;
+    var bannerTimer = state.zv_1;
     var triggeredBladestorm = false;
     var inductionVariable = 0;
     var last = enemies.l() - 1 | 0;
@@ -30568,20 +31135,20 @@ var game = function (_) {
           var x_2 = wrapAngle(this, eAngle - aimAngle);
           var diff = Math.abs(x_2);
           var front = around || diff <= 1.25 || dist < 0.16;
-          if (front || (mods.d1f_1 && diff >= 3.141592653589793 - 1.25)) {
+          if (front || (mods.u1f_1 && diff >= 3.141592653589793 - 1.25)) {
             hitCount = hitCount + 1 | 0;
-            var isCrit = p._v.jl_1 > 0.0 || (swing.r1x_1 && !isEcho) || Default_getInstance().c8() < p._v.gj_1;
+            var isCrit = p._v.jl_1 > 0.0 || (swing.a1z_1 && !isEcho) || Default_getInstance().c8() < p._v.gj_1;
             if (isCrit)
               anyCrit = true;
             var raw = rollAttackDamage(this, p._v, lowHpMult);
-            var dmg = DamageMath_instance.k1h(raw, VOID, power * bite * (front ? 1.0 : mods.j1f_1) * shellMult(this, e_0) * TreeRules_instance.x1y(p._v, heat, dist), isCrit ? p._v.hj_1 : 1.0);
+            var dmg = DamageMath_instance.b1i(raw, VOID, power * bite * (front ? 1.0 : mods.a1g_1) * shellMult(this, e_0) * TreeRules_instance.g20(p._v, heat, dist), isCrit ? p._v.hj_1 : 1.0);
             var kx = dist > 0.01 ? dx / dist : aimX;
             var ky = dist > 0.01 ? dy / dist : aimY;
-            var push = !heat.equals(HeatStage_RED_getInstance()) || MobRules_getInstance().g1d(e_0) ? 0.65 : dist > 0.18 ? -1.3 : 0.0;
+            var push = !heat.equals(HeatStage_RED_getInstance()) || MobRules_getInstance().h1d(e_0) ? 0.65 : dist > 0.18 ? -1.3 : 0.0;
             // Inline function 'kotlin.let' call
             var it_0 = e_0.lh(VOID, VOID, VOID, VOID, e_0.of_1 - dmg, VOID, VOID, VOID, VOID, 0.16, VOID, kx * push, ky * push);
-            var tmp$ret$23 = mods.a1f_1 ? crushed(ArenaEngine_instance, it_0) : swing.s1x_1 && !isEcho ? knocked(ArenaEngine_instance, it_0) : struck(ArenaEngine_instance, it_0);
-            enemies.t(i, ignite(this, tmp$ret$23, dmg, mods.x1e_1 + heat.q1h_1, mods.n1f_1));
+            var tmp$ret$23 = mods.r1f_1 ? crushed(ArenaEngine_instance, it_0) : swing.b1z_1 && !isEcho ? knocked(ArenaEngine_instance, it_0) : struck(ArenaEngine_instance, it_0);
+            enemies.t(i, ignite(this, tmp$ret$23, dmg, mods.o1f_1 + heat.h1i_1, mods.e1g_1));
             var _unary__edvuaz = nextId;
             nextId = add(_unary__edvuaz, get_ONE());
             texts.f(new ArenaFloatingText(_unary__edvuaz, e_0.mf_1, e_0.nf_1 - 0.1, isCrit ? 'CRIT ' + dmg + '!' : '' + dmg, isCrit, VOID, VOID, VOID, VOID, VOID, VOID, heat.j1_1));
@@ -30612,14 +31179,14 @@ var game = function (_) {
               p._v = p._v.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.25);
               nextId = triggerChainTempest(this, enemies, i, p._v, lightnings, texts, particles, nextId);
             }
-            if (hasVoidcaller && Default_getInstance().c8() < LegendaryId_VOIDCALLER_getInstance().r1k_1 && rifts.l() < 2) {
+            if (hasVoidcaller && Default_getInstance().c8() < LegendaryId_VOIDCALLER_getInstance().o1n_1 && rifts.l() < 2) {
               var _unary__edvuaz_0 = nextId;
               nextId = add(_unary__edvuaz_0, get_ONE());
               rifts.f(new ArenaVoidRift(_unary__edvuaz_0, e_0.mf_1, e_0.nf_1, 0.58, 1.25, 1.25, 0.05));
               bannerText = 'RIFT SINGULARITY!';
               bannerTimer = 1.2;
             }
-            if (hasMagmaReaver && p._v.jl_1 <= 0.0 && p._v.nk_1 <= 0.0 && Default_getInstance().c8() < LegendaryId_MAGMA_REAVER_getInstance().r1k_1) {
+            if (hasMagmaReaver && p._v.jl_1 <= 0.0 && p._v.nk_1 <= 0.0 && Default_getInstance().c8() < LegendaryId_MAGMA_REAVER_getInstance().o1n_1) {
               triggeredBladestorm = true;
               p._v = p._v.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 6.0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 2.0, 0.0);
               bannerText = 'BLADESTORM! (2s ALL CRIT)';
@@ -30649,7 +31216,7 @@ var game = function (_) {
         var _iterator__ex2g4s_1 = tmp0_10.g();
         while (_iterator__ex2g4s_1.h()) {
           var element_1 = _iterator__ex2g4s_1.i();
-          if (!element_1.c1q() && triggerCleave$chips(p, reach, around, aimAngle, element_1)) {
+          if (!element_1.p1r() && triggerCleave$chips(p, reach, around, aimAngle, element_1)) {
             tmp$ret$30 = true;
             break $l$block_3;
           }
@@ -30671,7 +31238,7 @@ var game = function (_) {
     // Inline function 'kotlin.let' call
     var arc = new ArenaSlashArc(_unary__edvuaz_1, p._v.ti_1, p._v.ui_1, aimAngle, reach, 0.22, 0.22, VOID, hasMagmaReaver ? ParticleColor_EMBER_getInstance() : hasVoidcaller ? ParticleColor_VIOLET_getInstance() : ParticleColor_EMBER_getInstance(), heat, around, isEcho);
     var tmp_15;
-    if (mods.d1f_1 && !around) {
+    if (mods.u1f_1 && !around) {
       var _unary__edvuaz_2 = nextId;
       nextId = add(_unary__edvuaz_2, get_ONE());
       tmp_15 = listOf_0([arc, arc.xp(_unary__edvuaz_2, VOID, VOID, aimAngle + 3.141592653589793)]);
@@ -30680,7 +31247,7 @@ var game = function (_) {
     }
     var tmp$ret$32 = tmp_15;
     var arcs = plus(state.kt_1, tmp$ret$32);
-    if (TreeRules_instance.y1y(p._v, hitCount)) {
+    if (TreeRules_instance.h20(p._v, hitCount)) {
       var inductionVariable_1 = 0;
       var last_0 = enemies.l() - 1 | 0;
       if (inductionVariable_1 <= last_0)
@@ -30692,17 +31259,17 @@ var game = function (_) {
           // Inline function 'kotlin.math.hypot' call
           var y_6 = e_1.nf_1 - p._v.ui_1;
           var d_2 = hypot(tmp0_11, y_6);
-          if (e_1.tf_1 < 0.16 || d_2 <= 0.18 || MobRules_getInstance().g1d(e_1))
+          if (e_1.tf_1 < 0.16 || d_2 <= 0.18 || MobRules_getInstance().h1d(e_1))
             continue $l$loop_0;
           enemies.t(i_0, e_1.lh(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, (p._v.ti_1 - e_1.mf_1) / d_2 * 1.2, (p._v.ui_1 - e_1.nf_1) / d_2 * 1.2));
         }
          while (inductionVariable_1 <= last_0);
     }
     // Inline function 'kotlin.let' call
-    var it_1 = coerceAtLeast_0(p._v.ck_1 * mods.y1e_1 * swing.p1x_1 / coerceAtLeast_0(p._v.ij_1, 1.0), 0.14);
+    var it_1 = coerceAtLeast_0(p._v.ck_1 * mods.p1f_1 * swing.y1y_1 / coerceAtLeast_0(p._v.ij_1, 1.0), 0.14);
     var tmp_16;
     var tmp_17;
-    if (mods.b1f_1) {
+    if (mods.s1f_1) {
       var tmp$ret$37;
       $l$block_5: {
         // Inline function 'kotlin.collections.any' call
@@ -30737,21 +31304,21 @@ var game = function (_) {
       tmp_16 = it_1;
     }
     var effectiveCd = tmp_16;
-    var tmp8_player = (isEcho ? p._v : HeatRules_instance.v1h(TraitRules_instance.z1x(TreeRules_instance.z1y(HeatRules_instance.b1i(TraitRules_instance.c1y(p._v, hitCount), hitCount), hitCount), heat, hitCount), HeatRules_instance.u1h(warmed) * swing.q1x_1)).pl(VOID, VOID, aimX, aimY, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, isEcho ? p._v.bk_1 : effectiveCd);
+    var tmp8_player = (isEcho ? p._v : HeatRules_instance.m1i(TraitRules_instance.i1z(TreeRules_instance.i20(HeatRules_instance.s1i(TraitRules_instance.l1z(p._v, hitCount), hitCount), hitCount), heat, hitCount), HeatRules_instance.l1i(warmed) * swing.z1y_1)).pl(VOID, VOID, aimX, aimY, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, isEcho ? p._v.bk_1 : effectiveCd);
     var tmp9_hitStopRemaining = triggeredBladestorm || anyCrit ? 0.046 : warmed > 0 ? 0.02 : 0.0;
     var tmp_19;
     if (triggeredBladestorm) {
       tmp_19 = 14.0;
     } else if (anyCrit) {
       // Inline function 'kotlin.comparisons.maxOf' call
-      var a_0 = state.sv_1;
+      var a_0 = state.tv_1;
       tmp_19 = Math.max(a_0, 10.0);
     } else if (hitCount > 0) {
       // Inline function 'kotlin.comparisons.maxOf' call
-      var a_1 = state.sv_1;
+      var a_1 = state.tv_1;
       tmp_19 = Math.max(a_1, 5.0);
     } else {
-      tmp_19 = state.sv_1;
+      tmp_19 = state.tv_1;
     }
     var tmp10_shakeMagnitude = tmp_19;
     var tmp_20;
@@ -30772,42 +31339,42 @@ var game = function (_) {
     var tmp12_activeBannerText = bannerText;
     var tmp13_activeBannerTimer = bannerTimer;
     var tmp14_nextId = nextId;
-    var cast = state.g10(VOID, tmp8_player, enemies, VOID, arcs, lightnings, rifts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, particles, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp9_hitStopRemaining, tmp10_shakeMagnitude, tmp11_soundEvent, tmp14_nextId, VOID, VOID, tmp12_activeBannerText, tmp13_activeBannerTimer);
+    var cast = state.h10(VOID, tmp8_player, enemies, VOID, arcs, lightnings, rifts, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, particles, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp9_hitStopRemaining, tmp10_shakeMagnitude, tmp11_soundEvent, tmp14_nextId, VOID, VOID, tmp12_activeBannerText, tmp13_activeBannerTimer);
     var tmp_21 = SaltRules_instance;
-    var tmp_22 = SaltRules_instance.i1t(heat);
-    return withEcho(this, tmp_21.n1t(cast, tmp_22, VOID, ArenaEngine$triggerCleave$chips$ref(p, reach, around, aimAngle)), SkillGemId_CLEAVE_getInstance(), mods, heat, isEcho);
+    var tmp_22 = SaltRules_instance.r1u(heat);
+    return withEcho(this, tmp_21.w1u(cast, tmp_22, VOID, ArenaEngine$triggerCleave$chips$ref(p, reach, around, aimAngle)), SkillGemId_CLEAVE_getInstance(), mods, heat, isEcho);
   };
-  protoOf(ArenaEngine).m21 = function (state) {
+  protoOf(ArenaEngine).v22 = function (state) {
     var storm = state.ht_1.cl_1;
     var tmp;
     if (!state.gt_1.equals(ArenaPhase_PLAYING_getInstance())) {
       tmp = state;
     } else if (!(storm == null)) {
-      tmp = StormRules_instance.d1x(storm) ? endStorm(this, state) : state;
-    } else if (!HeatRules_instance.k1i(state.ht_1)) {
+      tmp = StormRules_instance.m1y(storm) ? endStorm(this, state) : state;
+    } else if (!HeatRules_instance.b1j(state.ht_1)) {
       tmp = state;
     } else {
       var tmp_0 = FavourRules_instance;
       // Inline function 'kotlin.let' call
-      var it = SkillHeat_getInstance().s1v(state, state.pt_1.u1f_1.equals(QuenchForm_BLADESTORM_getInstance()) ? startStorm(this, state) : burst(this, state));
-      var tmp$ret$0 = it.g10(VOID, it.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, null));
-      tmp = tmp_0.s17(state, tmp$ret$0);
+      var it = SkillHeat_getInstance().b1x(state, state.pt_1.l1g_1.equals(QuenchForm_BLADESTORM_getInstance()) ? startStorm(this, state) : burst(this, state));
+      var tmp$ret$0 = it.h10(VOID, it.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, null));
+      tmp = tmp_0.t17(state, tmp$ret$0);
     }
     return tmp;
   };
-  protoOf(ArenaEngine).d21 = function (state, echo) {
+  protoOf(ArenaEngine).m22 = function (state, echo) {
     if (!state.gt_1.equals(ArenaPhase_PLAYING_getInstance()))
       return state;
     var isEcho = !(echo == null);
-    if (!isEcho && (state.ht_1.dk_1 > 0.0 || !state.pt_1.r1f_1.r(SkillGemId_BOLT_getInstance())))
+    if (!isEcho && (state.ht_1.dk_1 > 0.0 || !state.pt_1.i1g_1.r(SkillGemId_BOLT_getInstance())))
       return state;
-    var mods = state.pt_1.j1g(SkillGemId_BOLT_getInstance());
+    var mods = state.pt_1.a1h(SkillGemId_BOLT_getInstance());
     var tmp1_elvis_lhs = echo == null ? null : echo.hp_1;
-    var power = mods.t1e_1 * (tmp1_elvis_lhs == null ? 1.0 : tmp1_elvis_lhs) * TreeRules_instance.s1y(state);
-    var rivets = TreeRules_instance.a1z(state.ht_1);
-    var stage = SkillHeat_getInstance().n1v(state.ht_1, mods, echo);
-    var move = SkillHeat_getInstance().l1v(SkillGemId_BOLT_getInstance(), stage);
-    var nextId = state.uv_1;
+    var power = mods.k1f_1 * (tmp1_elvis_lhs == null ? 1.0 : tmp1_elvis_lhs) * TreeRules_instance.b20(state);
+    var rivets = TreeRules_instance.j20(state.ht_1);
+    var stage = SkillHeat_getInstance().w1w(state.ht_1, mods, echo);
+    var move = SkillHeat_getInstance().u1w(SkillGemId_BOLT_getInstance(), stage);
+    var nextId = state.vv_1;
     var p = state.ht_1;
     var target = aimTarget(this, state);
     var tmp;
@@ -30823,7 +31390,7 @@ var game = function (_) {
       tmp = Math.atan2(tmp0_0, x_0);
     }
     var baseAngle = tmp;
-    var count = (1 + mods.v1e_1 | 0) + (rivets ? 2 : 0) | 0;
+    var count = (1 + mods.m1f_1 | 0) + (rivets ? 2 : 0) | 0;
     var spreadStep = 0.22;
     // Inline function 'kotlin.collections.map' call
     var this_0 = until(0, count);
@@ -30850,22 +31417,22 @@ var game = function (_) {
         var tmp3_vx = Math.cos(ang) * 1.72;
         // Inline function 'kotlin.math.sin' call
         var tmp4_vy = Math.sin(ang) * 1.72;
-        var tmp5_burnFraction = mods.x1e_1;
-        var tmp6_chill = mods.n1f_1;
+        var tmp5_burnFraction = mods.o1f_1;
+        var tmp6_chill = mods.e1g_1;
         var tmp7_damage = p.fj_1 * 1.4 * power;
         var tmp8_pierce = stage.equals(HeatStage_ORANGE_getInstance()) && !rivets;
         var tmp9_fork = stage.equals(HeatStage_WHITE_getInstance()) && idx === (count / 2 | 0) && !rivets;
-        var tmp10_jumps = rivets ? 0 : mods.c1f_1;
-        var tmp11_comesBack = mods.e1f_1 && !rivets;
-        var tmp12_toll = !isEcho ? TreeRules_instance.b1z(p) : 0.0;
+        var tmp10_jumps = rivets ? 0 : mods.t1f_1;
+        var tmp11_comesBack = mods.v1f_1 && !rivets;
+        var tmp12_toll = !isEcho ? TreeRules_instance.k20(p) : 0.0;
         var tmp13_splash = stage.equals(HeatStage_RED_getInstance()) ? 0.24 : 0.0;
         var tmp14_heat = !isEcho && idx === (count / 2 | 0) ? 8.0 : 0.0;
-        var tmp15_crushes = mods.a1f_1;
-        var tmp16_readies = mods.b1f_1 && !isEcho;
-        var tmp17_folds = !isEcho && move.m1u_1 && idx === (count / 2 | 0);
-        var tmp18_coldHeat = mods.m1f_1;
-        var tmp19_chainKeeps = mods.i1f_1;
-        var tmp20_homePower = mods.k1f_1;
+        var tmp15_crushes = mods.r1f_1;
+        var tmp16_readies = mods.s1f_1 && !isEcho;
+        var tmp17_folds = !isEcho && move.v1v_1 && idx === (count / 2 | 0);
+        var tmp18_coldHeat = mods.d1g_1;
+        var tmp19_chainKeeps = mods.z1f_1;
+        var tmp20_homePower = mods.b1g_1;
         var tmp$ret$4 = new ArenaProjectile(_unary__edvuaz, true, tmp1_x, tmp2_y, tmp3_vx, tmp4_vy, tmp7_damage, 1.25, 0.055, VOID, tmp5_burnFraction, tmp12_toll, tmp6_chill, stage, tmp8_pierce, tmp9_fork, tmp10_jumps, tmp11_comesBack, VOID, VOID, tmp13_splash, tmp14_heat, tmp17_folds, tmp15_crushes, tmp16_readies, tmp18_coldHeat, tmp19_chainKeeps, tmp20_homePower);
         destination.f(tmp$ret$4);
       }
@@ -30873,10 +31440,10 @@ var game = function (_) {
     var newBolts = destination;
     var enemies = toMutableList(state.it_1);
     var arcs = toMutableList(state.kt_1);
-    var texts = toMutableList(state.mu_1);
-    var particles = toMutableList(state.nu_1);
-    var bannerText = state.xv_1;
-    var bannerTimer = state.yv_1;
+    var texts = toMutableList(state.nu_1);
+    var particles = toMutableList(state.ou_1);
+    var bannerText = state.yv_1;
+    var bannerTimer = state.zv_1;
     var castCount = isEcho ? p.sj_1 : p.sj_1 + 1 | 0;
     var hasFrostHeart = p.nl_1.r(LegendaryId_FROSTBOUND_HEART_getInstance());
     if (!isEcho && hasFrostHeart && (castCount % 3 | 0) === 0) {
@@ -30924,8 +31491,8 @@ var game = function (_) {
       bannerText = 'GLACIAL NOVA!';
       bannerTimer = 1.4;
     }
-    var effectiveCd = coerceAtLeast_0(p.ek_1 * mods.y1e_1 * (1.0 - StatRules_getInstance().l1w(p.mj_1, mods.o1f_1)) / coerceAtLeast_0(p.ij_1, 1.0), 0.35);
-    var tmp2_$this = isEcho ? p : SkillHeat_getInstance().r1v(p, move);
+    var effectiveCd = coerceAtLeast_0(p.ek_1 * mods.p1f_1 * (1.0 - StatRules_getInstance().u1x(p.mj_1, mods.f1g_1)) / coerceAtLeast_0(p.ij_1, 1.0), 0.35);
+    var tmp2_$this = isEcho ? p : SkillHeat_getInstance().a1x(p, move);
     // Inline function 'kotlin.math.cos' call
     var tmp3_facingX = Math.cos(baseAngle);
     // Inline function 'kotlin.math.sin' call
@@ -30940,19 +31507,19 @@ var game = function (_) {
     nextId = add(_unary__edvuaz_2, get_ONE());
     var tmp10_soundEvent = new ArenaSoundEvent(_unary__edvuaz_2, RarityTier_MAGIC_getInstance(), !isEcho && hasFrostHeart && (castCount % 3 | 0) === 0 ? CombatSfx_FROST_NOVA_getInstance() : CombatSfx_BOLT_getInstance());
     var tmp11_nextId = nextId;
-    var cast = state.g10(VOID, tmp6_player, enemies, tmp7_projectiles, arcs, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, particles, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp10_soundEvent, tmp11_nextId, VOID, VOID, tmp8_activeBannerText, tmp9_activeBannerTimer);
+    var cast = state.h10(VOID, tmp6_player, enemies, tmp7_projectiles, arcs, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, texts, particles, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp10_soundEvent, tmp11_nextId, VOID, VOID, tmp8_activeBannerText, tmp9_activeBannerTimer);
     return withEcho(this, cast, SkillGemId_BOLT_getInstance(), mods, stage, isEcho);
   };
-  protoOf(ArenaEngine).n21 = function (state, moveX, moveY) {
+  protoOf(ArenaEngine).w22 = function (state, moveX, moveY) {
     if (!state.gt_1.equals(ArenaPhase_PLAYING_getInstance()) || state.ht_1.ok_1 > 0.0 || !(state.ht_1.cl_1 == null))
       return state;
-    var nextId = state.uv_1;
+    var nextId = state.vv_1;
     var p = state.ht_1;
     // Inline function 'kotlin.math.hypot' call
     var mag = hypot(moveX, moveY);
     var dx = mag > 0.1 ? moveX / mag : p.vi_1;
     var dy = mag > 0.1 ? moveY / mag : p.wi_1;
-    var particles = toMutableList(state.nu_1);
+    var particles = toMutableList(state.ou_1);
     // Inline function 'kotlin.repeat' call
     var inductionVariable = 0;
     if (inductionVariable < 10)
@@ -30970,16 +31537,16 @@ var game = function (_) {
         particles.f(new ArenaParticle(p.ti_1, p.ui_1, tmp, tmp$ret$5 * 0.5, 0.3, 0.3, 4.5, ParticleColor_CYAN_getInstance()));
       }
        while (inductionVariable < 10);
-    var tmp0_dashStage = HeatRules_instance.n1e(p.rk_1);
+    var tmp0_dashStage = HeatRules_instance.e1f(p.rk_1);
     var tmp1_dashHits = emptySet();
     var tmp2_dashCd = coerceAtLeast_0(p.pk_1 / coerceAtLeast_0(p.ij_1, 1.0), 0.75);
     var tmp_0 = p.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0.34, 0.18, dx, dy, tmp0_dashStage, tmp1_dashHits, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp2_dashCd, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, null);
     var _unary__edvuaz = nextId;
     nextId = add(_unary__edvuaz, get_ONE());
-    return state.g10(VOID, tmp_0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, particles, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, new ArenaSoundEvent(_unary__edvuaz, RarityTier_COMMON_getInstance(), CombatSfx_DASH_getInstance()), nextId);
+    return state.h10(VOID, tmp_0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, particles, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, new ArenaSoundEvent(_unary__edvuaz, RarityTier_COMMON_getInstance(), CombatSfx_DASH_getInstance()), nextId);
   };
-  protoOf(ArenaEngine).o21 = function (state, itemId) {
-    var tmp0 = state.pu_1;
+  protoOf(ArenaEngine).x22 = function (state, itemId) {
+    var tmp0 = state.qu_1;
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
@@ -31001,11 +31568,11 @@ var game = function (_) {
       tmp = tmp0_elvis_lhs;
     }
     var item = tmp;
-    var _destruct__k2r9zo = ItemRules_getInstance().e1k(state.ru_1, item);
+    var _destruct__k2r9zo = ItemRules_getInstance().b1n(state.su_1, item);
     var worn = _destruct__k2r9zo.r7();
     var off = _destruct__k2r9zo.s7();
     // Inline function 'kotlin.collections.flatMap' call
-    var tmp0_0 = state.pu_1;
+    var tmp0_0 = state.qu_1;
     // Inline function 'kotlin.collections.flatMapTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s_0 = tmp0_0.g();
@@ -31015,17 +31582,17 @@ var game = function (_) {
       addAll(destination, list);
     }
     var tmp_0 = destination;
-    var tmp_1 = new ArenaSoundEvent(state.uv_1, item.er_1.as_1);
+    var tmp_1 = new ArenaSoundEvent(state.vv_1, item.er_1.as_1);
     // Inline function 'kotlin.Long.plus' call
-    var this_0 = state.uv_1;
+    var this_0 = state.vv_1;
     var tmp$ret$5 = add(this_0, fromInt(1));
-    return regeared(this, state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_0, VOID, worn, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_1, tmp$ret$5));
+    return regeared(this, state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_0, VOID, worn, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_1, tmp$ret$5));
   };
-  protoOf(ArenaEngine).p21 = function (state, place, id) {
-    return withGems(this, state, PassiveGems_getInstance().a1s(state.pt_1, place, id, state.ht_1.bj_1));
+  protoOf(ArenaEngine).y22 = function (state, place, id) {
+    return withGems(this, state, PassiveGems_getInstance().j1t(state.pt_1, place, id, state.ht_1.bj_1));
   };
-  protoOf(ArenaEngine).q21 = function (state, id) {
-    var tmp0 = PassiveGems_getInstance().f1h(state.pt_1);
+  protoOf(ArenaEngine).z22 = function (state, id) {
+    var tmp0 = PassiveGems_getInstance().w1h(state.pt_1);
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
@@ -31047,13 +31614,13 @@ var game = function (_) {
       tmp = tmp0_elvis_lhs;
     }
     var gem = tmp;
-    return state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, state.pt_1.f1g(VOID, VOID, VOID, VOID, VOID, VOID, minus(state.pt_1.x1f_1, gem)), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, state.fv_1 + PassiveGems_getInstance().y1r(gem.ur_1) | 0);
+    return state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, state.pt_1.w1g(VOID, VOID, VOID, VOID, VOID, VOID, minus(state.pt_1.o1g_1, gem)), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, state.gv_1 + PassiveGems_getInstance().h1t(gem.ur_1) | 0);
   };
-  protoOf(ArenaEngine).r21 = function (state, skill, place) {
-    return withGems(this, state, GemRules_getInstance().y1g(state.pt_1, skill, place, state.ht_1.bj_1));
+  protoOf(ArenaEngine).a23 = function (state, skill, place) {
+    return withGems(this, state, GemRules_getInstance().p1h(state.pt_1, skill, place, state.ht_1.bj_1));
   };
-  protoOf(ArenaEngine).s21 = function (state, itemId) {
-    var tmp0 = state.pu_1;
+  protoOf(ArenaEngine).b23 = function (state, itemId) {
+    var tmp0 = state.qu_1;
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
@@ -31075,22 +31642,22 @@ var game = function (_) {
       tmp = tmp0_elvis_lhs;
     }
     var item = tmp;
-    return state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, minus(state.pu_1, item), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, state.fv_1 + item.er_1.cs_1 | 0);
+    return state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, minus(state.qu_1, item), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, state.gv_1 + item.er_1.cs_1 | 0);
   };
-  protoOf(ArenaEngine).t21 = function (state) {
+  protoOf(ArenaEngine).c23 = function (state) {
     // Inline function 'kotlin.collections.fold' call
     var accumulator = state;
-    var _iterator__ex2g4s = ItemRules_getInstance().f1k(state.ru_1.g1(), state.pu_1).g();
+    var _iterator__ex2g4s = ItemRules_getInstance().c1n(state.su_1.g1(), state.qu_1).g();
     while (_iterator__ex2g4s.h()) {
       var element = _iterator__ex2g4s.i();
       var s = accumulator;
-      accumulator = ArenaEngine_instance.s21(s, element.cr_1);
+      accumulator = ArenaEngine_instance.b23(s, element.cr_1);
     }
     return accumulator;
   };
-  protoOf(ArenaEngine).u21 = function (state, itemId) {
+  protoOf(ArenaEngine).d23 = function (state, itemId) {
     // Inline function 'kotlin.collections.map' call
-    var this_0 = state.pu_1;
+    var this_0 = state.qu_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s = this_0.g();
@@ -31101,7 +31668,7 @@ var game = function (_) {
     }
     var tmp = destination;
     // Inline function 'kotlin.collections.mapValues' call
-    var this_1 = state.ru_1;
+    var this_1 = state.su_1;
     // Inline function 'kotlin.collections.mapValuesTo' call
     var destination_0 = LinkedHashMap_init_$Create$_0(mapCapacity(this_1.l()));
     // Inline function 'kotlin.collections.associateByTo' call
@@ -31112,17 +31679,17 @@ var game = function (_) {
       var tmp$ret$7 = toggleLock$flip(itemId, element.b1());
       destination_0.v2(tmp_0, tmp$ret$7);
     }
-    return state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp, VOID, destination_0);
+    return state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp, VOID, destination_0);
   };
-  protoOf(ArenaEngine).v21 = function (state, itemId) {
-    var tmp0 = state.wu_1;
+  protoOf(ArenaEngine).e23 = function (state, itemId) {
+    var tmp0 = state.xu_1;
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
       var _iterator__ex2g4s = tmp0.g();
       while (_iterator__ex2g4s.h()) {
         var element = _iterator__ex2g4s.i();
-        if (element.o1t_1.cr_1 === itemId) {
+        if (element.x1u_1.cr_1 === itemId) {
           tmp$ret$0 = element;
           break $l$block;
         }
@@ -31137,25 +31704,25 @@ var game = function (_) {
       tmp = tmp0_elvis_lhs;
     }
     var goods = tmp;
-    if (!ShopRules_instance.a1u(state.st_1) || !canPay(this, state, goods.q1t()))
+    if (!ShopRules_instance.j1v(state.st_1) || !canPay(this, state, goods.z1u()))
       return state;
-    var tmp1_shards = state.fv_1 - goods.q1t() | 0;
-    var tmp2_stock = minus(state.wu_1, goods);
-    var tmp3_backpack = plus(listOf(goods.o1t_1), state.pu_1);
-    var tmp4_foundTraits = plus_2(state.su_1, setOfNotNull(goods.o1t_1.fr_1));
-    return state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_backpack, VOID, VOID, tmp4_foundTraits, VOID, VOID, VOID, tmp2_stock, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_shards);
+    var tmp1_shards = state.gv_1 - goods.z1u() | 0;
+    var tmp2_stock = minus(state.xu_1, goods);
+    var tmp3_backpack = plus(listOf(goods.x1u_1), state.qu_1);
+    var tmp4_foundTraits = plus_2(state.tu_1, setOfNotNull(goods.x1u_1.fr_1));
+    return state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp3_backpack, VOID, VOID, tmp4_foundTraits, VOID, VOID, VOID, tmp2_stock, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp1_shards);
   };
-  protoOf(ArenaEngine).w21 = function (state, itemId) {
-    return state.tt_1 == null && ShopRules_instance.a1u(state.st_1) ? this.s21(state, itemId) : state;
+  protoOf(ArenaEngine).f23 = function (state, itemId) {
+    return state.tt_1 == null && ShopRules_instance.j1v(state.st_1) ? this.b23(state, itemId) : state;
   };
-  protoOf(ArenaEngine).x21 = function (state, itemId, toStep) {
+  protoOf(ArenaEngine).g23 = function (state, itemId, toStep) {
     return atForge(this, state, itemId, ArenaEngine$strengthenItem$lambda(toStep));
   };
-  protoOf(ArenaEngine).y21 = function (state, itemId, trait) {
+  protoOf(ArenaEngine).h23 = function (state, itemId, trait) {
     return atForge(this, state, itemId, ArenaEngine$changeTrait$lambda(trait, state));
   };
-  protoOf(ArenaEngine).z21 = function (state, itemId) {
-    var tmp0 = state.lu_1;
+  protoOf(ArenaEngine).i23 = function (state, itemId) {
+    var tmp0 = state.mu_1;
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
@@ -31180,12 +31747,12 @@ var game = function (_) {
     var item;
     var left;
     if (!((floor == null ? null : floor.sq_1) == null)) {
-      var tmp0_safe_receiver_0 = LootRules_getInstance().z1l(state);
+      var tmp0_safe_receiver_0 = LootRules_getInstance().w1o(state);
       if (!((tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.zq_1) === floor.zq_1))
         return state;
       item = floor.sq_1;
       // Inline function 'kotlin.collections.filter' call
-      var tmp0_0 = state.lu_1;
+      var tmp0_0 = state.mu_1;
       // Inline function 'kotlin.collections.filterTo' call
       var destination = ArrayList_init_$Create$();
       var _iterator__ex2g4s_0 = tmp0_0.g();
@@ -31197,7 +31764,7 @@ var game = function (_) {
       }
       var tmp_0 = destination;
       // Inline function 'kotlin.collections.filter' call
-      var tmp0_1 = state.lu_1;
+      var tmp0_1 = state.mu_1;
       // Inline function 'kotlin.collections.filterTo' call
       var destination_0 = ArrayList_init_$Create$();
       var _iterator__ex2g4s_1 = tmp0_1.g();
@@ -31219,16 +31786,16 @@ var game = function (_) {
         sum = tmp_1 + (tmp2_elvis_lhs == null ? 0 : tmp2_elvis_lhs) | 0;
       }
       var tmp$ret$8 = sum;
-      left = state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, state.fv_1 + tmp$ret$8 | 0);
+      left = state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_0, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, state.gv_1 + tmp$ret$8 | 0);
     } else {
-      var tmp0_2 = state.vu_1;
+      var tmp0_2 = state.wu_1;
       var tmp$ret$10;
       $l$block_0: {
         // Inline function 'kotlin.collections.firstOrNull' call
         var _iterator__ex2g4s_3 = tmp0_2.g();
         while (_iterator__ex2g4s_3.h()) {
           var element_3 = _iterator__ex2g4s_3.i();
-          if (element_3.s1j_1.cr_1 === itemId) {
+          if (element_3.p1m_1.cr_1 === itemId) {
             tmp$ret$10 = element_3;
             break $l$block_0;
           }
@@ -31243,27 +31810,27 @@ var game = function (_) {
         tmp_2 = tmp2_elvis_lhs_0;
       }
       var chosen = tmp_2;
-      item = chosen.s1j_1;
+      item = chosen.p1m_1;
       // Inline function 'kotlin.collections.filter' call
-      var tmp0_3 = state.vu_1;
+      var tmp0_3 = state.wu_1;
       // Inline function 'kotlin.collections.filterTo' call
       var destination_1 = ArrayList_init_$Create$();
       var _iterator__ex2g4s_4 = tmp0_3.g();
       while (_iterator__ex2g4s_4.h()) {
         var element_4 = _iterator__ex2g4s_4.i();
-        if (!(element_4.t1j_1 === chosen.t1j_1)) {
+        if (!(element_4.q1m_1 === chosen.q1m_1)) {
           destination_1.f(element_4);
         }
       }
       var tmp_3 = destination_1;
       // Inline function 'kotlin.collections.filter' call
-      var tmp0_4 = state.vu_1;
+      var tmp0_4 = state.wu_1;
       // Inline function 'kotlin.collections.filterTo' call
       var destination_2 = ArrayList_init_$Create$();
       var _iterator__ex2g4s_5 = tmp0_4.g();
       while (_iterator__ex2g4s_5.h()) {
         var element_5 = _iterator__ex2g4s_5.i();
-        if (element_5.t1j_1 === chosen.t1j_1 && !(element_5.s1j_1.cr_1 === itemId)) {
+        if (element_5.q1m_1 === chosen.q1m_1 && !(element_5.p1m_1.cr_1 === itemId)) {
           destination_2.f(element_5);
         }
       }
@@ -31273,36 +31840,36 @@ var game = function (_) {
       while (_iterator__ex2g4s_6.h()) {
         var element_6 = _iterator__ex2g4s_6.i();
         var tmp_4 = sum_0;
-        sum_0 = tmp_4 + element_6.s1j_1.er_1.cs_1 | 0;
+        sum_0 = tmp_4 + element_6.p1m_1.er_1.cs_1 | 0;
       }
       var tmp$ret$18 = sum_0;
-      left = state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_3, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, state.fv_1 + tmp$ret$18 | 0);
+      left = state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_3, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, state.gv_1 + tmp$ret$18 | 0);
     }
-    var tmp3_backpack = plus(listOf(item), left.pu_1);
-    var tmp4_collectedLoot = plus_0(left.ou_1, item);
-    var tmp5_foundTraits = plus_2(left.su_1, setOfNotNull(item.fr_1));
-    var tmp6_soundEvent = new ArenaSoundEvent(left.uv_1, item.er_1.as_1);
+    var tmp3_backpack = plus(listOf(item), left.qu_1);
+    var tmp4_collectedLoot = plus_0(left.pu_1, item);
+    var tmp5_foundTraits = plus_2(left.tu_1, setOfNotNull(item.fr_1));
+    var tmp6_soundEvent = new ArenaSoundEvent(left.vv_1, item.er_1.as_1);
     // Inline function 'kotlin.Long.plus' call
-    var this_0 = left.uv_1;
+    var this_0 = left.vv_1;
     var tmp7_nextId = add(this_0, fromInt(1));
-    return left.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp4_collectedLoot, tmp3_backpack, VOID, VOID, tmp5_foundTraits, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp6_soundEvent, tmp7_nextId);
+    return left.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp4_collectedLoot, tmp3_backpack, VOID, VOID, tmp5_foundTraits, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp6_soundEvent, tmp7_nextId);
   };
-  protoOf(ArenaEngine).a22 = function (state, taken) {
-    var gain = PassiveTree_getInstance().az(taken);
+  protoOf(ArenaEngine).j23 = function (state, taken) {
+    var gain = PassiveTree_getInstance().bz(taken);
     var share = state.ht_1.xi_1 / state.ht_1.yi_1;
     // Inline function 'kotlin.let' call
-    var it = withGear(state.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, gain), state.ru_1);
+    var it = withGear(state.ht_1.pl(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, gain), state.su_1);
     var player = it.pl(VOID, VOID, VOID, VOID, it.yi_1 * share);
-    var tmp0_passives = PassiveTree_getInstance().w1s(taken);
-    return state.g10(VOID, player, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_passives);
+    var tmp0_passives = PassiveTree_getInstance().f1u(taken);
+    return state.h10(VOID, player, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_passives);
   };
-  protoOf(ArenaEngine).b22 = function (state, id) {
-    return PassiveTree_getInstance().x1s(state.ht_1.bj_1, state.ot_1, id, FavourRules_instance.n17(state.st_1)) ? this.a22(state, plus_1(state.ot_1, id)) : state;
+  protoOf(ArenaEngine).k23 = function (state, id) {
+    return PassiveTree_getInstance().g1u(state.ht_1.bj_1, state.ot_1, id, FavourRules_instance.o17(state.st_1)) ? this.j23(state, plus_1(state.ot_1, id)) : state;
   };
-  protoOf(ArenaEngine).c22 = function (state, id) {
-    return PassiveTree_getInstance().y1s(state.ot_1, id) ? this.a22(state, minus_1(state.ot_1, id)) : state;
+  protoOf(ArenaEngine).l23 = function (state, id) {
+    return PassiveTree_getInstance().h1u(state.ot_1, id) ? this.j23(state, minus_1(state.ot_1, id)) : state;
   };
-  protoOf(ArenaEngine).d22 = function (state, zone) {
+  protoOf(ArenaEngine).m23 = function (state, zone) {
     var tmp0_safe_receiver = ActOneRules_getInstance().nh(state.st_1, zone);
     var tmp;
     if (tmp0_safe_receiver == null) {
@@ -31314,24 +31881,24 @@ var game = function (_) {
     var tmp1_elvis_lhs = tmp;
     return tmp1_elvis_lhs == null ? state : tmp1_elvis_lhs;
   };
-  protoOf(ArenaEngine).e22 = function (state) {
+  protoOf(ArenaEngine).n23 = function (state) {
     // Inline function 'kotlin.let' call
-    var it = Companion_instance_15.vz(state.d10());
-    var tmp0_map = Village_getInstance().v1z_1;
-    var tmp1_levelUps = state.dv_1;
-    var tmp2_pickups = state.ev_1;
+    var it = Companion_instance_15.wz(state.e10());
+    var tmp0_map = Village_getInstance().e21_1;
+    var tmp1_levelUps = state.ev_1;
+    var tmp2_pickups = state.fv_1;
     var tmp3_player = it.ht_1.pl(0.0, -1.45, 0.0, 1.0);
-    return it.g10(VOID, tmp3_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_map, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, true, VOID, VOID, VOID, tmp1_levelUps, tmp2_pickups, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, new Long(10000, 0));
+    return it.h10(VOID, tmp3_player, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_map, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, true, VOID, VOID, VOID, tmp1_levelUps, tmp2_pickups, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, new Long(10000, 0));
   };
-  protoOf(ArenaEngine).f22 = function (state, card) {
-    var tmp0_safe_receiver = getOrNull_0(state.xu_1.x19_1, card);
+  protoOf(ArenaEngine).o23 = function (state, card) {
+    var tmp0_safe_receiver = getOrNull_0(state.yu_1.y19_1, card);
     var tmp;
     if (tmp0_safe_receiver == null) {
       tmp = null;
     } else {
       // Inline function 'kotlin.takeIf' call
       var tmp_0;
-      if (FiringRules_instance.w1a(state.st_1)) {
+      if (FiringRules_instance.x1a(state.st_1)) {
         tmp_0 = tmp0_safe_receiver;
       } else {
         tmp_0 = null;
@@ -31348,7 +31915,7 @@ var game = function (_) {
     var f = tmp_1;
     return enter(this, state, new ActOneRun(f.gf_1, VOID, VOID, f));
   };
-  protoOf(ArenaEngine).g22 = function (state) {
+  protoOf(ArenaEngine).p23 = function (state) {
     var tmp0_elvis_lhs = state.vt_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
@@ -31397,7 +31964,7 @@ var game = function (_) {
           tmp_0 = null;
         } else {
           // Inline function 'kotlin.let' call
-          tmp_0 = MobRules_getInstance().g1r(tmp0_safe_receiver);
+          tmp_0 = MobRules_getInstance().q1s(tmp0_safe_receiver);
         }
         var tmp0_safe_receiver_0 = tmp_0;
         if (tmp0_safe_receiver_0 == null)
@@ -31421,7 +31988,7 @@ var game = function (_) {
     var _iterator__ex2g4s_0 = this_0.g();
     while (_iterator__ex2g4s_0.h()) {
       var item = _iterator__ex2g4s_0.i();
-      var tmp$ret$13 = item.h1t(VOID, VOID, VOID, VOID, 0.0);
+      var tmp$ret$13 = item.q1u(VOID, VOID, VOID, VOID, 0.0);
       destination_0.f(tmp$ret$13);
     }
     // Inline function 'kotlin.collections.map' call
@@ -31431,7 +31998,7 @@ var game = function (_) {
     var _iterator__ex2g4s_1 = this_1.g();
     while (_iterator__ex2g4s_1.h()) {
       var item_0 = _iterator__ex2g4s_1.i();
-      var tmp$ret$16 = item_0.o1m(VOID, VOID, VOID, VOID, VOID, 0.0);
+      var tmp$ret$16 = item_0.l1p(VOID, VOID, VOID, VOID, VOID, 0.0);
       destination_1.f(tmp$ret$16);
     }
     // Inline function 'kotlin.collections.map' call
@@ -31441,7 +32008,7 @@ var game = function (_) {
     var _iterator__ex2g4s_2 = this_2.g();
     while (_iterator__ex2g4s_2.h()) {
       var item_1 = _iterator__ex2g4s_2.i();
-      var tmp$ret$19 = item_1.w1b(VOID, VOID, VOID, VOID, 0, 0.0);
+      var tmp$ret$19 = item_1.x1b(VOID, VOID, VOID, VOID, 0, 0.0);
       destination_2.f(tmp$ret$19);
     }
     // Inline function 'kotlin.collections.map' call
@@ -31451,31 +32018,31 @@ var game = function (_) {
     var _iterator__ex2g4s_3 = this_3.g();
     while (_iterator__ex2g4s_3.h()) {
       var item_2 = _iterator__ex2g4s_3.i();
-      var tmp$ret$22 = item_2.i1c(VOID, VOID, VOID, VOID, VOID, 0.0);
+      var tmp$ret$22 = item_2.j1c(VOID, VOID, VOID, VOID, VOID, 0.0);
       destination_3.f(tmp$ret$22);
     }
     var tmp18_water = emptyMap();
-    return state.g10(tmp5_phase, tmp6_player, destination, tmp8_projectiles, VOID, VOID, tmp9_voidRifts, VOID, VOID, VOID, tmp12_pendingEchoes, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, destination_0, destination_1, VOID, destination_2, destination_3, tmp18_water, tmp10_hazards, tmp11_links, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp13_pools, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0);
+    return state.h10(tmp5_phase, tmp6_player, destination, tmp8_projectiles, VOID, VOID, tmp9_voidRifts, VOID, VOID, VOID, tmp12_pendingEchoes, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, destination_0, destination_1, VOID, destination_2, destination_3, tmp18_water, null, tmp10_hazards, tmp11_links, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp13_pools, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 0);
   };
-  protoOf(ArenaEngine).h22 = function (state, quest) {
-    return state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, ActOneRules_getInstance().qh(state.st_1, quest));
+  protoOf(ArenaEngine).q23 = function (state, quest) {
+    return state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, ActOneRules_getInstance().qh(state.st_1, quest));
   };
-  protoOf(ArenaEngine).i22 = function (state, favour) {
-    return state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, FavourRules_instance.p17(state.st_1, favour));
+  protoOf(ArenaEngine).r23 = function (state, favour) {
+    return state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, FavourRules_instance.q17(state.st_1, favour));
   };
-  protoOf(ArenaEngine).j22 = function (state, favour) {
-    var tmp0_safe_receiver = FavourRules_instance.q17(state.st_1, favour);
+  protoOf(ArenaEngine).s23 = function (state, favour) {
+    var tmp0_safe_receiver = FavourRules_instance.r17(state.st_1, favour);
     var tmp;
     if (tmp0_safe_receiver == null) {
       tmp = null;
     } else {
       // Inline function 'kotlin.let' call
-      tmp = giveReward(ArenaEngine_instance, state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_safe_receiver), favour.h17());
+      tmp = giveReward(ArenaEngine_instance, state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp0_safe_receiver), favour.i17());
     }
     var tmp1_elvis_lhs = tmp;
     return tmp1_elvis_lhs == null ? state : tmp1_elvis_lhs;
   };
-  protoOf(ArenaEngine).k22 = function (state, quest) {
+  protoOf(ArenaEngine).t23 = function (state, quest) {
     var result = ActOneRules_getInstance().sh(state.st_1, quest);
     var tmp0_elvis_lhs = result.ze_1;
     var tmp;
@@ -31485,7 +32052,7 @@ var game = function (_) {
       tmp = tmp0_elvis_lhs;
     }
     var reward = tmp;
-    return giveReward(this, state.g10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, result.ye_1), reward);
+    return giveReward(this, state.h10(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, result.ye_1), reward);
   };
   var ArenaEngine_instance;
   function ArenaEngine_getInstance() {
@@ -31507,24 +32074,24 @@ var game = function (_) {
     var tmp_0 = to('id', f.gf_1.i1_1);
     var tmp_1 = to('title', f.gf_1.lc_1);
     var tmp_2 = to('goal', f.gf_1.pc_1);
-    var tmp_3 = to('shards', FiringRules_instance.y1a(f));
+    var tmp_3 = to('shards', FiringRules_instance.z1a(f));
     var tmp_4 = toList(f.hf_1);
-    return obj([tmp, tmp_0, tmp_1, tmp_2, tmp_3, to('flaws', js(tmp_4, Game$card$lambda)), to('prize', obj([to('title', f.if_1.u19_1), to('text', f.if_1.v19_1), to('id', f.if_1.i1_1)]))]);
+    return obj([tmp, tmp_0, tmp_1, tmp_2, tmp_3, to('flaws', js(tmp_4, Game$card$lambda)), to('prize', obj([to('title', f.if_1.v19_1), to('text', f.if_1.w19_1), to('id', f.if_1.i1_1)]))]);
   }
   function changed($this, work) {
-    var before = $this.l22_1;
-    $this.l22_1 = work();
-    return !($this.l22_1 === before);
+    var before = $this.u23_1;
+    $this.u23_1 = work();
+    return !($this.u23_1 === before);
   }
   function paid($this, work) {
-    var before = $this.l22_1.fv_1;
-    $this.l22_1 = work();
-    return $this.l22_1.fv_1 - before | 0;
+    var before = $this.u23_1.gv_1;
+    $this.u23_1 = work();
+    return $this.u23_1.gv_1 - before | 0;
   }
   function trait($this, t, living) {
     var tmp = to('id', t.i1_1);
-    var tmp_0 = to('title', t.l1j_1);
-    var tmp_1 = to('text', t.g1x(living));
+    var tmp_0 = to('title', t.i1m_1);
+    var tmp_1 = to('text', t.p1y(living));
     // Inline function 'kotlin.text.lowercase' call
     // Inline function 'kotlin.js.asDynamic' call
     var tmp$ret$0 = t.i1_1.toLowerCase();
@@ -31532,14 +32099,14 @@ var game = function (_) {
   }
   function item($this, i, pair) {
     pair = pair === VOID ? 0 : pair;
-    var lv = $this.l22_1.ht_1.bj_1;
-    var worn = $this.l22_1.ru_1.e1(i.dr_1);
+    var lv = $this.u23_1.ht_1.bj_1;
+    var worn = $this.u23_1.su_1.e1(i.dr_1);
     var tmp = to('id', i.cr_1);
     var tmp_0 = to('name', i.br());
-    var tmp_1 = to('slot', i.dr_1.i1k_1);
+    var tmp_1 = to('slot', i.dr_1.f1n_1);
     var tmp_2 = to('kind', i.er_1.i1_1);
-    var tmp_3 = to('icon', i.f1j());
-    var tmp_4 = to('num', obj([to('label', ItemRules_getInstance().c1k(i.dr_1)), to('value', ItemRules_getInstance().d1k(i, lv)), to('delta', ItemRules_getInstance().b1k(i, lv) - ItemRules_getInstance().b1k(worn, lv) | 0)]));
+    var tmp_3 = to('icon', i.c1m());
+    var tmp_4 = to('num', obj([to('label', ItemRules_getInstance().z1m(i.dr_1)), to('value', ItemRules_getInstance().a1n(i, lv)), to('delta', ItemRules_getInstance().y1m(i, lv) - ItemRules_getInstance().y1m(worn, lv) | 0)]));
     var tmp_5 = to('lines', js(i.jr_1, Game$item$lambda(worn)));
     var tmp_6;
     if (worn == null || worn.cr_1 === i.cr_1) {
@@ -31569,7 +32136,7 @@ var game = function (_) {
           var _iterator__ex2g4s_0 = tmp0_0.g();
           while (_iterator__ex2g4s_0.h()) {
             var element_0 = _iterator__ex2g4s_0.i();
-            if (element_0.c1w_1.equals(element.c1w_1)) {
+            if (element_0.l1x_1.equals(element.l1x_1)) {
               tmp$ret$3 = false;
               break $l$block_0;
             }
@@ -31592,7 +32159,7 @@ var game = function (_) {
       tmp_12 = null;
     } else {
       // Inline function 'kotlin.let' call
-      tmp_12 = trait(Game_getInstance(), tmp0_safe_receiver, i.e1j());
+      tmp_12 = trait(Game_getInstance(), tmp0_safe_receiver, i.b1m());
     }
     var tmp_13 = to('trait', tmp_12);
     var tmp1_safe_receiver = i.kr_1;
@@ -31603,19 +32170,19 @@ var game = function (_) {
       // Inline function 'kotlin.let' call
       tmp_14 = trait(Game_getInstance(), tmp1_safe_receiver, false);
     }
-    return obj([tmp, tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_9, tmp_10, tmp_11, tmp_13, to('also', tmp_14), to('found', !(i.fr_1 == null) && !$this.l22_1.su_1.r(i.fr_1)), to('locked', i.ir_1), to('pair', pair)]);
+    return obj([tmp, tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_9, tmp_10, tmp_11, tmp_13, to('also', tmp_14), to('found', !(i.fr_1 == null) && !$this.u23_1.tu_1.r(i.fr_1)), to('locked', i.ir_1), to('pair', pair)]);
   }
   function stats($this) {
-    var p = $this.l22_1.ht_1;
-    var level = StatRules_getInstance().y11(p.bj_1);
-    var gear = StatRules_getInstance().z11($this.l22_1.ru_1.g1());
-    var tree = StatRules_getInstance().i12(p.lj_1);
+    var p = $this.u23_1.ht_1;
+    var level = StatRules_getInstance().z11(p.bj_1);
+    var gear = StatRules_getInstance().a12($this.u23_1.su_1.g1());
+    var tree = StatRules_getInstance().j12(p.lj_1);
     var stones = p.ak_1;
     var tmp = toList(get_entries_15());
     return js(tmp, Game$stats$lambda(p, level, gear, tree, stones));
   }
   function hit($this, k) {
-    var p = $this.l22_1.ht_1;
+    var p = $this.u23_1.ht_1;
     var tmp;
     switch (k.j1_1) {
       case 0:
@@ -31638,11 +32205,11 @@ var game = function (_) {
         break;
     }
     var base = tmp;
-    return numberToInt(base * $this.l22_1.pt_1.j1g(k).t1e_1);
+    return numberToInt(base * $this.u23_1.pt_1.a1h(k).k1f_1);
   }
   function ready($this, k) {
-    var p = $this.l22_1.ht_1;
-    var cut = !k.za_1.r(GemTag_SPELL_getInstance()) ? 1.0 : 1.0 - StatRules_getInstance().l1w(p.mj_1, $this.l22_1.pt_1.j1g(k).o1f_1);
+    var p = $this.u23_1.ht_1;
+    var cut = !k.za_1.r(GemTag_SPELL_getInstance()) ? 1.0 : 1.0 - StatRules_getInstance().u1x(p.mj_1, $this.u23_1.pt_1.a1h(k).f1g_1);
     var tmp;
     switch (k.j1_1) {
       case 0:
@@ -31666,7 +32233,7 @@ var game = function (_) {
     }
     var base = tmp;
     // Inline function 'kotlin.js.asDynamic' call
-    var tmp_0 = (base * $this.l22_1.pt_1.j1g(k).y1e_1 * cut / coerceAtLeast_0(p.ij_1, 1.0)).toFixed(2);
+    var tmp_0 = (base * $this.u23_1.pt_1.a1h(k).p1f_1 * cut / coerceAtLeast_0(p.ij_1, 1.0)).toFixed(2);
     return (!(tmp_0 == null) ? typeof tmp_0 === 'string' : false) ? tmp_0 : THROW_CCE();
   }
   function heats($this, move) {
@@ -31675,55 +32242,55 @@ var game = function (_) {
   }
   function Game$melt$lambda($id) {
     return function () {
-      return ArenaEngine_instance.s21(Game_getInstance().l22_1, $id);
+      return ArenaEngine_instance.b23(Game_getInstance().u23_1, $id);
     };
   }
   function Game$meltGem$lambda($id) {
     return function () {
-      return ArenaEngine_instance.q21(Game_getInstance().l22_1, $id);
+      return ArenaEngine_instance.z22(Game_getInstance().u23_1, $id);
     };
   }
   function Game$meltAll$lambda() {
-    return ArenaEngine_instance.t21(Game_getInstance().l22_1);
+    return ArenaEngine_instance.c23(Game_getInstance().u23_1);
   }
   function Game$buy$lambda($id) {
     return function () {
-      return ArenaEngine_instance.v21(Game_getInstance().l22_1, $id);
+      return ArenaEngine_instance.e23(Game_getInstance().u23_1, $id);
     };
   }
   function Game$sell$lambda($id) {
     return function () {
-      return ArenaEngine_instance.w21(Game_getInstance().l22_1, $id);
+      return ArenaEngine_instance.f23(Game_getInstance().u23_1, $id);
     };
   }
   function Game$strengthen$lambda($id, $toStep) {
     return function () {
-      return ArenaEngine_instance.x21(Game_getInstance().l22_1, $id, $toStep);
+      return ArenaEngine_instance.g23(Game_getInstance().u23_1, $id, $toStep);
     };
   }
   function Game$changeTrait$lambda($trait, $id) {
     return function () {
-      var tmp0_safe_receiver = Companion_instance_20.f1x($trait);
+      var tmp0_safe_receiver = Companion_instance_20.o1y($trait);
       var tmp;
       if (tmp0_safe_receiver == null) {
         tmp = null;
       } else {
         // Inline function 'kotlin.let' call
-        tmp = ArenaEngine_instance.y21(Game_getInstance().l22_1, $id, tmp0_safe_receiver);
+        tmp = ArenaEngine_instance.h23(Game_getInstance().u23_1, $id, tmp0_safe_receiver);
       }
       var tmp1_elvis_lhs = tmp;
-      return tmp1_elvis_lhs == null ? Game_getInstance().l22_1 : tmp1_elvis_lhs;
+      return tmp1_elvis_lhs == null ? Game_getInstance().u23_1 : tmp1_elvis_lhs;
     };
   }
   function Game$card$lambda(it) {
-    return obj([to('title', it.p19_1), to('text', it.q19_1)]);
+    return obj([to('title', it.q19_1), to('text', it.r19_1)]);
   }
   function Game$forge$lambda($i) {
     return function (t) {
-      var o = trait(Game_getInstance(), t, $i.e1j());
-      o.name = ShopRules_instance.f1u($i, t).br();
+      var o = trait(Game_getInstance(), t, $i.b1m());
+      o.name = ShopRules_instance.o1v($i, t).br();
       o.price = 180;
-      o.found = Game_getInstance().l22_1.su_1.r(t);
+      o.found = Game_getInstance().u23_1.tu_1.r(t);
       return o;
     };
   }
@@ -31749,25 +32316,25 @@ var game = function (_) {
     return obj([to('x', it.vb_1), to('y', it.wb_1), to('r', it.xb_1)]);
   }
   function Game$view$lambda(c) {
-    return obj([to('id', c.v1p_1), to('x', c.w1p_1), to('y', c.x1p_1), to('n', c.b1q_1), to('gone', c.c1q()), to('breathes', c.z1p_1.equals(CrustHolds_AMBUSH_getInstance()))]);
+    return obj([to('id', c.i1r_1), to('x', c.j1r_1), to('y', c.k1r_1), to('n', c.o1r_1), to('gone', c.p1r()), to('breathes', c.m1r_1.equals(CrustHolds_AMBUSH_getInstance()))]);
   }
   function Game$view$lambda_0(q) {
-    return obj([to('id', q.h1m_1), to('x', q.i1m_1), to('y', q.j1m_1), to('r', q.k1m_1), to('hid', q.l1m_1), to('dry', q.m1m_1 / 9.0)]);
+    return obj([to('id', q.e1p_1), to('x', q.f1p_1), to('y', q.g1p_1), to('r', q.h1p_1), to('hid', q.i1p_1), to('dry', q.j1p_1 / 9.0)]);
   }
   function Game$view$lambda_1(q) {
-    return obj([to('id', q.p1m_1), to('x', q.q1m_1), to('y', q.r1m_1), to('lies', q.u1m()), to('down', q.t1m_1)]);
+    return obj([to('id', q.m1p_1), to('x', q.n1p_1), to('y', q.o1p_1), to('lies', q.r1p()), to('down', q.q1p_1)]);
   }
   function Game$view$lambda_2(q) {
-    return obj([to('id', q.p1b_1), to('x', q.q1b_1), to('y', q.r1b_1), to('room', q.s1b_1), to('turned', q.t1b_1 / 4), to('open', q.u1b_1 / 12.0)]);
+    return obj([to('id', q.q1b_1), to('x', q.r1b_1), to('y', q.s1b_1), to('room', q.t1b_1), to('turned', q.u1b_1 / 4), to('open', q.v1b_1 / 12.0)]);
   }
   function Game$view$lambda_3(q) {
-    return obj([to('id', q.x1b_1), to('x', q.y1b_1), to('y', q.z1b_1), to('a', q.a1c_1), to('room', q.b1c_1), to('len', 0.95), to('half', 0.1), to('warn', q.f1c() ? (q.c1c_1 - 4.2) / 0.95 : 0.0), to('run', q.g1c() ? (q.c1c_1 - 4.2 - 0.95) / 0.7 : 0.0)]);
+    return obj([to('id', q.y1b_1), to('x', q.z1b_1), to('y', q.a1c_1), to('a', q.b1c_1), to('room', q.c1c_1), to('len', 0.95), to('half', 0.1), to('warn', q.g1c() ? (q.d1c_1 - 4.2) / 0.95 : 0.0), to('run', q.h1c() ? (q.d1c_1 - 4.2 - 0.95) / 0.7 : 0.0)]);
   }
   function Game$view$lambda_4(q) {
     return obj([to('room', q.a1()), to('k', q.b1())]);
   }
   function Game$view$lambda_5(q) {
-    return obj([to('id', q.b1t_1), to('x', q.c1t_1), to('y', q.d1t_1), to('r', q.e1t_1), to('dry', q.f1t_1 / 9.0)]);
+    return obj([to('id', q.k1u_1), to('x', q.l1u_1), to('y', q.m1u_1), to('r', q.n1u_1), to('dry', q.o1u_1 / 9.0)]);
   }
   function Game$view$lambda_6(it) {
     return obj([to('x', it.in_1), to('y', it.jn_1), to('open', it.kn_1)]);
@@ -31777,7 +32344,7 @@ var game = function (_) {
       var tmp;
       switch (k.j1_1) {
         case 0:
-          tmp = to($p.bk_1, $p.ck_1 * TraitRules_instance.a1y($p).p1x_1);
+          tmp = to($p.bk_1, $p.ck_1 * TraitRules_instance.j1z($p).y1y_1);
           break;
         case 1:
           tmp = to($p.dk_1, $p.ek_1);
@@ -31798,15 +32365,15 @@ var game = function (_) {
       var _destruct__k2r9zo = tmp;
       var left = _destruct__k2r9zo.r7();
       var max = _destruct__k2r9zo.s7();
-      var cut = !k.za_1.r(GemTag_SPELL_getInstance()) ? 1.0 : 1.0 - StatRules_getInstance().l1w($p.mj_1, Game_getInstance().l22_1.pt_1.j1g(k).o1f_1);
-      return obj([to('id', k.i1_1), to('cd', left), to('max', max * Game_getInstance().l22_1.pt_1.j1g(k).y1e_1 * cut / $p.ij_1)]);
+      var cut = !k.za_1.r(GemTag_SPELL_getInstance()) ? 1.0 : 1.0 - StatRules_getInstance().u1x($p.mj_1, Game_getInstance().u23_1.pt_1.a1h(k).f1g_1);
+      return obj([to('id', k.i1_1), to('cd', left), to('max', max * Game_getInstance().u23_1.pt_1.a1h(k).p1f_1 * cut / $p.ij_1)]);
     };
   }
   function Game$view$lambda_8(f) {
-    var tmp = to('title', f.z16_1);
-    var tmp_0 = to('goal', f.f17_1);
-    var tmp0_elvis_lhs = Game_getInstance().l22_1.ut_1.i17_1.e1(f);
-    return obj([tmp, tmp_0, to('n', tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs), to('need', f.d17_1)]);
+    var tmp = to('title', f.a17_1);
+    var tmp_0 = to('goal', f.g17_1);
+    var tmp0_elvis_lhs = Game_getInstance().u23_1.ut_1.j17_1.e1(f);
+    return obj([tmp, tmp_0, to('n', tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs), to('need', f.e17_1)]);
   }
   function Game$view$lambda_9(e) {
     var tmp = to('id', e.kf_1.toString());
@@ -31827,7 +32394,8 @@ var game = function (_) {
     var tmp_14 = to('shell', e.jg_1);
     var tmp_15 = to('carrier', e.kg_1);
     var tmp_16 = to('rank', e.sg_1.i1_1);
-    var tmp_17 = to('title', e.tg_1);
+    var tmp_17 = to('phase', e.kh_1.vm_1);
+    var tmp_18 = to('title', e.tg_1);
     // Inline function 'kotlin.collections.map' call
     var this_0 = e.ug_1;
     // Inline function 'kotlin.collections.mapTo' call
@@ -31835,42 +32403,42 @@ var game = function (_) {
     var _iterator__ex2g4s = this_0.g();
     while (_iterator__ex2g4s.h()) {
       var item = _iterator__ex2g4s.i();
-      var tmp0_safe_receiver = Game_getInstance().l22_1.tt_1;
+      var tmp0_safe_receiver = Game_getInstance().u23_1.tt_1;
       var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.re_1;
       var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.ld();
-      var tmp$ret$2 = item.r1q(tmp2_elvis_lhs == null ? 1 : tmp2_elvis_lhs);
+      var tmp$ret$2 = item.d1s(tmp2_elvis_lhs == null ? 1 : tmp2_elvis_lhs);
       destination.f(tmp$ret$2);
     }
     // Inline function 'kotlin.collections.toTypedArray' call
     var tmp$ret$3 = copyToArray(destination);
-    var tmp_18 = to('powers', tmp$ret$3);
-    var tmp_19 = to('under', e.xl());
-    var tmp_20 = to('size', e.vg_1);
-    var tmp_21 = to('mood', e.jh_1.i1_1);
-    var tmp_22 = to('move', e.ah_1.i1_1);
-    var tmp_23 = to('run', e.bh_1 > 0.0);
-    var tmp_24 = to('rest', e.ch_1);
-    var tmp_25 = to('face', e.ih_1);
-    var tmp_26 = to('takes', e.zg_1);
-    var tmp_27 = to('open', e.kh_1.lm_1 > 0.0);
-    var tmp_28 = to('alarm', e.kh_1.fm_1);
-    var tmp_29;
+    var tmp_19 = to('powers', tmp$ret$3);
+    var tmp_20 = to('under', e.xl());
+    var tmp_21 = to('size', e.vg_1);
+    var tmp_22 = to('mood', e.jh_1.i1_1);
+    var tmp_23 = to('move', e.ah_1.i1_1);
+    var tmp_24 = to('run', e.bh_1 > 0.0);
+    var tmp_25 = to('rest', e.ch_1);
+    var tmp_26 = to('face', e.ih_1);
+    var tmp_27 = to('takes', e.zg_1);
+    var tmp_28 = to('open', e.kh_1.lm_1 > 0.0);
+    var tmp_29 = to('alarm', e.kh_1.fm_1);
+    var tmp_30;
     if (e.xf_1 > 0.0 || e.bh_1 > 0.0) {
-      var tmp0_safe_receiver_0 = e.ah_1.equals(MobMove_NONE_getInstance()) ? TelShape_CIRCLE_getInstance() : e.ah_1.n15_1;
-      tmp_29 = tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.i1_1;
+      var tmp0_safe_receiver_0 = e.ah_1.equals(MobMove_NONE_getInstance()) ? TelShape_CIRCLE_getInstance() : e.ah_1.o15_1;
+      tmp_30 = tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.i1_1;
     } else {
-      tmp_29 = null;
+      tmp_30 = null;
     }
-    return obj([tmp, tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, to('telShape', tmp_29), to('telX', e.ah_1.equals(MobMove_NONE_getInstance()) ? e.mf_1 : e.dh_1), to('telY', e.ah_1.equals(MobMove_NONE_getInstance()) ? e.nf_1 : e.eh_1), to('telA', e.fh_1), to('telLen', e.ah_1.equals(MobMove_NONE_getInstance()) ? e.zf_1 : e.gh_1), to('telW', e.hh_1)]);
+    return obj([tmp, tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, to('telShape', tmp_30), to('telX', e.ah_1.equals(MobMove_NONE_getInstance()) ? e.mf_1 : e.dh_1), to('telY', e.ah_1.equals(MobMove_NONE_getInstance()) ? e.nf_1 : e.eh_1), to('telA', e.fh_1), to('telLen', e.ah_1.equals(MobMove_NONE_getInstance()) ? e.zf_1 : e.gh_1), to('telW', e.hh_1)]);
   }
   function Game$view$lambda_10(it) {
-    return obj([to('x', it.h1x_1), to('y', it.i1x_1), to('r', it.j1x_1), to('k', it.k1x_1 / 3.5)]);
+    return obj([to('x', it.q1y_1), to('y', it.r1y_1), to('r', it.s1y_1), to('k', it.t1y_1 / 3.5)]);
   }
   function Game$view$lambda_11(h) {
-    return obj([to('id', h.w15_1.toString()), to('kind', h.x15_1.i1_1), to('shape', h.y15_1.i1_1), to('x', h.z15_1), to('y', h.a16_1), to('r', h.b16_1), to('a', h.c16_1), to('len', h.d16_1), to('w', h.e16_1), to('k', h.k16() ? h.h16_1 / coerceAtLeast_0(h.i16_1, 0.01) : 1.0 - h.f16_1 / h.g16_1), to('armed', h.k16())]);
+    return obj([to('id', h.x15_1.toString()), to('kind', h.y15_1.i1_1), to('shape', h.z15_1.i1_1), to('x', h.a16_1), to('y', h.b16_1), to('r', h.c16_1), to('a', h.d16_1), to('len', h.e16_1), to('w', h.f16_1), to('k', h.l16() ? h.i16_1 / coerceAtLeast_0(h.j16_1, 0.01) : 1.0 - h.g16_1 / h.h16_1), to('armed', h.l16())]);
   }
   function Game$view$lambda_12(it) {
-    return obj([to('x1', it.p16_1), to('y1', it.q16_1), to('x2', it.r16_1), to('y2', it.s16_1), to('kind', it.t16_1), to('armed', it.u16_1)]);
+    return obj([to('x1', it.q16_1), to('y1', it.r16_1), to('x2', it.s16_1), to('y2', it.t16_1), to('kind', it.u16_1), to('armed', it.v16_1)]);
   }
   function Game$view$lambda_13(it) {
     return obj([to('x', it.pn_1), to('y', it.qn_1), to('vx', it.rn_1), to('vy', it.sn_1), to('mine', it.on_1), to('st', it.ao_1.j1_1), to('piece', it.go_1), to('back', it.fo_1)]);
@@ -31911,7 +32479,7 @@ var game = function (_) {
     var tmp_5 = to('n', q.w9_1.l());
     var tmp_6 = to('home', 0.16 + 0.3 - q.x9_1);
     // Inline function 'kotlin.collections.filter' call
-    var tmp0 = Game_getInstance().l22_1.it_1;
+    var tmp0 = Game_getInstance().u23_1.it_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s = tmp0.g();
@@ -31938,8 +32506,8 @@ var game = function (_) {
     var tmp4_elvis_lhs = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.i1_1;
     var tmp_3 = to('kind', tmp4_elvis_lhs == null ? !(it.tq_1 == null) || !(it.vq_1 == null) || !(it.wq_1 == null) ? 'GEM' : 'SHARDS' : tmp4_elvis_lhs);
     var tmp6_safe_receiver = i == null ? null : i.dr_1;
-    var tmp_4 = to('slot', tmp6_safe_receiver == null ? null : tmp6_safe_receiver.i1k_1);
-    var tmp_5 = to('icon', i == null ? null : i.f1j());
+    var tmp_4 = to('slot', tmp6_safe_receiver == null ? null : tmp6_safe_receiver.f1n_1);
+    var tmp_5 = to('icon', i == null ? null : i.c1m());
     var tmp8_safe_receiver = it.tq_1;
     var tmp9_safe_receiver = tmp8_safe_receiver == null ? null : tmp8_safe_receiver.i1_1;
     var tmp_6;
@@ -31954,7 +32522,7 @@ var game = function (_) {
     var tmp_7;
     if (tmp10_elvis_lhs == null) {
       var tmp11_safe_receiver = it.vq_1;
-      tmp_7 = tmp11_safe_receiver == null ? null : tmp11_safe_receiver.f1j();
+      tmp_7 = tmp11_safe_receiver == null ? null : tmp11_safe_receiver.c1m();
     } else {
       tmp_7 = tmp10_elvis_lhs;
     }
@@ -32022,7 +32590,7 @@ var game = function (_) {
           var _iterator__ex2g4s = tmp1_safe_receiver.g();
           while (_iterator__ex2g4s.h()) {
             var element = _iterator__ex2g4s.i();
-            if (element.c1w_1.equals(l.c1w_1)) {
+            if (element.l1x_1.equals(l.l1x_1)) {
               tmp$ret$0 = element;
               break $l$block;
             }
@@ -32036,23 +32604,23 @@ var game = function (_) {
       var now = tmp3_elvis_lhs == null ? 0.0 : tmp3_elvis_lhs;
       // Inline function 'kotlin.text.lowercase' call
       // Inline function 'kotlin.js.asDynamic' call
-      var tmp$ret$2 = l.c1w_1.i1_1.toLowerCase();
+      var tmp$ret$2 = l.l1x_1.i1_1.toLowerCase();
       var tmp_0 = to('id', tmp$ret$2);
-      var tmp_1 = to('title', l.c1w_1.o1r_1);
-      var tmp_2 = to('value', l.c1w_1.v1r(l.b1()));
-      var tmp_3 = to('from', l.c1w_1.v1r(l.c1w_1.b1w(l.c1w_1.a1w(l.d1w_1).n8_1)));
-      var tmp_4 = to('to', l.c1w_1.v1r(l.c1w_1.b1w(l.c1w_1.a1w(l.d1w_1).o8_1)));
-      var tmp_5 = to('k', (l.e1w_1 - l.c1w_1.a1w(l.d1w_1).n8_1 | 0) / (l.c1w_1.a1w(l.d1w_1).o8_1 - l.c1w_1.a1w(l.d1w_1).n8_1 | 0));
-      var tmp_6 = to('perfect', l.w1r());
+      var tmp_1 = to('title', l.l1x_1.x1s_1);
+      var tmp_2 = to('value', l.l1x_1.e1t(l.b1()));
+      var tmp_3 = to('from', l.l1x_1.e1t(l.l1x_1.k1x(l.l1x_1.j1x(l.m1x_1).n8_1)));
+      var tmp_4 = to('to', l.l1x_1.e1t(l.l1x_1.k1x(l.l1x_1.j1x(l.m1x_1).o8_1)));
+      var tmp_5 = to('k', (l.n1x_1 - l.l1x_1.j1x(l.m1x_1).n8_1 | 0) / (l.l1x_1.j1x(l.m1x_1).o8_1 - l.l1x_1.j1x(l.m1x_1).n8_1 | 0));
+      var tmp_6 = to('perfect', l.f1t());
       var tmp_7 = to('sign', l.b1() > now + 1.0E-6 ? 1 : l.b1() < now - 1.0E-6 ? -1 : 0);
       // Inline function 'kotlin.math.abs' call
       var x = l.b1() - now;
       var tmp$ret$4 = Math.abs(x);
-      return obj([tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, to('diff', l.c1w_1.v1r(tmp$ret$4))]);
+      return obj([tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, to('diff', l.l1x_1.e1t(tmp$ret$4))]);
     };
   }
   function Game$item$lambda_0(it) {
-    return obj([to('title', it.c1w_1.o1r_1), to('value', it.c1w_1.v1r(it.b1()))]);
+    return obj([to('title', it.l1x_1.x1s_1), to('value', it.l1x_1.e1t(it.b1()))]);
   }
   function stats$pc(v, digits) {
     digits = digits === VOID ? 0 : digits;
@@ -32064,34 +32632,34 @@ var game = function (_) {
       var tmp;
       switch (q.j1_1) {
         case 0:
-          tmp = 'Cleave deals ' + stats$pc((StatRules_getInstance().j12($p.mj_1) - 1.0) * 100.0) + ' more, Quench ' + stats$pc((StatRules_getInstance().i1w($p.mj_1) - 1.0) * 100.0) + '.';
+          tmp = 'Cleave deals ' + stats$pc((StatRules_getInstance().k12($p.mj_1) - 1.0) * 100.0) + ' more, Quench ' + stats$pc((StatRules_getInstance().r1x($p.mj_1) - 1.0) * 100.0) + '.';
           break;
         case 1:
-          tmp = 'Bolt and Flame Wave deal ' + stats$pc((StatRules_getInstance().x13($p.mj_1) - 1.0) * 100.0) + ' more and are ready ' + stats$pc(StatRules_getInstance().m1w($p.mj_1) * 100.0) + ' sooner.';
+          tmp = 'Bolt and Flame Wave deal ' + stats$pc((StatRules_getInstance().y13($p.mj_1) - 1.0) * 100.0) + ' more and are ready ' + stats$pc(StatRules_getInstance().v1x($p.mj_1) * 100.0) + ' sooner.';
           break;
         case 2:
-          tmp = stats$pc((StatRules_getInstance().q14($p.mj_1) - 1.0) * 100.0) + ' more life, ' + numberToInt($p.yi_1) + ' in all.';
+          tmp = stats$pc((StatRules_getInstance().r14($p.mj_1) - 1.0) * 100.0) + ' more life, ' + numberToInt($p.yi_1) + ' in all.';
           break;
         case 3:
-          tmp = $p.nj_1 > 0.0 ? 'This place takes away ' + stats$pc($p.nj_1 * 100.0, 1) + '. You take ' + stats$pc((1.0 - StatRules_getInstance().n1w($p)) * 100.0) + ' of each blow.' : 'You take ' + stats$pc((1.0 - StatRules_getInstance().n1w($p)) * 100.0) + ' of each blow.';
+          tmp = $p.nj_1 > 0.0 ? 'This place takes away ' + stats$pc($p.nj_1 * 100.0, 1) + '. You take ' + stats$pc((1.0 - StatRules_getInstance().w1x($p)) * 100.0) + ' of each blow.' : 'You take ' + stats$pc((1.0 - StatRules_getInstance().w1x($p)) * 100.0) + ' of each blow.';
           break;
         case 4:
           // Inline function 'kotlin.js.asDynamic' call
 
-          tmp = '' + ($p.yi_1 * StatRules_getInstance().k1w($p.mj_1)).toFixed(1) + ' life each second while your blows land.';
+          tmp = '' + ($p.yi_1 * StatRules_getInstance().t1x($p.mj_1)).toFixed(1) + ' life each second while your blows land.';
           break;
         case 5:
           tmp = 'A crit deals ' + stats$pc(($p.hj_1 - 1.0) * 100.0) + ' more. The quench can crit too.';
           break;
         case 6:
-          tmp = 'Each blow heats the blade ' + stats$pc((StatRules_getInstance().w1h($p.mj_1) - 1.0) * 100.0) + ' more.';
+          tmp = 'Each blow heats the blade ' + stats$pc((StatRules_getInstance().n1i($p.mj_1) - 1.0) * 100.0) + ' more.';
           break;
         default:
           noWhenBranchMatchedException();
           break;
       }
       var now = tmp;
-      var base = q.equals(StatId_CRIT_getInstance()) ? 0.15 : $level.f1w(q);
+      var base = q.equals(StatId_CRIT_getInstance()) ? 0.15 : $level.o1x(q);
       var max;
       switch (q.j1_1) {
         case 5:
@@ -32114,7 +32682,7 @@ var game = function (_) {
       // Inline function 'kotlin.js.asDynamic' call
       var tmp$ret$1 = q.i1_1.toLowerCase();
       var tmp_0 = to('id', tmp$ret$1);
-      var tmp_1 = to('title', q.o1r_1);
+      var tmp_1 = to('title', q.x1s_1);
       var tmp2_safe_receiver = max;
       var tmp_2;
       if (tmp2_safe_receiver == null) {
@@ -32122,22 +32690,22 @@ var game = function (_) {
       } else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.comparisons.minOf' call
-        var b = base + $gear.f1w(q) + $tree.f1w(q) + $stones.f1w(q);
+        var b = base + $gear.o1x(q) + $tree.o1x(q) + $stones.o1x(q);
         tmp_2 = Math.min(tmp2_safe_receiver, b);
       }
       var tmp3_elvis_lhs = tmp_2;
-      var tmp_3 = to('value', q.v1r(tmp3_elvis_lhs == null ? base + $gear.f1w(q) + $tree.f1w(q) + $stones.f1w(q) : tmp3_elvis_lhs));
+      var tmp_3 = to('value', q.e1t(tmp3_elvis_lhs == null ? base + $gear.o1x(q) + $tree.o1x(q) + $stones.o1x(q) : tmp3_elvis_lhs));
       var tmp_4 = to('now', now);
-      var tmp_5 = to('text', q.p1r_1);
+      var tmp_5 = to('text', q.y1s_1);
       var tmp4_safe_receiver = max;
       var tmp_6;
       if (tmp4_safe_receiver == null) {
         tmp_6 = null;
       } else {
         // Inline function 'kotlin.let' call
-        tmp_6 = q.v1r(tmp4_safe_receiver);
+        tmp_6 = q.e1t(tmp4_safe_receiver);
       }
-      return obj([tmp_0, tmp_1, tmp_3, tmp_4, tmp_5, to('max', tmp_6), to('level', q.v1r(base)), to('gear', q.v1r($gear.f1w(q))), to('tree', q.v1r($tree.f1w(q))), to('gems', q.v1r($stones.f1w(q)))]);
+      return obj([tmp_0, tmp_1, tmp_3, tmp_4, tmp_5, to('max', tmp_6), to('level', q.e1t(base)), to('gear', q.e1t($gear.o1x(q))), to('tree', q.e1t($tree.o1x(q))), to('gems', q.e1t($stones.o1x(q)))]);
     };
   }
   function Game$heats$lambda($move) {
@@ -32160,7 +32728,7 @@ var game = function (_) {
         tmp_0 = this_0;
       }
       var tmp$ret$2 = tmp_0;
-      return obj([tmp, to('name', tmp$ret$2), to('text', SkillHeat_getInstance().m1v($move(it)))]);
+      return obj([tmp, to('name', tmp$ret$2), to('text', SkillHeat_getInstance().v1w($move(it)))]);
     };
   }
   function Game$menu$lambda(k) {
@@ -32172,7 +32740,7 @@ var game = function (_) {
     var tmp_4 = Game_getInstance();
     var tmp_5 = to('heats', heats(tmp_4, Game$menu$lambda$lambda(k)));
     var tmp_6 = to('lvl', k.ya_1);
-    var tmp_7 = to('on', Game_getInstance().l22_1.pt_1.r1f_1.r(k));
+    var tmp_7 = to('on', Game_getInstance().u23_1.pt_1.i1g_1.r(k));
     // Inline function 'kotlin.collections.map' call
     var this_0 = k.za_1;
     // Inline function 'kotlin.collections.mapTo' call
@@ -32180,7 +32748,7 @@ var game = function (_) {
     var _iterator__ex2g4s = this_0.g();
     while (_iterator__ex2g4s.h()) {
       var item = _iterator__ex2g4s.i();
-      var tmp$ret$2 = item.s1e_1;
+      var tmp$ret$2 = item.j1f_1;
       destination.f(tmp$ret$2);
     }
     // Inline function 'kotlin.collections.toTypedArray' call
@@ -32193,7 +32761,7 @@ var game = function (_) {
     var _iterator__ex2g4s_0 = tmp0.g();
     while (_iterator__ex2g4s_0.h()) {
       var element = _iterator__ex2g4s_0.i();
-      if (GemRules_getInstance().v1g(k, element)) {
+      if (GemRules_getInstance().m1h(k, element)) {
         destination_0.f(element);
       }
     }
@@ -32202,36 +32770,36 @@ var game = function (_) {
   }
   function Game$menu$lambda$lambda($k) {
     return function (it) {
-      return SkillHeat_getInstance().l1v($k, it);
+      return SkillHeat_getInstance().u1w($k, it);
     };
   }
   function Game$menu$lambda$lambda_0($k) {
     return function (u) {
       var tmp = to('id', u.i1_1);
       var tmp_0 = to('title', u.nr_1);
-      var tmp_1 = to('text', SupportGrades_getInstance().b1s(u, Game_getInstance().l22_1.pt_1.a1g(u)));
-      var tmp_2 = to('kind', Game_getInstance().l22_1.pt_1.a1g(u).i1_1);
-      var tmp_3 = to('grade', Game_getInstance().l22_1.pt_1.a1g(u).zr_1);
+      var tmp_1 = to('text', SupportGrades_getInstance().k1t(u, Game_getInstance().u23_1.pt_1.r1g(u)));
+      var tmp_2 = to('kind', Game_getInstance().u23_1.pt_1.r1g(u).i1_1);
+      var tmp_3 = to('grade', Game_getInstance().u23_1.pt_1.r1g(u).zr_1);
       var tmp_4 = to('lvl', 1);
-      var tmp_5 = to('owned', Game_getInstance().l22_1.pt_1.t1f_1.r(u));
-      var tmp_6 = to('on', Game_getInstance().l22_1.pt_1.g1g($k).r(u));
-      var tmp0_safe_receiver = Game_getInstance().l22_1.pt_1.h1g(u);
+      var tmp_5 = to('owned', Game_getInstance().u23_1.pt_1.k1g_1.r(u));
+      var tmp_6 = to('on', Game_getInstance().u23_1.pt_1.x1g($k).r(u));
+      var tmp0_safe_receiver = Game_getInstance().u23_1.pt_1.y1g(u);
       return obj([tmp, tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, to('owner', tmp0_safe_receiver == null ? null : tmp0_safe_receiver.wa_1)]);
     };
   }
   function Game$menu$lambda_0(g) {
     var tmp = to('id', g.sr_1);
-    var tmp_0 = to('icon', g.f1j());
-    var tmp_1 = to('title', g.tr_1.m1g_1);
-    var tmp_2 = to('say', g.tr_1.o1g_1);
-    var tmp_3 = to('value', '+' + g.tr_1.u1r(g.vr_1));
-    var tmp_4 = to('lo', g.tr_1.u1r(g.tr_1.t1r(g.ur_1).n8_1));
-    var tmp_5 = to('hi', g.tr_1.u1r(g.tr_1.t1r(g.ur_1).o8_1));
-    var tmp_6 = to('perfect', g.w1r());
+    var tmp_0 = to('icon', g.c1m());
+    var tmp_1 = to('title', g.tr_1.d1h_1);
+    var tmp_2 = to('say', g.tr_1.f1h_1);
+    var tmp_3 = to('value', '+' + g.tr_1.d1t(g.vr_1));
+    var tmp_4 = to('lo', g.tr_1.d1t(g.tr_1.c1t(g.ur_1).n8_1));
+    var tmp_5 = to('hi', g.tr_1.d1t(g.tr_1.c1t(g.ur_1).o8_1));
+    var tmp_6 = to('perfect', g.f1t());
     var tmp_7 = to('kind', g.ur_1.i1_1);
     var tmp_8 = to('grade', g.ur_1.zr_1);
-    var tmp_9 = to('melt', PassiveGems_getInstance().y1r(g.ur_1));
-    var tmp0 = Game_getInstance().l22_1.pt_1.y1f_1.h1();
+    var tmp_9 = to('melt', PassiveGems_getInstance().h1t(g.ur_1));
+    var tmp0 = Game_getInstance().u23_1.pt_1.p1g_1.h1();
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
@@ -32248,13 +32816,13 @@ var game = function (_) {
     var tmp0_safe_receiver = tmp$ret$0;
     var tmp_10 = to('in', tmp0_safe_receiver == null ? null : tmp0_safe_receiver.a1());
     // Inline function 'kotlin.collections.filter' call
-    var tmp0_0 = PassiveGems_getInstance().ez_1;
+    var tmp0_0 = PassiveGems_getInstance().fz_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s_0 = tmp0_0.g();
     while (_iterator__ex2g4s_0.h()) {
       var element_0 = _iterator__ex2g4s_0.i();
-      if (PassiveGems_getInstance().h1h(element_0, g.tr_1)) {
+      if (PassiveGems_getInstance().y1h(element_0, g.tr_1)) {
         destination.f(element_0);
       }
     }
@@ -32264,38 +32832,38 @@ var game = function (_) {
   }
   function Game$menu$lambda_1(f) {
     var tmp = to('id', f.i1_1);
-    var tmp_0 = to('title', f.q1w_1);
-    var tmp_1 = to('text', f.r1w_1);
+    var tmp_0 = to('title', f.z1x_1);
+    var tmp_1 = to('text', f.a1y_1);
     var tmp_2 = Game_getInstance();
     return obj([tmp, tmp_0, tmp_1, to('heats', heats(tmp_2, Game$menu$lambda$lambda_1(f)))]);
   }
   function Game$menu$lambda$lambda_1($f) {
     return function (it) {
-      return StormRules_instance.e1x($f, it);
+      return StormRules_instance.n1y($f, it);
     };
   }
   function Game$menu$lambda_2(u) {
-    return obj([to('id', u.i1_1), to('title', u.nr_1), to('text', SupportGrades_getInstance().b1s(u, Game_getInstance().l22_1.pt_1.a1g(u))), to('kind', Game_getInstance().l22_1.pt_1.a1g(u).i1_1), to('grade', Game_getInstance().l22_1.pt_1.a1g(u).zr_1), to('lvl', 1), to('owned', Game_getInstance().l22_1.pt_1.t1f_1.r(u)), to('on', Game_getInstance().l22_1.pt_1.v1f_1.r(u)), to('owner', null)]);
+    return obj([to('id', u.i1_1), to('title', u.nr_1), to('text', SupportGrades_getInstance().k1t(u, Game_getInstance().u23_1.pt_1.r1g(u))), to('kind', Game_getInstance().u23_1.pt_1.r1g(u).i1_1), to('grade', Game_getInstance().u23_1.pt_1.r1g(u).zr_1), to('lvl', 1), to('owned', Game_getInstance().u23_1.pt_1.k1g_1.r(u)), to('on', Game_getInstance().u23_1.pt_1.m1g_1.r(u)), to('owner', null)]);
   }
   function Game$menu$lambda_3(it) {
-    return getValue(SkillHeat_getInstance().j1v_1, it);
+    return getValue(SkillHeat_getInstance().s1w_1, it);
   }
   function Game$menu$lambda_4(it) {
-    return obj([to('id', it.i1_1), to('title', it.g1s_1)]);
+    return obj([to('id', it.i1_1), to('title', it.p1t_1)]);
   }
   function Game$menu$lambda_5(b) {
-    var tmp = to('name', b.p1s_1);
-    var tmp_0 = to('play', b.q1s_1);
-    var tmp_1 = to('skills', b.r1s_1);
-    var tmp_2 = to('gear', b.s1s_1);
+    var tmp = to('name', b.y1t_1);
+    var tmp_0 = to('play', b.z1t_1);
+    var tmp_1 = to('skills', b.a1u_1);
+    var tmp_2 = to('gear', b.b1u_1);
     // Inline function 'kotlin.collections.toTypedArray' call
-    var this_0 = b.t1s_1;
+    var this_0 = b.c1u_1;
     var tmp$ret$0 = copyToArray(this_0);
     return obj([tmp, tmp_0, tmp_1, tmp_2, to('ids', tmp$ret$0)]);
   }
   function Game$menu$lambda_6($lv) {
     return function (n) {
-      return obj([to('id', n.h1s_1), to('title', n.i1s_1), to('text', n.j1s_1), to('x', n.k1s_1), to('y', n.l1s_1), to('size', n.n1s_1.i1_1), to('opens', PassiveTree_getInstance().u1s(n)), to('arm', n.o1s_1.i1_1), to('on', n.h1s_1 === 'start' || Game_getInstance().l22_1.ot_1.r(n.h1s_1)), to('can', PassiveTree_getInstance().x1s($lv, Game_getInstance().l22_1.ot_1, n.h1s_1, FavourRules_instance.n17(Game_getInstance().l22_1.st_1))), to('back', PassiveTree_getInstance().y1s(Game_getInstance().l22_1.ot_1, n.h1s_1))]);
+      return obj([to('id', n.q1t_1), to('title', n.r1t_1), to('text', n.s1t_1), to('x', n.t1t_1), to('y', n.u1t_1), to('size', n.w1t_1.i1_1), to('opens', PassiveTree_getInstance().d1u(n)), to('arm', n.x1t_1.i1_1), to('on', n.q1t_1 === 'start' || Game_getInstance().u23_1.ot_1.r(n.q1t_1)), to('can', PassiveTree_getInstance().g1u($lv, Game_getInstance().u23_1.ot_1, n.q1t_1, FavourRules_instance.o17(Game_getInstance().u23_1.st_1))), to('back', PassiveTree_getInstance().h1u(Game_getInstance().u23_1.ot_1, n.q1t_1))]);
     };
   }
   function Game$menu$lambda_7(it) {
@@ -32306,36 +32874,36 @@ var game = function (_) {
     return [it.m7_1, it.n7_1];
   }
   function Game$menu$lambda_8(z) {
-    return obj([to('id', z.i1_1), to('title', z.lc_1), to('goal', z.pc_1), to('from', z.mc_1.n8_1), to('to', z.mc_1.o8_1), to('open', ActOneRules_getInstance().mh(Game_getInstance().l22_1.st_1).r(z)), to('done', Game_getInstance().l22_1.st_1.je_1.r(z)), to('act', z.ld())]);
+    return obj([to('id', z.i1_1), to('title', z.lc_1), to('goal', z.pc_1), to('from', z.mc_1.n8_1), to('to', z.mc_1.o8_1), to('open', ActOneRules_getInstance().mh(Game_getInstance().u23_1.st_1).r(z)), to('done', Game_getInstance().u23_1.st_1.je_1.r(z)), to('act', z.ld())]);
   }
   function Game$menu$lambda_9(f) {
     var tmp = to('id', f.i1_1);
-    var tmp_0 = to('title', f.z16_1);
-    var tmp_1 = to('giver', f.a17_1);
-    var tmp_2 = to('zone', f.b17_1.lc_1);
-    var tmp_3 = to('zoneId', f.b17_1.i1_1);
-    var tmp_4 = to('ask', f.e17_1);
-    var tmp_5 = to('goal', f.f17_1);
-    var tmp_6 = to('thanks', f.g17_1);
-    var tmp0_safe_receiver = Game_getInstance().l22_1.st_1.ne_1.e1(f);
+    var tmp_0 = to('title', f.a17_1);
+    var tmp_1 = to('giver', f.b17_1);
+    var tmp_2 = to('zone', f.c17_1.lc_1);
+    var tmp_3 = to('zoneId', f.c17_1.i1_1);
+    var tmp_4 = to('ask', f.f17_1);
+    var tmp_5 = to('goal', f.g17_1);
+    var tmp_6 = to('thanks', f.h17_1);
+    var tmp0_safe_receiver = Game_getInstance().u23_1.st_1.ne_1.e1(f);
     var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.i1_1;
-    return obj([tmp, tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, to('state', tmp1_elvis_lhs == null ? 'OPEN' : tmp1_elvis_lhs), to('reward', '1 point for the tree, ' + f.h17().gd_1 + ' shards, ' + f.h17().hd_1 + ' experience')]);
+    return obj([tmp, tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, to('state', tmp1_elvis_lhs == null ? 'OPEN' : tmp1_elvis_lhs), to('reward', '1 point for the tree, ' + f.i17().gd_1 + ' shards, ' + f.i17().hd_1 + ' experience')]);
   }
   function Game$menu$lambda_10(q) {
-    return obj([to('id', q.i1_1), to('title', q.pd_1), to('giver', q.qd_1), to('text', q.rd_1), to('taken', Game_getInstance().l22_1.st_1.ke_1.r(q)), to('ready', ActOneRules_getInstance().rh(Game_getInstance().l22_1.st_1, q)), to('reward', joinToString_0(listOfNotNull_0(['' + q.td_1.gd_1 + ' shards', '' + q.td_1.hd_1 + ' experience']), ', '))]);
+    return obj([to('id', q.i1_1), to('title', q.pd_1), to('giver', q.qd_1), to('text', q.rd_1), to('taken', Game_getInstance().u23_1.st_1.ke_1.r(q)), to('ready', ActOneRules_getInstance().rh(Game_getInstance().u23_1.st_1, q)), to('reward', joinToString_0(listOfNotNull_0(['' + q.td_1.gd_1 + ' shards', '' + q.td_1.hd_1 + ' experience']), ', '))]);
   }
   function Game$menu$lambda_11(it) {
     return card(Game_getInstance(), it);
   }
   function Game$menu$lambda_12(g) {
-    var o = item(Game_getInstance(), g.o1t_1);
-    o.price = g.q1t();
-    o.special = g.p1t_1;
+    var o = item(Game_getInstance(), g.x1u_1);
+    o.price = g.z1u();
+    o.special = g.y1u_1;
     return o;
   }
   function Game$menu$lambda_13(sl) {
-    var tmp = to('slot', sl.i1k_1);
-    var tmp0_safe_receiver = Game_getInstance().l22_1.ru_1.e1(sl);
+    var tmp = to('slot', sl.f1n_1);
+    var tmp0_safe_receiver = Game_getInstance().u23_1.su_1.e1(sl);
     var tmp_0;
     if (tmp0_safe_receiver == null) {
       tmp_0 = null;
@@ -32359,17 +32927,17 @@ var game = function (_) {
   }
   function Game$menu$lambda_17(t) {
     var o = trait(Game_getInstance(), t, false);
-    o.slot = t.m1j_1.i1k_1;
-    o.found = Game_getInstance().l22_1.su_1.r(t);
+    o.slot = t.j1m_1.f1n_1;
+    o.found = Game_getInstance().u23_1.tu_1.r(t);
     return o;
   }
   function Game$menu$lambda_18(it) {
-    return item(Game_getInstance(), it.s1j_1, it.t1j_1);
+    return item(Game_getInstance(), it.p1m_1, it.q1m_1);
   }
   function Game() {
     Game_instance = this;
-    this.l22_1 = Companion_instance_15.vz();
-    this.m22_1 = null;
+    this.u23_1 = Companion_instance_15.wz();
+    this.v23_1 = null;
   }
   protoOf(Game).start = function (save) {
     var tmp;
@@ -32379,7 +32947,7 @@ var game = function (_) {
         tmp_0 = null;
       } else {
         // Inline function 'kotlin.let' call
-        tmp_0 = Companion_instance_21.q20(save);
+        tmp_0 = Companion_instance_21.z21(save);
       }
       tmp = tmp_0;
     } catch ($p) {
@@ -32398,7 +32966,7 @@ var game = function (_) {
     }
     var tmp_2;
     if (!(save == null)) {
-      tmp_2 = !((loadout == null ? null : loadout.ix_1) == null);
+      tmp_2 = !((loadout == null ? null : loadout.jx_1) == null);
     } else {
       tmp_2 = false;
     }
@@ -32406,38 +32974,38 @@ var game = function (_) {
       keep(this, 'emberforge_save_v1_backup', save);
     }
     var tmp_3 = this;
-    tmp_3.m22_1 = loadout == null ? null : loadout.ix_1;
+    tmp_3.v23_1 = loadout == null ? null : loadout.jx_1;
     var tmp_4 = this;
     var tmp_5 = Companion_instance_15;
-    tmp_4.l22_1 = tmp_5.vz(loadout == null ? Companion_instance_21.c10() : loadout);
+    tmp_4.u23_1 = tmp_5.wz(loadout == null ? Companion_instance_21.d10() : loadout);
   };
   protoOf(Game).zone = function (name) {
-    this.l22_1 = ArenaEngine_instance.d22(this.l22_1, valueOf(name));
+    this.u23_1 = ArenaEngine_instance.m23(this.u23_1, valueOf(name));
   };
   protoOf(Game).fire = function (card) {
-    this.l22_1 = ArenaEngine_instance.f22(this.l22_1, card);
+    this.u23_1 = ArenaEngine_instance.o23(this.u23_1, card);
   };
   protoOf(Game).retry = function () {
-    this.l22_1 = ArenaEngine_instance.g22(this.l22_1);
+    this.u23_1 = ArenaEngine_instance.p23(this.u23_1);
   };
   protoOf(Game).accept = function (name) {
-    this.l22_1 = ArenaEngine_instance.h22(this.l22_1, valueOf_0(name));
+    this.u23_1 = ArenaEngine_instance.q23(this.u23_1, valueOf_0(name));
   };
   protoOf(Game).handIn = function (name) {
-    this.l22_1 = ArenaEngine_instance.k22(this.l22_1, valueOf_0(name));
+    this.u23_1 = ArenaEngine_instance.t23(this.u23_1, valueOf_0(name));
   };
   protoOf(Game).hop = function () {
-    if (this.l22_1.zu_1)
-      this.l22_1 = this.l22_1.g10(VOID, this.l22_1.ht_1.pl(VOID, -1.45));
+    if (this.u23_1.av_1)
+      this.u23_1 = this.u23_1.h10(VOID, this.u23_1.ht_1.pl(VOID, -1.45));
   };
   protoOf(Game).rest = function () {
-    this.l22_1 = ArenaEngine_instance.e22(this.l22_1);
+    this.u23_1 = ArenaEngine_instance.n23(this.u23_1);
   };
   protoOf(Game).save = function () {
-    return Companion_instance_21.p20(this.l22_1.d10());
+    return Companion_instance_21.y21(this.u23_1.e10());
   };
   protoOf(Game).step = function (dt, mx, my) {
-    this.l22_1 = ArenaEngine_instance.b21(this.l22_1, dt, mx, my);
+    this.u23_1 = ArenaEngine_instance.k22(this.u23_1, dt, mx, my);
   };
   protoOf(Game).cast = function (name) {
     var tmp0 = get_entries_7();
@@ -32459,33 +33027,33 @@ var game = function (_) {
       null;
     else {
       // Inline function 'kotlin.let' call
-      Game_getInstance().l22_1 = ArenaEngine_instance.h21(Game_getInstance().l22_1, tmp0_safe_receiver);
+      Game_getInstance().u23_1 = ArenaEngine_instance.q22(Game_getInstance().u23_1, tmp0_safe_receiver);
     }
   };
   protoOf(Game).dash = function (mx, my) {
-    this.l22_1 = ArenaEngine_instance.n21(this.l22_1, mx, my);
+    this.u23_1 = ArenaEngine_instance.w22(this.u23_1, mx, my);
   };
   protoOf(Game).favour = function (id) {
-    this.l22_1 = ArenaEngine_instance.i22(this.l22_1, valueOf_1(id));
+    this.u23_1 = ArenaEngine_instance.r23(this.u23_1, valueOf_1(id));
   };
   protoOf(Game).favourDone = function (id) {
-    this.l22_1 = ArenaEngine_instance.j22(this.l22_1, valueOf_1(id));
+    this.u23_1 = ArenaEngine_instance.s23(this.u23_1, valueOf_1(id));
   };
   protoOf(Game).treeTake = function (id) {
-    this.l22_1 = ArenaEngine_instance.b22(this.l22_1, id);
+    this.u23_1 = ArenaEngine_instance.k23(this.u23_1, id);
   };
   protoOf(Game).treeClear = function () {
-    if (this.l22_1.zu_1 || this.l22_1.tt_1 == null)
-      this.l22_1 = ArenaEngine_instance.a22(this.l22_1, emptySet());
+    if (this.u23_1.av_1 || this.u23_1.tt_1 == null)
+      this.u23_1 = ArenaEngine_instance.j23(this.u23_1, emptySet());
   };
   protoOf(Game).treeBack = function (id) {
-    this.l22_1 = ArenaEngine_instance.c22(this.l22_1, id);
+    this.u23_1 = ArenaEngine_instance.l23(this.u23_1, id);
   };
   protoOf(Game).quench = function () {
-    this.l22_1 = ArenaEngine_instance.m21(this.l22_1);
+    this.u23_1 = ArenaEngine_instance.v22(this.u23_1);
   };
   protoOf(Game).skill = function (name) {
-    this.l22_1 = ArenaEngine_instance.i21(this.l22_1, valueOf_2(name));
+    this.u23_1 = ArenaEngine_instance.r22(this.u23_1, valueOf_2(name));
   };
   protoOf(Game).support = function (skill, sup) {
     var tmp0 = get_entries_8();
@@ -32504,22 +33072,22 @@ var game = function (_) {
     }
     var gem = tmp$ret$0;
     if (gem == null) {
-      this.l22_1 = ArenaEngine_instance.p21(this.l22_1, skill, sup);
+      this.u23_1 = ArenaEngine_instance.y22(this.u23_1, skill, sup);
       return Unit_instance;
     }
     if (skill === 'DASH')
       return Unit_instance;
-    this.l22_1 = skill === 'QUENCH' ? ArenaEngine_instance.k21(this.l22_1, gem) : ArenaEngine_instance.l21(this.l22_1, valueOf_2(skill), gem);
+    this.u23_1 = skill === 'QUENCH' ? ArenaEngine_instance.t22(this.u23_1, gem) : ArenaEngine_instance.u22(this.u23_1, valueOf_2(skill), gem);
   };
   protoOf(Game).seat = function (skill, place) {
-    this.l22_1 = ArenaEngine_instance.r21(this.l22_1, valueOf_2(skill), place);
+    this.u23_1 = ArenaEngine_instance.a23(this.u23_1, valueOf_2(skill), place);
   };
   protoOf(Game).form = function (name) {
-    this.l22_1 = ArenaEngine_instance.j21(this.l22_1, valueOf_3(name));
+    this.u23_1 = ArenaEngine_instance.s22(this.u23_1, valueOf_3(name));
   };
   protoOf(Game).lootItem = function (id) {
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0 = this.l22_1.lu_1;
+    var tmp0 = this.u23_1.mu_1;
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
@@ -32536,16 +33104,16 @@ var game = function (_) {
     }
     var tmp = destination;
     // Inline function 'kotlin.collections.map' call
-    var this_0 = this.l22_1.vu_1;
+    var this_0 = this.u23_1.wu_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination_0 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s_0 = this_0.g();
     while (_iterator__ex2g4s_0.h()) {
       var item_0 = _iterator__ex2g4s_0.i();
-      var tmp$ret$9 = item_0.s1j_1;
+      var tmp$ret$9 = item_0.p1m_1;
       destination_0.f(tmp$ret$9);
     }
-    var tmp0_0 = plus(plus(plus(tmp, destination_0), this.l22_1.pu_1), this.l22_1.ru_1.g1());
+    var tmp0_0 = plus(plus(plus(tmp, destination_0), this.u23_1.qu_1), this.u23_1.su_1.g1());
     var tmp$ret$10;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
@@ -32570,10 +33138,10 @@ var game = function (_) {
     return tmp_0;
   };
   protoOf(Game).take = function (id) {
-    this.l22_1 = ArenaEngine_instance.z21(this.l22_1, id);
+    this.u23_1 = ArenaEngine_instance.i23(this.u23_1, id);
   };
   protoOf(Game).wear = function (id) {
-    this.l22_1 = ArenaEngine_instance.o21(this.l22_1, id);
+    this.u23_1 = ArenaEngine_instance.x22(this.u23_1, id);
   };
   protoOf(Game).melt = function (id) {
     return paid(this, Game$melt$lambda(id));
@@ -32585,27 +33153,27 @@ var game = function (_) {
     return paid(this, Game$meltAll$lambda);
   };
   protoOf(Game).store = function (id, shelf) {
-    if (this.l22_1.zu_1)
-      this.l22_1 = VaultRules_instance.o1z(this.l22_1, id, shelf);
+    if (this.u23_1.av_1)
+      this.u23_1 = VaultRules_instance.x20(this.u23_1, id, shelf);
   };
   protoOf(Game).fetch = function (id) {
-    if (this.l22_1.zu_1)
-      this.l22_1 = VaultRules_instance.p1z(this.l22_1, id);
+    if (this.u23_1.av_1)
+      this.u23_1 = VaultRules_instance.y20(this.u23_1, id);
   };
   protoOf(Game).shelve = function (id, shelf) {
-    if (this.l22_1.zu_1)
-      this.l22_1 = VaultRules_instance.q1z(this.l22_1, id, shelf);
+    if (this.u23_1.av_1)
+      this.u23_1 = VaultRules_instance.z20(this.u23_1, id, shelf);
   };
   protoOf(Game).storeAll = function (shelf) {
-    if (this.l22_1.zu_1)
-      this.l22_1 = VaultRules_instance.r1z(this.l22_1, shelf);
+    if (this.u23_1.av_1)
+      this.u23_1 = VaultRules_instance.a21(this.u23_1, shelf);
   };
   protoOf(Game).sortShelf = function (shelf) {
-    if (this.l22_1.zu_1)
-      this.l22_1 = VaultRules_instance.t1z(this.l22_1, shelf);
+    if (this.u23_1.av_1)
+      this.u23_1 = VaultRules_instance.c21(this.u23_1, shelf);
   };
   protoOf(Game).lock = function (id) {
-    this.l22_1 = ArenaEngine_instance.u21(this.l22_1, id);
+    this.u23_1 = ArenaEngine_instance.d23(this.u23_1, id);
   };
   protoOf(Game).buy = function (id) {
     return changed(this, Game$buy$lambda(id));
@@ -32620,7 +33188,7 @@ var game = function (_) {
     return changed(this, Game$changeTrait$lambda(trait, id));
   };
   protoOf(Game).forge = function (id) {
-    var tmp0 = plus(this.l22_1.ru_1.g1(), this.l22_1.pu_1);
+    var tmp0 = plus(this.u23_1.su_1.g1(), this.u23_1.qu_1);
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
@@ -32642,28 +33210,28 @@ var game = function (_) {
       tmp = tmp0_elvis_lhs;
     }
     var i = tmp;
-    var lv = this.l22_1.ht_1.bj_1;
+    var lv = this.u23_1.ht_1.bj_1;
     var tmp_0 = to('step', i.gr_1);
     var tmp_1 = to('maxStep', 5);
-    var tmp_2 = to('label', ItemRules_getInstance().c1k(i.dr_1));
-    var tmp_3 = to('now', ItemRules_getInstance().d1k(i, lv));
-    var tmp1_safe_receiver = ShopRules_instance.c1u(i);
+    var tmp_2 = to('label', ItemRules_getInstance().z1m(i.dr_1));
+    var tmp_3 = to('now', ItemRules_getInstance().a1n(i, lv));
+    var tmp1_safe_receiver = ShopRules_instance.l1v(i);
     var tmp_4;
     if (tmp1_safe_receiver == null) {
       tmp_4 = null;
     } else {
       // Inline function 'kotlin.let' call
-      tmp_4 = obj([to('step', i.gr_1 + 1 | 0), to('value', ItemRules_getInstance().d1k(ShopRules_instance.d1u(i), lv)), to('price', tmp1_safe_receiver)]);
+      tmp_4 = obj([to('step', i.gr_1 + 1 | 0), to('value', ItemRules_getInstance().a1n(ShopRules_instance.m1v(i), lv)), to('price', tmp1_safe_receiver)]);
     }
     var tmp_5 = to('next', tmp_4);
     // Inline function 'kotlin.collections.filter' call
-    var tmp0_0 = ShopRules_instance.e1u(i);
+    var tmp0_0 = ShopRules_instance.n1v(i);
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s_0 = tmp0_0.g();
     while (_iterator__ex2g4s_0.h()) {
       var element_0 = _iterator__ex2g4s_0.i();
-      if (Game_getInstance().l22_1.su_1.r(element_0) || element_0.p1j_1 <= LootRules_getInstance().k1b(Game_getInstance().l22_1.xu_1.w19_1)) {
+      if (Game_getInstance().u23_1.tu_1.r(element_0) || element_0.m1m_1 <= LootRules_getInstance().l1b(Game_getInstance().u23_1.yu_1.x19_1)) {
         destination.f(element_0);
       }
     }
@@ -32672,7 +33240,7 @@ var game = function (_) {
   };
   protoOf(Game).compare = function (id) {
     // Inline function 'kotlin.collections.mapNotNull' call
-    var tmp0 = this.l22_1.lu_1;
+    var tmp0 = this.u23_1.mu_1;
     // Inline function 'kotlin.collections.mapNotNullTo' call
     var destination = ArrayList_init_$Create$();
     // Inline function 'kotlin.collections.forEach' call
@@ -32689,24 +33257,24 @@ var game = function (_) {
     }
     var tmp = destination;
     // Inline function 'kotlin.collections.map' call
-    var this_0 = this.l22_1.vu_1;
+    var this_0 = this.u23_1.wu_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination_0 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s_0 = this_0.g();
     while (_iterator__ex2g4s_0.h()) {
       var item = _iterator__ex2g4s_0.i();
-      var tmp$ret$9 = item.s1j_1;
+      var tmp$ret$9 = item.p1m_1;
       destination_0.f(tmp$ret$9);
     }
-    var tmp_0 = plus(plus(plus(tmp, destination_0), this.l22_1.pu_1), flatten(this.l22_1.qu_1));
+    var tmp_0 = plus(plus(plus(tmp, destination_0), this.u23_1.qu_1), flatten(this.u23_1.ru_1));
     // Inline function 'kotlin.collections.map' call
-    var this_1 = this.l22_1.wu_1;
+    var this_1 = this.u23_1.xu_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination_1 = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_1, 10));
     var _iterator__ex2g4s_1 = this_1.g();
     while (_iterator__ex2g4s_1.h()) {
       var item_0 = _iterator__ex2g4s_1.i();
-      var tmp$ret$12 = item_0.o1t_1;
+      var tmp$ret$12 = item_0.x1u_1;
       destination_1.f(tmp$ret$12);
     }
     var tmp0_0 = plus(tmp_0, destination_1);
@@ -32731,15 +33299,15 @@ var game = function (_) {
       tmp_1 = tmp0_elvis_lhs;
     }
     var i = tmp_1;
-    var now = this.l22_1.ht_1;
-    var then = withGear(now, ItemRules_getInstance().e1k(this.l22_1.ru_1, i).m7_1);
+    var now = this.u23_1.ht_1;
+    var then = withGear(now, ItemRules_getInstance().b1n(this.u23_1.su_1, i).m7_1);
     // Inline function 'kotlin.arrayOf' call
     // Inline function 'kotlin.js.unsafeCast' call
     // Inline function 'kotlin.js.asDynamic' call
-    return [compare$row('Blows', compare$blow(now), compare$blow(then)), compare$row('Spells', compare$spell(now), compare$spell(then)), compare$row('Quench', compare$blow(now) * StatRules_getInstance().j1w(now.mj_1) * (1.0 + now.kj_1), compare$blow(then) * StatRules_getInstance().j1w(then.mj_1) * (1.0 + then.kj_1)), compare$row('Speed', now.ij_1, then.ij_1), compare$row('Life', now.yi_1, then.yi_1), compare$row('Toughness', 1.0 / (1.0 - StatRules_getInstance().n1w(now)), 1.0 / (1.0 - StatRules_getInstance().n1w(then))), compare$row('Heat', StatRules_getInstance().w1h(now.mj_1), StatRules_getInstance().w1h(then.mj_1)), compare$row('Leech', 1.0 + StatRules_getInstance().k1w(now.mj_1) * 20.0, 1.0 + StatRules_getInstance().k1w(then.mj_1) * 20.0)];
+    return [compare$row('Blows', compare$blow(now), compare$blow(then)), compare$row('Spells', compare$spell(now), compare$spell(then)), compare$row('Quench', compare$blow(now) * StatRules_getInstance().s1x(now.mj_1) * (1.0 + now.kj_1), compare$blow(then) * StatRules_getInstance().s1x(then.mj_1) * (1.0 + then.kj_1)), compare$row('Speed', now.ij_1, then.ij_1), compare$row('Life', now.yi_1, then.yi_1), compare$row('Toughness', 1.0 / (1.0 - StatRules_getInstance().w1x(now)), 1.0 / (1.0 - StatRules_getInstance().w1x(then))), compare$row('Heat', StatRules_getInstance().n1i(now.mj_1), StatRules_getInstance().n1i(then.mj_1)), compare$row('Leech', 1.0 + StatRules_getInstance().t1x(now.mj_1) * 20.0, 1.0 + StatRules_getInstance().t1x(then.mj_1) * 20.0)];
   };
   protoOf(Game).level = function () {
-    var tmp0_elvis_lhs = this.l22_1.vt_1;
+    var tmp0_elvis_lhs = this.u23_1.vt_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return null;
@@ -32749,44 +33317,44 @@ var game = function (_) {
     var m = tmp;
     var tmp_0 = to('rooms', js(m.db_1, Game$level$lambda));
     var tmp_1 = to('halls', js(m.eb_1, Game$level$lambda_0));
-    var tmp_2 = this.l22_1.zu_1 ? emptyList() : m.fb_1;
+    var tmp_2 = this.u23_1.av_1 ? emptyList() : m.fb_1;
     return obj([tmp_0, tmp_1, to('pillars', js(tmp_2, Game$level$lambda_1))]);
   };
   protoOf(Game).view = function () {
-    var p = this.l22_1.ht_1;
-    var aim = TraitRules_instance.j1y(p, this.l22_1.it_1);
-    var tmp = to('phase', this.l22_1.gt_1.i1_1);
-    var tmp_0 = to('t', this.l22_1.pv_1);
-    var tmp_1 = to('wave', this.l22_1.kv_1);
-    var tmp_2 = to('waves', this.l22_1.lv_1);
-    var tmp_3 = to('shake', this.l22_1.sv_1);
-    var tmp_4 = to('banner', this.l22_1.yv_1 > 0.0 ? this.l22_1.xv_1 : null);
-    var tmp_5 = to('waveBanner', this.l22_1.mv_1);
+    var p = this.u23_1.ht_1;
+    var aim = TraitRules_instance.s1z(p, this.u23_1.it_1);
+    var tmp = to('phase', this.u23_1.gt_1.i1_1);
+    var tmp_0 = to('t', this.u23_1.qv_1);
+    var tmp_1 = to('wave', this.u23_1.lv_1);
+    var tmp_2 = to('waves', this.u23_1.mv_1);
+    var tmp_3 = to('shake', this.u23_1.tv_1);
+    var tmp_4 = to('banner', this.u23_1.zv_1 > 0.0 ? this.u23_1.yv_1 : null);
+    var tmp_5 = to('waveBanner', this.u23_1.nv_1);
     var tmp_6;
-    if (this.l22_1.zu_1) {
+    if (this.u23_1.av_1) {
       tmp_6 = 'ASHFORD';
     } else {
-      var tmp0_safe_receiver = this.l22_1.tt_1;
+      var tmp0_safe_receiver = this.u23_1.tt_1;
       var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.re_1;
       tmp_6 = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.i1_1;
     }
     var tmp_7 = to('zone', tmp_6);
-    var tmp2_safe_receiver = this.l22_1.tt_1;
+    var tmp2_safe_receiver = this.u23_1.tt_1;
     var tmp3_safe_receiver = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.ue_1;
     var tmp4_elvis_lhs = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.ff_1;
     var tmp_8 = to('firing', tmp4_elvis_lhs == null ? 0 : tmp4_elvis_lhs);
-    var tmp5_safe_receiver = this.l22_1.tt_1;
+    var tmp5_safe_receiver = this.u23_1.tt_1;
     var tmp6_safe_receiver = tmp5_safe_receiver == null ? null : tmp5_safe_receiver.re_1;
     var tmp_9 = to('goal', tmp6_safe_receiver == null ? null : tmp6_safe_receiver.pc_1);
     var tmp_10 = to('bossWave', false);
-    var tmp7_safe_receiver = this.l22_1.vt_1;
+    var tmp7_safe_receiver = this.u23_1.vt_1;
     var tmp8_elvis_lhs = tmp7_safe_receiver == null ? null : tmp7_safe_receiver.ad(p.ti_1, p.ui_1);
     var tmp_11 = to('room', tmp8_elvis_lhs == null ? -1 : tmp8_elvis_lhs);
     // Inline function 'kotlin.collections.toTypedArray' call
-    var this_0 = this.l22_1.xt_1;
+    var this_0 = this.u23_1.xt_1;
     var tmp$ret$0 = copyToArray(this_0);
     var tmp_12 = to('cleared', tmp$ret$0);
-    var tmp9_safe_receiver = this.l22_1.vt_1;
+    var tmp9_safe_receiver = this.u23_1.vt_1;
     var tmp_13;
     if (tmp9_safe_receiver == null) {
       tmp_13 = null;
@@ -32799,7 +33367,7 @@ var game = function (_) {
         var _iterator__ex2g4s = tmp0.g();
         while (_iterator__ex2g4s.h()) {
           var element = _iterator__ex2g4s.i();
-          if (!Game_getInstance().l22_1.xt_1.r(element)) {
+          if (!Game_getInstance().u23_1.xt_1.r(element)) {
             tmp$ret$3 = element;
             break $l$block;
           }
@@ -32817,229 +33385,245 @@ var game = function (_) {
       tmp_13 = tmp_14;
     }
     var tmp_15 = to('target', tmp_13);
-    var tmp_16 = this.l22_1.yt_1;
+    var tmp_16 = this.u23_1.yt_1;
     var tmp_17 = to('crusts', js(tmp_16, Game$view$lambda));
-    var tmp_18 = this.l22_1.au_1;
+    var tmp_18 = this.u23_1.au_1;
     var tmp_19 = to('mires', js(tmp_18, Game$view$lambda_0));
-    var tmp_20 = this.l22_1.bu_1;
+    var tmp_20 = this.u23_1.bu_1;
     var tmp_21 = to('poles', js(tmp_20, Game$view$lambda_1));
-    var tmp_22 = this.l22_1.cu_1;
+    var tmp_22 = this.u23_1.cu_1;
     var tmp_23 = to('wheels', js(tmp_22, Game$view$lambda_2));
-    var tmp_24 = this.l22_1.du_1;
+    var tmp_24 = this.u23_1.du_1;
     var tmp_25 = to('mouths', js(tmp_24, Game$view$lambda_3));
-    var tmp_26 = toList(this.l22_1.eu_1.h1());
-    var tmp_27 = to('water', js(tmp_26, Game$view$lambda_4));
-    var tmp_28 = to('deep', FloodRules_instance.s1d(this.l22_1));
-    var tmp_29 = this.l22_1.zt_1;
-    var tmp_30 = to('baths', js(tmp_29, Game$view$lambda_5));
-    var tmp_31 = this.l22_1.wt_1;
-    var tmp_32 = to('chests', js(tmp_31, Game$view$lambda_6));
-    var tmp_33 = to('combo', TreeRules_instance.a19(this.l22_1));
-    var tmp10_safe_receiver = firstOrNull_0(p.lj_1.o14_1);
-    var tmp_34 = to('key', tmp10_safe_receiver == null ? null : tmp10_safe_receiver.i1_1);
-    var tmp_35 = to('kills', this.l22_1.nv_1);
-    var tmp_36 = to('score', this.l22_1.ov_1);
-    var tmp_37 = to('bag', this.l22_1.pu_1.l());
-    var tmp11_safe_receiver = this.l22_1.tv_1;
-    var tmp_38;
-    if (tmp11_safe_receiver == null) {
-      tmp_38 = null;
+    var tmp10_safe_receiver = this.u23_1.fu_1;
+    var tmp_26;
+    if (tmp10_safe_receiver == null) {
+      tmp_26 = null;
     } else {
       // Inline function 'kotlin.let' call
-      var tmp_39 = to('id', tmp11_safe_receiver.dt_1.toString());
-      var tmp0_safe_receiver_1 = tmp11_safe_receiver.ft_1;
+      var tmp_27 = to('x', tmp10_safe_receiver.c1j_1);
+      var tmp_28 = to('y', tmp10_safe_receiver.d1j_1);
+      var tmp_29 = to('a', tmp10_safe_receiver.e1j_1);
+      var tmp_30 = to('scale', tmp10_safe_receiver.f1j_1);
+      // Inline function 'kotlin.collections.toTypedArray' call
+      var this_1 = tmp10_safe_receiver.g1j_1;
+      var tmp$ret$9 = copyToArray(this_1);
+      tmp_26 = obj([tmp_27, tmp_28, tmp_29, tmp_30, to('gaps', tmp$ret$9), to('t', tmp10_safe_receiver.i1j_1)]);
+    }
+    var tmp_31 = to('walls', tmp_26);
+    var tmp_32 = toList(this.u23_1.eu_1.h1());
+    var tmp_33 = to('water', js(tmp_32, Game$view$lambda_4));
+    var tmp_34 = to('deep', FloodRules_instance.t1d(this.u23_1));
+    var tmp_35 = this.u23_1.zt_1;
+    var tmp_36 = to('baths', js(tmp_35, Game$view$lambda_5));
+    var tmp_37 = this.u23_1.wt_1;
+    var tmp_38 = to('chests', js(tmp_37, Game$view$lambda_6));
+    var tmp_39 = to('combo', TreeRules_instance.b19(this.u23_1));
+    var tmp11_safe_receiver = firstOrNull_0(p.lj_1.p14_1);
+    var tmp_40 = to('key', tmp11_safe_receiver == null ? null : tmp11_safe_receiver.i1_1);
+    var tmp_41 = to('kills', this.u23_1.ov_1);
+    var tmp_42 = to('score', this.u23_1.pv_1);
+    var tmp_43 = to('bag', this.u23_1.qu_1.l());
+    var tmp12_safe_receiver = this.u23_1.uv_1;
+    var tmp_44;
+    if (tmp12_safe_receiver == null) {
+      tmp_44 = null;
+    } else {
+      // Inline function 'kotlin.let' call
+      var tmp_45 = to('id', tmp12_safe_receiver.dt_1.toString());
+      var tmp0_safe_receiver_1 = tmp12_safe_receiver.ft_1;
       var tmp1_elvis_lhs = tmp0_safe_receiver_1 == null ? null : tmp0_safe_receiver_1.i1_1;
-      tmp_38 = obj([tmp_39, to('name', tmp1_elvis_lhs == null ? 'LOOT_' + tmp11_safe_receiver.et_1.i1_1 : tmp1_elvis_lhs)]);
+      tmp_44 = obj([tmp_45, to('name', tmp1_elvis_lhs == null ? 'LOOT_' + tmp12_safe_receiver.et_1.i1_1 : tmp1_elvis_lhs)]);
     }
-    var tmp_40 = to('sfx', tmp_38);
-    var tmp_41 = to('x', p.ti_1);
-    var tmp_42 = to('y', p.ui_1);
-    var tmp_43 = to('fx', p.vi_1);
-    var tmp_44 = to('fy', p.wi_1);
-    var tmp_45 = to('hp', p.xi_1);
-    var tmp_46 = to('maxHp', p.yi_1);
-    var tmp_47 = to('xp', p.zi_1 / p.aj_1);
-    var tmp12_safe_receiver = this.l22_1.ru_1.e1(EquipmentSlot_CUIRASS_getInstance());
-    var tmp13_elvis_lhs = tmp12_safe_receiver == null ? null : tmp12_safe_receiver.hr_1;
-    var tmp_48 = to('body', tmp13_elvis_lhs == null ? 1 : tmp13_elvis_lhs);
-    var tmp14_safe_receiver = this.l22_1.ru_1.e1(EquipmentSlot_WEAPON_getInstance());
-    var tmp_49;
-    if (tmp14_safe_receiver == null) {
-      tmp_49 = null;
-    } else {
-      // Inline function 'kotlin.let' call
-      var tmp0_subject = tmp14_safe_receiver.fr_1;
-      var tmp0_0 = tmp0_subject == null ? -1 : tmp0_subject.j1_1;
-      tmp_49 = tmp0_0 === 12 ? 4 : tmp0_0 === 13 ? 5 : tmp14_safe_receiver.hr_1;
-    }
-    var tmp15_elvis_lhs = tmp_49;
-    var tmp_50 = to('arms', tmp15_elvis_lhs == null ? 1 : tmp15_elvis_lhs);
-    var tmp_51 = to('level', p.bj_1);
-    var tmp_52 = to('hurt', p.qk_1);
-    var tmp_53 = to('dash', p.uj_1);
-    var tmp_54 = to('dashSt', p.xj_1.j1_1);
-    var tmp0_1 = p.jl_1;
-    var tmp16_safe_receiver = p.cl_1;
+    var tmp_46 = to('sfx', tmp_44);
+    var tmp_47 = to('x', p.ti_1);
+    var tmp_48 = to('y', p.ui_1);
+    var tmp_49 = to('fx', p.vi_1);
+    var tmp_50 = to('fy', p.wi_1);
+    var tmp_51 = to('hp', p.xi_1);
+    var tmp_52 = to('maxHp', p.yi_1);
+    var tmp_53 = to('xp', p.zi_1 / p.aj_1);
+    var tmp13_safe_receiver = this.u23_1.su_1.e1(EquipmentSlot_CUIRASS_getInstance());
+    var tmp14_elvis_lhs = tmp13_safe_receiver == null ? null : tmp13_safe_receiver.hr_1;
+    var tmp_54 = to('body', tmp14_elvis_lhs == null ? 1 : tmp14_elvis_lhs);
+    var tmp15_safe_receiver = this.u23_1.su_1.e1(EquipmentSlot_WEAPON_getInstance());
     var tmp_55;
-    if (tmp16_safe_receiver == null) {
+    if (tmp15_safe_receiver == null) {
       tmp_55 = null;
     } else {
+      // Inline function 'kotlin.let' call
+      var tmp0_subject = tmp15_safe_receiver.fr_1;
+      var tmp0_0 = tmp0_subject == null ? -1 : tmp0_subject.j1_1;
+      tmp_55 = tmp0_0 === 12 ? 4 : tmp0_0 === 13 ? 5 : tmp15_safe_receiver.hr_1;
+    }
+    var tmp16_elvis_lhs = tmp_55;
+    var tmp_56 = to('arms', tmp16_elvis_lhs == null ? 1 : tmp16_elvis_lhs);
+    var tmp_57 = to('level', p.bj_1);
+    var tmp_58 = to('hurt', p.qk_1);
+    var tmp_59 = to('dash', p.uj_1);
+    var tmp_60 = to('dashSt', p.xj_1.j1_1);
+    var tmp0_1 = p.jl_1;
+    var tmp17_safe_receiver = p.cl_1;
+    var tmp_61;
+    if (tmp17_safe_receiver == null) {
+      tmp_61 = null;
+    } else {
       // Inline function 'kotlin.takeIf' call
-      var tmp_56;
-      if (tmp16_safe_receiver.j19_1 == null) {
-        tmp_56 = tmp16_safe_receiver;
+      var tmp_62;
+      if (tmp17_safe_receiver.k19_1 == null) {
+        tmp_62 = tmp17_safe_receiver;
       } else {
-        tmp_56 = null;
+        tmp_62 = null;
       }
-      tmp_55 = tmp_56;
+      tmp_61 = tmp_62;
     }
-    var tmp17_safe_receiver = tmp_55;
-    var tmp18_elvis_lhs = tmp17_safe_receiver == null ? null : tmp17_safe_receiver.c19_1;
+    var tmp18_safe_receiver = tmp_61;
+    var tmp19_elvis_lhs = tmp18_safe_receiver == null ? null : tmp18_safe_receiver.d19_1;
     // Inline function 'kotlin.comparisons.maxOf' call
-    var b = tmp18_elvis_lhs == null ? 0.0 : tmp18_elvis_lhs;
-    var tmp$ret$13 = Math.max(tmp0_1, b);
-    var tmp_57 = to('storm', tmp$ret$13);
-    var tmp19_safe_receiver = p.cl_1;
-    var tmp_58;
-    if (tmp19_safe_receiver == null) {
-      tmp_58 = null;
+    var b = tmp19_elvis_lhs == null ? 0.0 : tmp19_elvis_lhs;
+    var tmp$ret$16 = Math.max(tmp0_1, b);
+    var tmp_63 = to('storm', tmp$ret$16);
+    var tmp20_safe_receiver = p.cl_1;
+    var tmp_64;
+    if (tmp20_safe_receiver == null) {
+      tmp_64 = null;
     } else {
       // Inline function 'kotlin.let' call
-      tmp_58 = (tmp19_safe_receiver.d19_1 - tmp19_safe_receiver.c19_1) * 15.0;
+      tmp_64 = (tmp20_safe_receiver.e19_1 - tmp20_safe_receiver.d19_1) * 15.0;
     }
-    var tmp20_elvis_lhs = tmp_58;
-    var tmp_59 = to('spin', tmp20_elvis_lhs == null ? p.ll_1 : tmp20_elvis_lhs);
-    var tmp_60 = to('sunk', p.tk_1);
-    var tmp_61 = to('heat', p.rk_1);
-    var tmp_62 = to('stage', HeatRules_instance.n1e(p.rk_1).j1_1);
-    var tmp_63 = to('white', p.uk_1 / HeatRules_instance.a1i(p));
-    var tmp_64 = to('quenches', p.zk_1);
-    var tmp_65 = to('folds', p.vk_1);
-    var tmp_66 = to('lastFolds', p.wk_1);
-    var tmp_67 = to('foldsLost', p.xk_1);
-    var tmp_68 = to('lastQuench', p.al_1.j1_1);
-    var tmp_69 = to('rest', p.dl_1);
-    var tmp_70 = to('restMax', StormRules_instance.b1x(p.al_1) * 1.5);
-    var tmp_71 = to('quenchR', TraitRules_instance.g1y(p) * this.l22_1.pt_1.r1g().u1e_1 * FloodRules_instance.u1d(this.l22_1));
-    var tmp_72 = to('form', this.l22_1.pt_1.u1f_1.i1_1);
-    var tmp21_safe_receiver = p.bl_1;
-    var tmp_73;
-    if (tmp21_safe_receiver == null) {
-      tmp_73 = null;
-    } else {
-      // Inline function 'kotlin.let' call
-      tmp_73 = obj([to('x', tmp21_safe_receiver.oi_1), to('y', tmp21_safe_receiver.pi_1)]);
-    }
-    var tmp_74 = to('pull', tmp_73);
-    var tmp22_safe_receiver = p.cl_1;
-    var tmp_75;
+    var tmp21_elvis_lhs = tmp_64;
+    var tmp_65 = to('spin', tmp21_elvis_lhs == null ? p.ll_1 : tmp21_elvis_lhs);
+    var tmp_66 = to('sunk', p.tk_1);
+    var tmp_67 = to('heat', p.rk_1);
+    var tmp_68 = to('stage', HeatRules_instance.e1f(p.rk_1).j1_1);
+    var tmp_69 = to('white', p.uk_1 / HeatRules_instance.r1i(p));
+    var tmp_70 = to('quenches', p.zk_1);
+    var tmp_71 = to('folds', p.vk_1);
+    var tmp_72 = to('lastFolds', p.wk_1);
+    var tmp_73 = to('foldsLost', p.xk_1);
+    var tmp_74 = to('lastQuench', p.al_1.j1_1);
+    var tmp_75 = to('rest', p.dl_1);
+    var tmp_76 = to('restMax', StormRules_instance.k1y(p.al_1) * 1.5);
+    var tmp_77 = to('quenchR', TraitRules_instance.p1z(p) * this.u23_1.pt_1.i1h().l1f_1 * FloodRules_instance.v1d(this.u23_1));
+    var tmp_78 = to('form', this.u23_1.pt_1.l1g_1.i1_1);
+    var tmp22_safe_receiver = p.bl_1;
+    var tmp_79;
     if (tmp22_safe_receiver == null) {
-      tmp_75 = null;
+      tmp_79 = null;
     } else {
       // Inline function 'kotlin.let' call
-      var tmp_76 = to('left', tmp22_safe_receiver.c19_1);
-      var tmp_77 = to('total', tmp22_safe_receiver.d19_1);
-      var tmp_78 = to('r', tmp22_safe_receiver.e19_1);
-      var tmp_79 = to('stage', tmp22_safe_receiver.b19_1.j1_1);
-      var tmp_80 = to('far', !(tmp22_safe_receiver.j19_1 == null));
-      var tmp0_elvis_lhs = tmp22_safe_receiver.j19_1;
-      var tmp_81 = to('x', tmp0_elvis_lhs == null ? p.ti_1 : tmp0_elvis_lhs);
-      var tmp1_elvis_lhs_0 = tmp22_safe_receiver.k19_1;
-      tmp_75 = obj([tmp_76, tmp_77, tmp_78, tmp_79, tmp_80, tmp_81, to('y', tmp1_elvis_lhs_0 == null ? p.ui_1 : tmp1_elvis_lhs_0)]);
+      tmp_79 = obj([to('x', tmp22_safe_receiver.oi_1), to('y', tmp22_safe_receiver.pi_1)]);
     }
-    var tmp_82 = to('whirl', tmp_75);
-    var tmp_83 = to('quenchX', aim.m7_1);
-    var tmp_84 = to('quenchY', aim.n7_1);
-    var tmp_85 = to('strikes', TraitRules_instance.f1y(p));
-    var tmp_86 = to('coal', TraitRules_instance.b1y(p));
-    var tmp_87 = to('cold', p.fl_1);
-    var tmp_88 = to('legend', p.nl_1.l());
-    var tmp_89 = to('dashCd', p.ok_1);
+    var tmp_80 = to('pull', tmp_79);
+    var tmp23_safe_receiver = p.cl_1;
+    var tmp_81;
+    if (tmp23_safe_receiver == null) {
+      tmp_81 = null;
+    } else {
+      // Inline function 'kotlin.let' call
+      var tmp_82 = to('left', tmp23_safe_receiver.d19_1);
+      var tmp_83 = to('total', tmp23_safe_receiver.e19_1);
+      var tmp_84 = to('r', tmp23_safe_receiver.f19_1);
+      var tmp_85 = to('stage', tmp23_safe_receiver.c19_1.j1_1);
+      var tmp_86 = to('far', !(tmp23_safe_receiver.k19_1 == null));
+      var tmp0_elvis_lhs = tmp23_safe_receiver.k19_1;
+      var tmp_87 = to('x', tmp0_elvis_lhs == null ? p.ti_1 : tmp0_elvis_lhs);
+      var tmp1_elvis_lhs_0 = tmp23_safe_receiver.l19_1;
+      tmp_81 = obj([tmp_82, tmp_83, tmp_84, tmp_85, tmp_86, tmp_87, to('y', tmp1_elvis_lhs_0 == null ? p.ui_1 : tmp1_elvis_lhs_0)]);
+    }
+    var tmp_88 = to('whirl', tmp_81);
+    var tmp_89 = to('quenchX', aim.m7_1);
+    var tmp_90 = to('quenchY', aim.n7_1);
+    var tmp_91 = to('strikes', TraitRules_instance.o1z(p));
+    var tmp_92 = to('coal', TraitRules_instance.k1z(p));
+    var tmp_93 = to('cold', p.fl_1);
+    var tmp_94 = to('legend', p.nl_1.l());
+    var tmp_95 = to('dashCd', p.ok_1);
     // Inline function 'kotlin.comparisons.maxOf' call
     var a = p.pk_1 / p.ij_1;
-    var tmp$ret$20 = Math.max(a, 0.75);
-    var tmp_90 = to('dashMax', tmp$ret$20);
-    var tmp23_safe_receiver = this.l22_1.ru_1.e1(EquipmentSlot_CUIRASS_getInstance());
-    var tmp24_safe_receiver = tmp23_safe_receiver == null ? null : tmp23_safe_receiver.er_1;
-    var tmp25_safe_receiver = tmp24_safe_receiver == null ? null : tmp24_safe_receiver.as_1;
-    var tmp26_elvis_lhs = tmp25_safe_receiver == null ? null : tmp25_safe_receiver.j1_1;
-    var tmp_91 = to('p', obj([tmp_41, tmp_42, tmp_43, tmp_44, tmp_45, tmp_46, tmp_47, tmp_48, tmp_50, tmp_51, tmp_52, tmp_53, tmp_54, tmp_57, tmp_59, tmp_60, tmp_61, tmp_62, tmp_63, tmp_64, tmp_65, tmp_66, tmp_67, tmp_68, tmp_69, tmp_70, tmp_71, tmp_72, tmp_74, tmp_82, tmp_83, tmp_84, tmp_85, tmp_86, tmp_87, tmp_88, tmp_89, tmp_90, to('tier', tmp26_elvis_lhs == null ? 0 : tmp26_elvis_lhs)]));
-    var tmp_92 = this.l22_1.pt_1.r1f_1;
-    var tmp_93 = to('skills', js(tmp_92, Game$view$lambda_7(p)));
-    var tmp_94 = FavourRules_instance.r17(this.l22_1);
-    var tmp_95 = to('favours', js(tmp_94, Game$view$lambda_8));
-    var tmp_96 = to('treeDot', PassiveTree_getInstance().v1s(p.bj_1, this.l22_1.ot_1, FavourRules_instance.n17(this.l22_1.st_1)) > 0);
-    var tmp_97 = to('maxFolds', HeatRules_instance.c1i(p));
-    var tmp_98 = to('gemDot', GemRules_getInstance().e1h(this.l22_1.pt_1, p.bj_1, GemRules_getInstance().ky(this.l22_1.st_1)));
+    var tmp$ret$23 = Math.max(a, 0.75);
+    var tmp_96 = to('dashMax', tmp$ret$23);
+    var tmp24_safe_receiver = this.u23_1.su_1.e1(EquipmentSlot_CUIRASS_getInstance());
+    var tmp25_safe_receiver = tmp24_safe_receiver == null ? null : tmp24_safe_receiver.er_1;
+    var tmp26_safe_receiver = tmp25_safe_receiver == null ? null : tmp25_safe_receiver.as_1;
+    var tmp27_elvis_lhs = tmp26_safe_receiver == null ? null : tmp26_safe_receiver.j1_1;
+    var tmp_97 = to('p', obj([tmp_47, tmp_48, tmp_49, tmp_50, tmp_51, tmp_52, tmp_53, tmp_54, tmp_56, tmp_57, tmp_58, tmp_59, tmp_60, tmp_63, tmp_65, tmp_66, tmp_67, tmp_68, tmp_69, tmp_70, tmp_71, tmp_72, tmp_73, tmp_74, tmp_75, tmp_76, tmp_77, tmp_78, tmp_80, tmp_88, tmp_89, tmp_90, tmp_91, tmp_92, tmp_93, tmp_94, tmp_95, tmp_96, to('tier', tmp27_elvis_lhs == null ? 0 : tmp27_elvis_lhs)]));
+    var tmp_98 = this.u23_1.pt_1.i1g_1;
+    var tmp_99 = to('skills', js(tmp_98, Game$view$lambda_7(p)));
+    var tmp_100 = FavourRules_instance.s17(this.u23_1);
+    var tmp_101 = to('favours', js(tmp_100, Game$view$lambda_8));
+    var tmp_102 = to('treeDot', PassiveTree_getInstance().e1u(p.bj_1, this.u23_1.ot_1, FavourRules_instance.o17(this.u23_1.st_1)) > 0);
+    var tmp_103 = to('maxFolds', HeatRules_instance.t1i(p));
+    var tmp_104 = to('gemDot', GemRules_getInstance().v1h(this.u23_1.pt_1, p.bj_1, GemRules_getInstance().ly(this.u23_1.st_1)));
     // Inline function 'kotlin.collections.filter' call
-    var tmp0_2 = this.l22_1.it_1;
+    var tmp0_2 = this.u23_1.it_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$();
     var _iterator__ex2g4s_0 = tmp0_2.g();
     while (_iterator__ex2g4s_0.h()) {
       var element_0 = _iterator__ex2g4s_0.i();
-      var tmp_99;
-      if (Game_getInstance().l22_1.vt_1 == null) {
-        tmp_99 = true;
+      var tmp_105;
+      if (Game_getInstance().u23_1.vt_1 == null) {
+        tmp_105 = true;
       } else {
         // Inline function 'kotlin.math.abs' call
         var x = element_0.mf_1 - p.ti_1;
-        var tmp_100 = Math.abs(x);
+        var tmp_106 = Math.abs(x);
         // Inline function 'kotlin.math.abs' call
         var x_0 = element_0.nf_1 - p.ui_1;
-        tmp_99 = tmp_100 + Math.abs(x_0) < 3.2;
+        tmp_105 = tmp_106 + Math.abs(x_0) < 3.2;
       }
-      if (tmp_99) {
+      if (tmp_105) {
         destination.f(element_0);
       }
     }
-    var tmp_101 = destination;
-    var tmp_102 = to('enemies', js(tmp_101, Game$view$lambda_9));
-    var tmp_103 = this.l22_1.yu_1;
-    var tmp_104 = to('pools', js(tmp_103, Game$view$lambda_10));
-    var tmp_105 = this.l22_1.fu_1;
-    var tmp_106 = to('hazards', js(tmp_105, Game$view$lambda_11));
-    var tmp_107 = this.l22_1.gu_1;
-    var tmp_108 = to('links', js(tmp_107, Game$view$lambda_12));
-    var tmp_109 = this.l22_1.jt_1;
-    var tmp_110 = to('shots', js(tmp_109, Game$view$lambda_13));
-    var tmp_111 = this.l22_1.kt_1;
-    var tmp_112 = to('arcs', js(tmp_111, Game$view$lambda_14));
-    var tmp_113 = this.l22_1.nt_1;
-    var tmp_114 = to('flames', js(tmp_113, Game$view$lambda_15));
-    var tmp_115 = this.l22_1.lt_1;
-    var tmp_116 = to('bolts', js(tmp_115, Game$view$lambda_16));
-    var tmp_117 = this.l22_1.mt_1;
-    var tmp_118 = to('rifts', js(tmp_117, Game$view$lambda_17));
-    var tmp_119 = this.l22_1.bv_1;
-    var tmp_120 = to('shocks', js(tmp_119, Game$view$lambda_18));
-    var tmp_121 = this.l22_1.cv_1;
-    var tmp_122 = to('hooks', js(tmp_121, Game$view$lambda_19));
-    var tmp_123 = to('known', this.l22_1.pt_1.z1f_1.l());
-    var tmp_124 = this.l22_1.lu_1;
-    var tmp_125 = to('loot', js(tmp_124, Game$view$lambda_20));
-    var tmp27_safe_receiver = LootRules_getInstance().z1l(this.l22_1);
-    var tmp28_safe_receiver = tmp27_safe_receiver == null ? null : tmp27_safe_receiver.sq_1;
-    var tmp_126 = to('near', tmp28_safe_receiver == null ? null : tmp28_safe_receiver.cr_1);
-    var tmp_127 = to('levelUps', this.l22_1.dv_1);
-    var tmp_128 = to('pickups', this.l22_1.ev_1);
-    var tmp_129 = this.l22_1.mu_1;
-    var tmp_130 = to('texts', js(tmp_129, Game$view$lambda_21));
-    var tmp_131 = this.l22_1.nu_1;
-    return obj([tmp, tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_15, tmp_17, tmp_19, tmp_21, tmp_23, tmp_25, tmp_27, tmp_28, tmp_30, tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_40, tmp_91, tmp_93, tmp_95, tmp_96, tmp_97, tmp_98, tmp_102, tmp_104, tmp_106, tmp_108, tmp_110, tmp_112, tmp_114, tmp_116, tmp_118, tmp_120, tmp_122, tmp_123, tmp_125, tmp_126, tmp_127, tmp_128, tmp_130, to('parts', js(tmp_131, Game$view$lambda_22))]);
+    var tmp_107 = destination;
+    var tmp_108 = to('enemies', js(tmp_107, Game$view$lambda_9));
+    var tmp_109 = this.u23_1.zu_1;
+    var tmp_110 = to('pools', js(tmp_109, Game$view$lambda_10));
+    var tmp_111 = this.u23_1.gu_1;
+    var tmp_112 = to('hazards', js(tmp_111, Game$view$lambda_11));
+    var tmp_113 = this.u23_1.hu_1;
+    var tmp_114 = to('links', js(tmp_113, Game$view$lambda_12));
+    var tmp_115 = this.u23_1.jt_1;
+    var tmp_116 = to('shots', js(tmp_115, Game$view$lambda_13));
+    var tmp_117 = this.u23_1.kt_1;
+    var tmp_118 = to('arcs', js(tmp_117, Game$view$lambda_14));
+    var tmp_119 = this.u23_1.nt_1;
+    var tmp_120 = to('flames', js(tmp_119, Game$view$lambda_15));
+    var tmp_121 = this.u23_1.lt_1;
+    var tmp_122 = to('bolts', js(tmp_121, Game$view$lambda_16));
+    var tmp_123 = this.u23_1.mt_1;
+    var tmp_124 = to('rifts', js(tmp_123, Game$view$lambda_17));
+    var tmp_125 = this.u23_1.cv_1;
+    var tmp_126 = to('shocks', js(tmp_125, Game$view$lambda_18));
+    var tmp_127 = this.u23_1.dv_1;
+    var tmp_128 = to('hooks', js(tmp_127, Game$view$lambda_19));
+    var tmp_129 = to('known', this.u23_1.pt_1.q1g_1.l());
+    var tmp_130 = this.u23_1.mu_1;
+    var tmp_131 = to('loot', js(tmp_130, Game$view$lambda_20));
+    var tmp28_safe_receiver = LootRules_getInstance().w1o(this.u23_1);
+    var tmp29_safe_receiver = tmp28_safe_receiver == null ? null : tmp28_safe_receiver.sq_1;
+    var tmp_132 = to('near', tmp29_safe_receiver == null ? null : tmp29_safe_receiver.cr_1);
+    var tmp_133 = to('levelUps', this.u23_1.ev_1);
+    var tmp_134 = to('pickups', this.u23_1.fv_1);
+    var tmp_135 = this.u23_1.nu_1;
+    var tmp_136 = to('texts', js(tmp_135, Game$view$lambda_21));
+    var tmp_137 = this.u23_1.ou_1;
+    return obj([tmp, tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_15, tmp_17, tmp_19, tmp_21, tmp_23, tmp_25, tmp_31, tmp_33, tmp_34, tmp_36, tmp_38, tmp_39, tmp_40, tmp_41, tmp_42, tmp_43, tmp_46, tmp_97, tmp_99, tmp_101, tmp_102, tmp_103, tmp_104, tmp_108, tmp_110, tmp_112, tmp_114, tmp_116, tmp_118, tmp_120, tmp_122, tmp_124, tmp_126, tmp_128, tmp_129, tmp_131, tmp_132, tmp_133, tmp_134, tmp_136, to('parts', js(tmp_137, Game$view$lambda_22))]);
   };
   protoOf(Game).menu = function () {
-    var lv = this.l22_1.ht_1.bj_1;
-    var news = this.m22_1;
-    this.m22_1 = null;
+    var lv = this.u23_1.ht_1.bj_1;
+    var news = this.v23_1;
+    this.v23_1 = null;
     var tmp = to('level', lv);
-    var tmp_0 = to('shards', this.l22_1.fv_1);
+    var tmp_0 = to('shards', this.u23_1.gv_1);
     var tmp_1 = to('stats', stats(this));
-    var tmp_2 = to('life', numberToInt(this.l22_1.ht_1.yi_1));
-    var tmp_3 = to('slots', GemRules_getInstance().t1g(lv));
-    var tmp_4 = to('sockets', GemRules_getInstance().u1g(lv));
+    var tmp_2 = to('life', numberToInt(this.u23_1.ht_1.yi_1));
+    var tmp_3 = to('slots', GemRules_getInstance().k1h(lv));
+    var tmp_4 = to('sockets', GemRules_getInstance().l1h(lv));
     // Inline function 'kotlin.collections.toTypedArray' call
-    var this_0 = GemRules_getInstance().c1h(lv);
+    var this_0 = GemRules_getInstance().t1h(lv);
     var tmp$ret$0 = copyToArray(this_0);
     var tmp_5 = to('newGems', tmp$ret$0);
     // Inline function 'kotlin.emptyArray' call
@@ -33047,7 +33631,7 @@ var game = function (_) {
     var tmp_6 = to('boons', tmp$ret$1);
     var tmp_7 = to('costs', obj([]));
     // Inline function 'kotlin.collections.map' call
-    var this_1 = this.l22_1.pt_1.r1f_1;
+    var this_1 = this.u23_1.pt_1.i1g_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_1, 10));
     var _iterator__ex2g4s = this_1.g();
@@ -33066,22 +33650,22 @@ var game = function (_) {
     var _iterator__ex2g4s_0 = tmp0.g();
     while (_iterator__ex2g4s_0.h()) {
       var element = _iterator__ex2g4s_0.i();
-      if (element.ab_1 === 0 || Game_getInstance().l22_1.pt_1.z1f_1.r(element)) {
+      if (element.ab_1 === 0 || Game_getInstance().u23_1.pt_1.q1g_1.r(element)) {
         destination_0.f(element);
       }
     }
     var tmp_9 = destination_0;
     var tmp_10 = to('skills', js(tmp_9, Game$menu$lambda));
-    var tmp_11 = this.l22_1.pt_1.x1f_1;
+    var tmp_11 = this.u23_1.pt_1.o1g_1;
     var tmp_12 = to('passives', js(tmp_11, Game$menu$lambda_0));
-    var tmp_13 = to('dashSockets', PassiveGems_getInstance().i1h('DASH', lv));
+    var tmp_13 = to('dashSockets', PassiveGems_getInstance().z1h('DASH', lv));
     var tmp_14 = to('id', 'QUENCH');
     var tmp_15 = to('title', 'Quench');
-    var tmp_16 = to('sockets', GemRules_getInstance().ky(this.l22_1.st_1));
+    var tmp_16 = to('sockets', GemRules_getInstance().ly(this.u23_1.st_1));
     var tmp_17 = to('lvl', 1);
     var tmp_18 = to('on', true);
-    var tmp_19 = to('form', this.l22_1.pt_1.u1f_1.i1_1);
-    var tmp_20 = GemRules_getInstance().ky(this.l22_1.st_1) === 0 ? listOf(QuenchForm_PLAIN_getInstance()) : toList(get_entries_16());
+    var tmp_19 = to('form', this.u23_1.pt_1.l1g_1.i1_1);
+    var tmp_20 = GemRules_getInstance().ly(this.u23_1.st_1) === 0 ? listOf(QuenchForm_PLAIN_getInstance()) : toList(get_entries_16());
     var tmp_21 = to('forms', js(tmp_20, Game$menu$lambda_1));
     // Inline function 'kotlin.collections.filter' call
     var tmp0_0 = get_entries_8();
@@ -33090,7 +33674,7 @@ var game = function (_) {
     var _iterator__ex2g4s_1 = tmp0_0.g();
     while (_iterator__ex2g4s_1.h()) {
       var element_0 = _iterator__ex2g4s_1.i();
-      if (GemRules_getInstance().mx_1.r(element_0)) {
+      if (GemRules_getInstance().nx_1.r(element_0)) {
         destination_1.f(element_0);
       }
     }
@@ -33098,8 +33682,8 @@ var game = function (_) {
     var tmp_23 = to('quench', obj([tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_21, to('supports', js(tmp_22, Game$menu$lambda_2))]));
     var tmp_24 = to('title', 'Dash');
     var tmp_25 = to('dash', obj([tmp_24, to('heats', heats(this, Game$menu$lambda_3))]));
-    var tmp_26 = to('points', PassiveTree_getInstance().v1s(lv, this.l22_1.ot_1, FavourRules_instance.n17(this.l22_1.st_1)));
-    var tmp_27 = to('used', this.l22_1.ot_1.l());
+    var tmp_26 = to('points', PassiveTree_getInstance().e1u(lv, this.u23_1.ot_1, FavourRules_instance.o17(this.u23_1.st_1)));
+    var tmp_27 = to('used', this.u23_1.ot_1.l());
     var tmp_28 = to('max', 35);
     var tmp_29 = to('w', 1386);
     var tmp_30 = to('h', 1397);
@@ -33116,13 +33700,13 @@ var game = function (_) {
     }
     var tmp_31 = destination_2;
     var tmp_32 = to('arms', js(tmp_31, Game$menu$lambda_4));
-    var tmp_33 = PassiveTree_getInstance().yy_1;
+    var tmp_33 = PassiveTree_getInstance().zy_1;
     var tmp_34 = to('builds', js(tmp_33, Game$menu$lambda_5));
-    var tmp_35 = PassiveTree_getInstance().wy_1;
+    var tmp_35 = PassiveTree_getInstance().xy_1;
     var tmp_36 = to('nodes', js(tmp_35, Game$menu$lambda_6(lv)));
-    var tmp_37 = PassiveTree_getInstance().xy_1;
+    var tmp_37 = PassiveTree_getInstance().yy_1;
     var tmp_38 = to('tree', obj([tmp_26, tmp_27, tmp_28, tmp_29, tmp_30, tmp_32, tmp_34, tmp_36, to('links', js(tmp_37, Game$menu$lambda_7))]));
-    var tmp_39 = to('hint', ActOneRules_getInstance().th(this.l22_1.st_1).bf());
+    var tmp_39 = to('hint', ActOneRules_getInstance().th(this.u23_1.st_1).bf());
     var tmp_40 = get_entries_0();
     var tmp_41 = to('zones', js(tmp_40, Game$menu$lambda_8));
     // Inline function 'kotlin.collections.filter' call
@@ -33135,11 +33719,11 @@ var game = function (_) {
       var tmp_42;
       // Inline function 'kotlin.collections.contains' call
       // Inline function 'kotlin.collections.containsKey' call
-      var this_2 = Game_getInstance().l22_1.st_1.ne_1;
+      var this_2 = Game_getInstance().u23_1.st_1.ne_1;
       if ((isInterface(this_2, KtMap) ? this_2 : THROW_CCE()).c1(element_2)) {
         tmp_42 = true;
       } else {
-        tmp_42 = FavourRules_instance.o17(Game_getInstance().l22_1.st_1).r(element_2);
+        tmp_42 = FavourRules_instance.p17(Game_getInstance().u23_1.st_1).r(element_2);
       }
       if (tmp_42) {
         destination_3.f(element_2);
@@ -33154,17 +33738,17 @@ var game = function (_) {
     var _iterator__ex2g4s_4 = tmp0_3.g();
     while (_iterator__ex2g4s_4.h()) {
       var element_3 = _iterator__ex2g4s_4.i();
-      if (ActOneRules_getInstance().ph(Game_getInstance().l22_1.st_1).r(element_3) || Game_getInstance().l22_1.st_1.ke_1.r(element_3)) {
+      if (ActOneRules_getInstance().ph(Game_getInstance().u23_1.st_1).r(element_3) || Game_getInstance().u23_1.st_1.ke_1.r(element_3)) {
         destination_4.f(element_3);
       }
     }
     var tmp_45 = destination_4;
     var tmp_46 = to('quests', js(tmp_45, Game$menu$lambda_10));
-    var tmp_47 = to('actDone', this.l22_1.st_1.oe());
-    var tmp_48 = to('open', FiringRules_instance.w1a(this.l22_1.st_1));
-    var tmp_49 = to('done', this.l22_1.xu_1.w19_1);
+    var tmp_47 = to('actDone', this.u23_1.st_1.oe());
+    var tmp_48 = to('open', FiringRules_instance.x1a(this.u23_1.st_1));
+    var tmp_49 = to('done', this.u23_1.yu_1.x19_1);
     var tmp_50 = to('steps', 12);
-    var tmp0_safe_receiver = this.l22_1.tt_1;
+    var tmp0_safe_receiver = this.u23_1.tt_1;
     var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.ue_1;
     var tmp_51;
     if (tmp1_safe_receiver == null) {
@@ -33174,36 +33758,36 @@ var game = function (_) {
       tmp_51 = card(Game_getInstance(), tmp1_safe_receiver);
     }
     var tmp_52 = to('now', tmp_51);
-    var tmp_53 = this.l22_1.xu_1.x19_1;
+    var tmp_53 = this.u23_1.yu_1.y19_1;
     var tmp_54 = to('firing', obj([tmp_48, tmp_49, tmp_50, tmp_52, to('cards', js(tmp_53, Game$menu$lambda_11))]));
-    var tmp_55 = to('merchant', ShopRules_instance.a1u(this.l22_1.st_1));
-    var tmp_56 = to('smith', ShopRules_instance.b1u(this.l22_1.st_1));
+    var tmp_55 = to('merchant', ShopRules_instance.j1v(this.u23_1.st_1));
+    var tmp_56 = to('smith', ShopRules_instance.k1v(this.u23_1.st_1));
     var tmp_57 = to('sellFor', 10);
-    var tmp_58 = this.l22_1.wu_1;
+    var tmp_58 = this.u23_1.xu_1;
     var tmp_59 = to('stock', js(tmp_58, Game$menu$lambda_12));
-    var tmp2_safe_receiver = this.l22_1.ku_1;
+    var tmp2_safe_receiver = this.u23_1.lu_1;
     var tmp_60 = to('chest', tmp2_safe_receiver == null ? null : tmp2_safe_receiver.gd_1);
     var tmp_61 = toList(get_entries_11());
     var tmp_62 = to('worn', js(tmp_61, Game$menu$lambda_13));
-    var tmp_63 = this.l22_1.pu_1;
+    var tmp_63 = this.u23_1.qu_1;
     var tmp_64 = to('bag', js(tmp_63, Game$menu$lambda_14));
     var tmp_65 = to('bagMax', 40);
     var tmp_66 = to('shelfMax', 40);
-    var tmp_67 = VaultRules_instance.n1z(this.l22_1.qu_1);
+    var tmp_67 = VaultRules_instance.w20(this.u23_1.ru_1);
     var tmp_68 = to('vault', js(tmp_67, Game$menu$lambda_15));
-    var tmp_69 = this.l22_1.ou_1;
+    var tmp_69 = this.u23_1.pu_1;
     var tmp_70 = to('drops', js(tmp_69, Game$menu$lambda_16));
-    var tmp_71 = to('spares', ItemRules_getInstance().f1k(this.l22_1.ru_1.g1(), this.l22_1.pu_1).l());
-    var tmp_72 = Companion_instance_20.e1l(4);
+    var tmp_71 = to('spares', ItemRules_getInstance().c1n(this.u23_1.su_1.g1(), this.u23_1.qu_1).l());
+    var tmp_72 = Companion_instance_20.b1o(4);
     var tmp_73 = to('traits', js(tmp_72, Game$menu$lambda_17));
-    var tmp_74 = this.l22_1.vu_1;
+    var tmp_74 = this.u23_1.wu_1;
     var tmp_75 = to('choice', js(tmp_74, Game$menu$lambda_18));
     var tmp_76;
     if (news == null) {
       tmp_76 = null;
     } else {
       // Inline function 'kotlin.let' call
-      tmp_76 = obj([to('items', news.a20_1), to('shards', news.b20_1)]);
+      tmp_76 = obj([to('items', news.j21_1), to('shards', news.k21_1)]);
     }
     return obj([tmp, tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_10, tmp_12, tmp_13, tmp_23, tmp_25, tmp_38, tmp_39, tmp_41, tmp_44, tmp_46, tmp_47, tmp_54, tmp_55, tmp_56, tmp_57, tmp_59, tmp_60, tmp_62, tmp_64, tmp_65, tmp_66, tmp_68, tmp_70, tmp_71, tmp_73, tmp_75, to('converted', tmp_76)]);
   };
@@ -33255,7 +33839,7 @@ var game = function (_) {
   }
   function Companion_22() {
   }
-  protoOf(Companion_22).n22 = function (v) {
+  protoOf(Companion_22).w23 = function (v) {
     return new JSONObject(v, Unit_instance);
   };
   var Companion_instance_22;
@@ -33263,27 +33847,27 @@ var game = function (_) {
     return Companion_instance_22;
   }
   function raw($this, k) {
-    var v = $this.c20_1[k];
+    var v = $this.l21_1[k];
     return v == undefined ? null : v;
   }
   function JSONObject(o, wrap) {
-    this.c20_1 = o;
+    this.l21_1 = o;
   }
-  protoOf(JSONObject).o20 = function (k, v) {
+  protoOf(JSONObject).x21 = function (k, v) {
     var tmp;
     if (v instanceof JSONObject) {
-      tmp = v.c20_1;
+      tmp = v.l21_1;
     } else {
       if (v instanceof JSONArray) {
-        tmp = v.j20_1;
+        tmp = v.s21_1;
       } else {
         tmp = v;
       }
     }
-    this.c20_1[k] = tmp;
+    this.l21_1[k] = tmp;
     return this;
   };
-  protoOf(JSONObject).d20 = function (k, d) {
+  protoOf(JSONObject).m21 = function (k, d) {
     var v = raw(this, k);
     var tmp;
     if (typeof v === 'number') {
@@ -33293,28 +33877,28 @@ var game = function (_) {
     }
     return tmp;
   };
-  protoOf(JSONObject).i20 = function (k, d) {
+  protoOf(JSONObject).r21 = function (k, d) {
     var v = raw(this, k);
     return v == null ? d : toString_1(v);
   };
-  protoOf(JSONObject).f20 = function (k, d, $super) {
+  protoOf(JSONObject).o21 = function (k, d, $super) {
     d = d === VOID ? '' : d;
-    return $super === VOID ? this.i20(k, d) : $super.i20.call(this, k, d);
+    return $super === VOID ? this.r21(k, d) : $super.r21.call(this, k, d);
   };
-  protoOf(JSONObject).g20 = function (k, d) {
+  protoOf(JSONObject).p21 = function (k, d) {
     var v = raw(this, k);
     return typeof v === 'boolean' ? v : d;
   };
-  protoOf(JSONObject).h20 = function (k) {
+  protoOf(JSONObject).q21 = function (k) {
     var v = raw(this, k);
-    return v != null && typeof v === 'object' && !isArr(v) ? Companion_instance_22.n22(v) : null;
+    return v != null && typeof v === 'object' && !isArr(v) ? Companion_instance_22.w23(v) : null;
   };
-  protoOf(JSONObject).e20 = function (k) {
+  protoOf(JSONObject).n21 = function (k) {
     var v = raw(this, k);
-    return v != null && isArr(v) ? Companion_instance_23.n22(v) : null;
+    return v != null && isArr(v) ? Companion_instance_23.w23(v) : null;
   };
   protoOf(JSONObject).toString = function () {
-    return JSON.stringify(this.c20_1);
+    return JSON.stringify(this.l21_1);
   };
   function JSONArray_init_$Init$($this) {
     JSONArray.call($this, [], Unit_instance);
@@ -33325,7 +33909,7 @@ var game = function (_) {
   }
   function Companion_23() {
   }
-  protoOf(Companion_23).n22 = function (v) {
+  protoOf(Companion_23).w23 = function (v) {
     return new JSONArray(v, Unit_instance);
   };
   var Companion_instance_23;
@@ -33333,43 +33917,43 @@ var game = function (_) {
     return Companion_instance_23;
   }
   function JSONArray(a, wrap) {
-    this.j20_1 = a;
+    this.s21_1 = a;
   }
-  protoOf(JSONArray).m20 = function (v) {
+  protoOf(JSONArray).v21 = function (v) {
     var tmp;
     if (v instanceof JSONObject) {
-      tmp = v.c20_1;
+      tmp = v.l21_1;
     } else {
       if (v instanceof JSONArray) {
-        tmp = v.j20_1;
+        tmp = v.s21_1;
       } else {
         tmp = v;
       }
     }
-    this.j20_1.push(tmp);
+    this.s21_1.push(tmp);
     return this;
   };
-  protoOf(JSONArray).k20 = function () {
-    return this.j20_1.length;
+  protoOf(JSONArray).t21 = function () {
+    return this.s21_1.length;
   };
-  protoOf(JSONArray).l20 = function (i) {
-    var v = this.j20_1[i];
-    return v != null && typeof v === 'object' && !isArr(v) ? Companion_instance_22.n22(v) : null;
+  protoOf(JSONArray).u21 = function (i) {
+    var v = this.s21_1[i];
+    return v != null && typeof v === 'object' && !isArr(v) ? Companion_instance_22.w23(v) : null;
   };
-  protoOf(JSONArray).n20 = function (i) {
-    var v = this.j20_1[i];
+  protoOf(JSONArray).w21 = function (i) {
+    var v = this.s21_1[i];
     return v == null ? '' : toString_1(v);
   };
   function isArr(v) {
     return Array.isArray(v);
   }
   function Companion_24() {
-    this.w1j_1 = 0;
+    this.t1m_1 = 0;
   }
-  protoOf(Companion_24).x1j = function () {
+  protoOf(Companion_24).u1m = function () {
     var tmp = 'w' + toString_2(numberToLong(Date.now()), 36);
-    var _unary__edvuaz = this.w1j_1;
-    this.w1j_1 = _unary__edvuaz + 1 | 0;
+    var _unary__edvuaz = this.t1m_1;
+    this.t1m_1 = _unary__edvuaz + 1 | 0;
     return new UUID(tmp + toString_3(_unary__edvuaz, 36) + toString_3(Default_getInstance().q(1000000), 36));
   };
   var Companion_instance_24;
@@ -33377,10 +33961,10 @@ var game = function (_) {
     return Companion_instance_24;
   }
   function UUID(s) {
-    this.o22_1 = s;
+    this.x23_1 = s;
   }
   protoOf(UUID).toString = function () {
-    return this.o22_1;
+    return this.x23_1;
   };
   var static_init_called_38;
   function static_init_38() {
@@ -33488,6 +34072,7 @@ var game = function (_) {
   FloodRules_instance = new FloodRules();
   DamageMath_instance = new DamageMath();
   HeatRules_instance = new HeatRules();
+  Hinge_instance = new Hinge();
   Companion_instance_18 = new Companion_18();
   Companion_instance_19 = new Companion_19();
   LootBalanceConfig_instance = new LootBalanceConfig();

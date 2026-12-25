@@ -40,7 +40,7 @@ object Hinge {
     const val WALL_GAP = 0.175f
     const val WALL_THICK = 0.06f
     /** Against the numbers of the Warden. */
-    const val LONGER = 1.25f
+    const val LONGER = 1.5f
     const val HARDER = 1.0f
 
     fun isIt(e: ArenaEnemy): Boolean = e.type == ArenaEnemyType.BOSS && e.title == NAME

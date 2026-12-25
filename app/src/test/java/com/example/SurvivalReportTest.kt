@@ -70,7 +70,8 @@ class SurvivalReportTest {
         "mixed" to { r -> pack(r, ArenaEnemyType.IMP to 7, ArenaEnemyType.WARLOCK to 2, ArenaEnemyType.BRUTE to 1, ArenaEnemyType.SHIELDBEARER to 1, ArenaEnemyType.TUGMUSSEL to 1) },
         "shooters" to { r -> pack(r, ArenaEnemyType.WARLOCK to 5) },
         "elite" to { r -> pack(r, ArenaEnemyType.IMP to 4) + e(9, ArenaEnemyType.BRUTE, 0f, -0.5f, MobRank.ELITE, listOf(MobPower.BLOOD_RUSH)) },
-        "Warden" to { _ -> listOf(e(1, ArenaEnemyType.BOSS, 0f, -0.4f)) }
+        "Warden" to { _ -> listOf(e(1, ArenaEnemyType.BOSS, 0f, -0.4f)) },
+        "Hinge" to { _ -> listOf(Hinge.dressed(e(1, ArenaEnemyType.BOSS, 0f, -0.4f), ActOneZone.EMPTY_SLUICE)) }
     )
 
     private fun fight(start: ArenaState, foes: List<ArenaEnemy>?, way: Way, range: Float, who: Player, seed: Int): Result {
@@ -92,6 +93,12 @@ class SurvivalReportTest {
             for (o in s.projectiles) if (!o.fromPlayer && sees("p${o.id}", 1.8f - o.life + 0.2f)) danger += (hypot(o.x - p.x, o.y - p.y) / MobAttacks.SHOT_SPEED) to { x: Float, y: Float ->
                 val v = hypot(o.vx, o.vy).coerceAtLeast(0.01f); val dx = x - o.x; val dy = y - o.y; val on = (dx * o.vx + dy * o.vy) / v
                 on > -0.05f && on < 0.8f && kotlin.math.abs(dx * o.vy - dy * o.vx) / v < 0.13f }
+            // The three walls: soon one rolls over this place, and the gap is elsewhere
+            s.walls?.let { w -> if (sees("w${w.x}/${w.gaps[0]}", w.t)) for (n in 0..2) {
+                fun along(x: Float, y: Float) = ((x - w.x) * cos(w.a) + (y - w.y) * sin(w.a)) / w.scale
+                val here = Hinge.WALL_WARN + n * Hinge.WALL_APART + (along(p.x, p.y) + 1.1f) / 2.2f * Hinge.WALL_ROLL - w.t
+                if (here > -0.05f && here < 0.75f) danger += here to { x: Float, y: Float -> kotlin.math.abs((-(x - w.x) * sin(w.a) + (y - w.y) * cos(w.a)) / w.scale - w.gaps[n]) > Hinge.WALL_GAP - 0.03f }
+            } }
             fun hot(x: Float, y: Float) = danger.any { it.second(x, y) }
             // On a map: those who are awake and close, else on to the next room that is not cleared, and there to whoever still sleeps
             val live = s.enemies.filter { it.hp > 0f && !it.under && (map == null || it.awake && hypot(it.x - p.x, it.y - p.y) < 1.6f && map.nav.clear(p.x, p.y, it.x, it.y)) }

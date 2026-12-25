@@ -10,6 +10,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 PX = 1 / 1000
 FIG = {  # middle of the front view, of the side view, the floor line, how high, middle of the back view
  'tugmussel': dict(f=240, s=760, z=1000, h=.98, b=1282, zoom=2.0), 'panback': dict(f=184, s=790, z=770, h=.66, b=1348, zoom=2.2),
+ 'old_hinge': dict(f=274, s=800, z=900, h=.92, b=1262, zoom=2.05), 'old_hinge_bare': dict(f=280, s=800, z=798, h=.92, b=1262, zoom=2.05),
  'needlewife': dict(f=224, s=785, z=985, h=.97, b=1302, zoom=2.0), 'underwing': dict(f=374, s=0, z=330, h=.62, b=1156, zoom=2.3)}[name]
 tmp = os.path.join(out, 'paint.png'); 
 # the grey round the figure is painted over with the nearest colour of the figure, so that no side of a leg turns grey
@@ -148,6 +149,68 @@ if name == 'tugmussel':
             if fall: hang.z = max(.03, hang.z * (1 - .8 * fall)); hang.y -= .05 * i * fall
             pts.append(hang)
         bend('tongue', curve(pts, 5))
+
+if name.startswith('old_hinge'):
+    bare = name.endswith('bare'); K = 1536 / 1400; Q = lambda rows: [tuple(v * K for v in r) for r in rows]; shellp = paint(.45, .5, .6, 1.3); P3 = lambda x, y, s: front(x * K, y * K, side(s * K)); cx = 250 if not bare else 255
+    if bare:
+        skin_ = paint(.3, .6, .4, 1.1)
+        loft('body', Q([(262, 222, 292, 612, 700), (285, 200, 312, 604, 740), (320, 178, 334, 606, 768), (365, 168, 344, 612, 768), (410, 184, 328, 622, 772), (460, 188, 324, 650, 782), (520, 205, 308, 690, 800)]), shellp, power=2.3)
+        loft('belly', Q([(318, 200, 312, 752, 820), (350, 186, 326, 742, 868), (420, 178, 334, 738, 906), (500, 182, 330, 745, 916), (565, 200, 312, 752, 904), (605, 228, 285, 785, 868)]), skin_, power=2.1)
+        EYES = (((222, 292, 622), (215, 250, 612)), ((288, 292, 622), (294, 250, 612)))
+        CLAW = Q([(436, 72, 135, 575, 640), (470, 60, 150, 540, 632), (530, 58, 192, 512, 612), (590, 66, 222, 502, 600), (640, 98, 236, 500, 585), (684, 160, 222, 512, 560)]); SMALL = Q([(436, 345, 398, 600, 655), (470, 310, 396, 585, 645), (505, 294, 372, 575, 625), (532, 292, 320, 572, 604)])
+        ARMS = {'R': [(188, 392, 660), (140, 372, 625), (102, 392, 610), (102, 445, 606)], 'L': [(322, 392, 660), (358, 372, 640), (380, 398, 632), (370, 445, 626)]}; HAND = {'R': (102, 440, 606), 'L': (370, 440, 626)}
+        CHAIN = [(303, 520, 575), (302, 560, 575), (301, 610, 575), (301, 655, 575)]; LEG = {'F': ((315, 455, 700), (398, 492, 690), (418, 610, 676), (386, 728, 660)), 'M': ((320, 455, 750), (425, 480, 760), (446, 600, 775), (460, 706, 780)), 'B': ((310, 465, 800), (410, 500, 835), (440, 610, 865), (462, 706, 885))}
+    else:
+        wood = paint(.75, .25, 1, 1.3)
+        loft('body', Q([(398, 228, 300, 606, 800), (420, 170, 355, 590, 830), (455, 120, 398, 584, 850), (490, 120, 398, 588, 862), (535, 170, 345, 606, 862), (590, 205, 318, 640, 855), (636, 235, 285, 690, 840)]), shellp, power=2.3)
+        loft('gate', Q([(118, 88, 408, 762, 878), (200, 78, 416, 734, 872), (300, 74, 428, 706, 856), (392, 72, 434, 686, 842), (462, 60, 441, 690, 846), (512, 74, 434, 728, 860), (522, 90, 420, 742, 855)]), wood, power=9, seg=44, crust=.012)
+        for i, (x0, x1, top) in enumerate(((88, 126, 108), (140, 178, 98), (180, 228, 86), (230, 256, 88), (272, 300, 120), (308, 330, 116), (332, 358, 84), (360, 382, 110), (384, 406, 120))): o_ = 8 * (i % 3); loft(f'plank{i}', Q([(top, x0 + 2, x1 - 3, 790 + o_, 842 + o_), (140, x0, x1, 778 + o_, 846 + o_), (190, x0, x1, 762 + o_, 842 + o_)]), wood, power=8, seg=16)
+        EYES = (((240, 470, 604), (235, 428, 574)), ((298, 470, 604), (303, 430, 574)))
+        CLAW = Q([(530, 92, 165, 580, 640), (570, 62, 182, 540, 636), (640, 40, 205, 505, 622), (710, 48, 218, 494, 600), (770, 90, 220, 496, 565), (818, 150, 212, 508, 545)]); SMALL = Q([(518, 338, 402, 600, 665), (555, 322, 405, 585, 655), (590, 312, 385, 580, 635), (614, 314, 350, 582, 612)])
+        ARMS = {'R': [(170, 490, 650), (140, 478, 630), (120, 498, 616), (122, 545, 610)], 'L': [(325, 498, 655), (352, 500, 645), (368, 520, 636), (366, 550, 625)]}; HAND = {'R': (122, 535, 610), 'L': (366, 530, 625)}
+        CHAIN = [(345, 598, 592), (344, 650, 590), (343, 720, 588), (343, 800, 584)]; LEG = {'F': ((325, 545, 700), (390, 585, 690), (418, 690, 676), (440, 820, 660)), 'M': ((330, 545, 760), (425, 570, 770), (446, 680, 785), (458, 806, 795)), 'B': ((320, 555, 815), (405, 590, 845), (430, 700, 870), (452, 806, 890))}
+    for i, (a, b) in enumerate(EYES):
+        a, b = P3(*a), P3(*b); tube(f'eye{i}', [a, a.lerp(b, .55), a.lerp(b, .7), b, b + (b - a) * .28, b + (b - a) * .34], [.014, .013, .024, .029, .020, .004], shellp, 10, only='F')
+    loft('claw', CLAW, shellp, power=2.2, only='F'); loft('small', SMALL, shellp, power=2.2, only='F')
+    CH = curve([P3(*p) for p in CHAIN], 6); tube('chain', CH, [.021 if i % 2 else .013 for i in range(len(CH))], shellp, 8, only='F')
+    ARM = {k: [P3(*p) for p in v] for k, v in ARMS.items()}
+    SKIN = curve([P3(*p) for p in ([(96, 462, 600), (112, 505, 600), (128, 550, 600), (150, 600, 600)] if bare else [(108, 556, 600), (112, 596, 600), (108, 640, 600), (112, 690, 600)])], 4)  # the arms are painted from the big claw
+    for k, v in ARM.items(): tube('arm' + k, SKIN, [.055, .052, .048, .044, .042, .044, .046, .048, .046, .044, .042, .040, .040], shellp, 12, only='F')
+    mir = lambda p: Vector((-p.x, p.y, p.z)); REST = {}
+    for n, v in LEG.items():
+        a = [P3(*p) for p in v]
+        for k in 'LR':
+            REST[n + k] = [mir(p) for p in a] if k == 'R' else a
+            tube('leg' + n + k, [a[0], a[0].lerp(a[1], .5), a[0].lerp(a[1], .9), a[1], a[1].lerp(a[2], .5), a[2], a[2].lerp(a[3], .1), a[2].lerp(a[3], .6), a[3]], [.045, .038, .036, .042, .032, .034, .028, .018, .003], shellp, 9, only='F')
+    CR = [p.copy() for p in CH]; HR = {k: P3(*p) for k, p in HAND.items()}; TOP = [k for k in PARTS if k in ('body', 'belly', 'gate') or k.startswith(('eye', 'plank'))]
+    ACTS = {'idle': 6, 'run': 12, 'attack': 10, 'slam': 10, 'hit': 3, 'death': 8}; LOW = P3(cx, 560 if not bare else 470, 740)
+    def move(act, t):
+        w = sin(tau * t); M = Matrix(); foot = {k: Vector() for k in REST}; fall = 0; R = Vector(); L = Vector(); rr = 0; lr = 0; taut = 0
+        if act == 'idle': M = Matrix.Translation((0, 0, .010 * w)) @ about(LOW, rx(.02 * w)); R.z = .012 * w; lr = .08 * w
+        if act == 'run':
+            for k, ph in (('FL', 0), ('MR', .06), ('BL', .12), ('FR', .5), ('ML', .56), ('BR', .62)): foot[k] = step(t + ph, .24, .09)
+            M = Matrix.Translation((.012 * w, 0, .016 * abs(sin(tau * t)))) @ about(LOW, ry(.045 * w) @ rx(.03)); R = Vector((0, .02 * w, .04 + .02 * w)); L.z = .03
+        if act == 'attack':  # reaches back with the big claw and snaps it shut in front
+            q = key(t, (0, 0), (.45, 1), (.6, -1), (.8, -.8), (1, 0)); M = about(LOW, rz(-.22 * q) @ rx(-.06 * q)); R = Vector((-.10 * max(0, q) + .16 * max(0, -q), .12 * max(0, q) - .22 * max(0, -q), .16 * max(0, q) + .10 * max(0, -q))); rr = .9 * q; taut = max(0, -q); L = Vector((0, -.08 * max(0, -q), .04))
+        if act == 'slam':  # rears up with the whole gate and lets it fall
+            q = key(t, (0, 0), (.48, 1), (.6, -1), (.85, -.8), (1, 0)); M = Matrix.Translation((0, .05 * q, .05 * max(0, q) - .10 * max(0, -q))) @ about(LOW, rx(-.42 * max(0, q) + .50 * max(0, -q))); R = Vector((0, -.05 * q, .22 * max(0, q) - .02 * max(0, -q))); L = Vector((0, 0, .14 * max(0, q))); rr = -.5 * max(0, q)
+            for k in ('FL', 'FR'): foot[k] = Vector((0, -.06 * max(0, q), .15 * max(0, q)))
+        if act == 'hit': q = sin(pi * min(1, t * 1.4 + .3)); M = Matrix.Translation((0, .035 * q, -.03 * q)) @ about(LOW, rx(-.10 * q) @ ry(.05 * q)); R.z = .03 * q
+        if act == 'death': fall = key(t, (0, 0), (.25, .15), (.7, 1), (1, 1)); M = Matrix.Translation((0, .03 * fall, -(.20 if not bare else .15) * fall)) @ about(LOW, rx(.10 * fall) @ ry(.20 * fall)); R = Vector((-.10, -.08, -.02)) * fall; L = Vector((.06, -.08, -.10)) * fall; rr = -.35 * fall
+        for k in TOP: PARTS[k].matrix_world = M
+        for k, off, rot in (('R', R, rr), ('L', L, lr)):
+            a = [M @ p for p in ARM[k][:2]] + [ARM[k][2] + off, ARM[k][3] + off]; a[1] = a[1].lerp((a[0] + a[2]) / 2 + Vector((0, 0, .05)), .5); a[2] = a[2].lerp((a[1] + a[3]) / 2, .3); bend('arm' + k, curve(a, 4)); PARTS['claw' if k == 'R' else 'small'].matrix_world = Matrix.Translation(off) @ about(HR[k], rz(rot * .5) @ rx(rot * .6))
+        root = PARTS['small'].matrix_world @ CR[0]; pts = []
+        for i, p in enumerate(CR):
+            h_ = root + (p - CR[0]) + Vector((.015 * i / 6 * sin(tau * t + i * .2), 0, 0)); h_.z = max(.02, h_.z)
+            if h_.z <= .021: h_.y -= .02 * i / 6
+            pts.append(h_.lerp(root + Vector((0, -.045 * i, -.012 * i)), taut) if taut else h_)
+        bend('chain', pts)
+        for k, a in REST.items():
+            hip = M @ a[0]; f = a[3] + foot[k]; sd = 1 if k[1] == 'L' else -1
+            if fall: f = a[3].lerp(Vector((a[3].x * 1.35, a[3].y * 1.15, .015)), fall)
+            ank = f + (a[2] - a[3]) * (1 - .45 * fall); kn = knee(hip, ank, (a[1] - a[0]).length, (a[2] - a[1]).length, Vector((sd * .8, 0, .8)))
+            bend('leg' + k, [hip, hip.lerp(kn, .5), hip.lerp(kn, .9), kn, kn.lerp(ank, .5), ank, ank.lerp(f, .1), ank.lerp(f, .6), f])
 
 if name == 'panback':
     fur = paint(.85, .15, .9, 1.02); horn = paint(.4, .5, .3, 1.25)
