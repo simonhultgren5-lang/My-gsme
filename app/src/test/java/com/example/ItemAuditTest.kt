@@ -20,7 +20,7 @@ class ItemAuditTest {
     private fun wrong(what: List<String>) = assertTrue("\n" + what.joinToString("\n"), what.isEmpty())
 
     /** Things the owner has not decided on yet, or that wait for pictures. */
-    private val KNOWN = setOf("Old Hinge gives nothing of his own", "the best stat lines never drop", "Bram's stat lines stay at Act 1")
+    private val KNOWN = setOf("the best stat lines never drop", "Bram's stat lines stay at Act 1")
 
     private fun gaps(): Set<String> {
         val r = Random(1); val out = mutableSetOf<String>()

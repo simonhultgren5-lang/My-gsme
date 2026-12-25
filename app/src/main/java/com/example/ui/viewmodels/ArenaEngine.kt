@@ -593,6 +593,7 @@ object ArenaEngine {
         val loot = state.groundLoot.map { it.copy(age = it.age + dt) }.toMutableList()
         var shards = state.shards
         var livingGiven = state.livingGiven
+        var hingeGiven = state.hingeGiven
 
         var wave = state.wave
         var kills = state.kills
@@ -885,9 +886,10 @@ object ArenaEngine {
                     if (e.type == ArenaEnemyType.BOSS && state.actRun != null) WARDEN_PAIR else null
                 )
                 for (pair in pairs) {
-                    // The Warden gives his Living item once in a save
-                    val living = pair == WARDEN_PAIR && !livingGiven
-                    if (living) livingGiven = true
+                    // Each boss gives his Living item once in a save. Old Hinge has his own gift.
+                    val hinge = Hinge.isIt(e)
+                    val living = pair == WARDEN_PAIR && if (hinge) !hingeGiven else !livingGiven
+                    if (living) { if (hinge) hingeGiven = true else livingGiven = true }
                     val spots = LootRules.beamSpots(e.x, e.y) { x, y -> state.walk(e.x, e.y, x, y) }
                     val fine = state.actRun?.firing?.prize == FiringPrize.FINE_STEEL
                     LootRules.pair(state.foundTraits, living, act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun) > 1)).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
@@ -976,6 +978,7 @@ object ArenaEngine {
             floatingTexts = texts,
             particles = particles,
             livingGiven = livingGiven,
+            hingeGiven = hingeGiven,
             chests = chests,
             clearedRooms = clearedRooms,
             attackGap = mobs.attackGap,

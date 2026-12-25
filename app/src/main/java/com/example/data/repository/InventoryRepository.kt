@@ -49,6 +49,7 @@ data class HeroLoadout(
     val act: ActOneProgress = ActOneProgress(),
     val foundTraits: Set<TraitId> = emptySet(),
     val livingGiven: Boolean = false,
+    val hingeGiven: Boolean = false,
     val dry: Int = com.example.data.models.LootRules.FIRST_GREAT,
     val passives: Set<String> = emptySet(),
     /** Beams that were not chosen when the hero left the zone. */
@@ -138,6 +139,7 @@ class InventoryRepository(context: Context? = null) {
             root.put("found", nameArray(loadout.foundTraits.map { it.name }))
             root.put("tree", nameArray(loadout.passives.toList()))
             root.put("livingGiven", loadout.livingGiven)
+            root.put("hingeGiven", loadout.hingeGiven)
             root.put("dry", loadout.dry)
             root.put("gems", encodeGems(loadout.gems))
             root.put("ownedSupports", nameArray(loadout.gems.owned.map { it.name }))
@@ -216,6 +218,7 @@ class InventoryRepository(context: Context? = null) {
                 foundTraits = names(root.optJSONArray("found")).mapNotNull { TraitId.fromId(it) }.toSet() +
                     (bag + worn.values + vault.flatten()).mapNotNull { it.trait },
                 livingGiven = root.optBoolean("livingGiven", false),
+                hingeGiven = root.optBoolean("hingeGiven", false),
                 dry = root.optInt("dry", com.example.data.models.LootRules.FIRST_GREAT),
                 choice = choice
             )

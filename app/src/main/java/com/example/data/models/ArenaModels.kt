@@ -416,9 +416,11 @@ data class ArenaState(
     val backpack: List<Item> = emptyList(),
     val vault: List<List<Item>> = emptyList(),
     val equipped: Map<EquipmentSlot, Item> = emptyMap(),
-    /** Traits the hero has owned, whether the Warden has given his Living item, and beams left when a zone ended. */
+    /** Traits the hero has owned, whether each boss has given his Living item, and beams left when a zone ended. */
     val foundTraits: Set<TraitId> = emptySet(),
     val livingGiven: Boolean = false,
+    /** Old Hinge has given his one epic. */
+    val hingeGiven: Boolean = false,
     /** Zones cleared since the last sure pair of great finds. */
     val dry: Int = LootRules.FIRST_GREAT,
     val choice: List<PendingChoice> = emptyList(),
@@ -470,6 +472,7 @@ data class ArenaState(
         bestScore = maxOf(bestScore, score),
         foundTraits = foundTraits,
         livingGiven = livingGiven,
+        hingeGiven = hingeGiven,
         dry = dry,
         choice = choice + LootRules.beams(groundLoot),
         gems = gems,
@@ -505,6 +508,7 @@ data class ArenaState(
                 equipped = loadout.equipped,
                 foundTraits = loadout.foundTraits,
                 livingGiven = loadout.livingGiven,
+                hingeGiven = loadout.hingeGiven,
                 dry = loadout.dry,
                 choice = loadout.choice,
                 stock = loadout.stock,
