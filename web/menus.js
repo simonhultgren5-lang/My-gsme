@@ -98,7 +98,7 @@ function titleScreen(m){const fresh1=m.level<2&&!m.zones.some(z=>z.done);return 
 const go=q=>{gotOld=null;G.zone(q.id);runNo++;fresh();save();FX.clear();travel(q)};
 /** All zones, to go back to one that is cleared. */
 /** After the Warden: the great forge. Three ways to take the next step, each with what is wrong and what it gives. */
-const forgeWords=f=>f.done>=f.steps?'The forge has given all it had. You may light it again.':f.done?`The great forge has burned ${f.done} of ${f.steps} times.`:'Hilda has relit the great forge. The old roads burn hotter now.';
+const forgeWords=f=>f.done>=f.steps?'The forge has given all it had. You may light it again.':f.done?`The great forge has burned ${f.done} of ${f.steps} times.`:'Hilda has relit the great forge. The roads you have walked burn hotter now.';
 /** Hilda at the forge. The last fight speaks first, then the step that comes. */
 const HILDA={first:"There she is. I'd forgotten how loud she gets.",1:'Pick a card. Read the bad bit first.',4:'Fourth step. See that red glow? Those are my tongs.',8:"Eight. Bram's moved his stall another street over.",12:'Last one. If I yell run, leave the sword.',win:"Clean cut. Didn't even chip the edge.",fall:"Lie still. I'm counting things you ought to have two of.",close:'That buckle stopped a blade. You can thank me now.',out:"All twelve. Good. I'm taking my boots off.",again:'I had one boot off.'};
 const lit=k=>{try{if(k){met.add('forge');localStorage.setItem('emberforge_met',JSON.stringify([...met]))}}catch{}return met.has('forge')};

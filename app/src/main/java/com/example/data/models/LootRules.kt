@@ -96,7 +96,7 @@ object LootRules {
     ), tier, random)
 
     /**
-     * How far the hero has come: 1 is Act 1, 4 is the endgame. Acts 2 and 3 are not built yet, so the great forge stands in for them,
+     * How far the hero has come: 1 is Act 1, 4 is the endgame. Act 3 is not built yet, so the great forge still stands in for the later acts,
      * and what belongs there is found on its steps.
      */
     fun act(firing: Firing?): Int = if (firing == null) 1 else act(firing.step)

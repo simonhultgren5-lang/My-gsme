@@ -1,0 +1,20 @@
+Great forge with the zones of Act 2, measured 25 December 2026. Not kept until Simon says yes.
+
+A zone of Act 2 joins the cards once he has cleared it. Until Act 1 is done the forge stays shut. The last step is still the Forge Depths. Drops still follow the step, not the zone. Old cards on a save stay until the next step.
+
+One lighting, hero level 14, no flaws. Enemy life moves a little with the map.
+  Step 4, Old Mine: 228 enemies, no salt, no mire, no wheels.
+  Step 4, White Ford: 280 enemies, 10 crusts. Before this change a forced visit had the same crowd and no crusts.
+  Step 4, Mirror Pans: 234 enemies, 5 crusts, 17 hot pools.
+  Step 4, Rope Mile: 287 enemies, 4 crusts, 20 mires.
+  Step 4, Empty Sluice: 282 enemies, 5 crusts, 10 wheels, 6 mouths, and Old Hinge.
+
+A bot, white quench, 4 runs, 13 points in the tree. A bot is not a person.
+  Step 4, Old Mine: ordinary and clumsy both clean, about 0.9 min.
+  Step 4, White Ford: both clean, about 0.9 min. Same before the crusts were lit.
+  Step 4, Empty Sluice: ordinary clean, 1.4 min. Clumsy 1.3 deaths, none clean. Before the wheels, clumsy 0.3 deaths and 75% clean.
+  Step 8, Old Mine: both clean, about 1.1 min.
+  Step 8, White Ford: ordinary clean. Clumsy 0.3 deaths, 75% clean. Before, clumsy was clean.
+  Step 8, Empty Sluice: ordinary 0.5 deaths, 50% clean, 1.9 min. Clumsy 1.0 deaths, 50% clean. Before, ordinary 0.8 deaths and clumsy 2.0. Four runs move.
+
+No person has taken an Act 2 card in the great forge.

@@ -19,7 +19,7 @@ A new thing belongs in the game when it touches at least two of these: heat, Que
 |---|---|
 | **Act 1, level 1 to 10** | Ashford Fields, Old Mine, Burned Village, Forge Depths. Boss: the Forge Warden |
 | **Act 2, level 10 to 17** | The White Ford, The Mirror Pans, The Rope Mile, The Empty Sluice. Boss: Old Hinge |
-| **After Act 1** | The great forge: 12 hotter steps through the zones of Act 1 |
+| **After Act 1** | The great forge: 12 hotter steps through the zones of Act 1, and through each zone of Act 2 once it is cleared |
 | **Abilities** | Cleave, Arcane Bolt, Flame Wave; found in Act 2: Shockwave, Brinehook. Four at a time |
 | **Quench** | Two forms: Burst and Bladestorm (after the Warden) |
 | **Dash** | Lives in the boots, with one or two sockets of its own |
@@ -45,7 +45,7 @@ A new thing belongs in the game when it touches at least two of these: heat, Que
 ## 5. What comes next
 1. **Drops:** Old Hinge gives one epic the first time he falls. Best stat lines on great-forge steps 9 to 12, and Bram's lines from the act he is in, are built and wait for yes (`balance/stat_lines_25dec.txt`).
 2. **Two unique boots:** Backdraft Sabatons and Anvil-Heel Greaves are built and wait for yes on the numbers (`from_grok/uniques`).
-3. **Great forge** with the zones of Act 2, and drops that follow how far he has come.
+3. **Great forge** with the zones of Act 2 is built and waits for yes on the strength (`balance/forge_act2_25dec.txt`). Drops still follow the step.
 4. **Two currencies:** Whetstone (one stat more) and Hilda's Mark (rolls one again).
 5. **New look for the menus** when Gemini's picture comes. A better small map, vault and road.
 6. **Act 3, The Bell Foundry**, boss The Bellmother: much is drawn (`from_grok/act3`, `from_chatgpt/act3`).

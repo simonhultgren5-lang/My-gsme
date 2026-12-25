@@ -1091,7 +1091,7 @@ object ArenaEngine {
             groundLoot = emptyList(),
             dry = if (great) 0 else dry,
             choice = LootRules.beams(state.groundLoot) + (if (great) LootRules.greatPair(state.foundTraits, far, GREAT_PAIR) else emptyList()) + if (firing?.prize == FiringPrize.LIVING) FiringRules.livingPair(state.foundTraits, firing.step) else emptyList(),
-            firing = if (firing != null) FiringRules.won(state.firing, firing) else FiringRules.ready(state.firing, act),
+            firing = if (firing != null) FiringRules.won(state.firing, firing, act) else FiringRules.ready(state.firing, act),
             stock = ShopRules.stock(state.player.level, state.foundTraits, state.equipped, act = LootRules.campaign(act)),
             act = act,
             actRun = run,
@@ -1904,9 +1904,9 @@ object ArenaEngine {
             // Whoever leaves the beams behind gets the shards for them
             it.copy(choice = emptyList(), shards = it.shards + it.choice.sumOf { c -> c.item.kind.melt }, enemyLevel = level, levelUps = state.levelUps, pickups = state.pickups)
         }
-        val (soft, poles) = if (firing != null) emptyList<com.example.data.models.Mire>() to emptyList() else MireRules.make(zone, map, MobBrain.dice)
-        val crusts = if (firing != null) emptyList() else SaltRules.crusts(zone, map, base.gems.owned, MobBrain.dice)
-        val (wheels, mouths) = if (firing != null) emptyList<com.example.data.models.SluiceWheel>() to emptyList() else FloodRules.make(zone, map, crusts.map { it.x to it.y }, MobBrain.dice)
+        val (soft, poles) = MireRules.make(zone, map, MobBrain.dice)
+        val crusts = SaltRules.crusts(zone, map, base.gems.owned, MobBrain.dice)
+        val (wheels, mouths) = FloodRules.make(zone, map, crusts.map { it.x to it.y }, MobBrain.dice)
         val enemies = MobRules.muster(zone, map, level, MobBrain.dice).let { if (firing != null) FiringRules.temper(it, map, firing, MobBrain.dice) else it }
             .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }.map { Hinge.dressed(it, zone) }
         return base.copy(
@@ -1916,7 +1916,7 @@ object ArenaEngine {
             map = map,
             chests = map.chests.map { ArenaChest(it.first, it.second) },
             crusts = crusts,
-            hotPools = if (firing != null) emptyList() else SaltRules.hotPools(zone, map, MobBrain.dice),
+            hotPools = SaltRules.hotPools(zone, map, MobBrain.dice),
             mires = soft,
             poles = poles,
             wheels = wheels,

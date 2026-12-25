@@ -27,8 +27,8 @@ data class Firing(val step: Int, val zone: ActOneZone, val flaws: Set<FiringFlaw
 data class FiringProgress(val done: Int = 0, val cards: List<Firing> = emptyList())
 
 /**
- * After the Warden: Hilda relights the great forge, and the four zones burn hotter. Twelve steps, and then it is over.
- * No timers and nothing lost by staying away. Losing costs nothing but the walk.
+ * After the Warden: Hilda relights the great forge, and the zones he has already walked burn hotter. Twelve steps, and then it is over.
+ * No timers and nothing lost by staying away. Losing costs nothing but the walk. Act 2 joins once each of its zones is cleared.
  */
 object FiringRules {
     const val STEPS = 12
@@ -47,14 +47,16 @@ object FiringRules {
     fun isOpen(act: ActOneProgress): Boolean = act.isComplete
     fun flawCount(step: Int): Int = if (step < 5) 1 else if (step < 9) 2 else 3
     fun shards(f: Firing): Int = (60 + 15 * f.step) * if (f.prize == FiringPrize.PURSE) 2 else 1
+    /** Act 1 always, and each Act 2 zone once he has cleared it. */
+    fun roads(act: ActOneProgress): List<ActOneZone> = ActOneZone.entries.filter { it.act == 1 || it in act.clearedZones }
 
     /** The draught takes the heat that the shells ask for, so they never meet. */
     fun fair(flaws: Set<FiringFlaw>): Boolean = !flaws.containsAll(setOf(FiringFlaw.COLD_DRAUGHT, FiringFlaw.SLAG_CRUST))
 
     /** Three different ways to take the next step. Every third step gives Living steel, and the last one leads to the Warden. */
-    fun cards(done: Int, random: Random = Random): List<Firing> {
+    fun cards(done: Int, random: Random = Random, act: ActOneProgress = ActOneProgress(clearedZones = ActOneZone.entries.filter { it.act == 1 }.toSet())): List<Firing> {
         val step = (done + 1).coerceAtMost(STEPS)
-        val zones = if (step == STEPS) List(3) { ActOneZone.FORGE_DEPTHS } else ActOneZone.entries.filter { it.act == 1 }.shuffled(random).take(3)
+        val zones = if (step == STEPS) List(3) { ActOneZone.FORGE_DEPTHS } else roads(act).shuffled(random).take(3)
         val prizes = if (step % 3 == 0) List(3) { FiringPrize.LIVING } else (FiringPrize.entries - FiringPrize.LIVING).shuffled(random)
         val seen = mutableSetOf<Set<FiringFlaw>>()
         return zones.mapIndexed { i, zone ->
@@ -69,12 +71,12 @@ object FiringRules {
     fun ready(p: FiringProgress, act: ActOneProgress, random: Random = Random): FiringProgress {
         if (!isOpen(act)) return p.copy(cards = emptyList())
         val step = (p.done + 1).coerceAtMost(STEPS)
-        return if (p.cards.size == 3 && p.cards.all { it.step == step }) p else p.copy(cards = cards(p.done, random))
+        return if (p.cards.size == 3 && p.cards.all { it.step == step }) p else p.copy(cards = cards(p.done, random, act))
     }
 
-    fun won(p: FiringProgress, f: Firing, random: Random = Random): FiringProgress {
+    fun won(p: FiringProgress, f: Firing, act: ActOneProgress, random: Random = Random): FiringProgress {
         val done = maxOf(p.done, f.step)
-        return FiringProgress(done, cards(done, random))
+        return FiringProgress(done, cards(done, random, act))
     }
 
     /** The heat of the step, and the flaws that sit in the enemies. */
