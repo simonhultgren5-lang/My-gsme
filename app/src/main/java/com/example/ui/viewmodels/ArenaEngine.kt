@@ -19,6 +19,7 @@ import com.example.data.models.Hook
 import com.example.data.models.Shock
 import com.example.data.models.LeechRules
 import com.example.data.models.FloodRules
+import com.example.data.models.Hinge
 import com.example.data.models.MireRules
 import com.example.data.models.PassiveTree
 import com.example.data.models.TreeRules
@@ -148,7 +149,7 @@ object ArenaEngine {
             ),
             nextId = nextId
         )
-        next = LeechRules.step(FloodRules.step(MireRules.step(stepHooks(stepShocks(dashThrough(next), dt), dt), dt), dt), dt)
+        next = Hinge.step(LeechRules.step(FloodRules.step(MireRules.step(stepHooks(stepShocks(dashThrough(next), dt), dt), dt), dt), dt), dt)
         echoes.filter { it.timer <= 0f }.forEach { next = castSkill(next, it.skill, it) }
         return next
     }
@@ -970,6 +971,7 @@ object ArenaEngine {
             clearedRooms = clearedRooms,
             attackGap = mobs.attackGap,
             hazards = mobs.hazards,
+            walls = mobs.walls,
             links = mobs.links,
             floorBurnCd = mobs.floorBurnCd,
             heroTrack = mobs.track,
@@ -1363,6 +1365,7 @@ object ArenaEngine {
             val hit = e.copy(hp = e.hp - dmg, hitFlash = 0.12f, shell = e.shell && !cracks,
                 knockVx = if (shoved) dx / dist * push else e.knockVx, knockVy = if (shoved) dy / dist * push else e.knockVy)
             when {
+                cracks && e.type == ArenaEnemyType.BOSS -> hit.staggered(Hinge.DOWN).copy(staggerGuard = 6f)
                 e.type == ArenaEnemyType.BOSS -> if (first && stage == HeatStage.WHITE && e.staggerGuard <= 0f) hit.staggered(stage.stagger).copy(staggerGuard = 6f) else hit
                 cracks -> hit.staggered(HeatRules.CRACK_STAGGER)
                 e.shell -> if (mods.crushes) hit.crushed() else hit
@@ -1401,6 +1404,7 @@ object ArenaEngine {
             texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.16f, "$dmg", isCrit = false, style = 5))
             val hit = e.copy(hp = e.hp - dmg, hitFlash = 0.2f, shell = e.shell && !cracks)
             when {
+                cracks && e.type == ArenaEnemyType.BOSS -> hit.staggered(Hinge.DOWN).copy(staggerGuard = 6f)
                 e.type == ArenaEnemyType.BOSS -> hit
                 cracks -> hit.staggered(HeatRules.CRACK_STAGGER)
                 e.shell -> hit
@@ -1460,6 +1464,7 @@ object ArenaEngine {
             val hit = e.copy(hp = e.hp - dmg, hitFlash = 0.2f, knockVx = dx / dist * push, knockVy = dy / dist * push, shell = e.shell && !cracks)
             when {
                 // The Warden only gives way to white heat, and not again until he has struck once
+                cracks && e.type == ArenaEnemyType.BOSS -> hit.staggered(Hinge.DOWN).copy(staggerGuard = 6f)
                 e.type == ArenaEnemyType.BOSS ->
                     if (stage == HeatStage.WHITE && e.staggerGuard <= 0f) hit.staggered(stage.stagger).copy(staggerGuard = 6f) else hit
                 cracks -> hit.staggered(HeatRules.CRACK_STAGGER)
@@ -1804,6 +1809,7 @@ object ArenaEngine {
             wheels = state.wheels.map { it.copy(turned = 0, open = 0f) },
             mouths = state.mouths.map { it.copy(t = 0f) },
             water = emptyMap(),
+            walls = null,
             comboCount = 0
         )
     }
@@ -1822,7 +1828,7 @@ object ArenaEngine {
         val crusts = if (firing != null) emptyList() else SaltRules.crusts(zone, map, base.gems.owned, MobBrain.dice)
         val (wheels, mouths) = if (firing != null) emptyList<com.example.data.models.SluiceWheel>() to emptyList() else FloodRules.make(zone, map, crusts.map { it.x to it.y }, MobBrain.dice)
         val enemies = MobRules.muster(zone, map, level, MobBrain.dice).let { if (firing != null) FiringRules.temper(it, map, firing, MobBrain.dice) else it }
-            .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }
+            .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }.map { Hinge.dressed(it, zone) }
         return base.copy(
             player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f, flaws = firing?.flaws.orEmpty(), pressure = ActOneRules.pressure(zone, firing)),
             enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned, act = LootRules.act(run), grades = base.gems.grades, ability = AbilityRules.drop(base.gems.abilities, LootRules.act(run), MobBrain.dice)).let { if (firing != null) FiringRules.hide(it, firing, MobBrain.dice) else it },

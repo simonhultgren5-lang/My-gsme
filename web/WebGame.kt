@@ -141,6 +141,7 @@ object Game {
             "poles" to s.poles.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "lies" to q.lies, "down" to q.down) },
             "wheels" to s.wheels.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "room" to q.room, "turned" to q.turned.toFloat() / FloodRules.TURNS, "open" to q.open / FloodRules.OPEN_SECONDS) },
             "mouths" to s.mouths.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "a" to q.a, "room" to q.room, "len" to FloodRules.LANE, "half" to FloodRules.HALF, "warn" to (if (q.warns) (q.t - FloodRules.REST) / FloodRules.WARN else 0f), "run" to (if (q.runs) (q.t - FloodRules.REST - FloodRules.WARN) / FloodRules.RUNS else 0f)) },
+            "walls" to s.walls?.let { q -> obj("x" to q.x, "y" to q.y, "a" to q.a, "scale" to q.scale, "gaps" to q.gaps.toTypedArray(), "t" to q.t) },
             "water" to s.water.entries.toList().js { q -> obj("room" to q.key, "k" to q.value) }, "deep" to FloodRules.deep(s),
             "baths" to s.hotPools.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "r" to q.r, "dry" to q.dry / SaltRules.DRY) },
             "chests" to s.chests.js { obj("x" to it.x, "y" to it.y, "open" to it.opened) },
@@ -176,7 +177,7 @@ object Game {
                     "chill" to e.chillTimer, "burn" to e.burnTimer, "tel" to e.telegraphTimer, "telMax" to e.telegraphDuration,
                     "telR" to e.telegraphRadius, "rage" to e.enraged, "sleep" to !e.awake, "stun" to e.staggerTimer, "cd" to e.attackCd, "shell" to e.shell, "carrier" to e.carrier,
                     // docs/BRIDGE_COMBAT.md
-                    "rank" to e.rank.name, "title" to e.title, "powers" to e.powers.map { it.called(s.actRun?.zone?.act ?: 1) }.toTypedArray(), "under" to e.under, "size" to e.size, "mood" to e.mood.name,
+                    "rank" to e.rank.name, "phase" to e.mind.phase, "title" to e.title, "powers" to e.powers.map { it.called(s.actRun?.zone?.act ?: 1) }.toTypedArray(), "under" to e.under, "size" to e.size, "mood" to e.mood.name,
                     "move" to e.move.name, "run" to (e.moveTimer > 0f), "rest" to e.restTimer, "face" to e.face, "takes" to e.takes, "open" to (e.mind.open > 0f), "alarm" to e.mind.alarm,
                     "telShape" to (if (e.telegraphTimer > 0f || e.moveTimer > 0f) (if (e.move == MobMove.NONE) TelShape.CIRCLE else e.move.shape)?.name else null),
                     "telX" to (if (e.move == MobMove.NONE) e.x else e.telX), "telY" to (if (e.move == MobMove.NONE) e.y else e.telY),

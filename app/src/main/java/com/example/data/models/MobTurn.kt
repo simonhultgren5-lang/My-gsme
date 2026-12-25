@@ -33,6 +33,7 @@ class MobTurn(
     val wishes = mutableListOf<Pair<Int, ArenaEnemy>>()
     var hitStop = 0f
     var heavyHit = false
+    var walls: BrineWalls? = state.walls
     var banner: String? = null
     var sound: ArenaSoundEvent? = null
     /** Crusts of salt that somebody ran into. */

@@ -100,7 +100,7 @@ object FloodRules {
             val now = water[w.room] ?: 0f
             val next = when {
                 w.room in open -> now - dt / SINK_SECONDS
-                w.room == here && fight -> now + dt / RISE_SECONDS
+                w.room == here && fight -> now + dt / RISE_SECONDS * Hinge.tide(s)
                 // A room without a fight runs dry by itself, slowly
                 else -> now - dt / RISE_SECONDS
             }.coerceIn(0f, 1f)

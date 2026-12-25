@@ -390,6 +390,8 @@ data class ArenaState(
     val wheels: List<SluiceWheel> = emptyList(),
     val mouths: List<WaterMouth> = emptyList(),
     val water: Map<Int, Float> = emptyMap(),
+    /** Old Hinge has let the water loose. */
+    val walls: BrineWalls? = null,
     /** Danger on the floor and lines between enemies (MobBrain). */
     val hazards: List<MobHazard> = emptyList(),
     val links: List<MobLink> = emptyList(),

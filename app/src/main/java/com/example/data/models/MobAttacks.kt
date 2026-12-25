@@ -136,6 +136,7 @@ object MobAttacks {
         val thief = MobPower.HEAT_THIEF in e.powers
         val move = e.move
         val again = e.copy(restTimer = move.rest, attackCd = (if (e.type == ArenaEnemyType.WARLOCK) 1.9f else 1.15f) + t.dice.nextFloat() * 0.8f)
+        if (Hinge.isIt(e) && !move.travels) return Hinge.blow(t, again)
         when (move) {
             MobMove.LEAP, MobMove.CHARGE, MobMove.RUSH -> return travel(t, again.copy(moveTimer = e.telLen / move.speed + 0.02f, restTimer = 0f), dt)
             MobMove.SHOT -> t.projectiles.add(

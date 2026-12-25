@@ -174,17 +174,17 @@ enum class ActOneZone(
         title = "The Empty Sluice",
         levels = 13..17,
         theme = ArenaDungeon.FROSTSPIRE_SANCTUM,
-        goalType = ActGoalType.CLEAR,
-        goalText = "Climb to the empty gate.",
+        goalType = ActGoalType.BOSS,
+        goalText = "Find what walks in the gate.",
         // Light ones in numbers, so that the drain has somebody to drag
         waves = listOf(
             salt(9), salt(8, panbacks = 1), salt(13, needles = 1, kind = PackKind.SWARM),
             salt(8, mussels = 2), salt(12, leeches = 2, kind = PackKind.SWARM), salt(8, panbacks = 2, needles = 1),
             salt(9, needles = 3, kind = PackKind.AMBUSH), salt(14, mussels = 1, kind = PackKind.HORDE), salt(8, panbacks = 1, mussels = 1, leeches = 2),
             salt(13, needles = 2, kind = PackKind.SWARM), salt(9, panbacks = 2, leeches = 2), salt(9, needles = 2, mussels = 2),
-            salt(14, panbacks = 1, leeches = 3, kind = PackKind.HORDE), salt(11, panbacks = 2, needles = 3, mussels = 2, leeches = 2)
+            salt(14, panbacks = 1, leeches = 3, kind = PackKind.HORDE), ActWave(mapOf(ArenaEnemyType.IMP to 5, ArenaEnemyType.BOSS to 1))
         ),
-        firstClearReward = ActReward(shards = 120)
+        firstClearReward = ActReward(shards = 140)
     );
 
     /** Which act the zone belongs to. */
