@@ -49,7 +49,7 @@ This replaces older status notes further down.
 
 **Owner, 25 Dec 00:15:** new abilities and passive gems never drop, the gear still lacks its grades (common, uncommon, rare, epic, legendary and unique), and only one Living item could be worn. The limit is gone. What the code showed: passive gems do not exist yet, abilities open by level and there are only three, and a zone stops giving support gems when the hero owns every one of its act. Grades, passive gems and gem copies come before The Rope Mile.
 
-**25 Dec 09:30: Dash lives in the boots, and ten ways to play** (owner 08:42: "Yes."). BUILT, NOT LIVE: waits for his yes to the numbers.
+**25 Dec 09:30: Dash lives in the boots, and ten ways to play** (owner 08:42: "Yes."). LIVE since 09:45, he said yes to the numbers.
 - **Dash** keeps its own places for passive gems, one from level 4 and two from level 12, also with four abilities (`PassiveGems.open`). Nothing in an old save moves or is lost.
 - **Ways to play** (`TreeBuild`) now name everything in types, not in words: four abilities with their supports, the form and gem of Quench, passive gems for Dash, five traits with boots, and one unique. `PassiveTreeTest.theBuildsUseEverythingAndNothingTwice` stops a way from naming something that cannot be done. **A new ability, trait or form must get a place in a way.**
 - **Two new ways:** The Burning Road (Dash feeds Shut the Valve) and The Millrace (Bladestorm with Mill of Blades).
