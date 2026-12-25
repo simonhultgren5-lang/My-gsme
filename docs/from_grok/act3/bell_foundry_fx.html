@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Emberforge — Act 3: The Bell Foundry FX</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    background: #080a0e;
+    color: #d6dce6;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+  .app {
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: #0b0e14;
+    border-left: 1px solid #1c222e;
+    border-right: 1px solid #1c222e;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px 8px;
+    background: #0f131b;
+    border-bottom: 1px solid #252c39;
+  }
+  .title-block {
+    min-width: 0;
+  }
+  .title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ddb376;
+    line-height: 1.2;
+  }
+  .subtitle {
+    font-size: 11px;
+    color: #7e97b5;
+    margin-top: 2px;
+  }
+  .metrics {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .pill {
+    background: #161c27;
+    border: 1px solid #293344;
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: #b7c8dc;
+    white-space: nowrap;
+  }
+  .pill b {
+    color: #f0c988;
+    font-weight: 600;
+  }
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 360px;
+    background: #090c11;
+    overflow: hidden;
+  }
+  #foundry-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: manipulation;
+  }
+  .hint {
+    position: absolute;
+    left: 10px;
+    bottom: 8px;
+    font-size: 10px;
+    color: rgba(154, 182, 212, 0.72);
+    pointer-events: none;
+    letter-spacing: 0.02em;
+  }
+  .controls {
+    padding: 10px 10px 12px;
+    background: #0f131b;
+    border-top: 1px solid #252c39;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .btn-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .fx-btn {
+    appearance: none;
+    min-height: 46px;
+    padding: 8px 6px;
+    border-radius: 8px;
+    border: 1px solid #353f52;
+    background: linear-gradient(180deg, #1b222e 0%, #131822 100%);
+    color: #e4eaf2;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    user-select: none;
+    transition: transform 0.06s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+  .fx-btn span.sub {
+    font-size: 10px;
+    font-weight: 500;
+    color: #8ba3be;
+  }
+  .fx-btn:active {
+    transform: scale(0.97);
+    border-color: #c9985a;
+  }
+  .fx-btn.selected {
+    border-color: #c9985a;
+    background: linear-gradient(180deg, #27231e 0%, #191716 100%);
+  }
+  .fx-btn.primary {
+    border-color: #a87b43;
+    background: linear-gradient(180deg, #332718 0%, #211910 100%);
+    color: #f6d59c;
+  }
+  .fx-btn.primary span.sub {
+    color: #cfa974;
+  }
+  .fx-btn.toggle-on {
+    border-color: #6ea3d6;
+    background: linear-gradient(180deg, #1b2d42 0%, #122031 100%);
+    color: #d6ecff;
+  }
+  .fx-btn.toggle-on span.sub {
+    color: #95c5f0;
+  }
+  .fx-btn.hit-on {
+    border-color: #38d9a9;
+    background: linear-gradient(180deg, #13312a 0%, #0d221e 100%);
+    color: #b7f7e4;
+  }
+  .fx-btn.hit-on span.sub {
+    color: #6ae6c3;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="title-block">
+      <div class="title">The Bell Foundry</div>
+      <div class="subtitle">Act 3 Combat FX &middot; FOUNDRY_FX</div>
+    </div>
+    <div class="metrics">
+      <div class="pill"><b id="m-ms">0.00</b> ms</div>
+      <div class="pill">FX <b id="m-fx">0</b></div>
+      <div class="pill">P <b id="m-pt">0</b>/200</div>
+    </div>
+  </header>
+
+  <main class="stage-wrap" id="stage-wrap">
+    <canvas id="foundry-canvas"></canvas>
+    <div class="hint">Tap floor to place selected FX &middot; Red = danger</div>
+  </main>
+
+  <section class="controls" aria-label="Effect controls">
+    <div class="btn-grid">
+      <button type="button" class="fx-btn selected" id="btn-toll" data-fx="toll">
+        Toll<span class="sub">1.0s + 0.7s</span>
+      </button>
+      <button type="button" class="fx-btn" id="btn-pour" data-fx="pour">
+        Pour<span class="sub">1.1s + 4.5s</span>
+      </button>
+      <button type="button" class="fx-btn" id="btn-mould" data-fx="mould">
+        Mould<span class="sub">1.2s drop</span>
+      </button>
+      <button type="button" class="fx-btn" id="btn-steam" data-fx="steam">
+        Steam<span class="sub">0.8s + 0.9s</span>
+      </button>
+      <button type="button" class="fx-btn" id="btn-crack" data-fx="crack">
+        Crack<span class="sub">0.6s burst</span>
+      </button>
+      <button type="button" class="fx-btn primary" id="btn-all">
+        All at once<span class="sub">5 FX burst</span>
+      </button>
+    </div>
+    <div class="btn-grid">
+      <button type="button" class="fx-btn" id="btn-slow" aria-pressed="false">
+        Slow-Mo<span class="sub">1.0x speed</span>
+      </button>
+      <button type="button" class="fx-btn" id="btn-hit" aria-pressed="false">
+        Hit Shape<span class="sub">Overlay OFF</span>
+      </button>
+      <button type="button" class="fx-btn" id="btn-clear">
+        Clear<span class="sub">Reset FX</span>
+      </button>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ============================================================================
+   FOUNDRY_FX — Act 3: The Bell Foundry combat effects for Emberforge
+   Single global object. Plain Canvas 2D. Zero external dependencies.
+   ============================================================================ */
+var FOUNDRY_FX = (function () {
+  "use strict";
+
+  var TAU = Math.PI * 2;
+  var MAX_PARTICLES = 200;
+  var POUR_HALF_W = 0.13; // world units (total lane width = 0.26)
+  var MOULD_AFTER_DUR = 0.65; // seconds after impact for dust, sparks & fracture
+
+  // Pre-rendered glow sprites (64x64 hidden canvases created lazily once)
+  var sprites = null;
+
+  function makeGlowSprite(stops) {
+    var c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 64;
+    var ctx = c.getContext("2d");
+    var grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    for (var i = 0; i < stops.length; i++) {
+      grad.addColorStop(stops[i][0], stops[i][1]);
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 64, 64);
+    return c;
+  }
+
+  function ensureSprites() {
+    if (sprites) return sprites;
+    sprites = {
+      amber: makeGlowSprite([
+        [0.0, "rgba(255, 198, 92, 0.85)"],
+        [0.35, "rgba(235, 118, 28, 0.42)"],
+        [0.72, "rgba(170, 62, 12, 0.12)"],
+        [1.0, "rgba(120, 36, 8, 0)"]
+      ]),
+      gold: makeGlowSprite([
+        [0.0, "rgba(255, 245, 200, 0.92)"],
+        [0.3, "rgba(255, 196, 88, 0.45)"],
+        [0.7, "rgba(218, 122, 32, 0.1)"],
+        [1.0, "rgba(180, 80, 15, 0)"]
+      ]),
+      steam: makeGlowSprite([
+        [0.0, "rgba(205, 232, 255, 0.42)"],
+        [0.45, "rgba(130, 178, 224, 0.16)"],
+        [1.0, "rgba(80, 125, 175, 0)"]
+      ]),
+      danger: makeGlowSprite([
+        [0.0, "rgba(232, 46, 38, 0.42)"],
+        [0.5, "rgba(196, 26, 22, 0.14)"],
+        [1.0, "rgba(160, 18, 16, 0)"]
+      ])
+    };
+    return sprites;
+  }
+
+  // Deterministic fast PRNG per effect seed (keeps draw() 100% deterministic)
+  var seedCounter = 1337;
+  function nextSeed() {
+    seedCounter = (seedCounter * 1664525 + 1013904223) >>> 0;
+    return seedCounter;
+  }
+  function hash01(n) {
+    var x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+    return x - Math.floor(x);
+  }
+
+  // Pre-allocated particle pool (strictly <= 200 particles)
+  var particles = new Array(MAX_PARTICLES);
+  for (var pi = 0; pi < MAX_PARTICLES; pi++) {
+    particles[pi] = {
+      active: false,
+      kind: 0, // 0=spark, 1=dust, 2=steam, 3=shard, 4=ember
+      x: 0, y: 0, z: 0,
+      vx: 0, vy: 0, vz: 0,
+      age: 0, life: 0.4,
+      size: 1, rot: 0, vrot: 0,
+      c1: "", c2: "",
+      bounced: false
+    };
+  }
+  var activeParticleCount = 0;
+  var particleScanIdx = 0;
+
+  function spawnParticle(kind, x, y, z, vx, vy, vz, life, size, rot, vrot, c1, c2) {
+    if (activeParticleCount >= MAX_PARTICLES || life <= 0.001) return;
+    for (var tries = 0; tries < MAX_PARTICLES; tries++) {
+      var idx = (particleScanIdx + tries) % MAX_PARTICLES;
+      var p = particles[idx];
+      if (!p.active) {
+        p.active = true;
+        p.kind = kind;
+        p.x = x; p.y = y; p.z = z;
+        p.vx = vx; p.vy = vy; p.vz = vz;
+        p.age = 0;
+        p.life = life;
+        p.size = size;
+        p.rot = rot;
+        p.vrot = vrot;
+        p.c1 = c1;
+        p.c2 = c2;
+        p.bounced = false;
+        activeParticleCount++;
+        particleScanIdx = (idx + 1) % MAX_PARTICLES;
+        return;
+      }
+    }
+  }
+
+  // Active effects list
+  var effects = [];
+
+  // Measure local pixel-per-world-unit scale from toScreen at (x, y)
+  function measureScale(toScreen, x, y) {
+    var p0 = toScreen(x, y);
+    var px = toScreen(x + 1, y);
+    var py = toScreen(x, y + 1);
+    var sx = Math.hypot(px[0] - p0[0], px[1] - p0[1]);
+    var sy = Math.hypot(py[0] - p0[0], py[1] - p0[1]);
+    var s = 0.5 * (sx + sy);
+    return s > 1 ? s : 100;
+  }
+
+  // Exact world-space geometry path builders (shared by warnings & drawHitShapes)
+  function pathCircle(g, toScreen, cx, cy, r, segs) {
+    var n = segs || 36;
+    g.beginPath();
+    for (var i = 0; i <= n; i++) {
+      var a = (i / n) * TAU;
+      var pt = toScreen(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      if (i === 0) g.moveTo(pt[0], pt[1]);
+      else g.lineTo(pt[0], pt[1]);
+    }
+    g.closePath();
+  }
+
+  function pathPourRect(g, toScreen, x, y, angle, len, halfW, startFrac, endFrac) {
+    var dx = Math.cos(angle);
+    var dy = Math.sin(angle);
+    var px = -dy * halfW;
+    var py = dx * halfW;
+    var s0 = len * (startFrac || 0);
+    var s1 = len * (endFrac === undefined ? 1 : endFrac);
+    var p0 = toScreen(x + dx * s0 + px, y + dy * s0 + py);
+    var p1 = toScreen(x + dx * s1 + px, y + dy * s1 + py);
+    var p2 = toScreen(x + dx * s1 - px, y + dy * s1 - py);
+    var p3 = toScreen(x + dx * s0 - px, y + dy * s0 - py);
+    g.beginPath();
+    g.moveTo(p0[0], p0[1]);
+    g.lineTo(p1[0], p1[1]);
+    g.lineTo(p2[0], p2[1]);
+    g.lineTo(p3[0], p3[1]);
+    g.closePath();
+  }
+
+  function pathSector(g, toScreen, x, y, angle, half, len, segs) {
+    var n = segs || 22;
+    var origin = toScreen(x, y);
+    g.beginPath();
+    g.moveTo(origin[0], origin[1]);
+    for (var i = 0; i <= n; i++) {
+      var a = angle - half + (i / n) * (half * 2);
+      var pt = toScreen(x + Math.cos(a) * len, y + Math.sin(a) * len);
+      g.lineTo(pt[0], pt[1]);
+    }
+    g.closePath();
+  }
+
+  function clamp01(v) {
+    return v < 0 ? 0 : (v > 1 ? 1 : v);
+  }
+
+  function easeOutCubic(t) {
+    var u = 1 - t;
+    return 1 - u * u * u;
+  }
+
+  function easeInQuad(t) {
+    return t * t;
+  }
+
+  // ---- Effect constructors -------------------------------------------------
+
+  function toll(x, y, r) {
+    effects.push({
+      type: "toll",
+      x: x, y: y, r: r,
+      age: 0,
+      warnDur: 1.0,
+      actDur: 0.7,
+      totalDur: 1.7,
+      seed: nextSeed(),
+      burstDone: false,
+      emitAcc: 0
+    });
+  }
+
+  function pour(x, y, angle, len) {
+    effects.push({
+      type: "pour",
+      x: x, y: y,
+      angle: angle,
+      len: len,
+      halfW: POUR_HALF_W,
+      age: 0,
+      warnDur: 1.1,
+      pourDur: 0.5,
+      coolDur: 4.0,
+      totalDur: 5.6,
+      seed: nextSeed(),
+      emitAcc: 0
+    });
+  }
+
+  function mould(x, y, r) {
+    effects.push({
+      type: "mould",
+      x: x, y: y, r: r,
+      age: 0,
+      warnDur: 1.2,
+      actDur: MOULD_AFTER_DUR,
+      totalDur: 1.2 + MOULD_AFTER_DUR,
+      seed: nextSeed(),
+      impactDone: false
+    });
+  }
+
+  function steam(x, y, angle, half, len) {
+    effects.push({
+      type: "steam",
+      x: x, y: y,
+      angle: angle,
+      half: half,
+      len: len,
+      age: 0,
+      warnDur: 0.8,
+      actDur: 0.9,
+      totalDur: 1.7,
+      seed: nextSeed(),
+      emitAcc: 0
+    });
+  }
+
+  function crack(x, y) {
+    var s = nextSeed();
+    effects.push({
+      type: "crack",
+      x: x, y: y,
+      age: 0,
+      totalDur: 0.6,
+      seed: s
+    });
+
+    // Spawn immediate tumbling bronze shards & crisp sparks
+    var shardCount = activeParticleCount > 150 ? 6 : 11;
+    for (var i = 0; i < shardCount; i++) {
+      var a = (i / shardCount) * TAU + (hash01(s + i * 3) - 0.5) * 0.45;
+      var spd = 0.35 + hash01(s + i * 7) * 0.45;
+      var vz = 0.45 + hash01(s + i * 11) * 0.45;
+      var life = 0.38 + hash01(s + i * 13) * 0.2;
+      spawnParticle(
+        3,
+        x + Math.cos(a) * 0.03,
+        y + Math.sin(a) * 0.03,
+        0.07 + hash01(s + i * 17) * 0.05,
+        Math.cos(a) * spd,
+        Math.sin(a) * spd,
+        vz,
+        life,
+        0.022 + hash01(s + i * 19) * 0.018,
+        hash01(s + i * 23) * TAU,
+        (hash01(s + i * 29) - 0.5) * 18,
+        i % 3 === 0 ? "#e2bc82" : "#b88449",
+        "#4d3319"
+      );
+    }
+    var sparkCount = activeParticleCount > 160 ? 5 : 10;
+    for (var j = 0; j < sparkCount; j++) {
+      var sa = hash01(s + 100 + j * 5) * TAU;
+      var sspd = 0.55 + hash01(s + 100 + j * 9) * 0.65;
+      spawnParticle(
+        0,
+        x, y, 0.08,
+        Math.cos(sa) * sspd,
+        Math.sin(sa) * sspd,
+        0.3 + hash01(s + 100 + j * 13) * 0.55,
+        0.22 + hash01(s + 100 + j * 17) * 0.22,
+        1.0,
+        0, 0,
+        "#fff0b8", "#ff9d3b"
+      );
+    }
+  }
+
+  // ---- Step simulation (100% dt-driven) ------------------------------------
+
+  function step(dt) {
+    if (!dt || dt <= 0) return;
+
+    // Advance effects
+    for (var i = effects.length - 1; i >= 0; i--) {
+      var e = effects[i];
+      e.age += dt;
+      var rem = e.totalDur - e.age;
+
+      if (e.age >= e.totalDur) {
+        effects.splice(i, 1);
+        continue;
+      }
+
+      if (e.type === "toll") {
+        if (e.age >= e.warnDur) {
+          var tAct = (e.age - e.warnDur) / e.actDur;
+          if (!e.burstDone) {
+            e.burstDone = true;
+            var sc = activeParticleCount > 155 ? 6 : 12;
+            for (var k = 0; k < sc; k++) {
+              var ang = (k / sc) * TAU + hash01(e.seed + k * 7) * 0.25;
+              var spd = (e.r / e.actDur) * (0.75 + hash01(e.seed + k * 11) * 0.35);
+              var pLife = Math.min(rem, 0.28 + hash01(e.seed + k * 13) * 0.22);
+              spawnParticle(
+                0,
+                e.x + Math.cos(ang) * 0.04,
+                e.y + Math.sin(ang) * 0.04,
+                0.03,
+                Math.cos(ang) * spd,
+                Math.sin(ang) * spd,
+                0.15 + hash01(e.seed + k * 17) * 0.2,
+                pLife,
+                0.9, 0, 0,
+                "#ffefb8", "#d98f38"
+              );
+            }
+          }
+          // Subtle dust streaks along the expanding sonic ring
+          e.emitAcc += dt * 18;
+          while (e.emitAcc >= 1) {
+            e.emitAcc -= 1;
+            var curR = e.r * easeOutCubic(clamp01(tAct));
+            var ra = hash01(e.seed + e.age * 97 + e.emitAcc * 13) * TAU;
+            var pL = Math.min(rem, 0.22);
+            spawnParticle(
+              1,
+              e.x + Math.cos(ra) * curR,
+              e.y + Math.sin(ra) * curR,
+              0.01,
+              Math.cos(ra) * 0.16,
+              Math.sin(ra) * 0.16,
+              0.12,
+              pL,
+              0.85, ra, 0,
+              "#c79f68", "#6d5840"
+            );
+          }
+        }
+      } else if (e.type === "pour") {
+        var dx = Math.cos(e.angle);
+        var dy = Math.sin(e.angle);
+        var px = -dy;
+        var py = dx;
+        if (e.age >= e.warnDur && e.age < e.warnDur + e.pourDur) {
+          // Leading molten front spits sparks
+          var pFrac = (e.age - e.warnDur) / e.pourDur;
+          var frontDist = e.len * easeOutCubic(clamp01(pFrac));
+          e.emitAcc += dt * 36;
+          while (e.emitAcc >= 1) {
+            e.emitAcc -= 1;
+            var lat = (hash01(e.seed + e.age * 131 + e.emitAcc * 7) - 0.5) * 2 * e.halfW * 0.85;
+            var side = (hash01(e.seed + e.age * 71 + e.emitAcc * 19) - 0.5) * 0.55;
+            var lifeP = Math.min(rem, 0.24 + hash01(e.seed + e.age * 43) * 0.16);
+            spawnParticle(
+              0,
+              e.x + dx * frontDist + px * lat,
+              e.y + dy * frontDist + py * lat,
+              0.02,
+              dx * 0.45 + px * side,
+              dy * 0.45 + py * side,
+              0.38 + hash01(e.seed + e.age * 59) * 0.35,
+              lifeP,
+              1.0, 0, 0,
+              "#fff2c2", "#ff8d24"
+            );
+          }
+        } else if (e.age >= e.warnDur + e.pourDur) {
+          // Cooling slag releases occasional tiny rising embers
+          var cFrac = (e.age - e.warnDur - e.pourDur) / e.coolDur;
+          if (cFrac < 0.82) {
+            e.emitAcc += dt * (6 * (1 - cFrac));
+            while (e.emitAcc >= 1) {
+              e.emitAcc -= 1;
+              var along = hash01(e.seed + e.age * 61 + e.emitAcc * 11) * e.len;
+              var across = (hash01(e.seed + e.age * 89 + e.emitAcc * 17) - 0.5) * 2 * e.halfW * 0.8;
+              var eLife = Math.min(rem, 0.45 + hash01(e.seed + e.age * 37) * 0.35);
+              spawnParticle(
+                4,
+                e.x + dx * along + px * across,
+                e.y + dy * along + py * across,
+                0.01,
+                (hash01(e.seed + e.age * 29) - 0.5) * 0.08,
+                (hash01(e.seed + e.age * 53) - 0.5) * 0.08,
+                0.28 + hash01(e.seed + e.age * 67) * 0.22,
+                eLife,
+                1.0, 0, 0,
+                "#ffd980", "#ff7a18"
+              );
+            }
+          }
+        }
+      } else if (e.type === "mould") {
+        if (e.age >= e.warnDur && !e.impactDone) {
+          e.impactDone = true;
+          var spCount = activeParticleCount > 150 ? 8 : 16;
+          for (var m = 0; m < spCount; m++) {
+            var ma = (m / spCount) * TAU + (hash01(e.seed + m * 5) - 0.5) * 0.3;
+            var mspd = (0.45 + hash01(e.seed + m * 9) * 0.65) * (e.r / 0.3);
+            var ml = Math.min(rem, 0.3 + hash01(e.seed + m * 13) * 0.3);
+            spawnParticle(
+              0,
+              e.x + Math.cos(ma) * e.r * 0.35,
+              e.y + Math.sin(ma) * e.r * 0.35,
+              0.03,
+              Math.cos(ma) * mspd,
+              Math.sin(ma) * mspd,
+              0.42 + hash01(e.seed + m * 17) * 0.52,
+              ml,
+              1.05, 0, 0,
+              "#ffefc2", "#ff9630"
+            );
+          }
+          var dCount = activeParticleCount > 165 ? 5 : 10;
+          for (var d = 0; d < dCount; d++) {
+            var da = (d / dCount) * TAU + hash01(e.seed + 50 + d * 7) * 0.35;
+            var dspd = 0.25 + hash01(e.seed + 50 + d * 11) * 0.3;
+            var dl = Math.min(rem, 0.36 + hash01(e.seed + 50 + d * 13) * 0.24);
+            spawnParticle(
+              1,
+              e.x + Math.cos(da) * e.r * 0.55,
+              e.y + Math.sin(da) * e.r * 0.55,
+              0.02,
+              Math.cos(da) * dspd,
+              Math.sin(da) * dspd,
+              0.16 + hash01(e.seed + 50 + d * 17) * 0.14,
+              dl,
+              1.1, da, 0,
+              "#8b96a6", "#444c59"
+            );
+          }
+        }
+      } else if (e.type === "steam") {
+        if (e.age < e.warnDur) {
+          // Small hissing nozzle wisps during warning
+          e.emitAcc += dt * 10;
+          while (e.emitAcc >= 1) {
+            e.emitAcc -= 1;
+            var wa = e.angle + (hash01(e.seed + e.age * 73 + e.emitAcc * 5) - 0.5) * e.half * 0.9;
+            var wl = Math.min(e.warnDur - e.age + 0.1, 0.2);
+            spawnParticle(
+              2,
+              e.x, e.y, 0.04,
+              Math.cos(wa) * 0.45,
+              Math.sin(wa) * 0.45,
+              0.06,
+              wl,
+              0.7, wa, 0,
+              "#b8daf5", "#6e9ec9"
+            );
+          }
+        } else {
+          // High-velocity scalding steam streaks strictly inside the cone
+          var bFrac = (e.age - e.warnDur) / e.actDur;
+          var rate = bFrac < 0.78 ? 38 : 14;
+          e.emitAcc += dt * rate;
+          while (e.emitAcc >= 1) {
+            e.emitAcc -= 1;
+            var u = hash01(e.seed + e.age * 113 + e.emitAcc * 9) * 2 - 1;
+            var sa2 = e.angle + u * e.half * 0.92;
+            var speed = (e.len / 0.34) * (0.85 + hash01(e.seed + e.age * 47 + e.emitAcc * 3) * 0.3);
+            var maxTravelTime = (e.len * 0.94) / speed;
+            var sLife = Math.min(rem, maxTravelTime);
+            spawnParticle(
+              2,
+              e.x + Math.cos(sa2) * 0.03,
+              e.y + Math.sin(sa2) * 0.03,
+              0.04 + hash01(e.seed + e.age * 31) * 0.05,
+              Math.cos(sa2) * speed,
+              Math.sin(sa2) * speed,
+              0.04,
+              sLife,
+              1.0 + hash01(e.seed + e.age * 83) * 0.5,
+              sa2, 0,
+              "#d9eeff", "#7fb3e0"
+            );
+          }
+        }
+      }
+    }
+
+    // Advance particles
+    for (var pIdx = 0; pIdx < MAX_PARTICLES; pIdx++) {
+      var p = particles[pIdx];
+      if (!p.active) continue;
+      p.age += dt;
+      if (p.age >= p.life) {
+        p.active = false;
+        activeParticleCount--;
+        continue;
+      }
+
+      if (p.kind === 0) {
+        // Spark: gravity + mild drag
+        p.vz -= 2.1 * dt;
+        var drag0 = Math.max(0, 1 - 1.4 * dt);
+        p.vx *= drag0;
+        p.vy *= drag0;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
+        if (p.z < 0) {
+          p.z = 0;
+          p.vz = -p.vz * 0.35;
+          p.vx *= 0.7;
+          p.vy *= 0.7;
+        }
+      } else if (p.kind === 1) {
+        // Dust streak: decelerates and drifts slightly up
+        var drag1 = Math.max(0, 1 - 2.6 * dt);
+        p.vx *= drag1;
+        p.vy *= drag1;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
+        p.vz *= drag1;
+      } else if (p.kind === 2) {
+        // Steam streak: fast linear stream with slight upward drift
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
+      } else if (p.kind === 3) {
+        // Bronze shard: tumbles with gravity and one crisp bounce
+        p.vz -= 2.8 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
+        p.rot += p.vrot * dt;
+        if (p.z < 0) {
+          p.z = 0;
+          if (!p.bounced) {
+            p.bounced = true;
+            p.vz = Math.abs(p.vz) * 0.38;
+            p.vx *= 0.55;
+            p.vy *= 0.55;
+            p.vrot *= 0.5;
+          } else {
+            p.vz = 0;
+            p.vx *= Math.max(0, 1 - 6 * dt);
+            p.vy *= Math.max(0, 1 - 6 * dt);
+            p.vrot *= Math.max(0, 1 - 6 * dt);
+          }
+        }
+      } else if (p.kind === 4) {
+        // Rising ember speck
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
+      }
+    }
+  }
+
+  // ---- Drawing helpers -----------------------------------------------------
+
+  function drawGlow(g, sprite, sx, sy, radiusPx, alpha) {
+    if (alpha <= 0.01 || radiusPx <= 0.5) return;
+    g.globalAlpha = alpha;
+    g.drawImage(sprite, sx - radiusPx, sy - radiusPx, radiusPx * 2, radiusPx * 2);
+  }
+
+  function drawToll(g, toScreen, e, spr) {
+    var scale = measureScale(toScreen, e.x, e.y);
+    var lw = Math.max(1.2, scale * 0.012);
+    var center = toScreen(e.x, e.y);
+
+    if (e.age < e.warnDur) {
+      var u = clamp01(e.age / e.warnDur);
+      var pulse = 0.5 + 0.5 * Math.sin(u * TAU * 3);
+
+      // Exact red danger footprint
+      pathCircle(g, toScreen, e.x, e.y, e.r, 40);
+      g.fillStyle = "rgba(224, 42, 34, " + (0.08 + u * 0.14 + pulse * 0.03).toFixed(3) + ")";
+      g.fill();
+      g.lineWidth = lw * 1.4;
+      g.strokeStyle = "rgba(236, 56, 46, " + (0.65 + u * 0.35).toFixed(3) + ")";
+      g.stroke();
+
+      // Expanding timing ring inside the exact circle
+      var innerR = e.r * easeInQuad(u);
+      if (innerR > 0.01) {
+        pathCircle(g, toScreen, e.x, e.y, innerR, 32);
+        g.lineWidth = lw;
+        g.strokeStyle = "rgba(248, 92, 74, " + (0.35 + u * 0.5).toFixed(3) + ")";
+        g.stroke();
+      }
+
+      // Harmonic radial tick marks around the perimeter (distinct bell-wave language)
+      g.beginPath();
+      for (var t = 0; t < 12; t++) {
+        var ang = (t / 12) * TAU + u * 0.25;
+        var pOut = toScreen(e.x + Math.cos(ang) * e.r, e.y + Math.sin(ang) * e.r);
+        var pIn = toScreen(e.x + Math.cos(ang) * (e.r * 0.88), e.y + Math.sin(ang) * (e.r * 0.88));
+        g.moveTo(pOut[0], pOut[1]);
+        g.lineTo(pIn[0], pIn[1]);
+      }
+      g.lineWidth = lw * 0.9;
+      g.strokeStyle = "rgba(236, 66, 54, " + (0.45 + u * 0.4).toFixed(3) + ")";
+      g.stroke();
+
+      // Overhead vibrating bronze bell rim silhouette (non-red, cold/bronze lit)
+      var bellLift = scale * (0.36 - u * 0.05);
+      var vib = Math.sin(u * 42) * scale * 0.018 * u;
+      var br = scale * 0.09;
+      g.beginPath();
+      g.ellipse(center[0] + vib, center[1] - bellLift, br, br * 0.46, 0, 0, TAU);
+      g.lineWidth = lw * 1.4;
+      g.strokeStyle = "rgba(218, 174, 108, " + (0.35 + u * 0.55).toFixed(3) + ")";
+      g.stroke();
+      g.beginPath();
+      g.moveTo(center[0] + vib - br * 0.65, center[1] - bellLift - br * 0.95);
+      g.quadraticCurveTo(center[0] + vib, center[1] - bellLift - br * 1.35, center[0] + vib + br * 0.65, center[1] - bellLift - br * 0.95);
+      g.lineTo(center[0] + vib + br, center[1] - bellLift);
+      g.moveTo(center[0] + vib - br * 0.65, center[1] - bellLift - br * 0.95);
+      g.lineTo(center[0] + vib - br, center[1] - bellLift);
+      g.lineWidth = lw * 1.1;
+      g.strokeStyle = "rgba(155, 192, 228, " + (0.28 + u * 0.4).toFixed(3) + ")";
+      g.stroke();
+    } else {
+      var v = clamp01((e.age - e.warnDur) / e.actDur);
+      var fade = 1 - v;
+      var waveR = e.r * easeOutCubic(v);
+      var trailR = e.r * easeOutCubic(Math.max(0, v - 0.16));
+
+      // Subtle center bronze chime glow
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      drawGlow(g, spr.gold, center[0], center[1], scale * 0.22 * (1 - v * 0.6), 0.55 * fade);
+      g.restore();
+
+      // Primary rippling sonic ring (strictly <= e.r)
+      g.beginPath();
+      var segs = 48;
+      var amp = e.r * 0.025 * Math.sin(v * Math.PI);
+      for (var i = 0; i <= segs; i++) {
+        var a = (i / segs) * TAU;
+        var ripple = Math.sin(a * 8 - v * 16) * amp;
+        var rr = Math.min(e.r, Math.max(0.01, waveR + ripple));
+        var pt = toScreen(e.x + Math.cos(a) * rr, e.y + Math.sin(a) * rr);
+        if (i === 0) g.moveTo(pt[0], pt[1]);
+        else g.lineTo(pt[0], pt[1]);
+      }
+      g.closePath();
+      g.lineWidth = lw * (2.6 - v * 1.4);
+      g.strokeStyle = "rgba(255, 224, 152, " + (0.95 * fade).toFixed(3) + ")";
+      g.stroke();
+
+      // Secondary harmonic inner ring (bronze)
+      if (trailR > 0.02) {
+        pathCircle(g, toScreen, e.x, e.y, trailR, 36);
+        g.lineWidth = lw * 1.3;
+        g.strokeStyle = "rgba(210, 146, 68, " + (0.68 * fade).toFixed(3) + ")";
+        g.stroke();
+      }
+
+      // Faint outer boundary echo so player reads exact max reach
+      pathCircle(g, toScreen, e.x, e.y, e.r, 36);
+      g.lineWidth = lw * 0.8;
+      g.strokeStyle = "rgba(220, 170, 96, " + (0.28 * fade).toFixed(3) + ")";
+      g.stroke();
+    }
+  }
+
+  function drawPour(g, toScreen, e, spr) {
+    var scale = measureScale(toScreen, e.x, e.y);
+    var lw = Math.max(1.2, scale * 0.012);
+    var dx = Math.cos(e.angle);
+    var dy = Math.sin(e.angle);
+    var px = -dy;
+    var py = dx;
+
+    if (e.age < e.warnDur) {
+      var u = clamp01(e.age / e.warnDur);
+
+      // Exact red danger lane rectangle
+      pathPourRect(g, toScreen, e.x, e.y, e.angle, e.len, e.halfW, 0, 1);
+      g.fillStyle = "rgba(224, 42, 34, " + (0.1 + u * 0.14).toFixed(3) + ")";
+      g.fill();
+      g.lineWidth = lw * 1.4;
+      g.strokeStyle = "rgba(238, 56, 46, " + (0.7 + u * 0.3).toFixed(3) + ")";
+      g.stroke();
+
+      // Directional flow chevrons marching down the lane
+      g.beginPath();
+      var chevCount = Math.max(3, Math.floor(e.len / 0.22));
+      for (var c = 0; c < chevCount; c++) {
+        var frac = ((c / chevCount) + u * 1.6) % 1;
+        var tip = frac * e.len;
+        var back = Math.max(0, tip - 0.09);
+        var pTip = toScreen(e.x + dx * tip, e.y + dy * tip);
+        var pL = toScreen(e.x + dx * back + px * e.halfW * 0.65, e.y + dy * back + py * e.halfW * 0.65);
+        var pR = toScreen(e.x + dx * back - px * e.halfW * 0.65, e.y + dy * back - py * e.halfW * 0.65);
+        g.moveTo(pL[0], pL[1]);
+        g.lineTo(pTip[0], pTip[1]);
+        g.lineTo(pR[0], pR[1]);
+      }
+      g.lineWidth = lw * 1.25;
+      g.strokeStyle = "rgba(255, 106, 86, " + (0.5 + u * 0.4).toFixed(3) + ")";
+      g.stroke();
+
+      // Crucible lip glow at origin (warm bronze-amber, ready to tip)
+      var orig = toScreen(e.x, e.y);
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      drawGlow(g, spr.amber, orig[0], orig[1], scale * (0.1 + u * 0.08), 0.35 + u * 0.45);
+      g.restore();
+    } else if (e.age < e.warnDur + e.pourDur) {
+      var p = clamp01((e.age - e.warnDur) / e.pourDur);
+      var reach = easeOutCubic(p);
+
+      // Remaining danger outline ahead of the molten front
+      if (reach < 0.99) {
+        pathPourRect(g, toScreen, e.x, e.y, e.angle, e.len, e.halfW, reach, 1);
+        g.fillStyle = "rgba(224, 42, 34, 0.12)";
+        g.fill();
+        g.lineWidth = lw * 1.1;
+        g.strokeStyle = "rgba(235, 58, 46, 0.65)";
+        g.stroke();
+      }
+
+      // Outer molten bronze body (exact width)
+      pathPourRect(g, toScreen, e.x, e.y, e.angle, e.len, e.halfW, 0, reach);
+      g.fillStyle = "rgba(228, 106, 22, 0.58)";
+      g.fill();
+      g.lineWidth = lw * 1.3;
+      g.strokeStyle = "rgba(255, 198, 92, 0.92)";
+      g.stroke();
+
+      // Inner incandescent molten stream
+      pathPourRect(g, toScreen, e.x, e.y, e.angle, e.len, e.halfW * 0.48, 0, reach);
+      g.fillStyle = "rgba(255, 224, 138, 0.62)";
+      g.fill();
+
+      // Glow sprites along the leading molten front
+      var frontPt = toScreen(e.x + dx * e.len * reach, e.y + dy * e.len * reach);
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      drawGlow(g, spr.gold, frontPt[0], frontPt[1], scale * 0.18, 0.72);
+      g.restore();
+    } else {
+      // Cooling molten bronze lane (4.0 s)
+      var c = clamp01((e.age - e.warnDur - e.pourDur) / e.coolDur);
+      var fadeOut = c > 0.8 ? clamp01((1 - c) / 0.2) : 1;
+      var heat = Math.pow(1 - c, 1.35);
+
+      // Darkening iron-bronze slag base (exact rectangle)
+      pathPourRect(g, toScreen, e.x, e.y, e.angle, e.len, e.halfW, 0, 1);
+      var rCol = Math.round(34 + heat * 165);
+      var gCol = Math.round(28 + heat * 68);
+      var bCol = Math.round(26 + heat * 12);
+      g.fillStyle = "rgba(" + rCol + "," + gCol + "," + bCol + "," + (0.56 * fadeOut).toFixed(3) + ")";
+      g.fill();
+
+      // Crusting dark rim
+      g.lineWidth = lw * 1.3;
+      g.strokeStyle = "rgba(" + Math.round(52 + heat * 185) + "," + Math.round(44 + heat * 105) + "," + Math.round(38 + heat * 20) + "," + (0.85 * fadeOut).toFixed(3) + ")";
+      g.stroke();
+
+      // Glowing inner veins that shrink as the bronze cools
+      if (heat > 0.05) {
+        var coreW = e.halfW * (0.14 + heat * 0.42);
+        pathPourRect(g, toScreen, e.x, e.y, e.angle, e.len, coreW, 0.03, 0.97);
+        g.fillStyle = "rgba(255, " + Math.round(135 + heat * 95) + ", " + Math.round(35 + heat * 95) + ", " + (0.58 * heat * fadeOut).toFixed(3) + ")";
+        g.fill();
+
+        // Deterministic cooling slag cracks across the lane
+        g.beginPath();
+        var cracks = Math.max(4, Math.floor(e.len / 0.16));
+        for (var k = 1; k < cracks; k++) {
+          var tPos = (k / cracks) * e.len;
+          var jitter = (hash01(e.seed + k * 19) - 0.5) * 0.06;
+          var aPt = toScreen(e.x + dx * (tPos + jitter) + px * e.halfW * 0.72, e.y + dy * (tPos + jitter) + py * e.halfW * 0.72);
+          var mPt = toScreen(e.x + dx * (tPos - jitter) + px * (hash01(e.seed + k * 31) - 0.5) * e.halfW * 0.4, e.y + dy * (tPos - jitter) + py * (hash01(e.seed + k * 31) - 0.5) * e.halfW * 0.4);
+          var bPt = toScreen(e.x + dx * (tPos + jitter * 0.5) - px * e.halfW * 0.72, e.y + dy * (tPos + jitter * 0.5) - py * e.halfW * 0.72);
+          g.moveTo(aPt[0], aPt[1]);
+          g.lineTo(mPt[0], mPt[1]);
+          g.lineTo(bPt[0], bPt[1]);
+        }
+        g.lineWidth = lw * 0.9;
+        g.strokeStyle = "rgba(255, 186, 78, " + (0.55 * heat * fadeOut).toFixed(3) + ")";
+        g.stroke();
+
+        // Soft warm glow sprites spaced along the cooling lane
+        g.save();
+        g.globalCompositeOperation = "lighter";
+        var glowSteps = 3;
+        for (var gs = 0; gs < glowSteps; gs++) {
+          var gf = (gs + 0.5) / glowSteps;
+          var gp = toScreen(e.x + dx * e.len * gf, e.y + dy * e.len * gf);
+          drawGlow(g, spr.amber, gp[0], gp[1], scale * 0.16, 0.32 * heat * fadeOut);
+        }
+        g.restore();
+      }
+    }
+  }
+
+  function drawMould(g, toScreen, e, spr) {
+    var scale = measureScale(toScreen, e.x, e.y);
+    var lw = Math.max(1.2, scale * 0.012);
+    var center = toScreen(e.x, e.y);
+
+    if (e.age < e.warnDur) {
+      var u = clamp01(e.age / e.warnDur);
+
+      // Exact red danger impact circle
+      pathCircle(g, toScreen, e.x, e.y, e.r, 36);
+      g.fillStyle = "rgba(224, 42, 34, " + (0.08 + u * 0.14).toFixed(3) + ")";
+      g.fill();
+      g.lineWidth = lw * 1.45;
+      g.strokeStyle = "rgba(236, 56, 46, " + (0.68 + u * 0.32).toFixed(3) + ")";
+      g.stroke();
+
+      // Heavy industrial crosshair notches (distinct from toll's harmonic ticks)
+      g.beginPath();
+      for (var q = 0; q < 4; q++) {
+        var qa = q * (Math.PI * 0.5) + Math.PI * 0.25;
+        var p1 = toScreen(e.x + Math.cos(qa) * e.r, e.y + Math.sin(qa) * e.r);
+        var p2 = toScreen(e.x + Math.cos(qa) * (e.r * 0.8), e.y + Math.sin(qa) * (e.r * 0.8));
+        g.moveTo(p1[0], p1[1]);
+        g.lineTo(p2[0], p2[1]);
+      }
+      g.lineWidth = lw * 1.4;
+      g.strokeStyle = "rgba(240, 72, 58, " + (0.55 + u * 0.35).toFixed(3) + ")";
+      g.stroke();
+
+      // Growing heavy iron shadow strictly inside e.r
+      var shadowR = e.r * (0.18 + 0.82 * easeInQuad(u));
+      pathCircle(g, toScreen, e.x, e.y, shadowR, 32);
+      g.fillStyle = "rgba(8, 10, 14, " + (0.28 + u * 0.5).toFixed(3) + ")";
+      g.fill();
+
+      // Descending chain + heavy cast-iron bell mould silhouette above
+      var dropFrac = u < 0.72 ? u * 0.18 : 0.13 + easeInQuad((u - 0.72) / 0.28) * 0.87;
+      var liftPx = scale * 1.45 * (1 - dropFrac);
+      var mouldW = scale * e.r * 0.78;
+      var mouldH = mouldW * 0.72;
+      var my = center[1] - liftPx;
+
+      // Vertical chain links from ceiling down to mould top
+      var chainTop = my - scale * 1.2;
+      var chainBot = my - mouldH;
+      if (chainBot > chainTop) {
+        g.lineWidth = lw * 1.4;
+        g.strokeStyle = "rgba(110, 130, 155, " + (0.35 + u * 0.5).toFixed(3) + ")";
+        g.beginPath();
+        g.moveTo(center[0], chainTop);
+        g.lineTo(center[0], chainBot);
+        g.stroke();
+
+        // Chain link rings
+        var linkStep = Math.max(8, scale * 0.08);
+        g.strokeStyle = "rgba(165, 194, 224, " + (0.3 + u * 0.45).toFixed(3) + ")";
+        for (var ly = chainBot - linkStep * 0.5; ly > chainTop; ly -= linkStep) {
+          g.beginPath();
+          g.ellipse(center[0], ly, lw * 2.1, lw * 3.2, 0, 0, TAU);
+          g.stroke();
+        }
+      }
+
+      // Heavy iron mould bell-casing body (visible once it enters upper frame)
+      g.beginPath();
+      g.moveTo(center[0] - mouldW * 0.55, my - mouldH);
+      g.lineTo(center[0] + mouldW * 0.55, my - mouldH);
+      g.lineTo(center[0] + mouldW, my);
+      g.lineTo(center[0] - mouldW, my);
+      g.closePath();
+      g.fillStyle = "rgba(22, 26, 34, " + (0.45 + u * 0.5).toFixed(3) + ")";
+      g.fill();
+      g.lineWidth = lw * 1.3;
+      // Cold blue moonlight bevel on top edge
+      g.strokeStyle = "rgba(132, 178, 224, " + (0.4 + u * 0.5).toFixed(3) + ")";
+      g.stroke();
+
+      // Bronze clamping bands across the mould
+      g.beginPath();
+      g.moveTo(center[0] - mouldW * 0.78, my - mouldH * 0.45);
+      g.lineTo(center[0] + mouldW * 0.78, my - mouldH * 0.45);
+      g.strokeStyle = "rgba(198, 146, 82, " + (0.45 + u * 0.45).toFixed(3) + ")";
+      g.stroke();
+    } else {
+      // Impact aftermath: floor fracture lines, crisp expanding dust ring, brief iron rim
+      var v = clamp01((e.age - e.warnDur) / e.actDur);
+      var fade = 1 - v;
+
+      // Impact radial fracture cracks strictly inside e.r
+      g.beginPath();
+      var crackCount = 7;
+      for (var k = 0; k < crackCount; k++) {
+        var ca = (k / crackCount) * TAU + hash01(e.seed + k * 11) * 0.35;
+        var midR = e.r * (0.42 + hash01(e.seed + k * 17) * 0.16);
+        var endR = e.r * (0.85 + hash01(e.seed + k * 23) * 0.14);
+        var pMid = toScreen(e.x + Math.cos(ca + 0.12) * midR, e.y + Math.sin(ca + 0.12) * midR);
+        var pEnd = toScreen(e.x + Math.cos(ca) * endR, e.y + Math.sin(ca) * endR);
+        g.moveTo(center[0], center[1]);
+        g.lineTo(pMid[0], pMid[1]);
+        g.lineTo(pEnd[0], pEnd[1]);
+      }
+      g.lineWidth = lw * 1.3;
+      g.strokeStyle = "rgba(218, 154, 76, " + (0.72 * fade).toFixed(3) + ")";
+      g.stroke();
+
+      // Thin fast dust ring expanding to exact e.r
+      var dustR = e.r * (0.35 + 0.65 * easeOutCubic(Math.min(1, v * 1.6)));
+      pathCircle(g, toScreen, e.x, e.y, dustR, 32);
+      g.lineWidth = lw * (2.2 * fade);
+      g.strokeStyle = "rgba(168, 182, 200, " + (0.65 * fade).toFixed(3) + ")";
+      g.stroke();
+
+      // Brief warm impact core glow (small sprite, no screen flash)
+      if (v < 0.45) {
+        g.save();
+        g.globalCompositeOperation = "lighter";
+        drawGlow(g, spr.amber, center[0], center[1], scale * e.r * 0.65, 0.65 * (1 - v / 0.45));
+        g.restore();
+      }
+    }
+  }
+
+  function drawSteam(g, toScreen, e, spr) {
+    var scale = measureScale(toScreen, e.x, e.y);
+    var lw = Math.max(1.2, scale * 0.012);
+    var orig = toScreen(e.x, e.y);
+
+    if (e.age < e.warnDur) {
+      var u = clamp01(e.age / e.warnDur);
+
+      // Exact red danger sector
+      pathSector(g, toScreen, e.x, e.y, e.angle, e.half, e.len, 24);
+      g.fillStyle = "rgba(224, 42, 34, " + (0.08 + u * 0.14).toFixed(3) + ")";
+      g.fill();
+      g.lineWidth = lw * 1.4;
+      g.strokeStyle = "rgba(236, 56, 46, " + (0.68 + u * 0.32).toFixed(3) + ")";
+      g.stroke();
+
+      // Pressure wave arcs radiating outward from the cracked pipe apex
+      var arcCount = 3;
+      g.strokeStyle = "rgba(248, 98, 82, " + (0.45 + u * 0.4).toFixed(3) + ")";
+      g.lineWidth = lw;
+      for (var k = 0; k < arcCount; k++) {
+        var frac = ((k / arcCount) + u * 1.4) % 1;
+        var ar = e.len * (0.12 + frac * 0.86);
+        g.beginPath();
+        for (var s = 0; s <= 12; s++) {
+          var a = e.angle - e.half + (s / 12) * (e.half * 2);
+          var pt = toScreen(e.x + Math.cos(a) * ar, e.y + Math.sin(a) * ar);
+          if (s === 0) g.moveTo(pt[0], pt[1]);
+          else g.lineTo(pt[0], pt[1]);
+        }
+        g.stroke();
+      }
+    } else {
+      // Active scalding steam blast: thin directional cold-lit vapor ribbons (NO white blob!)
+      var v = clamp01((e.age - e.warnDur) / e.actDur);
+      var env = v < 0.12 ? v / 0.12 : (v > 0.72 ? (1 - v) / 0.28 : 1);
+
+      // Subtle translucent boundary guide inside exact cone
+      pathSector(g, toScreen, e.x, e.y, e.angle, e.half, e.len, 22);
+      g.fillStyle = "rgba(155, 202, 240, " + (0.09 * env).toFixed(3) + ")";
+      g.fill();
+      g.lineWidth = lw * 0.9;
+      g.strokeStyle = "rgba(182, 220, 250, " + (0.34 * env).toFixed(3) + ")";
+      g.stroke();
+
+      // 7 thin wavy high-velocity steam jet ribbons inside the cone
+      var ribbonCount = 7;
+      for (var r = 0; r < ribbonCount; r++) {
+        var norm = (r / (ribbonCount - 1)) * 2 - 1; // -1..1
+        var baseAng = e.angle + norm * e.half * 0.88;
+        var phase = e.seed * 0.01 + r * 1.7;
+        var headFrac = clamp01(v * 3.8 - r * 0.04);
+        g.beginPath();
+        var steps = 10;
+        for (var st = 0; st <= steps; st++) {
+          var f = (st / steps) * headFrac;
+          var dist = e.len * f;
+          var wobble = Math.sin(f * 9 - v * 22 + phase) * (e.half * 0.12 * f);
+          var aa = Math.max(e.angle - e.half * 0.96, Math.min(e.angle + e.half * 0.96, baseAng + wobble));
+          var lift = scale * (0.04 + f * 0.06);
+          var pt2 = toScreen(e.x + Math.cos(aa) * dist, e.y + Math.sin(aa) * dist);
+          if (st === 0) g.moveTo(pt2[0], pt2[1] - lift);
+          else g.lineTo(pt2[0], pt2[1] - lift);
+        }
+        g.lineWidth = lw * (r % 2 === 0 ? 1.8 : 1.1);
+        g.strokeStyle = r % 2 === 0
+          ? "rgba(218, 240, 255, " + (0.62 * env).toFixed(3) + ")"
+          : "rgba(136, 188, 232, " + (0.48 * env).toFixed(3) + ")";
+        g.stroke();
+      }
+
+      // Small nozzle vapor glow at cracked pipe apex
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      drawGlow(g, spr.steam, orig[0], orig[1] - scale * 0.04, scale * 0.14, 0.55 * env);
+      g.restore();
+    }
+  }
+
+  function drawCrack(g, toScreen, e, spr) {
+    var scale = measureScale(toScreen, e.x, e.y);
+    var lw = Math.max(1.2, scale * 0.012);
+    var u = clamp01(e.age / e.totalDur);
+    var fade = 1 - u;
+    var cPt = toScreen(e.x, e.y);
+    var cy = cPt[1] - scale * 0.08;
+
+    // Brief sharp fracture arcs snapping off the bronze shell
+    if (u < 0.45) {
+      var arcFade = 1 - u / 0.45;
+      var rad = scale * (0.06 + easeOutCubic(u / 0.45) * 0.18);
+      g.lineWidth = lw * 1.6;
+      g.strokeStyle = "rgba(242, 206, 138, " + (0.9 * arcFade).toFixed(3) + ")";
+      for (var k = 0; k < 3; k++) {
+        var a0 = (k / 3) * TAU + hash01(e.seed + k * 7) * 0.8;
+        g.beginPath();
+        g.arc(cPt[0], cy, rad, a0, a0 + 0.65);
+        g.stroke();
+      }
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      drawGlow(g, spr.gold, cPt[0], cy, scale * 0.11, 0.5 * arcFade);
+      g.restore();
+    }
+
+    // Subtle ground bronze glint ring
+    if (fade > 0.1) {
+      pathCircle(g, toScreen, e.x, e.y, 0.05 + u * 0.14, 20);
+      g.lineWidth = lw * 0.9;
+      g.strokeStyle = "rgba(202, 152, 86, " + (0.35 * fade).toFixed(3) + ")";
+      g.stroke();
+    }
+  }
+
+  function drawParticles(g, toScreen, spr) {
+    if (activeParticleCount === 0) return;
+    // Sample scale once near origin (fast & works for any linear/iso toScreen)
+    var scale = measureScale(toScreen, 0, 0);
+    var zScale = scale * 0.85;
+    var lw = Math.max(1.1, scale * 0.011);
+
+    for (var i = 0; i < MAX_PARTICLES; i++) {
+      var p = particles[i];
+      if (!p.active) continue;
+      var u = p.age / p.life;
+      var fade = 1 - u;
+      var pt = toScreen(p.x, p.y);
+      var sx = pt[0];
+      var sy = pt[1] - p.z * zScale;
+
+      if (p.kind === 0) {
+        // Sharp spark streak along velocity
+        var tailPt = toScreen(p.x - p.vx * 0.032, p.y - p.vy * 0.032);
+        var tx = tailPt[0];
+        var ty = tailPt[1] - (p.z - p.vz * 0.032) * zScale;
+        g.beginPath();
+        g.moveTo(tx, ty);
+        g.lineTo(sx, sy);
+        g.lineWidth = lw * (1.35 * p.size * fade + 0.4);
+        g.strokeStyle = p.c2;
+        g.globalAlpha = fade * 0.95;
+        g.stroke();
+
+        g.beginPath();
+        g.moveTo((tx + sx) * 0.5, (ty + sy) * 0.5);
+        g.lineTo(sx, sy);
+        g.lineWidth = lw * 0.9;
+        g.strokeStyle = p.c1;
+        g.stroke();
+      } else if (p.kind === 1) {
+        // Thin stone/soot dust streak
+        var dTail = toScreen(p.x - p.vx * 0.06, p.y - p.vy * 0.06);
+        g.beginPath();
+        g.moveTo(dTail[0], dTail[1] - p.z * zScale);
+        g.lineTo(sx, sy);
+        g.lineWidth = lw * (1.5 * p.size);
+        g.strokeStyle = p.c1;
+        g.globalAlpha = fade * 0.52;
+        g.stroke();
+      } else if (p.kind === 2) {
+        // Fast directional scalding steam streak
+        var sTail = toScreen(p.x - p.vx * 0.045, p.y - p.vy * 0.045);
+        g.beginPath();
+        g.moveTo(sTail[0], sTail[1] - p.z * zScale);
+        g.lineTo(sx, sy);
+        g.lineWidth = lw * (1.4 * p.size);
+        g.strokeStyle = p.c1;
+        g.globalAlpha = Math.sin(u * Math.PI) * 0.62;
+        g.stroke();
+      } else if (p.kind === 3) {
+        // Tumbling angular bronze shell shard
+        var rPx = p.size * scale;
+        var ca = Math.cos(p.rot);
+        var sa = Math.sin(p.rot);
+        g.globalAlpha = fade > 0.25 ? 1 : fade / 0.25;
+        g.beginPath();
+        g.moveTo(sx + ca * rPx * 1.2, sy + sa * rPx * 1.2);
+        g.lineTo(sx - sa * rPx * 0.75, sy + ca * rPx * 0.75);
+        g.lineTo(sx - ca * rPx * 1.0, sy - sa * rPx * 0.85);
+        g.lineTo(sx + sa * rPx * 0.55, sy - ca * rPx * 0.65);
+        g.closePath();
+        g.fillStyle = p.c2;
+        g.fill();
+        g.lineWidth = lw * 0.9;
+        g.strokeStyle = p.c1;
+        g.stroke();
+      } else if (p.kind === 4) {
+        // Tiny rising ember speck
+        var rE = Math.max(1.2, scale * 0.011 * fade);
+        g.globalAlpha = fade * 0.9;
+        g.fillStyle = p.c1;
+        g.fillRect(sx - rE * 0.5, sy - rE * 0.5, rE, rE);
+        drawGlow(g, spr.amber, sx, sy, rE * 3.2, fade * 0.35);
+      }
+    }
+    g.globalAlpha = 1;
+  }
+
+  function draw(g, toScreen) {
+    if (effects.length === 0 && activeParticleCount === 0) return;
+    var spr = ensureSprites();
+    g.save();
+    g.lineCap = "round";
+    g.lineJoin = "round";
+
+    for (var i = 0; i < effects.length; i++) {
+      var e = effects[i];
+      if (e.type === "toll") drawToll(g, toScreen, e, spr);
+      else if (e.type === "pour") drawPour(g, toScreen, e, spr);
+      else if (e.type === "mould") drawMould(g, toScreen, e, spr);
+      else if (e.type === "steam") drawSteam(g, toScreen, e, spr);
+      else if (e.type === "crack") drawCrack(g, toScreen, e, spr);
+    }
+
+    drawParticles(g, toScreen, spr);
+    g.restore();
+  }
+
+  // Draws the exact mathematical hit shape on top of active effects for verification
+  function drawHitShapes(g, toScreen) {
+    if (effects.length === 0) return;
+    g.save();
+    g.lineWidth = 2;
+    g.setLineDash([6, 4]);
+    g.strokeStyle = "#38f2c4";
+
+    for (var i = 0; i < effects.length; i++) {
+      var e = effects[i];
+      if (e.type === "toll") {
+        pathCircle(g, toScreen, e.x, e.y, e.r, 40);
+        g.stroke();
+      } else if (e.type === "pour") {
+        pathPourRect(g, toScreen, e.x, e.y, e.angle, e.len, e.halfW, 0, 1);
+        g.stroke();
+      } else if (e.type === "mould") {
+        pathCircle(g, toScreen, e.x, e.y, e.r, 36);
+        g.stroke();
+      } else if (e.type === "steam") {
+        pathSector(g, toScreen, e.x, e.y, e.angle, e.half, e.len, 24);
+        g.stroke();
+      }
+    }
+    g.restore();
+  }
+
+  function clear() {
+    effects.length = 0;
+    for (var i = 0; i < MAX_PARTICLES; i++) {
+      particles[i].active = false;
+    }
+    activeParticleCount = 0;
+  }
+
+  function count() {
+    return effects.length;
+  }
+
+  function particleCount() {
+    return activeParticleCount;
+  }
+
+  return {
+    toll: toll,
+    pour: pour,
+    mould: mould,
+    steam: steam,
+    crack: crack,
+    step: step,
+    draw: draw,
+    drawHitShapes: drawHitShapes,
+    clear: clear,
+    count: count,
+    particleCount: particleCount
+  };
+})();
+
+/* ============================================================================
+   Demo Page Controller (wrapped in IIFE — zero additional globals)
+   ============================================================================ */
+(function () {
+  "use strict";
+
+  var S = 150;
+  var canvas = document.getElementById("foundry-canvas");
+  var wrap = document.getElementById("stage-wrap");
+  var g = canvas.getContext("2d");
+
+  var elMs = document.getElementById("m-ms");
+  var elFx = document.getElementById("m-fx");
+  var elPt = document.getElementById("m-pt");
+
+  var cssW = 360;
+  var cssH = 420;
+  var centreX = 180;
+  var centreY = 225;
+  var dpr = 1;
+
+  // Offscreen static backdrop cache (stone floor + moonlight + forge grates)
+  var bgCache = document.createElement("canvas");
+  var bgDirty = true;
+
+  function toScreen(x, y) {
+    return [
+      (x - y) * S + centreX,
+      (x + y) * S * 0.56 + centreY
+    ];
+  }
+
+  function screenToWorld(sx, sy) {
+    var a = (sx - centreX) / S;
+    var b = (sy - centreY) / (S * 0.56);
+    return [0.5 * (a + b), 0.5 * (b - a)];
+  }
+
+  // Hero & 5 enemies in world coordinates (hero ~0.12 wide)
+  var hero = { x: 0.0, y: 0.08, r: 0.06 };
+  var enemies = [
+    { x: -0.44, y: -0.26, r: 0.065, label: "Bellguard" },
+    { x:  0.42, y: -0.28, r: 0.065, label: "Caster" },
+    { x: -0.36, y:  0.42, r: 0.065, label: "Hulk" },
+    { x:  0.38, y:  0.36, r: 0.065, label: "Pipewright" },
+    { x:  0.02, y: -0.52, r: 0.072, label: "Foundryman" }
+  ];
+
+  var selectedFx = "toll";
+  var slowMo = false;
+  var showHitShapes = false;
+  var crackCycle = 0;
+
+  // Timing stats
+  var smoothMs = 0;
+  var hudAcc = 0;
+
+  function resize() {
+    var rect = wrap.getBoundingClientRect();
+    cssW = Math.max(280, Math.round(rect.width));
+    cssH = Math.max(320, Math.round(rect.height));
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    centreX = cssW * 0.5;
+    centreY = cssH * 0.53;
+    bgDirty = true;
+  }
+
+  function buildBackdrop() {
+    bgCache.width = canvas.width;
+    bgCache.height = canvas.height;
+    var c = bgCache.getContext("2d");
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Deep soot-black hall void
+    c.fillStyle = "#090b10";
+    c.fillRect(0, 0, cssW, cssH);
+
+    // Subtle warm forge underglow from below (amber/orange, NO red)
+    var forgeG = c.createRadialGradient(centreX, cssH * 0.96, 10, centreX, cssH * 0.96, cssW * 0.72);
+    forgeG.addColorStop(0, "rgba(205, 102, 24, 0.22)");
+    forgeG.addColorStop(0.55, "rgba(120, 52, 12, 0.08)");
+    forgeG.addColorStop(1, "rgba(10, 12, 16, 0)");
+    c.fillStyle = forgeG;
+    c.fillRect(0, 0, cssW, cssH);
+
+    // Cold blue moonlight shaft from high foundry windows above
+    var moonG = c.createRadialGradient(centreX * 0.65, cssH * 0.08, 8, centreX * 0.75, cssH * 0.25, cssW * 0.75);
+    moonG.addColorStop(0, "rgba(116, 166, 224, 0.2)");
+    moonG.addColorStop(0.55, "rgba(58, 96, 148, 0.07)");
+    moonG.addColorStop(1, "rgba(10, 14, 22, 0)");
+    c.fillStyle = moonG;
+    c.fillRect(0, 0, cssW, cssH);
+
+    // Dark stone foundry floor diamond (-0.85..0.85 world units)
+    var half = 0.85;
+    var c0 = toScreen(-half, -half);
+    var c1 = toScreen(half, -half);
+    var c2 = toScreen(half, half);
+    var c3 = toScreen(-half, half);
+
+    c.beginPath();
+    c.moveTo(c0[0], c0[1]);
+    c.lineTo(c1[0], c1[1]);
+    c.lineTo(c2[0], c2[1]);
+    c.lineTo(c3[0], c3[1]);
+    c.closePath();
+
+    var floorGrad = c.createLinearGradient(c0[0], c0[1], c2[0], c2[1]);
+    floorGrad.addColorStop(0, "#151b24");
+    floorGrad.addColorStop(0.5, "#11151d");
+    floorGrad.addColorStop(1, "#181512");
+    c.fillStyle = floorGrad;
+    c.fill();
+
+    // Stone tile grid lines
+    c.save();
+    c.clip();
+    c.lineWidth = 1;
+    c.strokeStyle = "rgba(130, 156, 188, 0.09)";
+    var step = 0.2125;
+    for (var v = -half; v <= half + 0.001; v += step) {
+      var a1 = toScreen(v, -half);
+      var a2 = toScreen(v, half);
+      c.beginPath();
+      c.moveTo(a1[0], a1[1]);
+      c.lineTo(a2[0], a2[1]);
+      c.stroke();
+
+      var b1 = toScreen(-half, v);
+      var b2 = toScreen(half, v);
+      c.beginPath();
+      c.moveTo(b1[0], b1[1]);
+      c.lineTo(b2[0], b2[1]);
+      c.stroke();
+    }
+
+    // Subtle sunken bronze casting ring etched in center stone
+    c.beginPath();
+    for (var i = 0; i <= 36; i++) {
+      var ang = (i / 36) * Math.PI * 2;
+      var pt = toScreen(Math.cos(ang) * 0.24, Math.sin(ang) * 0.24);
+      if (i === 0) c.moveTo(pt[0], pt[1]);
+      else c.lineTo(pt[0], pt[1]);
+    }
+    c.closePath();
+    c.strokeStyle = "rgba(176, 134, 78, 0.16)";
+    c.lineWidth = 1.5;
+    c.stroke();
+
+    // Sunken warm forge grate along lower-right stone edge (warm amber, NOT red)
+    var g0 = toScreen(0.42, 0.62);
+    var g1 = toScreen(0.76, 0.62);
+    var g2 = toScreen(0.76, 0.78);
+    var g3 = toScreen(0.42, 0.78);
+    c.beginPath();
+    c.moveTo(g0[0], g0[1]);
+    c.lineTo(g1[0], g1[1]);
+    c.lineTo(g2[0], g2[1]);
+    c.lineTo(g3[0], g3[1]);
+    c.closePath();
+    c.fillStyle = "rgba(218, 124, 34, 0.24)";
+    c.fill();
+    c.strokeStyle = "#2f3542";
+    c.lineWidth = 1.5;
+    c.stroke();
+
+    c.restore();
+
+    // Soot-black iron floor border
+    c.beginPath();
+    c.moveTo(c0[0], c0[1]);
+    c.lineTo(c1[0], c1[1]);
+    c.lineTo(c2[0], c2[1]);
+    c.lineTo(c3[0], c3[1]);
+    c.closePath();
+    c.lineWidth = 2;
+    c.strokeStyle = "#2d3748";
+    c.stroke();
+
+    bgDirty = false;
+  }
+
+  function drawHero(ctx) {
+    var pt = toScreen(hero.x, hero.y);
+    var x = pt[0], y = pt[1];
+    // Ground shadow
+    ctx.beginPath();
+    ctx.ellipse(x, y + 2, 11, 6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+    ctx.fill();
+
+    // Cloak & torso (~18 px wide = 0.12 world units)
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y + 1);
+    ctx.lineTo(x - 6, y - 16);
+    ctx.lineTo(x + 6, y - 16);
+    ctx.lineTo(x + 8, y + 1);
+    ctx.closePath();
+    ctx.fillStyle = "#1c2838";
+    ctx.fill();
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = "#8dc2f0";
+    ctx.stroke();
+
+    // Hooded head with cold moonlit rim
+    ctx.beginPath();
+    ctx.arc(x, y - 20, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#243449";
+    ctx.fill();
+    ctx.strokeStyle = "#b7dcff";
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    // Burnished bronze blade held at side
+    ctx.beginPath();
+    ctx.moveTo(x + 7, y - 11);
+    ctx.lineTo(x + 15, y - 21);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#e8c07a";
+    ctx.stroke();
+  }
+
+  function drawEnemy(ctx, en) {
+    var pt = toScreen(en.x, en.y);
+    var x = pt[0], y = pt[1];
+    // Shadow
+    ctx.beginPath();
+    ctx.ellipse(x, y + 2, 11, 6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+    ctx.fill();
+
+    // Bronze bell-shelled foundry foe
+    ctx.beginPath();
+    ctx.moveTo(x - 9, y + 1);
+    ctx.quadraticCurveTo(x - 9, y - 19, x, y - 21);
+    ctx.quadraticCurveTo(x + 9, y - 19, x + 9, y + 1);
+    ctx.closePath();
+    ctx.fillStyle = "#4d3822";
+    ctx.fill();
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = "#c9985a";
+    ctx.stroke();
+
+    // Inner soot iron core slit + amber eyes (no red!)
+    ctx.fillStyle = "#12161d";
+    ctx.fillRect(x - 5, y - 13, 10, 5);
+    ctx.fillStyle = "#f2b84b";
+    ctx.fillRect(x - 3.5, y - 11.5, 2.2, 2.2);
+    ctx.fillRect(x + 1.3, y - 11.5, 2.2, 2.2);
+  }
+
+  function drawEntities(ctx) {
+    // Depth-sort hero & enemies by screen Y for clean 2.5D overlap
+    var list = [
+      { kind: "hero", y: hero.x + hero.y, obj: hero }
+    ];
+    for (var i = 0; i < enemies.length; i++) {
+      list.push({ kind: "enemy", y: enemies[i].x + enemies[i].y, obj: enemies[i] });
+    }
+    list.sort(function (a, b) { return a.y - b.y; });
+    for (var j = 0; j < list.length; j++) {
+      if (list[j].kind === "hero") drawHero(ctx);
+      else drawEnemy(ctx, list[j].obj);
+    }
+  }
+
+  // Trigger preset effect placements
+  function triggerEffect(name, wx, wy) {
+    if (name === "toll") {
+      FOUNDRY_FX.toll(wx !== undefined ? wx : 0.0, wy !== undefined ? wy : -0.05, 0.44);
+    } else if (name === "pour") {
+      var sx = wx !== undefined ? wx : -0.52;
+      var sy = wy !== undefined ? wy : -0.35;
+      var ang = wx !== undefined ? Math.atan2(hero.y - wy, hero.x - wx) : 0.62;
+      FOUNDRY_FX.pour(sx, sy, ang, 0.96);
+    } else if (name === "mould") {
+      FOUNDRY_FX.mould(wx !== undefined ? wx : 0.08, wy !== undefined ? wy : 0.14, 0.32);
+    } else if (name === "steam") {
+      var tx = wx !== undefined ? wx : 0.42;
+      var ty = wy !== undefined ? wy : -0.26;
+      var sang = Math.atan2(hero.y - ty, hero.x - tx);
+      FOUNDRY_FX.steam(tx, ty, sang, 0.42, 0.82);
+    } else if (name === "crack") {
+      if (wx !== undefined) {
+        FOUNDRY_FX.crack(wx, wy);
+      } else {
+        var en = enemies[crackCycle % enemies.length];
+        crackCycle++;
+        FOUNDRY_FX.crack(en.x, en.y);
+      }
+    }
+  }
+
+  function triggerAll() {
+    FOUNDRY_FX.toll(0.0, -0.06, 0.45);
+    FOUNDRY_FX.pour(-0.56, -0.32, 0.52, 0.98);
+    FOUNDRY_FX.mould(0.22, 0.24, 0.30);
+    FOUNDRY_FX.steam(0.44, -0.30, Math.atan2(hero.y + 0.30, hero.x - 0.44), 0.40, 0.84);
+    var en = enemies[crackCycle % enemies.length];
+    crackCycle++;
+    FOUNDRY_FX.crack(en.x, en.y);
+  }
+
+  // UI bindings
+  var fxBtns = document.querySelectorAll("[data-fx]");
+  function setSelected(name) {
+    selectedFx = name;
+    for (var i = 0; i < fxBtns.length; i++) {
+      fxBtns[i].classList.toggle("selected", fxBtns[i].getAttribute("data-fx") === name);
+    }
+  }
+  for (var bi = 0; bi < fxBtns.length; bi++) {
+    fxBtns[bi].addEventListener("click", function () {
+      var name = this.getAttribute("data-fx");
+      setSelected(name);
+      triggerEffect(name);
+    });
+  }
+
+  document.getElementById("btn-all").addEventListener("click", triggerAll);
+
+  var btnSlow = document.getElementById("btn-slow");
+  btnSlow.addEventListener("click", function () {
+    slowMo = !slowMo;
+    btnSlow.classList.toggle("toggle-on", slowMo);
+    btnSlow.setAttribute("aria-pressed", slowMo ? "true" : "false");
+    btnSlow.querySelector(".sub").textContent = slowMo ? "0.25x speed" : "1.0x speed";
+  });
+
+  var btnHit = document.getElementById("btn-hit");
+  btnHit.addEventListener("click", function () {
+    showHitShapes = !showHitShapes;
+    btnHit.classList.toggle("hit-on", showHitShapes);
+    btnHit.setAttribute("aria-pressed", showHitShapes ? "true" : "false");
+    btnHit.querySelector(".sub").textContent = showHitShapes ? "Overlay ON" : "Overlay OFF";
+  });
+
+  document.getElementById("btn-clear").addEventListener("click", function () {
+    FOUNDRY_FX.clear();
+  });
+
+  canvas.addEventListener("pointerdown", function (ev) {
+    var rect = canvas.getBoundingClientRect();
+    var w = screenToWorld(ev.clientX - rect.left, ev.clientY - rect.top);
+    triggerEffect(selectedFx, w[0], w[1]);
+  });
+
+  // Main loop (dt-driven)
+  var lastTime = performance.now();
+  function frame(now) {
+    var rawDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+    var dt = slowMo ? rawDt * 0.25 : rawDt;
+
+    FOUNDRY_FX.step(dt);
+
+    if (bgDirty) buildBackdrop();
+
+    var t0 = performance.now();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(bgCache, 0, 0);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Draw floor effects, then entities, or draw FX over entities?
+    // Draw FX with thin rings/sparks so entities stay readable; draw entities first so
+    // impact sparks/steam/shards layer naturally in 2.5D while floor warnings stay visible.
+    drawEntities(g);
+    FOUNDRY_FX.draw(g, toScreen);
+    if (showHitShapes) {
+      FOUNDRY_FX.drawHitShapes(g, toScreen);
+    }
+    var drawMs = performance.now() - t0;
+
+    smoothMs = smoothMs === 0 ? drawMs : smoothMs * 0.88 + drawMs * 0.12;
+    hudAcc += rawDt;
+    if (hudAcc >= 0.1) {
+      hudAcc = 0;
+      elMs.textContent = smoothMs.toFixed(2);
+      elFx.textContent = String(FOUNDRY_FX.count());
+      elPt.textContent = String(FOUNDRY_FX.particleCount());
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
