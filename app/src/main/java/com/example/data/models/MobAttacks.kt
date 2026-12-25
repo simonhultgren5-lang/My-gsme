@@ -9,6 +9,10 @@ import kotlin.math.sin
 
 /** Starting a move, the warning, the blow, and the opening afterwards. */
 object MobAttacks {
+    const val SHOT_SPEED = 1.25f
+    /** The pit glows this long before it bursts. */
+    const val PIT_WAIT = 0.9f
+
     fun begin(e: ArenaEnemy, move: MobMove, a: Float, len: Float = move.reach, x: Float = e.x, y: Float = e.y, wind: Float = move.windUp): ArenaEnemy = e.copy(
         move = move, telegraphTimer = wind, telegraphDuration = wind,
         telegraphRadius = if (move.shape == TelShape.CIRCLE) len else 0f,
@@ -16,6 +20,17 @@ object MobAttacks {
         // A lane grows with the body, a cone keeps its angle
         telWide = move.wide * if (move.shape == TelShape.LANE) e.size else 1f, face = a
     )
+
+    /** So long before what an enemy has begun reaches the hero, if he stays where he is. */
+    fun landsIn(e: ArenaEnemy, px: Float, py: Float): Float {
+        val far = (hypot(px - e.x, py - e.y) - 0.12f).coerceAtLeast(0f)
+        val run = if (e.move.travels) minOf(far, e.telLen) / e.move.speed else 0f
+        return if (e.telegraphTimer <= 0f) run else e.telegraphTimer + when (e.move) {
+            MobMove.SHOT -> far / SHOT_SPEED
+            MobMove.PIT -> PIT_WAIT
+            else -> run
+        }
+    }
 
     /** A new attack if this enemy wants one and it is its turn. */
     fun start(t: MobTurn, e: ArenaEnemy, pack: List<ArenaEnemy>): ArenaEnemy? {
@@ -124,7 +139,7 @@ object MobAttacks {
         when (move) {
             MobMove.LEAP, MobMove.CHARGE, MobMove.RUSH -> return travel(t, again.copy(moveTimer = e.telLen / move.speed + 0.02f, restTimer = 0f), dt)
             MobMove.SHOT -> t.projectiles.add(
-                ArenaProjectile(t.nextId++, false, e.x, e.y, cos(e.telA) * 1.25f, sin(e.telA) * 1.25f, e.damage, 1.8f, 0.042f)
+                ArenaProjectile(t.nextId++, false, e.x, e.y, cos(e.telA) * SHOT_SPEED, sin(e.telA) * SHOT_SPEED, e.damage, 1.8f, 0.042f)
             )
             MobMove.HOOK -> if (p0(t).let { it.invulnTimer <= 0f && it.dashTimer <= 0f } && Shapes.holds(TelShape.LANE, e.x, e.y, e.telA, e.telLen, e.telWide + 0.03f, t.player.x, t.player.y)) {
                 t.player = t.player.copy(pull = Pull(e.id, e.x, e.y, Pull.SECONDS))
@@ -138,7 +153,7 @@ object MobAttacks {
                 if (hypot(p0(t).x - e.telX, p0(t).y - e.telY) <= e.telLen) t.hurt(e.damage * move.power, thief)
                 return again.copy(x = e.telX, y = e.telY, mind = e.mind.copy(up = MobMove.BREACH_UP))
             }
-            MobMove.PIT -> t.danger(HazardKind.PIT, TelShape.CIRCLE, e.telX, e.telY, e.telLen, 0.9f, e.damage * move.power)
+            MobMove.PIT -> t.danger(HazardKind.PIT, TelShape.CIRCLE, e.telX, e.telY, e.telLen, PIT_WAIT, e.damage * move.power)
             MobMove.MEND -> {
                 val i = t.enemies.indexOfFirst { it.id == e.mind.patient && it.hp > 0f }
                 if (i >= 0) {

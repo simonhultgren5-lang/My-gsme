@@ -20,14 +20,14 @@ object MobBrain {
         t.attackGap = (t.attackGap - dt).coerceAtLeast(0f)
         t.floorBurnCd = (t.floorBurnCd - dt).coerceAtLeast(0f)
         val list = t.enemies
-        t.attackers = list.count { (it.telegraphTimer > 0f || it.moveTimer > 0f) && it.type != ArenaEnemyType.BOSS && it.move != MobMove.MEND }
+        t.attackers = list.count { it.hp > 0f && (it.telegraphTimer > 0f || it.moveTimer > 0f) && it.type != ArenaEnemyType.BOSS && it.move != MobMove.MEND }
         val packs = list.filter { it.awake }.groupBy { it.pack }
         val woken = mutableSetOf<Int>()
         for (i in list.indices) {
             val e = list[i]
             if (e.hp <= 0f) continue
             if (e.awake) {
-                list[i] = act(t, tick(t, e, dt), packs[e.pack].orEmpty(), dt)
+                list[i] = act(t, tick(t, e, dt), packs[e.pack].orEmpty(), dt, i)
                 continue
             }
             val dist = t.distance(e)
@@ -38,6 +38,7 @@ object MobBrain {
             val calm = MobMinds.idle(t, m)
             list[i] = MobFeet.step(t, calm, calm.mind.goalX, calm.mind.goalY, if (calm.mind.track) 0f else calm.speed * calm.mind.pace, dt)
         }
+        giveTurn(t, packs)
         if (woken.isNotEmpty()) alarm(t, woken)
         MobFeet.separate(t)
         chains(t)
@@ -66,10 +67,40 @@ object MobBrain {
             knockVx = e.knockVx * (1f - dt * 10f), knockVy = e.knockVy * (1f - dt * 10f),
             mind = m.copy(
                 thinkIn = down(m.thinkIn), alarm = down(m.alarm), flee = if (e.staggerTimer > 0f) m.flee else down(m.flee), fleeCd = down(m.fleeCd), rage = down(m.rage),
-                up = if (e.staggerTimer > 0f || e.restTimer > 0f) m.up else down(m.up), moveCd = down(m.moveCd), powerCd = down(m.powerCd), open = down(m.open), trailCd = down(m.trailCd), detour = down(m.detour)
+                up = if (e.staggerTimer > 0f || e.restTimer > 0f) m.up else down(m.up), moveCd = down(m.moveCd), powerCd = down(m.powerCd), open = down(m.open), trailCd = down(m.trailCd), detour = down(m.detour),
+                waited = if (e.attackCd <= 0f && e.staggerTimer <= 0f && e.telegraphTimer <= 0f && e.moveTimer <= 0f) m.waited + dt else 0f
             )
         )
     }
+
+    // --- Taking turns ---
+
+    /**
+     * One of those who want to strike may do it. The turn is not something he owns: who is striking is counted anew in each step,
+     * so whoever is killed, stunned or scattered can never take a turn with him.
+     */
+    private fun giveTurn(t: MobTurn, packs: Map<Int, List<ArenaEnemy>>) {
+        if (t.wishes.isEmpty()) return
+        val p = t.player
+        val falling = t.enemies.filter { it.hp > 0f && it.move != MobMove.MEND && (it.telegraphTimer > 0f || it.moveTimer > 0f) }.map { MobAttacks.landsIn(it, p.x, p.y) } +
+            t.projectiles.filter { !it.fromPlayer }.map { hypot(it.x - p.x, it.y - p.y) / MobAttacks.SHOT_SPEED } +
+            t.hazards.filter { it.kind == HazardKind.PIT && !it.armed }.map { it.wait }
+        fun free(e: ArenaEnemy): Boolean = MobAttacks.landsIn(e, p.x, p.y).let { at -> falling.none { abs(it - at) < MobRules.LANDING_GAP } }
+        for ((i, wish) in t.wishes.sortedByDescending { (_, e) -> e.mind.waited * MobRules.WAIT_WORTH + (1f - t.distance(e)) * 0.4f }) {
+            // Killed or thrown by something else in this step
+            if (t.enemies[i].id != wish.id || t.enemies[i].hp <= 0f) continue
+            if (!free(wish)) {
+                // His blow would land on top of another. A heavy one keeps his place in the line and all wait for him, a light one lets the next try
+                if (heavy(wish)) return else continue
+            }
+            t.enemies[i] = guarded(t, wish.copy(mind = wish.mind.copy(waited = 0f)), packs[wish.pack].orEmpty())
+            t.attackGap = MobRules.attackGap(t.level)
+            t.attackers++
+            return
+        }
+    }
+
+    private fun heavy(e: ArenaEnemy): Boolean = e.rank == MobRank.ELITE || e.type == ArenaEnemyType.BRUTE || e.type == ArenaEnemyType.SHIELDBEARER
 
     // --- Waking up ---
 
@@ -105,7 +136,7 @@ object MobBrain {
 
     // --- Awake ---
 
-    private fun act(t: MobTurn, e0: ArenaEnemy, pack: List<ArenaEnemy>, dt: Float): ArenaEnemy {
+    private fun act(t: MobTurn, e0: ArenaEnemy, pack: List<ArenaEnemy>, dt: Float, place: Int): ArenaEnemy {
         var e = scattered(t, e0)
         val p = t.player
         if (e.staggerTimer > 0f) {
@@ -127,11 +158,9 @@ object MobBrain {
         if (e.mind.flee <= 0f) {
             val attack = if (!boss) MobAttacks.start(t, e, pack) else if (e.mood != MobMood.IDLE) Warden.start(t, e) else null
             if (attack != null) {
-                if (!boss && attack.move != MobMove.MEND) {
-                    t.attackers++
-                    t.attackGap = MobRules.attackGap(t.level)
-                }
-                return guarded(t, attack, pack)
+                if (boss || attack.move == MobMove.MEND) return guarded(t, attack, pack)
+                // Not yet: first everybody says what he wants, then one of them gets the turn
+                t.wishes += place to attack
             }
         }
         e = MobFeet.follow(t, e, e.speed * e.mind.pace * haste(t, e), dt)

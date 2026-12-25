@@ -49,7 +49,9 @@ data class MobMind(
     val shaken: Boolean = false, val lastMove: MobMove = MobMove.NONE,
     val ambush: Boolean = false, val called: Boolean = false, val patient: Long = 0L,
     /** An Underwing: how long it still lies above the surface. */
-    val up: Float = 0f
+    val up: Float = 0f,
+    /** Seconds he has been ready to strike without getting his turn. */
+    val waited: Float = 0f
 )
 
 object MobRules {
@@ -74,6 +76,12 @@ object MobRules {
         level < 20 -> 4
         else -> 5
     }
+
+    /** No two blows of ordinary enemies reach the hero closer than this, so that each can be seen and answered.
+     * 340 ms is what is wanted. The hero walks while they leap and shoot, which moves the blow a little, so a little more is booked. */
+    const val LANDING_GAP = 0.38f
+    /** How much one second of waiting is worth in the line, against how close he stands. */
+    const val WAIT_WORTH = 0.65f
 
     /** Seconds between two attacks starting. */
     fun attackGap(level: Int): Float = if (level < 5) 0.35f else if (level < 10) 0.28f else 0.2f

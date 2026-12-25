@@ -29,6 +29,8 @@ class MobTurn(
     var floorBurnCd = state.floorBurnCd
     var track = state.heroTrack
     var attackers = 0
+    /** Those who want to strike in this step: where in the list, and what. One of them gets to. */
+    val wishes = mutableListOf<Pair<Int, ArenaEnemy>>()
     var hitStop = 0f
     var heavyHit = false
     var banner: String? = null

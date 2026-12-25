@@ -774,5 +774,7 @@ View your app in AI Studio: https://ai.studio/apps/2a07e987-310e-45d3-b220-9896e
 
 ## 25 December: enemy AI as its own module (tools/enemy_ai)
 - Asked for by the owner as a separate JavaScript module with a demo: `enemy_ai.js`, `demo_src.html` (the page), `enemy_ai_demo.html` (both in one file), `test.js` (`node test.js 1` also breaks the rules on purpose, to see that the tests notice).
-- **It is not in the game.** The game's enemies are run by the Kotlin rules (`MobBrain` and its neighbours), which the tests, bots and saves lean on.
-- Worth taking into the game: booking the moment of the blow before the windup (lending tokens 340 ms apart is not enough by itself), one place that takes the token back, a heavy enemy first in line holds the queue.
+- The module itself is not in the game. The game's enemies are run by the Kotlin rules (`MobBrain` and its neighbours), which the tests, bots and saves lean on.
+- He said yes to moving the best of it into the game (03:00). `MobBrain.giveTurn`: everybody who wants to strike says so, the one who has waited longest and stands closest gets the turn, and only if his blow would not land within `MobRules.LANDING_GAP` (0.38 s booked, so that it is at least 340 ms in practice) of another. A heavy one first in line holds the queue. Who is striking is counted anew in each step, so a turn cannot leak. The Forge Warden is outside the line; his blow is respected by the others.
+- Measured (`TurnTest`, `docs/balance/turns_before.txt` and `turns_after.txt`): blows closer than 340 ms went from 32-76 % to 0-2 %. Imps strike less often in a mixed pack, warlocks no longer go without a turn at low levels.
+- Bots from a fresh save through all seven zones: 3 runs before, 7.3 deaths on average; 4 runs after, 7.3. Act 1 a little easier, the end of Act 2 perhaps a little harder; too few runs to say. 263 tests, touch test OK.
