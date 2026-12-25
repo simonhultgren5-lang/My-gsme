@@ -1,0 +1,19 @@
+Anvil-Heel Greaves, measured 25 December 2026. Not in the game until Simon says yes.
+The player is a program. He dashes when a warning is on him. He almost never stands still for a second, so these fights mostly show the drawback: no second Dash until he stops.
+12 fights for each way and meeting, level 14, 13 points. Plain boots against Anvil-Heel. Differences of a few percent say little.
+
+Slam, hero level 12, brute at 0.2, 40 rolls, no crit:
+  slam on a shelled brute     124
+  slam on an open brute       124
+  orange quench, shelled      348
+  cold Cleave, shelled         37
+  slam cracks the shell, and he stays on the spot.
+
+elite:  ordinary 98% -> 100%, clumsy 88% -> 95%, time +3%, life lost 13% -> 10%
+Warden: ordinary 100% -> 100%, clumsy 86% -> 87%, time +0%, life lost 24% -> 27%
+Hinge:  ordinary 98% -> 100%, clumsy 87% -> 83%, time -2%, life lost 34% -> 32%
+
+Warden, clumsy, The Fifth Body: won 41% -> 25%, life lost 32% -> 64%. That way dashes to the next pack.
+Warden, clumsy, The Shell Yard: won 41% -> 75%, life lost 53% -> 40%.
+
+A person who plants his feet will get more from the slam than this bot. Nobody has tried that on a phone.

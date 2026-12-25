@@ -118,4 +118,102 @@ class BootsTest {
         val back = InventoryRepository.decodeLoadout(InventoryRepository.encodeLoadout(hero().toLoadout().copy(equipped = worn)))
         assertEquals(worn.mapValues { (_, i) -> Triple(i.look, i.trait, i.name) }, back.equipped.mapValues { (_, i) -> Triple(i.look, i.trait, i.name) })
     }
+
+    private fun uniqueBoots() = Item("u", EquipmentSlot.BOOTS, ItemKind.UNIQUE, TraitId.ANVIL_HEEL, 2)
+    private fun stood(s: ArenaState, seconds: Float): ArenaState {
+        var t = s
+        repeat((seconds * 60f).toInt()) { t = ArenaEngine.step(t, 1 / 60f, 0f, 0f) }
+        return t
+    }
+
+    @Test fun anvil_heel_slams_on_the_spot_after_standing_still_and_breaks_shells() {
+        val brute = foe(0.2f, 0f).copy(shell = true)
+        var s = stood(hero(uniqueBoots(), enemies = listOf(brute)), 1.05f)
+        assertTrue(s.player.stillFor >= TraitRules.STILL_NEED)
+        val x = s.player.x
+        s = ArenaEngine.triggerDash(s, 1f, 0f)
+        assertEquals("stays on the spot", x, s.player.x, 0.001f)
+        assertEquals(0f, s.player.dashTimer, 0f)
+        assertEquals(1, s.player.slams)
+        assertFalse(s.enemies.first().shell)
+        assertTrue(s.enemies.first().hp < 1e6f)
+        s = ArenaEngine.step(s, 1 / 60f, 0f, 0f)
+        assertEquals("the slam does not carry him", x, s.player.x, 0.001f)
+    }
+
+    @Test fun anvil_heel_does_not_slam_before_the_second_is_full_and_walking_clears_the_charge() {
+        var s = stood(hero(uniqueBoots(), enemies = listOf(foe(0.2f, 0f).copy(shell = true))), 0.7f)
+        s = ArenaEngine.triggerDash(s, 1f, 0f)
+        assertEquals(0, s.player.slams)
+        assertTrue(s.player.dashTimer > 0f)
+        assertTrue(s.enemies.first().shell)
+        s = stood(hero(uniqueBoots()), 1.05f)
+        s = ArenaEngine.step(s, 1 / 60f, 1f, 0f)
+        assertTrue(s.player.stillFor < TraitRules.STILL_NEED)
+        s = ArenaEngine.triggerDash(s.copy(player = s.player.copy(dashCd = 0f, needStop = false)), 1f, 0f)
+        assertEquals(0, s.player.slams)
+        assertTrue(s.player.dashTimer > 0f)
+    }
+
+    @Test fun anvil_heel_cannot_dash_twice_without_stopping() {
+        var s = ArenaEngine.triggerDash(hero(uniqueBoots()), 1f, 0f)
+        repeat(20) { s = ArenaEngine.step(s, 1 / 60f, 1f, 0f) }
+        s = s.copy(player = s.player.copy(dashCd = 0f))
+        val again = ArenaEngine.triggerDash(s, 1f, 0f)
+        assertEquals("still running", s.player.x, again.player.x, 0.001f)
+        assertEquals(0f, again.player.dashTimer, 0f)
+        s = stood(s, 0.25f)
+        assertFalse(s.player.needStop)
+        s = ArenaEngine.triggerDash(s, 1f, 0f)
+        assertTrue(s.player.dashTimer > 0f)
+    }
+
+    private fun draftBoots() = Item("d", EquipmentSlot.BOOTS, ItemKind.UNIQUE, TraitId.BACKDRAFT_SABATONS, 2)
+
+    @Test fun backdraft_leaps_back_and_fires_a_shockwave_from_where_he_stood() {
+        val brute = foe(0.28f, 0f)
+        var s = hero(draftBoots(), enemies = listOf(brute)).copy(player = hero(draftBoots()).player.copy(x = 0f, y = 0f, facingX = 1f, facingY = 0f, heat = 30f, critChance = 0f))
+        s = s.copy(enemies = listOf(brute))
+        s = ArenaEngine.triggerDash(s, 1f, 0f)
+        assertEquals(1, s.player.drafts)
+        assertTrue(s.player.dashDirX < 0f)
+        assertEquals(1f, s.player.facingX, 0.001f)
+        assertTrue(s.shocks.isNotEmpty())
+        assertEquals(0f, s.shocks.first().x, 0.001f)
+        assertEquals(0f, s.shocks.first().y, 0.001f)
+        assertTrue(s.shocks.first().angle in -0.05f..0.05f)
+        repeat(30) { s = ArenaEngine.step(s, 1 / 60f, 0f, 0f) }
+        assertTrue("leapt back: ${s.player.x}", s.player.x < -0.2f)
+        assertTrue("wave hit the brute: ${s.enemies.first().hp}", s.enemies.first().hp < 1e6f)
+        assertEquals("the boots do not start the Shockwave wait", 0f, s.player.shockCd, 0f)
+    }
+
+    @Test fun backdraft_cannot_pass_through_an_enemy() {
+        val wall = foe(-0.22f, 0f)
+        var held = hero(draftBoots(), enemies = listOf(wall))
+        held = ArenaEngine.triggerDash(held, 1f, 0f)
+        repeat(20) { held = ArenaEngine.step(held, 1 / 60f, 0f, 0f) }
+        assertTrue("stays on the near side: hero ${held.player.x} enemy ${held.enemies.first().x}", held.player.x > held.enemies.first().x)
+        assertTrue("does not stand inside: ${hypot(held.player.x - held.enemies.first().x, held.player.y - held.enemies.first().y)}", hypot(held.player.x - held.enemies.first().x, held.player.y - held.enemies.first().y) >= TraitRules.bodyReach(held.enemies.first()) - 0.01f)
+        var plain = hero(boots(), enemies = listOf(wall))
+        plain = ArenaEngine.triggerDash(plain, -1f, 0f)
+        repeat(20) { plain = ArenaEngine.step(plain, 1 / 60f, 0f, 0f) }
+        assertTrue("plain Dash still passes: ${plain.player.x}", plain.player.x < -0.3f)
+    }
+
+    @Test fun backdraft_survives_a_save_and_an_old_save_still_opens() {
+        val worn = mapOf(EquipmentSlot.BOOTS to draftBoots())
+        val back = InventoryRepository.decodeLoadout(InventoryRepository.encodeLoadout(hero().toLoadout().copy(equipped = worn)))
+        assertEquals(TraitId.BACKDRAFT_SABATONS, back.equipped.getValue(EquipmentSlot.BOOTS).trait)
+        assertEquals(ItemKind.UNIQUE, back.equipped.getValue(EquipmentSlot.BOOTS).kind)
+        assertNotNull(InventoryRepository.decodeLoadout("""{"v":2,"characterLevel":12,"equipped":{"BOOTS":{"slot":"BOOTS","kind":"MARKED","trait":"COAL_WALKER"}}}""").equipped[EquipmentSlot.BOOTS])
+    }
+
+    @Test fun anvil_heel_survives_a_save_and_an_old_save_still_opens() {
+        val worn = mapOf(EquipmentSlot.BOOTS to uniqueBoots())
+        val back = InventoryRepository.decodeLoadout(InventoryRepository.encodeLoadout(hero().toLoadout().copy(equipped = worn)))
+        assertEquals(TraitId.ANVIL_HEEL, back.equipped.getValue(EquipmentSlot.BOOTS).trait)
+        assertEquals(ItemKind.UNIQUE, back.equipped.getValue(EquipmentSlot.BOOTS).kind)
+        assertNotNull(InventoryRepository.decodeLoadout("""{"v":2,"characterLevel":12,"equipped":{"BOOTS":{"slot":"BOOTS","kind":"MARKED","trait":"COAL_WALKER"}}}""").equipped[EquipmentSlot.BOOTS])
+    }
 }

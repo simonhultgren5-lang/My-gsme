@@ -21,6 +21,28 @@ class SaltTest {
         assertTrue("an old save that finished Act 1 keeps the forge and the forms", done.isComplete && FiringRules.isOpen(done) && GemRules.formSockets(done) == 1)
         assertTrue(ActOneRules.availableQuests(done).contains(ActOneQuest.SALT_IN_THE_WELL))
         repeat(40) { assertTrue(FiringRules.cards(3).all { it.zone.act == 1 }) }
+        val onlyFord = ActOneProgress(actOne + ActOneZone.WHITE_FORD)
+        val fordCards = (0 until 80).flatMap { FiringRules.cards(3, kotlin.random.Random(it), onlyFord).map { c -> c.zone } }.toSet()
+        assertTrue(ActOneZone.WHITE_FORD in fordCards)
+        assertTrue(fordCards.none { it.act == 2 && it != ActOneZone.WHITE_FORD })
+        val salt = ActOneProgress(ActOneZone.entries.toSet())
+        val seen = (0 until 80).flatMap { FiringRules.cards(3, kotlin.random.Random(it), salt).map { c -> c.zone } }.toSet()
+        assertTrue(seen.containsAll(ActOneZone.entries.filter { it.act == 2 }))
+        assertTrue(FiringRules.cards(FiringRules.STEPS - 1, kotlin.random.Random(1), salt).all { it.zone == ActOneZone.FORGE_DEPTHS })
+        val ford = Firing(4, ActOneZone.WHITE_FORD, emptySet(), FiringPrize.PURSE)
+        val lit = ArenaEngine.startFiring(ArenaState.initial(com.example.data.repository.HeroLoadout(heroLevel = 14, act = salt, firing = FiringProgress(3, listOf(ford, ford, ford)))), 0)
+        assertTrue(lit.crusts.isNotEmpty())
+        assertEquals(ActOneZone.WHITE_FORD, lit.actRun?.zone)
+        val crust = SaltCrust(1, lit.player.x + 0.2f, lit.player.y, 0, CrustHolds.AMBUSH)
+        heatOf = 100f
+        val woken = lit.copy(enemies = emptyList(), crusts = listOf(crust)).blows(1)
+        val raw = MobRules.make(1L, ArenaEnemyType.IMP, 0f, 0f, lit.enemyLevel, weak = true)
+        val hot = ActOneRules.hardened(raw, ActOneZone.WHITE_FORD, true)
+        val step = 4
+        val wantHp = hot.maxHp * Math.pow(FiringRules.CROWD_LIFE_PER_STEP.toDouble(), step.toDouble()).toFloat()
+        val wantHit = hot.damage * Math.pow(FiringRules.DAMAGE_PER_STEP.toDouble(), step.toDouble()).toFloat()
+        assertEquals(SaltRules.AMBUSH, woken.enemies.size)
+        assertTrue(woken.enemies.all { kotlin.math.abs(it.maxHp - wantHp) < 0.05f && kotlin.math.abs(it.damage - wantHit) < 0.05f })
     }
 
     @Test fun theFordGivesWhatTheSecondActMayGive() {

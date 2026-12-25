@@ -18,6 +18,7 @@ import com.example.data.models.Firing
 import com.example.data.models.FiringFlaw
 import com.example.data.models.FiringPrize
 import com.example.data.models.FiringProgress
+import com.example.data.models.LootRules
 import com.example.data.models.FiringRules
 import com.example.data.models.GemRules
 import com.example.data.models.Item
@@ -49,12 +50,16 @@ data class HeroLoadout(
     val act: ActOneProgress = ActOneProgress(),
     val foundTraits: Set<TraitId> = emptySet(),
     val livingGiven: Boolean = false,
+    val hingeGiven: Boolean = false,
     val dry: Int = com.example.data.models.LootRules.FIRST_GREAT,
     val passives: Set<String> = emptySet(),
     /** Beams that were not chosen when the hero left the zone. */
     val choice: List<PendingChoice> = emptyList(),
     val stock: List<StockItem> = emptyList(),
     val firing: FiringProgress = FiringProgress(),
+    val whetstones: Int = 0,
+    val marks: Int = 0,
+    val markOffer: com.example.data.models.MarkOffer? = null,
     /** Set only right after an old save was read, so the game can tell the player. It is never saved. */
     val converted: Converted? = null
 )
@@ -109,6 +114,9 @@ class InventoryRepository(context: Context? = null) {
             root.put("v", VERSION)
             root.put("characterLevel", loadout.heroLevel)
             root.put("shards", loadout.shards)
+            root.put("whetstones", loadout.whetstones)
+            root.put("marks", loadout.marks)
+            loadout.markOffer?.let { root.put("markOffer", JSONObject().put("item", it.itemId).put("line", it.line).put("roll", it.roll)) }
             root.put("bestScore", loadout.bestScore)
 
             val bagArr = JSONArray()
@@ -138,6 +146,7 @@ class InventoryRepository(context: Context? = null) {
             root.put("found", nameArray(loadout.foundTraits.map { it.name }))
             root.put("tree", nameArray(loadout.passives.toList()))
             root.put("livingGiven", loadout.livingGiven)
+            root.put("hingeGiven", loadout.hingeGiven)
             root.put("dry", loadout.dry)
             root.put("gems", encodeGems(loadout.gems))
             root.put("ownedSupports", nameArray(loadout.gems.owned.map { it.name }))
@@ -173,7 +182,7 @@ class InventoryRepository(context: Context? = null) {
             val saved = root.optJSONArray("stock")
             return hero.copy(stock = when {
                 saved != null -> objects(saved).mapNotNull { obj -> decodeItem(obj)?.let { StockItem(it, obj.optBoolean("special", false)) } }
-                ShopRules.merchantOpen(hero.act) -> ShopRules.stock(hero.heroLevel, hero.foundTraits, hero.equipped, Random(raw.hashCode()))
+                ShopRules.merchantOpen(hero.act) -> ShopRules.stock(hero.heroLevel, hero.foundTraits, hero.equipped, Random(raw.hashCode()), LootRules.campaign(hero.act))
                 else -> emptyList()
             })
         }
@@ -216,8 +225,17 @@ class InventoryRepository(context: Context? = null) {
                 foundTraits = names(root.optJSONArray("found")).mapNotNull { TraitId.fromId(it) }.toSet() +
                     (bag + worn.values + vault.flatten()).mapNotNull { it.trait },
                 livingGiven = root.optBoolean("livingGiven", false),
+                hingeGiven = root.optBoolean("hingeGiven", false),
                 dry = root.optInt("dry", com.example.data.models.LootRules.FIRST_GREAT),
-                choice = choice
+                choice = choice,
+                // Who cleared these zones before the stones were made gets the same two gifts
+                whetstones = if (root.optInt("whetstones", -1) >= 0) root.optInt("whetstones", 0) else if (com.example.data.models.ActOneZone.OLD_MINE in decodeAct(root.optJSONObject("act1")).clearedZones) 1 else 0,
+                marks = if (root.optInt("marks", -1) >= 0) root.optInt("marks", 0) else if (com.example.data.models.ActOneZone.BURNED_VILLAGE in decodeAct(root.optJSONObject("act1")).clearedZones) 1 else 0,
+                markOffer = root.optJSONObject("markOffer")?.let { o ->
+                    val id = o.optString("item")
+                    val line = o.optInt("line", -1)
+                    if (id.isNotEmpty() && line >= 0) com.example.data.models.MarkOffer(id, line, o.optInt("roll", 0)) else null
+                }
             )
         }
 

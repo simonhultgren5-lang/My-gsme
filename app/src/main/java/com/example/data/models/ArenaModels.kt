@@ -126,6 +126,12 @@ data class ArenaPlayer(
     /** Last Step: the rest before it can happen again, and how often it has. */
     val stepCd: Float = 0f,
     val steps: Int = 0,
+    /** Anvil-Heel: seconds stood still, whether the next Dash must wait for a stop, and how often he has slammed. */
+    val stillFor: Float = 0f,
+    val needStop: Boolean = false,
+    val slams: Int = 0,
+    /** Backdraft: how often the Dash has leapt back and fired a wave. */
+    val drafts: Int = 0,
     // Legendary active states. No item gives them in Act 1.
     val bladestormTimer: Float = 0f,
     val bladestormTickCd: Float = 0f,
@@ -410,9 +416,11 @@ data class ArenaState(
     val backpack: List<Item> = emptyList(),
     val vault: List<List<Item>> = emptyList(),
     val equipped: Map<EquipmentSlot, Item> = emptyMap(),
-    /** Traits the hero has owned, whether the Warden has given his Living item, and beams left when a zone ended. */
+    /** Traits the hero has owned, whether each boss has given his Living item, and beams left when a zone ended. */
     val foundTraits: Set<TraitId> = emptySet(),
     val livingGiven: Boolean = false,
+    /** Old Hinge has given his one epic. */
+    val hingeGiven: Boolean = false,
     /** Zones cleared since the last sure pair of great finds. */
     val dry: Int = LootRules.FIRST_GREAT,
     val choice: List<PendingChoice> = emptyList(),
@@ -429,6 +437,9 @@ data class ArenaState(
     val levelUps: Int = 0,
     val pickups: Int = 0,
     val shards: Int = 25,
+    val whetstones: Int = 0,
+    val marks: Int = 0,
+    val markOffer: MarkOffer? = null,
     val bestScore: Int = 0,
     val comboCount: Int = 0,
     val comboTimer: Float = 0f,
@@ -461,9 +472,13 @@ data class ArenaState(
         equipped = equipped,
         heroLevel = player.level,
         shards = shards,
+        whetstones = whetstones,
+        marks = marks,
+        markOffer = markOffer,
         bestScore = maxOf(bestScore, score),
         foundTraits = foundTraits,
         livingGiven = livingGiven,
+        hingeGiven = hingeGiven,
         dry = dry,
         choice = choice + LootRules.beams(groundLoot),
         gems = gems,
@@ -499,12 +514,16 @@ data class ArenaState(
                 equipped = loadout.equipped,
                 foundTraits = loadout.foundTraits,
                 livingGiven = loadout.livingGiven,
+                hingeGiven = loadout.hingeGiven,
                 dry = loadout.dry,
                 choice = loadout.choice,
                 stock = loadout.stock,
                 firing = FiringRules.ready(loadout.firing, loadout.act),
                 passives = loadout.passives,
                 shards = loadout.shards,
+                whetstones = loadout.whetstones,
+                marks = loadout.marks,
+                markOffer = loadout.markOffer,
                 bestScore = loadout.bestScore,
                 gems = gems,
                 act = loadout.act,
@@ -537,6 +556,8 @@ fun ArenaPlayer.withGear(equipped: Map<EquipmentSlot, Item>): ArenaPlayer {
         traits = traits,
         // A charge does not outlive the item that gave it
         coldBlows = if (TraitId.COLD_BITE in traits) coldBlows else 0,
-        redQuenches = if (TraitId.THREE_STRIKES in traits) redQuenches else 0
+        redQuenches = if (TraitId.THREE_STRIKES in traits) redQuenches else 0,
+        stillFor = if (TraitId.ANVIL_HEEL in traits) stillFor else 0f,
+        needStop = TraitId.ANVIL_HEEL in traits && needStop
     )
 }

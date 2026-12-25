@@ -305,12 +305,12 @@ const NAMES={CLEAVE:'Cleave',BOLT:'Bolt',FLAME_WAVE:'Flame',SHOCKWAVE:'Shock',BR
 let buffer=null;
 /** A dash or a quench pressed up to 0.15 s too early runs as soon as it can. */
 const soon={dash:0,quench:0,n:0};function early(k){soon[k]=T+.15;if(k==='quench')soon.n=V.p.quenches}
-function runEarly(){const p=V.p;if(V.phase!=='PLAYING'){soon.dash=soon.quench=0;return}if(soon.dash){if(T>soon.dash)soon.dash=0;else if(!(p.dashCd>0)){soon.dash=0;G.dash(mx,my)}}if(soon.quench){if(T>soon.quench||p.quenches!==soon.n)soon.quench=0;else if(p.whirl){soon.quench=0;G.quench()}else if(p.stage>0)G.quench()}}
+function runEarly(){const p=V.p;if(V.phase!=='PLAYING'){soon.dash=soon.quench=0;return}if(soon.dash){if(T>soon.dash)soon.dash=0;else if(!(p.dashCd>0)&&!p.dashLock){soon.dash=0;G.dash(mx,my)}}if(soon.quench){if(T>soon.quench||p.quenches!==soon.n)soon.quench=0;else if(p.whirl){soon.quench=0;G.quench()}else if(p.stage>0)G.quench()}}
 function press(id){const s=V.skills.find(s=>s.id===id);if(s&&s.cd>0&&s.cd<.3)buffer={id,t:T+.3};use(id)}
 function use(id){if(V.p.whirl)return;if(id==='CLEAVE'||id==='SHOCKWAVE'||id==='BRINEHOOK'){const s=V.skills.find(s=>s.id===id);if(s&&s.cd<=0)swingNow()}G.cast(id)}
 function buttons(){if(!V)return[];if(inHub())return hubButtons();const spots=WD?[[66,68,44],[138,114,27],[122,176,26],[210,82,25]]:[[68,88,46],[152,150,29],[146,222,29],[218,104,26]],o=V.skills.map((s,i)=>({x:sw-spots[i][0],y:sh-spots[i][1],r:spots[i][2],f:()=>press(s.id),rep:1,icon:s.id.toLowerCase(),name:NAMES[s.id],cd:V.p.whirl?1:s.cd,max:V.p.whirl?1:s.max}));
 o.push({x:sw-(WD?50:64),y:sh-(WD?170:204),r:WD?35:40,f:()=>early('quench'),icon:'quench',name:'Quench',heat:1});
-o.push({x:sw-(WD?150:156),y:sh-(WD?46:72),r:28,f:()=>early('dash'),rep:1,icon:'dash',name:'Dash',cd:V.p.whirl?1:V.p.dashCd,max:V.p.whirl?1:V.p.dashMax});
+o.push({x:sw-(WD?150:156),y:sh-(WD?46:72),r:28,f:()=>early('dash'),rep:1,icon:'dash',name:'Dash',cd:V.p.whirl||V.p.dashLock?1:V.p.dashCd,max:V.p.whirl||V.p.dashLock?1:V.p.dashMax});
 o.push({x:sw-(WD?166:86),y:TOP+(WD?20:126),r:WD?21:19,f:()=>open('pause'),icon:'pause$',glyph:1},{x:sw-(WD?112:34),y:TOP+(WD?20:122),r:WD?23:24,f:()=>open('bag'),icon:'bag',glyph:2,dot:V.gemDot||V.treeDot,count:V.bag});return o}
 cv.addEventListener('pointerdown',e=>{wake();e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}const off=b=>Math.hypot(e.clientX-b.x,e.clientY-b.y)-b.r,b=buttons().filter(b=>off(b)<8).sort((a,b)=>off(a)-off(b))[0];
 if(b){b.f();if(b.rep)held[e.pointerId]=b.icon}else if(joy.id==null){joy.id=e.pointerId;joy.x=e.clientX;joy.y=e.clientY;joy.dx=joy.dy=0}});

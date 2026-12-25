@@ -14,10 +14,7 @@ import org.junit.Test
  * [KNOWN] holds what is missing and is meant to be. It must be exactly true: when something is mended, or something new is missing, the test fails.
  */
 class WholeGameTest {
-    private val KNOWN = setOf(
-        "zone WHITE_FORD is not in the great forge", "zone MIRROR_PANS is not in the great forge",
-        "zone ROPE_MILE is not in the great forge", "zone EMPTY_SLUICE is not in the great forge"
-    )
+    private val KNOWN = emptySet<String>()
 
     private fun missing(): Set<String> {
         val out = sortedSetOf<String>()
@@ -51,7 +48,8 @@ class WholeGameTest {
             need(StatRules.pools.values.any { s in it }) { "stat $s is on no gear" }
             need(PassiveId.entries.any { it.stat == s }) { "stat $s has no passive gem" }
         }
-        val forge = (1..FiringRules.STEPS).flatMap { step -> (0 until 40).flatMap { FiringRules.cards(step - 1, kotlin.random.Random(it)).map { c -> c.zone } } }.toSet()
+        val walked = ActOneProgress(clearedZones = ActOneZone.entries.toSet())
+        val forge = (1..FiringRules.STEPS).flatMap { step -> (0 until 40).flatMap { FiringRules.cards(step - 1, kotlin.random.Random(it), walked).map { c -> c.zone } } }.toSet()
         val s0 = ArenaState.initial(HeroLoadout(heroLevel = 17, act = ActOneProgress(clearedZones = ActOneZone.entries.toSet()), foundTraits = setOf(TraitId.COLD_BITE)))
         for (z in ActOneZone.entries) {
             need(Favour.entries.any { it.zone == z } || z == ActOneZone.FORGE_DEPTHS) { "zone $z has no side quest" }

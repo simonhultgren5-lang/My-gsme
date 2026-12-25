@@ -3,6 +3,7 @@ package com.example.data.models
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
@@ -141,18 +142,26 @@ object SaltRules {
         return when (c.holds) {
             CrustHolds.SHARDS -> s.copy(groundLoot = s.groundLoot + ArenaGroundLoot(id++, c.x, c.y, shards = 8 + dice.nextInt(7)), nextId = id)
             CrustHolds.GEM -> s.copy(groundLoot = s.groundLoot + (if (c.gem != null) ArenaGroundLoot(id++, c.x, c.y, gem = c.gem, gemKind = PassiveGems.grade(act, dice)) else ArenaGroundLoot(id++, c.x, c.y, stone = PassiveGems.roll(act, dice))), nextId = id)
-            CrustHolds.ITEM -> s.copy(groundLoot = s.groundLoot + ArenaGroundLoot(id++, c.x, c.y, item = LootRules.surprise(dice, act, LootRules.tier(act > 1))), nextId = id)
+            CrustHolds.ITEM -> s.copy(groundLoot = s.groundLoot + ArenaGroundLoot(id++, c.x, c.y, item = LootRules.surprise(dice, act, LootRules.tier(act))), nextId = id)
             CrustHolds.SPRING -> {
                 val heal = (s.player.maxHp * SPRING_HEALS).roundToInt()
                 s.copy(player = s.player.copy(hp = (s.player.hp + heal).coerceAtMost(s.player.maxHp)), floatingTexts = s.floatingTexts + text("Sweet water +$heal", heal = true), nextId = id)
             }
             CrustHolds.AMBUSH -> {
                 val zone = s.actRun?.zone ?: return s
+                val firing = s.actRun?.firing
                 val out = (0 until AMBUSH).map { i ->
                     val a = i * 2f * PI.toFloat() / AMBUSH + dice.nextFloat()
                     val (x, y) = s.map?.move(c.x, c.y, c.x + cos(a) * 0.13f, c.y + sin(a) * 0.13f) ?: (c.x to c.y)
                     val e = MobRules.make(id++, ArenaEnemyType.IMP, x, y, s.enemyLevel, weak = true)
-                    ActOneRules.hardened(e, zone, false).copy(
+                    val hard = ActOneRules.hardened(e, zone, firing != null)
+                    // A forge visit heats these the same way as the rest of the crowd
+                    val hot = if (firing == null) hard else hard.copy(
+                        hp = hard.hp * FiringRules.CROWD_LIFE_PER_STEP.pow(firing.step),
+                        maxHp = hard.maxHp * FiringRules.CROWD_LIFE_PER_STEP.pow(firing.step),
+                        damage = hard.damage * FiringRules.DAMAGE_PER_STEP.pow(firing.step)
+                    )
+                    hot.copy(
                         room = c.room, pack = 1000 + c.id, face = a, attackCd = 0.7f, worth = HordeRules.EXTRA_WORTH, mood = MobMood.ALARM, mind = e.mind.copy(alarm = 0.35f)
                     )
                 }

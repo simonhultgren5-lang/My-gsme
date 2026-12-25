@@ -23,6 +23,8 @@ import com.example.data.models.LeechRules
 import com.example.data.models.FloodRules
 import com.example.data.models.Hinge
 import com.example.data.models.MireRules
+import com.example.data.models.SmithRules
+import com.example.data.models.MarkOffer
 import com.example.data.models.PassiveTree
 import com.example.data.models.TreeRules
 import com.example.data.models.MobRank
@@ -547,8 +549,10 @@ object ArenaEngine {
                 Pair(nx * speedFactor, ny * speedFactor)
             } else Pair(0f, 0f)
         }
-        val (heroX, heroY) = FloodRules.around(state, SaltRules.around(state, state.walk(player.x, player.y, player.x + vx * dt, player.y + vy * dt)))
+        val walked = FloodRules.around(state, SaltRules.around(state, state.walk(player.x, player.y, player.x + vx * dt, player.y + vy * dt)))
+        val (heroX, heroY) = if (player.dashTimer > 0f && TraitRules.backdraft(player)) TraitRules.heldDash(player.x, player.y, walked.first, walked.second, state.enemies) else walked
         player = player.copy(x = heroX, y = heroY)
+        player = TraitRules.afterFeet(player, dt, hypot(moveX, moveY) > 0.08f || player.dashTimer > 0f || rope != null)
         val struck = TraitRules.dashHeat(player, state.enemies, state.projectiles, state.hazards)
         if (struck > 0f) player = HeatRules.heated(player, struck).copy(flintCd = TraitRules.FLINT_COOLDOWN)
 
@@ -591,6 +595,7 @@ object ArenaEngine {
         val loot = state.groundLoot.map { it.copy(age = it.age + dt) }.toMutableList()
         var shards = state.shards
         var livingGiven = state.livingGiven
+        var hingeGiven = state.hingeGiven
 
         var wave = state.wave
         var kills = state.kills
@@ -726,6 +731,11 @@ object ArenaEngine {
         val mobs = MobTurn(state, player, enemies, projectiles, arcs, texts, particles, nextId, shake, MobBrain.dice)
         MobBrain.step(mobs, dt)
         player = mobs.player
+        if (player.dashTimer > 0f && TraitRules.backdraft(player)) {
+            val (sx, sy) = TraitRules.shutOut(player.x, player.y, enemies)
+            val (wx, wy) = state.walk(player.x, player.y, sx, sy)
+            player = player.copy(x = wx, y = wy)
+        }
         nextId = mobs.nextId
         shake = mobs.shake
         hitStop = maxOf(hitStop, mobs.hitStop)
@@ -878,12 +888,13 @@ object ArenaEngine {
                     if (e.type == ArenaEnemyType.BOSS && state.actRun != null) WARDEN_PAIR else null
                 )
                 for (pair in pairs) {
-                    // The Warden gives his Living item once in a save
-                    val living = pair == WARDEN_PAIR && !livingGiven
-                    if (living) livingGiven = true
+                    // Each boss gives his Living item once in a save. Old Hinge has his own gift.
+                    val hinge = Hinge.isIt(e)
+                    val living = pair == WARDEN_PAIR && if (hinge) !hingeGiven else !livingGiven
+                    if (living) { if (hinge) hingeGiven = true else livingGiven = true }
                     val spots = LootRules.beamSpots(e.x, e.y) { x, y -> state.walk(e.x, e.y, x, y) }
                     val fine = state.actRun?.firing?.prize == FiringPrize.FINE_STEEL
-                    LootRules.pair(state.foundTraits, living, act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun) > 1)).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
+                    LootRules.pair(state.foundTraits, living, act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun))).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
                         loot.add(ArenaGroundLoot(nextId++, at.first, at.second, item = item, pair = pair))
                     }
                     soundEvent = ArenaSoundEvent(nextId++, if (living) RarityTier.MYTHIC else RarityTier.UNIQUE)
@@ -893,7 +904,7 @@ object ArenaEngine {
                 if (e.gem != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, gem = e.gem, gemKind = e.gemKind))
                 if (e.stone != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, stone = e.stone))
                 if (e.ability != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, ability = e.ability))
-                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun) > 1))))
+                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun)))))
                 if (e.steel) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.steelDrop(state, loot)))
                 if (e.gem != null || e.surprise) soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE)
             } else {
@@ -969,6 +980,7 @@ object ArenaEngine {
             floatingTexts = texts,
             particles = particles,
             livingGiven = livingGiven,
+            hingeGiven = hingeGiven,
             chests = chests,
             clearedRooms = clearedRooms,
             attackGap = mobs.attackGap,
@@ -1071,6 +1083,7 @@ object ArenaEngine {
         val state = LootRules.pickUp(at, at.groundLoot.filter { !it.beam } + missed)
         val run = state.actRun?.let { it.copy(waveIndex = it.zone.waves.size, killed = emptyMap()) }
         val firing = run?.firing
+        val firstClear = run != null && firing == null && run.zone !in state.act.clearedZones
         val result = run?.let { if (firing != null) ActOneResult(state.act, ActReward(shards = FiringRules.shards(firing))) else ActOneRules.recordZoneClear(state.act, it) }
         val act = FavourRules.arrived(state, result?.progress ?: state.act)
         val far = LootRules.act(run)
@@ -1081,12 +1094,14 @@ object ArenaEngine {
             groundLoot = emptyList(),
             dry = if (great) 0 else dry,
             choice = LootRules.beams(state.groundLoot) + (if (great) LootRules.greatPair(state.foundTraits, far, GREAT_PAIR) else emptyList()) + if (firing?.prize == FiringPrize.LIVING) FiringRules.livingPair(state.foundTraits, firing.step) else emptyList(),
-            firing = if (firing != null) FiringRules.won(state.firing, firing) else FiringRules.ready(state.firing, act),
-            stock = ShopRules.stock(state.player.level, state.foundTraits, state.equipped),
+            firing = if (firing != null) FiringRules.won(state.firing, firing, act) else FiringRules.ready(state.firing, act),
+            stock = ShopRules.stock(state.player.level, state.foundTraits, state.equipped, act = LootRules.campaign(act)),
             act = act,
             actRun = run,
             actReward = result?.reward,
             shards = state.shards + (result?.reward?.shards ?: 0),
+            whetstones = state.whetstones + if (firstClear && run?.zone == ActOneZone.OLD_MINE) 1 else 0,
+            marks = state.marks + if (firstClear && run?.zone == ActOneZone.BURNED_VILLAGE) 1 else 0,
             soundEvent = ArenaSoundEvent(state.nextId, RarityTier.MYTHIC, CombatSfx.VICTORY),
             nextId = state.nextId + 1
         )
@@ -1603,28 +1618,95 @@ object ArenaEngine {
         if (state.phase != ArenaPhase.PLAYING || state.player.dashCd > 0f || state.player.storm != null) return state
         var nextId = state.nextId
         val p = state.player
+        if (TraitRules.mustStop(p)) return state
         val mag = hypot(moveX, moveY)
         val dx = if (mag > 0.1f) moveX / mag else p.facingX
         val dy = if (mag > 0.1f) moveY / mag else p.facingY
+        if (TraitRules.slamReady(p)) return anvilSlam(state, dx, dy)
 
+        val back = TraitRules.backdraft(p)
+        val mx = if (back) -dx else dx
+        val my = if (back) -dy else dy
         val particles = state.particles.toMutableList()
         repeat(10) {
-            val a = atan2(-dy, -dx) + (Random.nextFloat() - 0.5f) * 1.2f
+            val a = atan2(-my, -mx) + (Random.nextFloat() - 0.5f) * 1.2f
             particles.add(ArenaParticle(p.x, p.y, cos(a) * 0.5f, sin(a) * 0.5f, 0.3f, 0.3f, 4.5f, ParticleColor.CYAN))
         }
 
-        return state.copy(
+        val dashed = state.copy(
             player = p.copy(
                 dashTimer = 0.18f,
                 pull = null,
                 dashStage = HeatRules.stage(p.heat),
                 dashHits = emptySet(),
                 invulnTimer = 0.34f,
-                dashDirX = dx,
-                dashDirY = dy,
-                dashCd = (p.dashMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.75f)
+                dashDirX = mx,
+                dashDirY = my,
+                facingX = dx,
+                facingY = dy,
+                dashCd = (p.dashMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.75f),
+                stillFor = 0f,
+                needStop = TraitRules.anvil(p),
+                drafts = if (back) p.drafts + 1 else p.drafts
             ).let { if (TraitRules.atLastMoment(p, state.enemies, state.projectiles, state.hazards)) TraitRules.lastStep(it) else it },
             particles = particles,
+            soundEvent = ArenaSoundEvent(nextId++, RarityTier.COMMON, CombatSfx.DASH),
+            nextId = nextId
+        )
+        return if (back) bootWave(dashed, p.x, p.y, atan2(dy, dx)) else dashed
+    }
+
+    /**
+     * Backdraft: one Shockwave from the spot he left, in the way he aimed.
+     * It uses the blade's colour. It does not pay heat, start the Shockwave wait, or need the skill.
+     * White still sends one wave, not three: the boots are a Dash, not a second Shockwave button.
+     */
+    private fun bootWave(state: ArenaState, x: Float, y: Float, angle: Float): ArenaState {
+        val p = state.player
+        val mods = state.gems.modsFor(SkillGemId.SHOCKWAVE)
+        val stage = HeatRules.stage(p.heat)
+        val length = AbilityRules.WAVE_LENGTH * mods.areaMult * TreeRules.reach(state)
+        val half = AbilityRules.WAVE_HALF * mods.areaMult
+        val power = mods.more * TreeRules.dealt(state)
+        var id = state.nextId
+        fun wave(a: Float, share: Float = 1f) = Shock(id++, x, y, a, AbilityRules.free(state.map, x, y, a, length), half, stage, power * share, warms = true)
+        val waves = listOf(wave(angle)) + if (mods.backdraft) listOf(wave(angle + PI.toFloat(), mods.backPower)) else emptyList()
+        return state.copy(shocks = state.shocks + waves, shakeMagnitude = maxOf(state.shakeMagnitude, 8f), nextId = id)
+    }
+
+    /** Anvil-Heel: the charged Dash stays on the spot, hits around him and cracks shells. */
+    private fun anvilSlam(state: ArenaState, dx: Float, dy: Float): ArenaState {
+        val p = state.player
+        var nextId = state.nextId
+        val texts = state.floatingTexts.toMutableList()
+        val particles = state.particles.toMutableList()
+        val enemies = state.enemies.map { e0 ->
+            if (!e0.awake || e0.hp <= 0f || e0.under || hypot(e0.x - p.x, e0.y - p.y) > TraitRules.SLAM_REACH + e0.type.radius) return@map e0
+            val e = MobRules.risen(e0)
+            val dist = hypot(e.x - p.x, e.y - p.y).coerceAtLeast(0.01f)
+            val cracks = e.shell
+            val dmg = DamageMath.hit(rollAttackDamage(p, 1f), more = TraitRules.SLAM_POWER * if (cracks) e.takes else e.shellMult())
+            texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, "$dmg", isCrit = false))
+            if (cracks) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.2f, "CRACKED", true, life = 1.1f, maxLife = 1.1f))
+            e.copy(
+                hp = e.hp - dmg, hitFlash = 0.2f, shell = e.shell && !cracks,
+                knockVx = (e.x - p.x) / dist * TraitRules.SLAM_PUSH, knockVy = (e.y - p.y) / dist * TraitRules.SLAM_PUSH
+            ).let { if (cracks) it.staggered(HeatRules.CRACK_STAGGER) else it.struck() }
+        }
+        repeat(14) {
+            val a = Random.nextFloat() * 2f * PI.toFloat()
+            val sp = TraitRules.SLAM_REACH * (0.6f + Random.nextFloat())
+            particles.add(ArenaParticle(p.x, p.y, cos(a) * sp, sin(a) * sp, 0.45f, 0.45f, 5f, if (it % 3 == 0) ParticleColor.GOLD else ParticleColor.EMBER))
+        }
+        val slammed = p.copy(
+            dashTimer = 0f, pull = null, dashStage = HeatRules.stage(p.heat), dashHits = emptySet(),
+            invulnTimer = 0.34f, dashDirX = dx, dashDirY = dy, facingX = dx, facingY = dy,
+            dashCd = (p.dashMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.75f),
+            stillFor = 0f, needStop = true, slams = p.slams + 1
+        ).let { if (TraitRules.atLastMoment(p, state.enemies, state.projectiles, state.hazards)) TraitRules.lastStep(it) else it }
+        return state.copy(
+            player = slammed, enemies = enemies, floatingTexts = texts, particles = particles,
+            shakeMagnitude = maxOf(state.shakeMagnitude, 10f),
             soundEvent = ArenaSoundEvent(nextId++, RarityTier.COMMON, CombatSfx.DASH),
             nextId = nextId
         )
@@ -1667,7 +1749,13 @@ object ArenaEngine {
     /** Only from the bag, and never a locked item. */
     fun meltItem(state: ArenaState, itemId: String): ArenaState {
         val item = state.backpack.firstOrNull { it.id == itemId && !it.locked } ?: return state
-        return state.copy(backpack = state.backpack - item, shards = state.shards + item.kind.melt)
+        return melted(state.copy(backpack = state.backpack - item, shards = state.shards + item.kind.melt, markOffer = state.markOffer?.takeIf { it.itemId != itemId }), 1)
+    }
+
+    /** Melted items can leave a whetstone, and later a mark. The shards stay what they were. */
+    private fun melted(state: ArenaState, n: Int): ArenaState {
+        val (stones, marks) = SmithRules.fromMelts(SmithRules.whetstoneOpen(state.act), SmithRules.markOpen(state.act), n, MobBrain.dice)
+        return state.copy(whetstones = state.whetstones + stones, marks = state.marks + marks)
     }
 
     fun meltSpareCopies(state: ArenaState): ArenaState =
@@ -1703,6 +1791,37 @@ object ArenaEngine {
         ShopRules.stepPrice(item)?.takeIf { toStep == item.quality + 1 }?.let { ShopRules.stronger(item) to it }
     }
 
+    /** The line that waits for an answer. An offer dies with its item: sold, melted or put in the vault, it may never lock Hilda's stones. */
+    fun openOffer(state: ArenaState): MarkOffer? = state.markOffer?.takeIf { o -> (state.equipped.values + state.backpack).any { it.id == o.itemId && o.line in it.lines.indices } }
+
+    /** A common item takes one more stat. The line it already has stays. */
+    fun useWhetstone(state: ArenaState, itemId: String): ArenaState {
+        if (state.actRun != null || !SmithRules.whetstoneOpen(state.act) || state.whetstones <= 0 || openOffer(state) != null) return state
+        val item = (state.equipped.values + state.backpack).firstOrNull { it.id == itemId } ?: return state
+        val made = SmithRules.whetted(item, MobBrain.dice) ?: return state
+        fun swap(i: Item) = if (i.id == itemId) made else i
+        return state.copy(whetstones = state.whetstones - 1, backpack = state.backpack.map(::swap), equipped = state.equipped.mapValues { swap(it.value) }).regeared()
+    }
+
+    /** Rolls one line again. The item does not change until the hero chooses. */
+    fun offerMark(state: ArenaState, itemId: String, line: Int): ArenaState {
+        if (state.actRun != null || !SmithRules.markOpen(state.act) || state.marks <= 0 || openOffer(state) != null) return state
+        val item = (state.equipped.values + state.backpack).firstOrNull { it.id == itemId } ?: return state
+        val old = item.lines.getOrNull(line) ?: return state
+        return state.copy(marks = state.marks - 1, markOffer = MarkOffer(itemId, line, SmithRules.rolled(old, MobBrain.dice).roll))
+    }
+
+    /** Keeps the old line or takes the new one. The item is never left worse against its will. */
+    fun chooseMark(state: ArenaState, takeNew: Boolean): ArenaState {
+        val offer = state.markOffer ?: return state
+        if (!takeNew) return state.copy(markOffer = null)
+        val item = (state.equipped.values + state.backpack).firstOrNull { it.id == offer.itemId } ?: return state.copy(markOffer = null)
+        val old = item.lines.getOrNull(offer.line) ?: return state.copy(markOffer = null)
+        val made = item.copy(lines = item.lines.mapIndexed { i, l -> if (i == offer.line) old.copy(roll = offer.roll) else l })
+        fun swap(i: Item) = if (i.id == offer.itemId) made else i
+        return state.copy(markOffer = null, backpack = state.backpack.map(::swap), equipped = state.equipped.mapValues { swap(it.value) }).regeared()
+    }
+
     /** Hilda can only make what the hero has shown her: a trait that has not been found yet is still something to look for. */
     fun changeTrait(state: ArenaState, itemId: String, trait: TraitId): ArenaState = atForge(state, itemId) { item ->
         if (trait in ShopRules.otherTraits(item) && trait in state.foundTraits) ShopRules.withTrait(item, trait) to ShopRules.TRAIT_PRICE else null
@@ -1731,17 +1850,19 @@ object ArenaEngine {
             // Standing at either beam is enough to compare and take
             if (LootRules.beamInReach(state)?.pair != floor.pair) return state
             item = floor.item
-            left = state.copy(
+            val leftBehind = state.groundLoot.count { it.pair == floor.pair && it.id != floor.id && it.item != null }
+            left = melted(state.copy(
                 groundLoot = state.groundLoot.filter { it.pair != floor.pair },
                 shards = state.shards + state.groundLoot.filter { it.pair == floor.pair && it.id != floor.id }.sumOf { it.item?.kind?.melt ?: 0 }
-            )
+            ), leftBehind)
         } else {
             val chosen = state.choice.firstOrNull { it.item.id == itemId } ?: return state
             item = chosen.item
-            left = state.copy(
+            val leftBehind = state.choice.count { it.pair == chosen.pair && it.item.id != itemId }
+            left = melted(state.copy(
                 choice = state.choice.filter { it.pair != chosen.pair },
                 shards = state.shards + state.choice.filter { it.pair == chosen.pair && it.item.id != itemId }.sumOf { it.item.kind.melt }
-            )
+            ), leftBehind)
         }
         return left.copy(
             backpack = listOf(item) + left.backpack,
@@ -1825,11 +1946,11 @@ object ArenaEngine {
         val level = if (firing != null) FiringRules.LEVEL else zone.enemyLevel(state.player.level)
         val base = ArenaState.initial(state.toLoadout(), zone.theme).let {
             // Whoever leaves the beams behind gets the shards for them
-            it.copy(choice = emptyList(), shards = it.shards + it.choice.sumOf { c -> c.item.kind.melt }, enemyLevel = level, levelUps = state.levelUps, pickups = state.pickups)
+            melted(it.copy(choice = emptyList(), shards = it.shards + it.choice.sumOf { c -> c.item.kind.melt }, enemyLevel = level, levelUps = state.levelUps, pickups = state.pickups), it.choice.size)
         }
-        val (soft, poles) = if (firing != null) emptyList<com.example.data.models.Mire>() to emptyList() else MireRules.make(zone, map, MobBrain.dice)
-        val crusts = if (firing != null) emptyList() else SaltRules.crusts(zone, map, base.gems.owned, MobBrain.dice)
-        val (wheels, mouths) = if (firing != null) emptyList<com.example.data.models.SluiceWheel>() to emptyList() else FloodRules.make(zone, map, crusts.map { it.x to it.y }, MobBrain.dice)
+        val (soft, poles) = MireRules.make(zone, map, MobBrain.dice)
+        val crusts = SaltRules.crusts(zone, map, base.gems.owned, MobBrain.dice)
+        val (wheels, mouths) = FloodRules.make(zone, map, crusts.map { it.x to it.y }, MobBrain.dice)
         val enemies = MobRules.muster(zone, map, level, MobBrain.dice).let { if (firing != null) FiringRules.temper(it, map, firing, MobBrain.dice) else it }
             .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }.map { Hinge.dressed(it, zone) }
         return base.copy(
@@ -1839,7 +1960,7 @@ object ArenaEngine {
             map = map,
             chests = map.chests.map { ArenaChest(it.first, it.second) },
             crusts = crusts,
-            hotPools = if (firing != null) emptyList() else SaltRules.hotPools(zone, map, MobBrain.dice),
+            hotPools = SaltRules.hotPools(zone, map, MobBrain.dice),
             mires = soft,
             poles = poles,
             wheels = wheels,

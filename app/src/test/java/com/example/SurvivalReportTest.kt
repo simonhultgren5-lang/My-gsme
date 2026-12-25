@@ -50,7 +50,7 @@ class SurvivalReportTest {
         val all = if (boots == null) armed else armed.filter { it.slot != EquipmentSlot.BOOTS } + if (boots == "PLAIN" || boots == "NONE") emptyList() else listOf(TraitId.valueOf(boots))
         return feet + all.associate { t ->
             val lines = StatRules.pools.getValue(t.slot).take(2).map { s -> StatLine(s, tier, (s.range(tier).first + s.range(tier).last) / 2) }
-            t.slot to Item("w$t", t.slot, ItemKind.MARKED, t, 2, 1, lines = lines)
+            t.slot to Item("w$t", t.slot, if (t.unique) ItemKind.UNIQUE else ItemKind.MARKED, t, 2, 1, lines = lines)
         }
     }
     private fun gems(bd: TreeBuild): Map<SkillGemId, List<SupportGemId>> = bd.skills.associate { (k, l) -> k to l.filter { points > 12 || it.act <= actNow } }

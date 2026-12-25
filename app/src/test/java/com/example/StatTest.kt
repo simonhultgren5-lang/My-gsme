@@ -105,6 +105,31 @@ class StatTest {
     }
 
     @Test
+    fun theBestLinesDropOnTheLastForgeStepsAndBramSellsTheActHeIsIn() {
+        assertEquals(1, LootRules.tier(1))
+        assertEquals(2, LootRules.tier(2))
+        assertEquals(2, LootRules.tier(LootRules.act(8)))
+        assertEquals(StatRules.TOP_TIER, LootRules.tier(LootRules.act(9)))
+        assertEquals(StatRules.TOP_TIER, LootRules.tier(LootRules.act(12)))
+        val act1 = ActOneProgress(clearedZones = setOf(ActOneZone.ASHFORD_FIELDS))
+        val act2 = ActOneProgress(clearedZones = ActOneZone.entries.filter { it.act == 1 }.toSet())
+        assertEquals(1, LootRules.campaign(act1))
+        assertEquals(2, LootRules.campaign(act2))
+        repeat(40) { n ->
+            assertTrue(ShopRules.stock(9, TraitId.common.toSet(), emptyMap(), Random(n), LootRules.campaign(act1)).all { g -> g.item.lines.all { it.tier == 1 } })
+            assertTrue(ShopRules.stock(14, TraitId.pool(2).toSet(), emptyMap(), Random(n), LootRules.campaign(act2)).all { g -> g.item.lines.all { it.tier == 2 } })
+            assertTrue(LootRules.find(1, true, Random(n)).lines.all { it.tier == 1 })
+            assertTrue(LootRules.find(2, true, Random(n)).lines.all { it.tier == 2 })
+            assertTrue(LootRules.find(LootRules.act(8), true, Random(n)).lines.all { it.tier == 2 })
+            assertTrue(LootRules.find(LootRules.act(9), true, Random(n)).lines.all { it.tier == StatRules.TOP_TIER })
+            assertTrue(LootRules.greatPair(emptySet(), LootRules.act(12), 9, Random(n)).all { c -> c.item.lines.all { it.tier == StatRules.TOP_TIER } })
+            assertTrue(FiringRules.livingPair(emptySet(), 9, Random(n)).all { c -> c.item.lines.all { it.tier == StatRules.TOP_TIER } })
+            assertTrue(FiringRules.livingPair(emptySet(), 8, Random(n)).all { c -> c.item.lines.all { it.tier == 2 } })
+        }
+        assertFalse(InventoryRepository.decodeLoadout("""{"v":2,"characterLevel":13}""").hingeGiven)
+    }
+
+    @Test
     fun `every zone asks for more resistance, and the forge for the most`() {
         val zones = ActOneZone.entries.map { ActOneRules.pressure(it, null) }
         assertEquals(zones.sorted(), zones)

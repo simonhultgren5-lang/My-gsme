@@ -2,6 +2,7 @@ package com.example
 
 import com.example.data.models.*
 import com.example.data.repository.HeroLoadout
+import com.example.data.repository.InventoryRepository
 import com.example.ui.viewmodels.ArenaEngine
 import org.junit.Assert.*
 import org.junit.Test
@@ -89,5 +90,25 @@ class HingeTest {
             field(e).run(30f) { seen += it.boss().move }
         }
         assertTrue(seen.toString(), seen.containsAll(listOf(MobMove.PINCH, MobMove.PRESS, MobMove.HOOK, MobMove.WALLS, MobMove.RUSH)))
+    }
+
+    @Test fun heGivesOneEpicTheFirstTimeHeFalls() {
+        fun fallen(s: ArenaState) = ArenaEngine.step(s.copy(hitStopRemaining = 0f, enemies = s.enemies.map { if (Hinge.isIt(it)) it.copy(hp = 0f, shell = false) else it }), 0.02f, 0f, 0f)
+        fun gifts(s: ArenaState) = s.choice.filter { it.pair == 2 }.map { it.item } + s.groundLoot.filter { it.pair == 2 }.mapNotNull { it.item }
+        fun beams(s: ArenaState) = s.choice.count { it.pair == 2 } + s.groundLoot.count { it.beam && it.pair == 2 }
+        val first = fallen(field(hinge()).copy(livingGiven = true))
+        val epic = gifts(first).single { it.kind == ItemKind.LIVING }
+        assertEquals(2, beams(first))
+        assertEquals(3, epic.lines.size)
+        assertTrue(epic.lines.all { it.tier == 2 })
+        assertTrue(epic.trait!! in TraitId.pool(2))
+        assertTrue(first.hingeGiven)
+        val saved = InventoryRepository.decodeLoadout(InventoryRepository.encodeLoadout(first.toLoadout()))
+        assertTrue(saved.hingeGiven)
+        val again = fallen(field(hinge()).copy(livingGiven = true, hingeGiven = saved.hingeGiven))
+        assertEquals(0, gifts(again).count { it.kind == ItemKind.LIVING })
+        assertEquals(2, beams(again))
+        assertTrue(gifts(again).all { it.kind == ItemKind.MARKED })
+        assertFalse(InventoryRepository.decodeLoadout("""{"v":2,"characterLevel":13}""").hingeGiven)
     }
 }

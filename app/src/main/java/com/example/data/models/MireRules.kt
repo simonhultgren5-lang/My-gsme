@@ -104,7 +104,7 @@ object MireRules {
             val d = hypot(dx, dy).coerceAtLeast(0.01f)
             val x = f.x + dx / d * 0.3f
             val y = f.y + dy / d * 0.3f
-            listOf(ArenaGroundLoot(id++, x, y, item = LootRules.surprise(dice, act, LootRules.tier(act > 1))), ArenaGroundLoot(id++, x + 0.05f, y - 0.05f, shards = 10 + dice.nextInt(9)))
+            listOf(ArenaGroundLoot(id++, x, y, item = LootRules.surprise(dice, act, LootRules.tier(act))), ArenaGroundLoot(id++, x + 0.05f, y - 0.05f, shards = 10 + dice.nextInt(9)))
         }
         val gone = fallen.map { it.id }.toSet()
         val shown = fallen.mapNotNull { it.mire }.toSet()
