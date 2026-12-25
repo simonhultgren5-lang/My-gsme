@@ -189,7 +189,7 @@ class LootSystemTest {
     @Test
     fun aSurpriseIsPickedUpByWalkingOverIt() {
         var s = zone(loadout = hero(found = setOf(TraitId.COLD_BITE)))
-        val who = s.enemies.first { !it.carrier }
+        val who = s.enemies.first { !it.carrier && !it.steel }
         s = s.copy(enemies = s.enemies.map { it.copy(surprise = it.id == who.id) }).kill { it.id == who.id }
         val drop = s.groundLoot.single { it.item != null }
         assertFalse(drop.beam)
