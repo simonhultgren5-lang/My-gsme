@@ -1,11 +1,8 @@
-/* The frame round the fight: portrait, life, heat, plates and stick. Written by Gemini (docs/from_gemini/hud_demo.html), fitted to the game.
+/* The frame round the fight: portrait, life, plates and stick, in blackened iron and worn leather; cold light on the edges, embers only where something is ready. Written by Gemini (docs/from_gemini/hud_demo.html), fitted to the game.
    Everything that stands still is painted once. */
 const HUD = (function(){
   "use strict";
 
-  var HEAT_COLORS = ["#6b625c", "#c9382b", "#f0851e", "#fff0c4"];
-  var HEAT_NAMES  = ["COLD", "RED", "ORANGE", "WHITE"];
-  var HEAT_GLOW   = ["rgba(110,100,92,0)", "rgba(210,55,40,0.42)", "rgba(245,135,30,0.52)", "rgba(255,220,145,0.68)"];
 
   // Static offscreen caches (rebuilt only if DPR changes)
   var _cache = {
@@ -45,9 +42,9 @@ const HUD = (function(){
     if (_cache.hpBar) return _cache.hpBar;
     var o = makeOff(160, 20, dpr);
     var gr = o.cx.createLinearGradient(0, 0, 0, 20);
-    gr.addColorStop(0.0, "#e04a3b");
-    gr.addColorStop(0.42, "#b5261e");
-    gr.addColorStop(1.0, "#5e110d");
+    gr.addColorStop(0.0, "#b3241c");
+    gr.addColorStop(0.42, "#8c1512");
+    gr.addColorStop(1.0, "#4a0a0a");
     o.cx.fillStyle = gr;
     o.cx.fillRect(0, 0, 160, 20);
     _cache.hpBar = o;
@@ -80,6 +77,38 @@ const HUD = (function(){
     return o;
   }
 
+  /** A ring of hammered black iron round worn leather. Light falls cold from the upper left. */
+  function forge(cx, x, y, r, w) {
+    var i, a, seed = Math.round(r * 13), rnd = function () { seed = (seed * 16807 + 11) % 2147483647; return (seed & 65535) / 65535; };
+    var skin = cx.createRadialGradient(x, y - r * .25, r * .1, x, y, r - w); skin.addColorStop(0, "#2c221c"); skin.addColorStop(.7, "#18120f"); skin.addColorStop(1, "#070506");
+    cx.fillStyle = skin; cx.beginPath(); cx.arc(x, y, r - w + 1, 0, Math.PI * 2); cx.fill();
+    cx.save(); cx.beginPath(); cx.arc(x, y, r - w, 0, Math.PI * 2); cx.clip();
+    for (i = 0; i < r * 5; i++) { cx.fillStyle = rnd() < .5 ? "rgba(0,0,0,.20)" : "rgba(150,118,92,.07)"; cx.fillRect(x + (rnd() * 2 - 1) * r, y + (rnd() * 2 - 1) * r, 1 + rnd() * 3, .8); }
+    cx.restore();
+    var iron = cx.createLinearGradient(x - r * .7, y - r * .7, x + r * .7, y + r * .7); iron.addColorStop(0, "#59626f"); iron.addColorStop(.3, "#2f343b"); iron.addColorStop(.62, "#1b1c20"); iron.addColorStop(1, "#2a231f");
+    cx.strokeStyle = iron; cx.lineWidth = w; cx.beginPath(); cx.arc(x, y, r - w / 2, 0, Math.PI * 2); cx.stroke();
+    for (i = 0; i < r * 1.1; i++) { a = rnd() * Math.PI * 2; cx.strokeStyle = rnd() < .5 ? "rgba(0,0,0,.34)" : "rgba(170,190,215,.13)"; cx.lineWidth = 1 + rnd() * (w * .4); cx.beginPath(); cx.arc(x, y, r - 1 - rnd() * (w - 2), a, a + .05 + rnd() * .16); cx.stroke(); }
+    cx.lineWidth = 1.1; cx.strokeStyle = "rgba(178,202,232,.80)"; cx.beginPath(); cx.arc(x, y, r - .6, Math.PI * .92, Math.PI * 1.62); cx.stroke();
+    cx.strokeStyle = "rgba(150,170,200,.22)"; cx.beginPath(); cx.arc(x, y, r - .6, Math.PI * 1.62, Math.PI * 2.92); cx.stroke();
+    cx.strokeStyle = "rgba(0,0,0,.85)"; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(x, y, r - w, 0, Math.PI * 2); cx.stroke();
+    cx.strokeStyle = "rgba(160,182,212,.30)"; cx.lineWidth = .8; cx.beginPath(); cx.arc(x, y, r - w - 1, Math.PI * .05, Math.PI * .7); cx.stroke();
+    if (r > 22) for (i = 0; i < 4; i++) { a = Math.PI * (.25 + i * .5); rivet(cx, x + Math.cos(a) * (r - w / 2), y + Math.sin(a) * (r - w / 2), Math.min(2.3, w * .36)); }
+  }
+  function rivet(cx, x, y, q) { cx.fillStyle = "#08080a"; cx.beginPath(); cx.arc(x, y + .5, q + .7, 0, Math.PI * 2); cx.fill(); cx.fillStyle = "#4a525d"; cx.beginPath(); cx.arc(x, y, q, 0, Math.PI * 2); cx.fill(); cx.fillStyle = "#aebfd4"; cx.fillRect(x - q * .5, y - q * .6, q * .7, q * .6); }
+  /** The same iron round a long part: bars, small square buttons, the boss's life. */
+  function ironBox(cx, x, y, w, h, t, round) {
+    var iron = cx.createLinearGradient(x, y, x + w * .4, y + h * 1.6); iron.addColorStop(0, "#59626f"); iron.addColorStop(.35, "#2b3037"); iron.addColorStop(1, "#1b1a1d");
+    cx.fillStyle = "rgba(0,0,0,.5)"; cx.beginPath(); cx.roundRect(x - 1, y, w + 2, h + 3, round + 1); cx.fill();
+    cx.fillStyle = iron; cx.beginPath(); cx.roundRect(x, y, w, h, round); cx.fill();
+    cx.strokeStyle = "rgba(178,202,232,.62)"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(x + .5, y + h - round); cx.lineTo(x + .5, y + round); cx.arcTo(x + .5, y + .5, x + round, y + .5, round); cx.lineTo(x + w - round, y + .5); cx.stroke();
+    cx.fillStyle = "#0b0809"; cx.beginPath(); cx.roundRect(x + t, y + t, w - t * 2, h - t * 2, Math.max(1, round - t)); cx.fill();
+  }
+  var boxes = {};
+  function box(x, y, w, h, t, round) {
+    var dpr = ensureDpr(), key = [Math.round(w), h, t, round, dpr].join(), o = boxes[key]; if (!o) { o = boxes[key] = makeOff(Math.round(w) + 6, h + 8, dpr); ironBox(o.cx, 3, 3, Math.round(w), h, t, round); if (w > 60) { rivet(o.cx, 3 + t / 2 + .6, 3 + h / 2, 1.3); rivet(o.cx, 3 + Math.round(w) - t / 2 - .6, 3 + h / 2, 1.3); } }
+    g.drawImage(o.cv, x - 3, y - 3, o.w, o.h);
+  }
+
   function getButtonPlate(r, isQuench, dpr) {
     var map = isQuench ? _cache.quenchBase : _cache.btns;
     var key = Math.round(r);
@@ -92,56 +121,8 @@ const HUD = (function(){
     var cx = o.cx;
     var mid = size * 0.5;
 
-    // Outer drop shadow ring (baked once)
-    cx.fillStyle = "rgba(0,0,0,0.58)";
-    cx.beginPath();
-    cx.arc(mid, mid + 2, key + 2, 0, Math.PI * 2);
-    cx.fill();
-
-    // Dark forged iron body
-    var iron = cx.createRadialGradient(mid, mid - key * 0.3, key * 0.1, mid, mid, key);
-    iron.addColorStop(0.0, isQuench ? "#3d2c28" : "#342d2d");
-    iron.addColorStop(0.75, "#1b1718");
-    iron.addColorStop(1.0, "#100d0e");
-    cx.fillStyle = iron;
-    cx.beginPath();
-    cx.arc(mid, mid, key, 0, Math.PI * 2);
-    cx.fill();
-
-    // Gold forged rim
-    var rim = cx.createLinearGradient(mid - key, mid - key, mid + key, mid + key);
-    rim.addColorStop(0.0, "#e6c37a");
-    rim.addColorStop(0.45, "#9c7432");
-    rim.addColorStop(1.0, "#593e18");
-    cx.strokeStyle = rim;
-    cx.lineWidth = isQuench ? 3.5 : 2.6;
-    cx.beginPath();
-    cx.arc(mid, mid, key - 1.5, 0, Math.PI * 2);
-    cx.stroke();
-
-    // Inner bevel line
-    cx.strokeStyle = "rgba(0,0,0,0.65)";
-    cx.lineWidth = 1.5;
-    cx.beginPath();
-    cx.arc(mid, mid, key - (isQuench ? 5.5 : 4.2), 0, Math.PI * 2);
-    cx.stroke();
-
-    // Four forged rivets
-    var rivetR = isQuench ? 2.4 : 2.0;
-    var dist = key - (isQuench ? 6 : 5);
-    for (var i = 0; i < 4; i++) {
-      var a = Math.PI * 0.25 + i * Math.PI * 0.5;
-      var rx = mid + Math.cos(a) * dist;
-      var ry = mid + Math.sin(a) * dist;
-      cx.fillStyle = "#d9b468";
-      cx.beginPath();
-      cx.arc(rx, ry, rivetR, 0, Math.PI * 2);
-      cx.fill();
-      cx.fillStyle = "#3a2810";
-      cx.beginPath();
-      cx.arc(rx + 0.5, ry + 0.5, rivetR * 0.45, 0, Math.PI * 2);
-      cx.fill();
-    }
+    cx.fillStyle = "rgba(0,0,0,0.58)"; cx.beginPath(); cx.arc(mid, mid + 2, key + 2, 0, Math.PI * 2); cx.fill();
+    forge(cx, mid, mid, key, isQuench ? 7 : key > 40 ? 6.5 : 4.6);
 
     map.set(key, o);
     return o;
@@ -156,13 +137,13 @@ const HUD = (function(){
     var cx = o.cx;
     var mid = size * 0.5;
 
-    cx.fillStyle = "rgba(12,10,12,0.52)";
+    cx.fillStyle = "rgba(10,12,16,0.24)";
     cx.beginPath();
     cx.arc(mid, mid, r, 0, Math.PI * 2);
     cx.fill();
 
-    cx.strokeStyle = "rgba(196,158,92,0.52)";
-    cx.lineWidth = 2;
+    cx.strokeStyle = "rgba(160,182,212,0.55)";
+    cx.lineWidth = 1.4;
     cx.beginPath();
     cx.arc(mid, mid, r - 1, 0, Math.PI * 2);
     cx.stroke();
@@ -175,8 +156,8 @@ const HUD = (function(){
       cx.save();
       cx.translate(dx, dy);
       cx.rotate(Math.PI * 0.25);
-      cx.fillStyle = "rgba(222,186,112,0.68)";
-      cx.fillRect(-3.5, -3.5, 7, 7);
+      cx.fillStyle = "rgba(160,182,212,0.55)";
+      cx.fillRect(-2.2, -2.2, 4.4, 4.4);
       cx.restore();
     }
 
@@ -185,33 +166,12 @@ const HUD = (function(){
   }
 
   var lag = 1;
-  function drawDiamond(ctx, x, y, size, fill, stroke) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(Math.PI * 0.25);
-    var half = size * 0.5;
-    if (fill) { ctx.fillStyle = fill; ctx.fillRect(-half, -half, size, size); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.strokeRect(-half, -half, size, size); }
-    ctx.restore();
-  }
-
-  function slantRect(ctx, x, y, w, h, slant) {
-    ctx.beginPath();
-    ctx.moveTo(x + slant, y);
-    ctx.lineTo(x + w + slant, y);
-    ctx.lineTo(x + w, y + h);
-    ctx.lineTo(x, y + h);
-    ctx.closePath();
-  }
 
   // 1. drawTop(place, count)
   function drawTop(place, calm) {
     var dpr = ensureDpr();
     var p = V.p;
     var hpFrac = p.maxHp > 0 ? Math.max(0, Math.min(1, p.hp / p.maxHp)) : 0;
-    var heat = Math.max(0, Math.min(100, p.heat || 0));
-    var stage = p.stage | 0;
-    var folds = Math.max(0, Math.min(5, p.folds | 0));
     var padX = 10;
     var pr = 26; // portrait radius
     var px = padX + pr;
@@ -247,8 +207,8 @@ const HUD = (function(){
     var lvW = 28, lvH = 16;
     var lvX = px - lvW * 0.5, lvY = py + pr - 11;
     g.fillStyle = "#191311";
-    g.strokeStyle = "#d9b468";
-    g.lineWidth = 1.6;
+    g.strokeStyle = "#77869b";
+    g.lineWidth = 1.2;
     g.fillRect(lvX, lvY, lvW, lvH);
     g.strokeRect(lvX, lvY, lvW, lvH);
     g.fillStyle = "#f4e6cc";
@@ -260,81 +220,24 @@ const HUD = (function(){
     // Slanted Life Bar
     var bx = px + pr + 8;
     var bw = Math.min(190, sw - bx - 122);
-    var by = 14;
-    var bh = 20;
-    var slant = 8;
-
-    g.fillStyle = "#120e0f";
-    slantRect(g, bx, by, bw, bh, slant);
-    g.fill();
-
+    var by = 16, bh = 20, ix = bx + 5, iw = bw - 10;
+    box(bx, by, bw, bh, 3.5, 4);
     lag = hpFrac < lag ? Math.max(hpFrac, lag - DT * 0.35) : hpFrac; // what was just lost stays pale for a moment
-    if (lag > 0) {
-      g.save();
-      slantRect(g, bx + 1, by + 1, bw - 2, bh - 2, slant - 0.5);
-      g.clip();
-      g.fillStyle = "#e8b27a";
-      g.fillRect(bx, by, (bw + slant) * lag, bh);
-      var hpSp = getHpBarSprite(dpr);
-      g.drawImage(hpSp.cv, bx, by, (bw + slant) * hpFrac, bh);
-      g.restore();
-    }
-
-    g.strokeStyle = "#b58e46";
-    g.lineWidth = 1.6;
-    slantRect(g, bx, by, bw, bh, slant);
-    g.stroke();
+    g.fillStyle = "#c9a184"; g.fillRect(ix, by + 4, iw * lag, bh - 8);
+    var hpSp = getHpBarSprite(dpr); if (hpFrac > 0) g.drawImage(hpSp.cv, ix, by + 4, iw * hpFrac, bh - 8);
+    g.fillStyle = "rgba(255,190,170,.28)"; g.fillRect(ix, by + 5, iw * hpFrac, 1.4);
+    if (!calm && hpFrac < .3) { g.globalAlpha = .35 + .3 * Math.sin(T * 7); g.strokeStyle = "#ff4a2c"; g.lineWidth = 2; g.strokeRect(bx + 2, by + 2, bw - 4, bh - 4); g.globalAlpha = 1; }
 
     // Life numbers (>= 12 px)
     g.fillStyle = "#fff4e6";
     g.font = "bold 12px Cinzel,Georgia,serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillText(Math.ceil(p.hp) + " / " + Math.ceil(p.maxHp), bx + bw * 0.5 + 4, by + bh * 0.5 + 0.5);
+    g.fillText(Math.ceil(p.hp) + " / " + Math.ceil(p.maxHp), bx + bw * 0.5, by + bh * 0.5 + 0.5);
 
-    if (!calm) {
-    // Thin Heat Bar under life bar with marks at 25, 60, 90
-    var hby = by + bh + 6;
-    var hbh = 8;
-    var hbw = bw - 6;
-    g.fillStyle = "#141012";
-    g.fillRect(bx, hby, hbw, hbh);
-    g.fillStyle = HEAT_COLORS[Math.max(0, Math.min(3, stage))];
-    if (stage === 3) g.globalAlpha = 0.75 + 0.25 * Math.sin(T * 9);
-    g.fillRect(bx, hby, hbw * (stage === 3 ? Math.max(0, Math.min(1, p.white || 0)) : heat / 100), hbh); // at white: the time that is left
-    g.globalAlpha = 1;
-
-    g.strokeStyle = "#6e5633";
-    g.lineWidth = 1.2;
-    g.strokeRect(bx, hby, hbw, hbh);
-
-    // Marks at 25, 60, 90
-    var marks = stage === 3 ? [] : [25, 60, 90];
-    g.fillStyle = "#e8d6b8";
-    for (var mi = 0; mi < marks.length; mi++) {
-      var mx = bx + hbw * (marks[mi] / 100);
-      g.fillRect(mx - 1, hby - 1, 2, hbh + 2);
-    }
-
-    // Heat name + 5 fold diamonds on row beneath heat bar
-    var rowY = hby + hbh + 13;
-    g.fillStyle = HEAT_COLORS[Math.max(0, Math.min(3, stage))];
-    g.font = "bold 12px Cinzel,Georgia,serif";
-    g.textAlign = "left";
-    g.textBaseline = "middle";
-    g.fillText(HEAT_NAMES[Math.max(0, Math.min(3, stage))], bx, rowY);
-
-    var dStartX = bx + 66;
-    for (var fi = 0; fi < (V.maxFolds || 5); fi++) {
-      var fx = dStartX + fi * 15;
-      var on = fi < folds;
-      drawDiamond(g, fx, rowY, 8.5, on ? "#ffe9b0" : "#1d1717", on ? "#ff9e2c" : "#6a543e");
-    }
-
-    }
     // Place name centered near top (within top 110px budget)
     if (place) {
-      var pyPlace = calm ? 48 : 82;
+      var pyPlace = 50;
       g.textAlign = "left";
       g.textBaseline = "alphabetic";
       g.font = "700 14px Cinzel,Georgia,serif";
@@ -373,7 +276,7 @@ const HUD = (function(){
     var on = !!opts.on;
 
     g.save();
-    g.globalAlpha = on ? 1.0 : 0.72;
+    g.globalAlpha = on ? 0.9 : 0.42;
     var base = getStickBase(dpr);
     g.drawImage(base.cv, x - base.w * 0.5, y - base.h * 0.5, base.w, base.h);
 
@@ -384,18 +287,7 @@ const HUD = (function(){
     var kx = x + (mag > maxMove ? (dx / mag) * maxMove : dx);
     var ky = y + (mag > maxMove ? (dy / mag) * maxMove : dy);
 
-    g.fillStyle = "rgba(0,0,0,0.45)";
-    g.beginPath();
-    g.arc(kx, ky + 2, knobR, 0, Math.PI * 2);
-    g.fill();
-
-    g.fillStyle = on ? "#382c26" : "#252020";
-    g.strokeStyle = on ? "#e6c37a" : "#8f7140";
-    g.lineWidth = 2.2;
-    g.beginPath();
-    g.arc(kx, ky, knobR, 0, Math.PI * 2);
-    g.fill();
-    g.stroke();
+    if (on) { var kn = getButtonPlate(knobR, false, dpr); g.globalAlpha = .92; g.drawImage(kn.cv, kx - kn.w / 2, ky - kn.h / 2, kn.w, kn.h); }
 
     g.restore();
   }
@@ -421,21 +313,17 @@ const HUD = (function(){
     g.fillText(name || "BOSS", sw * 0.5, by - 6);
 
     // Bar background
-    g.fillStyle = "#120d0e";
-    g.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
+    box(bx - 5, by - 4, bw + 10, bh + 8, 4, 4);
 
     if (frac > 0) {
       var sp = getBossBarSprite(dpr);
       g.drawImage(sp.cv, bx, by, bw * frac, bh);
     }
 
-    // Gold/crimson border
-    g.strokeStyle = rage ? "#ff5b2e" : "#b88f42";
-    g.lineWidth = 2;
-    g.strokeRect(bx - 1, by - 1, bw + 2, bh + 2);
+    if (rage) { g.strokeStyle = "#ff5b2e"; g.lineWidth = 1.6; g.strokeRect(bx - 1, by - 1, bw + 2, bh + 2); }
 
     g.restore();
   }
 
-  return { top: drawTop, plate: plate, stick: drawStick, boss: drawBossBar };
+  return { top: drawTop, plate: plate, box: box, stick: drawStick, boss: drawBossBar };
 })();
