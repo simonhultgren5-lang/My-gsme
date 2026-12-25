@@ -272,7 +272,7 @@ h2{color:#f7e3bf}
 .scene{background-blend-mode:normal}.scene>div{padding:14px 20px;background:radial-gradient(closest-side,#070504d9,#07050480 70%,#0000)}
 .box{grid-template-columns:1fr 1fr 1fr;width:min(680px,100%);gap:10px;padding:14px}.box p{font-size:14px}.box:has(.pair){grid-template-columns:1fr 1fr}
 }
-@media(min-aspect-ratio:6/5){.box>.grid{grid-template-columns:repeat(auto-fit,72px)!important;justify-content:center}.box.center{gap:8px}.boss{max-width:none;background-size:cover!important;background-position:50% 66%!important;animation:show 1.2s ease-out both!important}@keyframes show{0%{opacity:0;background-position:50% 74%}}}
+@media(min-aspect-ratio:6/5){.box>.grid{grid-template-columns:repeat(auto-fit,72px)!important;justify-content:center}.box.center{gap:8px}.boss{max-width:none;background-size:cover!important;background-position:50% var(--face,66%)!important;animation:show 1.2s ease-out both!important}@keyframes show{0%{opacity:0;background-position:50% calc(var(--face,66%) + 8%)}}}
 @media(min-aspect-ratio:6/5) and (max-width:720px){.wbag .money{display:none}.wd .wacts button{padding:0 8px;font-size:13px}.wnum span{font-size:13px}}
 
 /* Ways to play: what a way is made of */

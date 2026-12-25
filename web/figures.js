@@ -62,7 +62,7 @@ if(n==='leech'&&!e.sleep&&Math.hypot(e.x-p.x,e.y-p.y)<.19)return figure(n,'attac
 return m.go>.4?figure(n,'run',m.d,m.walk/(42*(STRIDE[n]||.25)*fat*(e.size||1)),X,Y,loop):figure(n,'idle',m.d,T*.8+m.d*.3,X,Y,loop)}
 /** The body falls and stays on the floor for a while. */
 function fallen(q){const[n,fat]=skin(q.type,q.rage),s=SHEETS[n];if(!s||!s.img)return false;const big=q.type==='BOSS',L=big?1.3:.6,k=q.t/L,out=big?6:4.5;q.t+=DT;if(q.t>out)return true;const e=1-Math.pow(1-Math.min(1,k),3),x=q.x+q.vx*e*(big?.02:.22),y=q.y+q.vy*e*(big?.02:.22);
-g.globalAlpha=q.t>out-1?out-q.t:1;figure(n,'death',q.d||0,Math.min(.999,n==='ray'?.66+k*.34:k),sx(x,y),sy(x,y),{flash:q.t<.06,size:fat*(q.size||1)*(big&&q.rage?1.08:1),img:q.type==='BRUTE'?s.open:null});g.globalAlpha=1;if(q.burn>0&&q.t<1.4)flameOn(sx(x,y),sy(x,y),(big?70:26)*Z*(1-q.t/1.5));return true}
+/* the dead sink back into the floor, or a heap of them looks like a crowd that still stands */g.globalAlpha=q.t>out-1?(out-q.t)*.5:1-.5*clamp((q.t-.7)/.7,0,1);figure(n,'death',q.d||0,Math.min(.999,n==='ray'?.66+k*.34:k),sx(x,y),sy(x,y),{flash:q.t<.06,size:fat*(q.size||1)*(big&&q.rage?1.08:1),img:q.type==='BRUTE'?s.open:null});g.globalAlpha=1;if(q.burn>0&&q.t<1.4)flameOn(sx(x,y),sy(x,y),(big?70:26)*Z*(1-q.t/1.5));return true}
 let heroDown=0,heroDir=1;
 function heroFigure(X,Y,flash){const L=heroLean;L.X=X;L.Y=Y;g.save();lean(X,Y,L);const r=heroFigure0(X,Y,flash);
 // from running to standing the last stride fades out, instead of one picture replacing the other

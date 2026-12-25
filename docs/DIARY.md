@@ -1,4 +1,10 @@
 # Diary, newest first
+## 25 December, 19:35: the owner's own screen, and the first four of Act 3
+- His phone shows the page **320 points wide** upright (549 high), not 390. The boss bar lay over the hero, the zone name ran in under the map, the hammer lay on the stick, long banners ran off the screen. All mended. `tools/check/narrow.js` measures it at 320, 360, 390 and sideways on every build.
+- The dead sink into the floor. Their arms-out pose looked like a crowd that still stood.
+- The Warden's card shows his face sideways.
+- Act 3, The Bell Foundry: Slag Hound, Bell Ringer, Ash Choir and Bellows Brute are modelled and drawn (`tools/sprites/bells.py`, `bells.sh`, sheets `hound ringer choir bellows`). No rules yet, so nobody meets them. Next: the zone itself. Plan: channels in the floor where bronze pours (warning, 0.5 s pour, 4 s hot; warms a blade beside it, a quench on it bursts the whole lane), and a Bell Ringer whose toll starts a pour at once and can be stopped by any blow.
+
 A few lines for each step: what, what was measured, what no person has tried. Older days: `archive/GAME_MASTER_to_25_december.md`.
 
 **25 December 2026**

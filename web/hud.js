@@ -243,9 +243,11 @@ const HUD = (function(){
       g.font = "700 14px Cinzel,Georgia,serif";
       g.lineWidth = 3;
       g.strokeStyle = "#05040a";
-      g.strokeText(place, bx, pyPlace + 6);
+      // a narrow screen: two lines, or it runs in under the map
+      var cut = !WD && g.measureText(place).width > bw + 6 ? place.indexOf(": ") : -1;
+      var rows = cut > 0 ? [place.slice(0, cut), place.slice(cut + 2)] : [place];
       g.fillStyle = "#e9dcc4";
-      g.fillText(place, bx, pyPlace + 6);
+      rows.forEach(function (t, i) { g.strokeText(t, bx, pyPlace + 6 + i * 15, WD ? 400 : bw + 6); g.fillText(t, bx, pyPlace + 6 + i * 15, WD ? 400 : bw + 6); });
     }
 
     // Thin experience line at the very bottom of the screen
@@ -296,11 +298,12 @@ const HUD = (function(){
   function drawBossBar(name, hp, rage) {
     var dpr = ensureDpr();
     var frac = Math.max(0, Math.min(1, hp || 0));
-    var bw = WD ? Math.max(150, Math.min(280, sw - 470)) : Math.min(280, sw - 48);
-    var bh = 16;
-    var mid = WD ? (sw + 60) * 0.5 : sw * 0.5; // between his own life and the buttons
+    // upright it stands under his own life, left of the map and the bag, so that it never lies over the fight
+    var bw = WD ? Math.max(150, Math.min(280, sw - 470)) : Math.min(260, sw - 134);
+    var bh = WD ? 16 : 13;
+    var mid = WD ? (sw + 60) * 0.5 : 17 + bw * 0.5; // between his own life and the buttons
     var bx = mid - bw * 0.5;
-    var by = WD ? 32 : 226;
+    var by = WD ? 32 : 98;
 
     g.save();
 

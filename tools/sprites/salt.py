@@ -5,17 +5,21 @@ from mathutils import Vector, Matrix, noise
 from PIL import Image
 sin, cos, pi, tau = math.sin, math.cos, math.pi, math.tau
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../docs/from_chatgpt/act2/')
-name, out, size = sys.argv[1], sys.argv[2], int(sys.argv[3]); os.makedirs(out, exist_ok=True)
+name, out, size = sys.argv[1], sys.argv[2], int(sys.argv[3]); FOUNDRY = name in ('slag_hound', 'bell_ringer', 'ash_choir', 'bellows_brute')
+if FOUNDRY: ART = ART.replace('act2', 'act3')  # the ones of the Bell Foundry are built in bells.py
+os.makedirs(out, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 PX = 1 / 1000
-FIG = {  # middle of the front view, of the side view, the floor line, how high, middle of the back view
+FIG = {'slag_hound': dict(f=225, s=780, z=760, h=.66, b=1316, zoom=2.2), 'bell_ringer': dict(f=285, s=752, z=990, h=.97, b=1262, zoom=2.0),
+ 'ash_choir': dict(f=297, s=790, z=930, h=.80, b=1246, zoom=2.1), 'bellows_brute': dict(f=294, s=790, z=880, h=.80, b=1242, zoom=2.1),
+ # middle of the front view, of the side view, the floor line, how high, middle of the back view
  'tugmussel': dict(f=240, s=760, z=1000, h=.98, b=1282, zoom=2.0), 'panback': dict(f=184, s=790, z=770, h=.66, b=1348, zoom=2.2),
  'old_hinge': dict(f=274, s=800, z=900, h=.92, b=1262, zoom=2.05), 'old_hinge_bare': dict(f=280, s=800, z=798, h=.92, b=1262, zoom=2.05),
  'needlewife': dict(f=224, s=785, z=985, h=.97, b=1302, zoom=2.0), 'underwing': dict(f=374, s=0, z=330, h=.62, b=1156, zoom=2.3)}[name]
 tmp = os.path.join(out, 'paint.png'); 
 # the grey round the figure is painted over with the nearest colour of the figure, so that no side of a leg turns grey
 import numpy as np; from scipy import ndimage as nd
-_a = np.asarray(Image.open(ART + name + '.webp').convert('RGB')).astype(float); _m = np.abs(_a - np.median(_a[:12].reshape(-1, 3), 0)).max(2) > 16; _m = nd.binary_erosion(nd.binary_opening(_m, iterations=1), iterations=2)
+_a = np.asarray(Image.open(ART + name + '.webp').convert('RGB').resize((1536, 1024), Image.LANCZOS) if FOUNDRY else Image.open(ART + name + '.webp').convert('RGB')).astype(float); _m = np.abs(_a - np.median(_a[:12].reshape(-1, 3), 0)).max(2) > 16; _m = nd.binary_erosion(nd.binary_opening(_m, iterations=1), iterations=2)
 _i = nd.distance_transform_edt(~_m, return_distances=False, return_indices=True); _b = nd.binary_dilation(_m, iterations=5); _f = _a[_i[0], _i[1]]; _hole = nd.binary_fill_holes(_m) & ~_m; _f[_hole] = _a[_hole]; Image.fromarray(_f.astype(np.uint8)).save(tmp); IMG = bpy.data.images.load(os.path.abspath(tmp)); IMG.pack()
 def front(px, py, d=0): return Vector(((px - FIG['f']) * PX, d, (FIG['z'] - py) * PX))
 def side(px): return (px - FIG['s']) * PX
@@ -329,12 +333,16 @@ if name == 'underwing':
             a = abs(p.x) / .36; v.co = p + Vector((-p.x * .35 * fold, 0, amp * a ** 1.5 * sin(tau * ph - a * 1.3 - p.y * 1.6) + .20 * fold * a ** 1.4))
         me.update(); bend('tail', [p + Vector((.03 * i / 8 * sin(tau * ph - i * .7), 0, .02 * i / 8 * sin(tau * ph - i * .5))) for i, p in enumerate(tail)])
 
+if FOUNDRY: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bells.py')).read())
+
 h = FIG['h']; zoom = FIG['zoom']; el = math.radians(34.06); cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = h * zoom; co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
 co.location = (0, -20 * h * cos(el), 20 * h * sin(el) + h * .42); co.rotation_euler = (pi / 2 - el, 0, 0); cam.clip_end = 100 * h
 def sun(rot, e, c, ang): l = bpy.data.lights.new('s', 'SUN'); l.energy = e; l.color = c; l.angle = ang; o_ = bpy.data.objects.new('s', l); o_.rotation_euler = [math.radians(r) for r in rot]; sc.collection.objects.link(o_)
-# the sun of the white mountain from the upper left, cold sky along the back edge, white floor from below
-sun((48, 0, -42), 3.1, (1, .92, .78), .12); sun((-62, 0, 200), 2.4, (.6, .78, 1), .1); sun((150, 0, 20), .6, (.75, .92, 1), 1)
-w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.5, .6, .7, 1); bg.inputs[1].default_value = .42
+if FOUNDRY: sun((50, 0, -42), 3.4, (1, .95, .92), .12); sun((-62, 0, 200), 2.3, (.5, .68, 1), .1); sun((128, 0, 28), 1.0, (1, .55, .25), 1)
+else:
+    # the sun of the white mountain from the upper left, cold sky along the back edge, white floor from below
+    sun((48, 0, -42), 3.1, (1, .92, .78), .12); sun((-62, 0, 200), 2.4, (.6, .78, 1), .1); sun((150, 0, 20), .6, (.75, .92, 1), 1)
+w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.38, .42, .52, 1) if FOUNDRY else (.5, .6, .7, 1); bg.inputs[1].default_value = .42
 r = sc.render; r.engine = 'CYCLES'; cy = sc.cycles; cy.samples = int(os.environ.get('SAMPLES', 20)); cy.use_denoising = False; cy.device = 'CPU'; cy.max_bounces = 2; r.film_transparent = True; r.use_persistent_data = False; sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'
 src_ = list(PARTS.values()); G = 3; cell = h * zoom; twins = []
 for d in range(8):
