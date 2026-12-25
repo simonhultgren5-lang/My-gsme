@@ -86,6 +86,8 @@ object MobMinds {
                 val to = a + Shapes.turn(behind - a).coerceIn(-0.6f, 0.6f) + lean
                 e.copy(mood = calm, mind = m.near(to, WARLOCK_RANGE, 0.9f))
             }
+            // Straight for the warm blade
+            ArenaEnemyType.LEECH -> e.copy(mood = calm, mind = m.near(a + m.side * 0.25f, 0.10f, if (dist > 0.5f) 1.15f else 1f))
             // Keeps the length of its rope between itself and the hero, and comes in when he hangs on it
             ArenaEnemyType.TUGMUSSEL -> e.copy(mood = calm, mind = m.near(a + gap(t, e, a) * 0.5f, if (m.moveCd > 0f) 0.5f else 0.72f, 0.95f))
             // Round and round under the surface, closer the sooner it can leap. Above it only lies there.

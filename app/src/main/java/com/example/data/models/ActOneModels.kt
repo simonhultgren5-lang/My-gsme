@@ -29,8 +29,8 @@ private fun wave(
 )
 
 /** The creatures of the Salt Stair. Shoats run like imps, the panback charges like a brute and the needlewife shoots like a warlock, so they share their rules. */
-private fun salt(shoats: Int, panbacks: Int = 0, needles: Int = 0, mussels: Int = 0, rays: Int = 0, kind: PackKind = PackKind.PACK) = ActWave(
-    mapOf(ArenaEnemyType.IMP to shoats, ArenaEnemyType.BRUTE to panbacks, ArenaEnemyType.WARLOCK to needles, ArenaEnemyType.TUGMUSSEL to mussels, ArenaEnemyType.UNDERWING to rays).filterValues { it > 0 }, kind
+private fun salt(shoats: Int, panbacks: Int = 0, needles: Int = 0, mussels: Int = 0, rays: Int = 0, leeches: Int = 0, kind: PackKind = PackKind.PACK) = ActWave(
+    mapOf(ArenaEnemyType.IMP to shoats, ArenaEnemyType.BRUTE to panbacks, ArenaEnemyType.WARLOCK to needles, ArenaEnemyType.TUGMUSSEL to mussels, ArenaEnemyType.UNDERWING to rays, ArenaEnemyType.LEECH to leeches).filterValues { it > 0 }, kind
 )
 
 private fun swarm(imps: Int, warlocks: Int = 0) = wave(imps = imps, warlocks = warlocks, kind = PackKind.SWARM)
@@ -157,16 +157,16 @@ enum class ActOneZone(
     ),
     ROPE_MILE(
         title = "The Rope Mile",
-        levels = 13..16,
+        levels = 12..16,
         theme = ArenaDungeon.FROSTSPIRE_SANCTUM,
         goalType = ActGoalType.CLEAR,
         goalText = "Follow the yellow cloth. Not all of it.",
         waves = listOf(
-            salt(9), salt(7, mussels = 2), salt(13, needles = 1, kind = PackKind.SWARM),
-            salt(8, needles = 2, mussels = 1), salt(10, panbacks = 2, kind = PackKind.HORDE), salt(8, mussels = 3, kind = PackKind.AMBUSH),
-            salt(13, needles = 2, kind = PackKind.SWARM), salt(9, panbacks = 1, needles = 1, mussels = 2), salt(8, needles = 3, mussels = 2),
-            salt(15, mussels = 1, kind = PackKind.SWARM), salt(9, panbacks = 2, mussels = 2), salt(12, panbacks = 1, needles = 2, kind = PackKind.HORDE),
-            salt(8, needles = 2, mussels = 4, kind = PackKind.AMBUSH), salt(11, panbacks = 2, needles = 3, mussels = 3)
+            salt(7, leeches = 1), salt(7, mussels = 2), salt(11, leeches = 3, kind = PackKind.SWARM),
+            salt(8, needles = 2, mussels = 1), salt(10, panbacks = 2, kind = PackKind.HORDE), salt(5, leeches = 5, kind = PackKind.AMBUSH),
+            salt(12, needles = 2, leeches = 2, kind = PackKind.SWARM), salt(9, panbacks = 1, needles = 1, mussels = 2), salt(7, needles = 3, mussels = 1, leeches = 2),
+            salt(12, leeches = 4, kind = PackKind.SWARM), salt(9, panbacks = 2, mussels = 2), salt(12, panbacks = 1, needles = 2, leeches = 2, kind = PackKind.HORDE),
+            salt(6, needles = 2, mussels = 3, leeches = 3, kind = PackKind.AMBUSH), salt(10, panbacks = 2, needles = 3, mussels = 2, leeches = 3)
         ),
         firstClearReward = ActReward(shards = 110)
     );
@@ -333,10 +333,10 @@ object ActOneRules {
      * The first zone teaches, the others ask for more each time: how hard enemies hit and how much they take.
      * Imps only hit harder, because a horde should still fall like grass.
      */
-    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f, 2.8f, 2.9f)
+    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f, 2.8f, 2.9f, 3.0f)
     /** Resistance that each zone takes away. */
-    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f, 0.20f, 0.22f)
-    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f, 2.3f, 2.4f)
+    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f, 0.20f, 0.22f, 0.25f)
+    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f, 2.3f, 2.4f, 2.5f)
     const val BOSS_HARDER = 1.2f
     const val BOSS_LONGER = 1.5f
     const val FORGE_HARDER = 2.2f

@@ -83,7 +83,7 @@ object MireRules {
         return out.copy(
             player = p,
             mires = if (out.mires.none { it.dry > 0f }) out.mires else out.mires.map { if (it.dry > 0f) it.copy(dry = (it.dry - dt).coerceAtLeast(0f)) else it },
-            enemies = out.enemies.map { e -> if (e.awake && !e.under && e.type != ArenaEnemyType.UNDERWING && e.type != ArenaEnemyType.BOSS && under(out, e.x, e.y) != null) e.copy(chillTimer = maxOf(e.chillTimer, 0.12f)) else e }
+            enemies = out.enemies.map { e -> if (e.awake && !e.under && e.type != ArenaEnemyType.UNDERWING && e.type != ArenaEnemyType.LEECH && e.type != ArenaEnemyType.BOSS && under(out, e.x, e.y) != null) e.copy(chillTimer = maxOf(e.chillTimer, 0.12f)) else e }
         )
     }
 
@@ -119,5 +119,37 @@ object MireRules {
         val ids = hot.map { it.id }.toSet()
         val held = s.enemies.filter { e -> e.hp > 0f && !e.under && hot.any { hypot(it.x - e.x, it.y - e.y) < it.r } }.map { it.id }.toSet()
         return s.copy(mires = s.mires.map { if (it.id in ids) it.copy(dry = DRY, hidden = false) else it }, player = s.player.copy(sunk = 0f)) to held
+    }
+}
+
+/** The Salt Leech lives on warmth. It does little harm by itself, but it takes the quench away from him. */
+object LeechRules {
+    const val CLINGS = 0.17f
+    /** Heat each one drinks in a second. No more than three find room. */
+    const val DRINKS = 9f
+    const val ROOM = 3
+    const val FULL = 26f
+    /** With a cold blade there is only blood: this share of his life each second. */
+    const val BITES = 0.009f
+    /** White steel burns those that hang on: this share of their own life each second. */
+    const val BURNS = 0.55f
+
+    fun step(s: ArenaState, dt: Float): ArenaState {
+        val p = s.player
+        val on = s.enemies.filter { it.type == ArenaEnemyType.LEECH && it.awake && it.hp > 0f && it.staggerTimer <= 0f && hypot(it.x - p.x, it.y - p.y) < CLINGS + it.type.radius * (it.size - 1f) }.take(ROOM)
+        if (on.isEmpty() || p.dashTimer > 0f || p.hp <= 0f || p.storm != null) return s
+        val white = HeatRules.stage(p.heat) == HeatStage.WHITE
+        var heat = p.heat
+        var hp = p.hp
+        val fed = on.associate { e ->
+            if (white) e.id to e.copy(hp = e.hp - e.maxHp * BURNS * dt, hitFlash = maxOf(e.hitFlash, 0.05f))
+            else {
+                val sip = minOf(DRINKS * dt, heat, FULL - e.drunk).coerceAtLeast(0f)
+                heat -= sip
+                if (heat <= 0.5f && p.invulnTimer <= 0f) hp -= p.maxHp * BITES * dt
+                e.id to e.copy(drunk = e.drunk + sip)
+            }
+        }
+        return s.copy(player = p.copy(heat = heat, hp = hp.coerceAtLeast(1f)), enemies = s.enemies.map { fed[it.id] ?: it })
     }
 }

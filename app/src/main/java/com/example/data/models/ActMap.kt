@@ -72,16 +72,17 @@ data class ActMap(
     companion object {
         const val EDGE = 0.07f
         private const val HALL = 0.55f
-        private const val HALL_HALF = 0.17f
+        /** Half the width of a passage. The page tells which way one runs by its longer side, so keep it well under the length. */
+        private const val HALL_HALF = 0.26f
 
         fun build(zone: ActOneZone, random: Random = Random): ActMap {
             val rooms = mutableListOf<MapRoom>()
             val halls = mutableListOf<MapRect>()
             val chests = mutableListOf<Pair<Float, Float>>()
             val fights = (zone.waves.size * 2 + 2) / 3
-            fun size(big: Boolean) = if (big) 0.98f else 0.62f + random.nextFloat() * 0.26f
+            fun size(big: Boolean) = if (big) 1.25f else 0.80f + random.nextFloat() * 0.28f
 
-            rooms += MapRoom(MapRect(-0.55f, -0.55f, 0.55f, 0.55f), RoomKind.START)
+            rooms += MapRoom(MapRect(-0.65f, -0.65f, 0.65f, 0.65f), RoomKind.START)
             var here = rooms[0].rect
             var alongX = random.nextBoolean()
             var straight = 1
@@ -108,7 +109,7 @@ data class ActMap(
                 rooms += MapRoom(here, if (last) RoomKind.FINAL else RoomKind.FIGHT)
                 if (i in sideAt && i > 0) {
                     // The side room leaves the previous room on the wall the path does not use
-                    val side = attach(previous, !alongX, 0.42f, 0.42f)
+                    val side = attach(previous, !alongX, 0.52f, 0.52f)
                     rooms += MapRoom(side, RoomKind.TREASURE)
                     chests += side.cx to side.cy
                 }
@@ -144,7 +145,7 @@ data class ActMap(
                     }
                     val ax = r.cx + (ox - back) * (r.x1 - r.x0)
                     val ay = r.cy + (oy - back) * (r.y1 - r.y0)
-                    val spread = 0.5f + wave.total * 0.03f
+                    val spread = 0.58f + wave.total * 0.036f
                     var best = -1f
                     var x = ax
                     var y = ay

@@ -94,7 +94,7 @@ object MobRules {
     fun fair(powers: Collection<MobPower>): Boolean =
         powers.count { it.moves } <= 1 && powers.toSet().size == powers.size && forbidden.none { powers.containsAll(it) }
 
-    fun fits(type: ArenaEnemyType, power: MobPower): Boolean = if (type == ArenaEnemyType.UNDERWING) power in deep else when (power) {
+    fun fits(type: ArenaEnemyType, power: MobPower): Boolean = if (type == ArenaEnemyType.UNDERWING || type == ArenaEnemyType.LEECH) power in deep else when (power) {
         MobPower.SLAG_SKIN -> type == ArenaEnemyType.IMP || type == ArenaEnemyType.WARLOCK
         MobPower.CINDER_STEPS -> type != ArenaEnemyType.WARLOCK
         else -> true

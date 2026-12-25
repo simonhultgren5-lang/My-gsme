@@ -1,9 +1,9 @@
 // Figures drawn from 3D models (tools/sprites). Eight directions: 0 faces the viewer, then turning towards screen right.
 const SHEETS={/*SHEETS*/},FOOT=.42*Math.cos(34.06*Math.PI/180),UP=Math.cos(34.06*Math.PI/180);
 // how tall each figure stands on the screen, and how much room it has in its cell
-const TALLNESS={hero:[84,2],imp:[55,2.3],brute:[80,2],warlock:[62,2.3],warden:[124,2.5],shield:[58,2.9],mender:[58,2.9],hilda:[80,2],bram:[78,2],edric:[77,2],maren:[74,2],signe:[75,2],orvar:[82,2],knut:[82,2],toby:[76,2],britta:[62,3],mussel:[70,2],panback:[50,2.2],shoat:[50,2.2],needle:[84,2],ray:[52,2.3]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden',SHIELDBEARER:'shield',MENDER:'mender'},
+const TALLNESS={hero:[84,2],imp:[55,2.3],brute:[80,2],warlock:[62,2.3],warden:[124,2.5],shield:[58,2.9],mender:[58,2.9],hilda:[80,2],bram:[78,2],edric:[77,2],maren:[74,2],signe:[75,2],orvar:[82,2],knut:[82,2],toby:[76,2],britta:[62,3],mussel:[70,2],panback:[50,2.2],shoat:[50,2.2],needle:[84,2],ray:[52,2.3],leech:[29,2.3]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden',SHIELDBEARER:'shield',MENDER:'mender'},
 // The Salt Stair wears its own creatures over the same minds. The number is the size.
-SALTFIG={IMP:['shoat',.62],BRUTE:['panback',1.5],WARLOCK:['needle',1],TUGMUSSEL:['mussel',1.1],UNDERWING:['ray',1.35]},skin=t=>{const q=SALT.wet()&&SALTFIG[t];return q||[FIG[t],1]};
+SALTFIG={IMP:['shoat',.62],BRUTE:['panback',1.5],WARLOCK:['needle',1],TUGMUSSEL:['mussel',1.1],UNDERWING:['ray',1.35],LEECH:['leech',1.0]},skin=t=>{const q=SALT.wet()&&SALTFIG[t];return q||[FIG[t],1]};
 const HEATCOL=['#c9d2e0','#ff5a24','#ff9a2e','#fff1cf'];
 /** Pictures are fetched when they are first needed. */
 function fetchSheet(n){const s=SHEETS[n];if(!s||s.asked)return s;s.asked=1;const i=new Image();i.onerror=()=>{s.asked=0};i.onload=async()=>{s.img=i;try{s.img=await createImageBitmap(i)}catch{}const paint=(c,a)=>{const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const q=k.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=c;q.fillRect(0,0,k.width,k.height);return k};
@@ -12,7 +12,7 @@ const suit=()=>['hero_'+(V.p.body||1),'weapon_'+(V.p.arms||1)];// weapon_n_hot: 
 /** Asks for the hero's own sheets first, then the enemies. True when a fight can be drawn. */
 function sheetsReady(){const own=[...suit(),suit()[1]+'_hot'].map(fetchSheet),all=(SALT.wet()?Object.values(SALTFIG).map(q=>q[0]):Object.values(FIG)).map(fetchSheet);return[...own,...all].every(s=>!s||s.img)}
 /** How far one full turn of the legs carries each figure, in world units. Measured on the models, so that a foot on the floor stays on its spot. */
-const STRIDE={hero:.51,imp:.35,brute:.24,warden:.53,shield:.21,mender:.28,mussel:.28,panback:.25,shoat:.25,needle:.46,ray:.4};
+const STRIDE={hero:.51,imp:.35,brute:.24,warden:.53,shield:.21,mender:.28,mussel:.28,panback:.25,shoat:.25,needle:.46,ray:.4,leech:.17};
 /** The shape of one frame in black, kept, so that a figure throws its own shadow. */
 const SHAPES=new Map();
 function shapeOf(n,f){const key=n+f[0]+'.'+f[1];let k=SHAPES.get(key);if(k)return k;if(SHAPES.size>500)SHAPES.delete(SHAPES.keys().next().value);k=document.createElement('canvas');k.width=Math.max(1,f[2]>>2);k.height=Math.max(1,f[3]>>2);const q=k.getContext('2d');q.drawImage(SHEETS[n].img,f[0],f[1],f[2],f[3],0,0,k.width,k.height);q.globalCompositeOperation='source-in';q.fillStyle='#050308';q.fillRect(0,0,k.width,k.height);SHAPES.set(key,k);return k}
@@ -53,6 +53,7 @@ if(e.stun>0){m.st=Math.min(.99,(m.st||0)+DT*5.4);return figure(n,'hit',m.d,e.stu
 if(e.tel>0)m.act=n==='warden'&&e.move!=='COMBO'&&e.move!=='RUSH'?'slam':'attack';const act=m.act||'attack';if(e.tel>0)return figure(n,act,m.d,(1-e.tel/e.telMax)*.5,X,Y,o);
 if(e.run)return figure(n,'attack',m.d,.55,X,Y,o);if(m.slam>0)return figure(n,act,m.d,.5+(1-m.slam/.3)*.49,X,Y,o);if(act==='slam'&&e.move==='SLAM'&&e.rest>.25)return figure(n,act,m.d,.99,X,Y,o);
 if(e.type==='WARLOCK'&&!e.sleep&&!e.move){if(e.cd<.45)return figure(n,'attack',m.d,(1-e.cd/.45)*.5,X,Y,o);if(e.cd>1.9)return figure(n,'attack',m.d,.5+(2.2-e.cd)/.3*.49,X,Y,o)}
+if(n==='leech'&&!e.sleep&&Math.hypot(e.x-p.x,e.y-p.y)<.19)return figure(n,'attack',m.d,.5+.14*Math.sin(T*11+e.x*20),X,Y,o);
 return m.go>.4?figure(n,'run',m.d,m.walk/(42*(STRIDE[n]||.25)*fat*(e.size||1)),X,Y,loop):figure(n,'idle',m.d,T*.8+m.d*.3,X,Y,loop)}
 /** The body falls and stays on the floor for a while. */
 function fallen(q){const[n,fat]=skin(q.type),s=SHEETS[n];if(!s||!s.img)return false;const big=q.type==='BOSS',L=big?1.3:.6,k=q.t/L,out=big?6:4.5;q.t+=DT;if(q.t>out)return true;const e=1-Math.pow(1-Math.min(1,k),3),x=q.x+q.vx*e*(big?.02:.22),y=q.y+q.vy*e*(big?.02:.22);

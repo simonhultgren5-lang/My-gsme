@@ -31,7 +31,9 @@ enum class ArenaEnemyType(
     /** Throws its rope tongue and reels the hero in. The rope does no harm, but the pack is waiting. */
     TUGMUSSEL("Tugmussel", 74f, 10f, 0.30f, 0.080f, 28f),
     /** Swims under the surface, where no blade reaches it, and leaps up under the hero. Any quench throws it up. */
-    UNDERWING("Underwing", 66f, 9f, 0.52f, 0.085f, 30f)
+    UNDERWING("Underwing", 66f, 9f, 0.52f, 0.085f, 30f),
+    /** Clings to the hero and drinks the heat out of the blade. Felled, it gives back what it took. White steel burns it. */
+    LEECH("Salt Leech", 30f, 6f, 0.60f, 0.055f, 9f)
 }
 
 /** A rope between the hero and whoever threw it. */
@@ -167,6 +169,8 @@ data class ArenaEnemy(
     val gemKind: ItemKind = ItemKind.PLAIN,
     /** A passive gem it carries. */
     val stone: PassiveGem? = null,
+    /** Heat a leech has drunk. */
+    val drunk: Float = 0f,
     /** An ability he has not found before. */
     val ability: SkillGemId? = null,
     // Rank and powers (MobRules). lootWeight: how much it should drop, 1 for an ordinary enemy

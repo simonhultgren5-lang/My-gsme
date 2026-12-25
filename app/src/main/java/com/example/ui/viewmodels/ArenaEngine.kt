@@ -17,6 +17,7 @@ import com.example.data.models.GemLoadout
 import com.example.data.models.AbilityRules
 import com.example.data.models.Hook
 import com.example.data.models.Shock
+import com.example.data.models.LeechRules
 import com.example.data.models.MireRules
 import com.example.data.models.PassiveTree
 import com.example.data.models.TreeRules
@@ -146,7 +147,7 @@ object ArenaEngine {
             ),
             nextId = nextId
         )
-        next = MireRules.step(stepHooks(stepShocks(dashThrough(next), dt), dt), dt)
+        next = LeechRules.step(MireRules.step(stepHooks(stepShocks(dashThrough(next), dt), dt), dt), dt)
         echoes.filter { it.timer <= 0f }.forEach { next = castSkill(next, it.skill, it) }
         return next
     }
@@ -854,6 +855,8 @@ object ArenaEngine {
                 val basePts = if (e.type == ArenaEnemyType.BOSS) 1000 else 100 + wave * 25
                 score += (basePts * comboMult).roundToInt()
                 player = player.copy(xp = player.xp + e.type.xpReward * ActOneRules.KILL_XP_MULT * e.worth)
+                // What a leech has drunk comes back at once
+                if (e.drunk > 0f) player = HeatRules.heated(player, e.drunk)
                 if (hasBloodCrown) {
                     val heal = (player.maxHp * LootBalanceConfig.BLOOD_KILL_HEAL_PCT).roundToInt().coerceAtLeast(2)
                     player = player.copy(hp = (player.hp + heal).coerceAtMost(player.maxHp), crimsonPulseTimer = 0.30f)
