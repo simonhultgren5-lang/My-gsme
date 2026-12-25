@@ -27,7 +27,7 @@ White Heat is the heart: strike, heat, choose when to let go. A new thing belong
 5. **Nobody in Ashford asks for anything in Act 2**, although every zone there has something of its own to play with.
 6. **Shards end.** 700 brings one item to the top. The planned Whetstone, Hilda's Mark and the others are not built.
 7. **A text is wrong:** Bell Runner says Cleave and Flame Wave, but the rule also gives Shockwave and Brinehook the longer reach.
-8. All three boots sleep while Bladestorm runs, because he cannot strike or Dash then. Fine as a choice, but the card should say so.
+8. Coal Walker and Last Step sleep while Bladestorm runs, because he cannot Dash then. Wet Soles still works. Fine as a choice, but the cards should say so.
 
 ## Proposed order (waits for the owner)
 A. Dash moves into the boots, with its own gem places that never close. B. Ways to play rewritten for everything there is, with one for Dash and one for Bladestorm. C. Fire counts as fire everywhere, and the wrong text. D. One favour for each zone of Act 2. E. The great forge takes in the zones of Act 2, and its loot follows how far he has come. F. Two kinds of currency: Whetstone and Hilda's Mark. Then Act 3.
