@@ -343,8 +343,8 @@ G.start(store.get());fresh();open('title');
 /** Keeps it smooth: if the phone falls behind for two seconds, the picture is drawn a little coarser. */
 let slow=0,paceAt=0,paceN=0;function pace(t){if(kind||document.hidden){paceAt=0;return}if(!paceAt){paceAt=t;paceN=0;return}paceN++;if(t-paceAt>2000){const ms=(t-paceAt)/paceN;paceAt=0;if(ms>21&&QUAL>1.1){QUAL=QUAL>1.6?1.5:QUAL>1.3?1.25:1.1;size();if(LV)for(const r of LV.rooms.concat(LV.halls))r.c=null;if(typeof WORLD!=='undefined'&&WORLD.prepare)while(WORLD.prepare()>0);}}}
 /** One bad picture may never stop the game: whatever happens in a frame, the next one comes. */
-function loop(t){try{frame(t)}catch(e){try{size()/* a clean canvas: no half-drawn clip is left behind */}catch{}LOGBOOK.fail(e,'frame')}requestAnimationFrame(loop)}
-function frame(t){const dt=Math.min(.04,(t-last)/1000||.016);last=t;T+=dt;DT=dt;
+function loop(t){try{oneStep(t)}catch(e){try{size()/* a clean canvas: no half-drawn clip is left behind */}catch{}LOGBOOK.fail(e,'frame')}requestAnimationFrame(loop)}
+function oneStep(t){const dt=Math.min(.04,(t-last)/1000||.016);last=t;T+=dt;DT=dt;
 if(!kind){grace=Math.max(0,grace-dt);if(!grace){control();G.step(dt,mx,my)}fresh();if(inHub())hubStep();bossCard();const s=V.sfx;if(s&&s.id!==lastSfx){lastSfx=s.id;sfx(s.name)}hearHeat();if(!inHub())VOICES.step();
 if(V.phase!=='PLAYING'){save();endAt=endAt||T;if(T-endAt>.7){endAt=0;open('end')}}else endAt=0;
 if(T-saved>3){saved=T;save();LOGBOOK.beat();for(const k in mem)if(T-mem[k].seen>2)delete mem[k]}}

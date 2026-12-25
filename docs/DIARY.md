@@ -1,4 +1,8 @@
 # Diary, newest first
+## 25 December, 20:35: empty boxes in the vault
+- Upright, no item box was drawn anywhere: vault, bag, shop, Hilda, beams. The crash guard from 18:40 added a function called `frame`, and the menus already had one. The later one won. Renamed to `oneStep`.
+- Two new checks on every build: `tools/check/names.js` (nothing on the page may have the same name twice) and `tools/check/pages_upright.js` (every menu page at 320 x 549, each box must show its picture). Photos land in `UP_*.png`.
+
 ## 25 December, 19:35: the owner's own screen, and the first four of Act 3
 - His phone shows the page **320 points wide** upright (549 high), not 390. The boss bar lay over the hero, the zone name ran in under the map, the hammer lay on the stick, long banners ran off the screen. All mended. `tools/check/narrow.js` measures it at 320, 360, 390 and sideways on every build.
 - The dead sink into the floor. Their arms-out pose looked like a crowd that still stood.
