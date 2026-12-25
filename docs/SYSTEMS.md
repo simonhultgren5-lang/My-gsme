@@ -1,0 +1,34 @@
+# How the systems hold together
+Read 25 December 2026 from the rules in code, not from memory. Update it when something new comes in.
+
+## The one test
+White Heat is the heart: strike, heat, choose when to let go. A new thing belongs in the game when it touches **at least two** of these: heat, Quench, Dash, abilities, crowds. If it touches none it is only a number.
+
+## What feeds what (checked in code)
+| System | Touches | Holds together? |
+|---|---|---|
+| Abilities | every one does something else at each colour, gives heat, white ones fold | yes |
+| Quench and its forms | heat, folds, gems, traits, tree, water, pools, shells | yes |
+| Zones of Act 2 | salt, pools, mire, water and wheels all answer to Quench or blows | yes |
+| Gems | supports and passive gems share the places, so each place is a choice | yes |
+| Traits on gear | heat, Quench, Dash, folds | yes |
+| Boots | Dash (Coal Walker, Last Step), feet (Wet Soles) | half: Dash itself does not live there |
+| Tree | Blows, Fire, Quench, Endurance, Speed | half: written before Shockwave, Brinehook, Bladestorm and boots |
+| Ways to play | eight ready ways | no: none names Shockwave, Brinehook, Bladestorm, boots, passive gems or a unique |
+| Favours | six, each changes how one zone is played, each gives a tree point | only Act 1 |
+| Great forge | twelve hotter visits | only Act 1 zones, but it hands out Act 2, 3 and endgame items |
+| Shards | Hilda's five steps, change of trait, Bram | one kind of money, nothing to save for later |
+
+## Loose ends, worst first
+1. **Ways to play are older than half the game.** `PassiveTree.builds`.
+2. **Dash has no home.** Its gem places close as soon as he has four abilities (`PassiveGems.open`), while tree and gear have eight things about Dash: Hot Crossing, Open Road, Braced Boots, Flint Step, Tongs Grip, Gatekeeper, Coal Walker, Last Step. The plan (GAME_PLAN, "Fler platser för gear") says that Dash moves into the boots with places of its own. That was not done when the boots were built.
+3. **The great forge jumps past Act 2.** It opens after Act 1 and gives items of act 3 from step 5 and of the endgame from step 9 (`LootRules.act(step)`), with none of the enemies, waters or bosses of Act 2.
+4. **Fire is two different things.** Fed Flame in the tree makes burning stronger, but not the fire that lies on the floor: Slag Edge and Coal Walker (`HeroPool.perSecond`).
+5. **Nobody in Ashford asks for anything in Act 2**, although every zone there has something of its own to play with.
+6. **Shards end.** 700 brings one item to the top. The planned Whetstone, Hilda's Mark and the others are not built.
+7. **A text is wrong:** Bell Runner says Cleave and Flame Wave, but the rule also gives Shockwave and Brinehook the longer reach.
+8. All three boots sleep while Bladestorm runs, because he cannot strike or Dash then. Fine as a choice, but the card should say so.
+
+## Proposed order (waits for the owner)
+A. Dash moves into the boots, with its own gem places that never close. B. Ways to play rewritten for everything there is, with one for Dash and one for Bladestorm. C. Fire counts as fire everywhere, and the wrong text. D. One favour for each zone of Act 2. E. The great forge takes in the zones of Act 2, and its loot follows how far he has come. F. Two kinds of currency: Whetstone and Hilda's Mark. Then Act 3.
+A, C and E change strength: measure before and after, show him.
