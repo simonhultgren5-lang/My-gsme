@@ -27,7 +27,7 @@ else if(!e.sleep&&d>.10){if(here().mirror)ring(e.x,e.y,.09*(e.type==='IMP'?.8:1.
 for(const c of V.crusts||[]){const o=lump[c.id]=lump[c.id]||{n:c.n,gone:c.gone,hit:-9};if(c.n>o.n){o.hit=T;shatter(c.x,c.y,c.gone?26:6,c.gone?1.25:.7);c.gone?(VOICES.say('boar_salt_break',1,.05),learn.did('crust')):VOICES.say('step_salt_'+(1+(Math.random()*3|0)),1,.05)}o.n=c.n;o.gone=c.gone}
 for(const q of V.baths||[]){const o=bath[q.id]=bath[q.id]||{dry:q.dry};if(q.dry>o.dry+.3){boom(q);learn.did('bath')}o.dry=q.dry;if(!q.dry&&Math.random()<DT*2.2&&steam.length<60){const a=R(0,TAU),r=q.r*Math.sqrt(Math.random())*.8;steam.push({x:q.x+Math.cos(a)*r,y:q.y+Math.sin(a)*r,z:2,v:R(12,24),s:R(8,14),t:0,L:R(1.2,2.2),a:.3})}}
 if(p.pull&&!pulled){shatter(p.x,p.y,5,.6);ring(p.x,p.y,.3,.9);learn.did('rope')}if(p.pull)held=T;if(p.pull&&Math.random()<DT*26)ring(p.x,p.y,.13,.7);pulled=!!p.pull;
-if(Math.random()<DT*(here().rain?22:2.5))ring((camX+R(0,sw)-sw/2)/S/2+(camY+R(0,sh)-sh*.47)/S/K/2,(camY+R(0,sh)-sh*.47)/S/K/2-(camX+R(0,sw)-sw/2)/S/2,R(.03,.06),.45)}
+if(Math.random()<DT*(here().rain?22:2.5))ring((camX+R(0,sw)-sw/2)/S/2+(camY+R(0,sh)-sh*MID)/S/K/2,(camY+R(0,sh)-sh*MID)/S/K/2-(camX+R(0,sw)-sw/2)/S/2,R(.03,.06),.45)}
 // --- the mirror: every figure is noted when it is drawn, and hangs upside down under its own feet in the next picture ---
 let now=[],me=[],cam=[0,0],mute=0;const log=[];let odd=0,next=30;
 const seen=(c,Y,hero)=>{if(mute||now.length>120||!wet()||!here().mirror)return;(hero?me:now).push(c,Y)};

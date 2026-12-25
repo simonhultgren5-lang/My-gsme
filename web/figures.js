@@ -99,3 +99,8 @@ if(st===3||p.folds)for(let i=0,n=V.maxFolds||5;i<n;i++){const a=-Math.PI/2+(i-(n
 // the anvil glows with the blade
 const im=pics[p.form==='BLADESTORM'?'quench_bladestorm':'quench_plain'];if(im&&im.width){g.save();g.beginPath();g.arc(b.x,b.y,b.r-6,0,TAU);g.clip();const q=b.r*.74;if(st){g.globalAlpha=.8;g.drawImage(glowOf(c),b.x-b.r,b.y-b.r,b.r*2,b.r*2)}g.globalAlpha=st?1:.5;g.drawImage(im,b.x-q,b.y-q-5,q*2,q*2);g.globalAlpha=1;g.restore()}}
 function drawWord(){if(!word)return;word.t+=DT;const k=word.t/1.1;if(k>=1){word=null;return}const X=sx(V.p.x,V.p.y),Y=sy(V.p.x,V.p.y)-(86+k*26)*Z;g.globalAlpha=Math.min(1,(1-k)*2);g.textAlign='center';g.font='700 '+(20+(1-Math.min(1,k*6))*14)+'px Cinzel,Georgia,serif';g.lineWidth=5;g.strokeStyle='#05040a';g.strokeText(word.s,X,Y);g.fillStyle=word.c;g.fillText(word.s,X,Y);g.globalAlpha=1}
+
+/** Behind a boss, a brute or a pillar he shines through, so that he is never lost in his own fight. */
+let through=0;function heroThrough(){const p=V.p,d=p.x+p.y,X=sx(p.x,p.y),Y=sy(p.x,p.y),over=(x,y,w,h)=>x+y>d+.01&&Math.abs(sx(x,y)-X)<w*Z&&sy(x,y)-Y<h*Z;
+const hid=p.hp>0&&V.phase==='PLAYING'&&(V.enemies.some(e=>!e.sleep&&(e.type==='BOSS'?over(e.x,e.y,58,125):e.type==='BRUTE'&&over(e.x,e.y,24,62)))||(LV&&LV.pillars||[]).some(q=>over(q.x,q.y,24,78)));
+through+=((hid?1:0)-through)*(1-Math.exp(-12*DT));const L=WORLD.last;if(through<.04||!L)return;g.save();lean(heroLean.X,heroLean.Y,heroLean);g.globalAlpha=through*.7;for(const c of L)g.drawImage(...c);g.restore()}

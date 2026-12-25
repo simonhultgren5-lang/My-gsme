@@ -1298,6 +1298,7 @@ var BOOTS_FX = (function () {
   }
 
   var api = {
+    flame: function (n) { return ensureSprites().flames[n]; },
     wetStep: wetStep,
     coalTrail: coalTrail,
     lastStep: lastStep,

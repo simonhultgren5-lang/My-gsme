@@ -46,10 +46,10 @@ if(Math.random()<.12){f.strokeStyle='#0008';f.lineWidth=.004;f.beginPath();let a
 f.strokeStyle='#ff7a2a44';f.lineWidth=.012;for(const r of[.3,.23]){f.beginPath();f.arc(0,0,r,0,TAU);f.stroke()}
 for(let i=0;i<8;i++){const a=i*TAU/8;f.beginPath();f.moveTo(Math.cos(a)*.23,Math.sin(a)*.23);f.lineTo(Math.cos(a)*.3,Math.sin(a)*.3);f.stroke()}
 for(const[x,y,c]of[[-1,0,look[3][2]],[0,-1,look[4][2]]]){const q=f.createRadialGradient(x,y,0,x,y,.6);q.addColorStop(0,`rgba(${c},.4)`);q.addColorStop(1,`rgba(${c},0)`);f.fillStyle=q;f.fillRect(-1.05,-1.05,2.1,2.1)}}
-let QUAL=2,WD=false;
+let QUAL=2,WD=false,MID=.47;
 /** The floors are painted for one size, so a turned phone needs new ones. */
 function turned(){const was=S,w=WD;size();if(S!==was&&LV){for(const r of LV.rooms.concat(LV.halls))r.c=null;while(WORLD.prepare()>0);camX=(V.p.x-V.p.y)*S;camY=(V.p.x+V.p.y)*S*K}if(w!==WD&&kind&&kind!=='load'&&kind!=='boss')render()}
-function size(){dpr=Math.min(QUAL,devicePixelRatio||1);sw=innerWidth;sh=innerHeight;WD=sw>sh*1.2;cv.width=sw*dpr;cv.height=sh*dpr;dk.width=sw/2;dk.height=sh/2;S=clamp(Math.min(sw*.43,sh*.27),130,250);Z=S/150;paintFloor()}
+function size(){dpr=Math.min(QUAL,devicePixelRatio||1);sw=innerWidth;sh=innerHeight;WD=sw>sh*1.2;/* sideways he stands lower, so what comes from above is seen under the bars */MID=WD?.55:.47;cv.width=sw*dpr;cv.height=sh*dpr;dk.width=sw/2;dk.height=sh/2;S=clamp(Math.min(sw*.43,sh*.27),130,250);Z=S/150;paintFloor()}
 let shown,LV=null,started=0;
 function fresh(){V=G.view();const key=V.zone+'|'+runNo;if(key!==shown){shown=key;LV=G.level();deaths.length=0;for(const k in mem)delete mem[k];LV?plan():paintFloor();camX=(V.p.x-V.p.y)*S;camY=(V.p.x+V.p.y)*S*K}}
 let runNo=0;const deaths=[],drops=[];
@@ -102,7 +102,7 @@ addEventListener('resize',turned);size();
 const isFull=()=>!!document.fullscreenElement||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches,canFull=()=>!!document.fullscreenEnabled&&!isFull();
 function fullScreen(){if(!canFull())return;try{document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch{}}
 document.addEventListener('click',e=>{if(matchMedia('(pointer:coarse)').matches&&e.target.closest('.title button.main'))fullScreen()},true);
-const sx=(x,y)=>sw/2+(x-y)*S-camX,sy=(x,y)=>sh*.47+(x+y)*S*K-camY;
+const sx=(x,y)=>sw/2+(x-y)*S-camX,sy=(x,y)=>sh*MID+(x+y)*S*K-camY;
 
 // ---------- sound ----------
 let ac,lastSfx='',mix,dust;
@@ -194,7 +194,8 @@ poly(M('#7a6470','#3e2f3d','#171018'),x-19,y-38-b,x+19,y-38-b,x+13,y-12,x-13,y-1
 for(const q of[-1,1]){line(f?'#ffe2c4':'#3a2c38',9,x+q*18,y-34-b,x+q*23,y-20-b+s*q);ell(x+q*23,y-15-b+s*q,6.5,6.5,f?'#ffe2c4':'#54424f');poly(M('#8a7480','#4a3a48','#1b131c'),x+q*11,y-44-b,x+q*24,y-39-b,x+q*21,y-29-b,x+q*10,y-32-b)}
 poly(M('#8a7480','#463644','#181019'),x-7,y-38-b,x-8,y-48-b,x+8,y-48-b,x+7,y-38-b);line('#ffd24a',2,x-4,y-43-b,x-1.5,y-43-b);line('#ffd24a',2,x+1.5,y-43-b,x+4,y-43-b)}
 const ART={get IMP(){return imp},get BRUTE(){return brute},get WARLOCK(){return warlock},get BOSS(){return warden}};
-function flameOn(x,y,h){for(let i=-1;i<2;i++){const f=Math.sin(T*13+i*2.1+x)*.2+.9,X=x+i*h*.3;poly('#ff5e14dd',X-h*.13,y,X+Math.sin(T*8+i)*3,y-h*f*(i?.7:1),X+h*.13,y);if(i<1)poly('#ffe39a',X-h*.06,y,X,y-h*.5*f,X+h*.06,y)}}
+/** Painted flames (Grok's, from the boots) on everything that burns. h: how high they reach. */
+function flameOn(x,y,h){const a=g.globalAlpha;for(let i=-1;i<2;i++){const im=BOOTS_FX.flame((i+4+(x*.13|0))%3),f=.88+.14*Math.sin(T*11+i*2.1+x*.05),H1=h*(i?.86:1.25)*f,W1=H1*.67;g.save();g.translate(x+i*h*.3,y+(i?0:h*.04));g.rotate(Math.sin(T*6+i*1.7+x*.03)*.12);g.globalAlpha=a*.92;g.drawImage(im,-W1/2,-H1*.92,W1,H1);g.restore()}}
 function enemy(e){const m=mem[e.id]=mem[e.id]||{x:e.x,y:e.y,walk:R(0,9),slam:0,tel:0};m.walk+=Math.hypot(e.x-m.x,e.y-m.y)*42;m.x=e.x;m.y=e.y;m.seen=T;
 if(m.tel>0&&e.tel<=0)m.slam=.3;m.tel=e.tel;m.slam=Math.max(0,m.slam-DT);
 const o={x:0,y:0,r:9,hp:1,max:1,flash:e.flash,walk:m.walk,wind:0,rise:0,aim:Math.PI/2,rage:e.rage,slam:m.slam,glow:0};hero={x:sx(V.p.x,V.p.y)/Z,y:0};
@@ -249,7 +250,7 @@ d.globalCompositeOperation='source-over';d.clearRect(0,0,dk.width,dk.height);d.f
 const L=(x,y,r)=>{x/=2;y/=2;r/=2;const q=d.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'#000');q.addColorStop(1,'#0000');d.fillStyle=q;d.fillRect(x-r,y-r,r*2,r*2)};
 if(LV){for(const r of LV.rooms)if(onScreen(r))for(const q of r.posts)L(sx(...q),sy(...q)-20,S*(.62+.03*Math.sin(T*9+q[0]*7)));for(const c of v.chests)if(!c.open)L(sx(c.x,c.y),sy(c.x,c.y),S*.5)}else{for(const q of POST)L(sx(...q),sy(...q)-30,S*1.1);L(sx(0,-1),sy(0,-1),S*1.1);L(sx(-1,0),sy(-1,0),S)}L(sx(p.x,p.y),sy(p.x,p.y)-14,S*(1.62+.03*Math.sin(T*7)+.02*Math.sin(T*17)));for(const l of v.loot)L(sx(l.x,l.y),sy(l.x,l.y),S*.4);for(const w of v.flames)L(sx(w.x,w.y),sy(w.x,w.y),S*1.4);
 if(quenched)L(sx(quenched.x,quenched.y),sy(quenched.x,quenched.y),S*(1.6+quenched.st*.5));g.drawImage(dk,0,0,sw,sh);drawSteam()}
-glowBodies();STORM.glow();ABILITIES.over();
+heroThrough();glowBodies();STORM.glow();ABILITIES.over();
 // loot
 DROPS.watch();
 for(const l of v.loot){if(l.kind==='SHARDS'||l.kind==='GEM'){const X=sx(l.x,l.y),Y=sy(l.x,l.y),gem=l.kind==='GEM',im=pics[gem?l.gem:'shard'],pop=Math.min(1,(l.age||0)*4),r=(l.ability?21:gem?14:Math.min(13,8+(l.n||1)*.4))*pop,yy=Y-r*.8-Math.sin(pop*Math.PI)*22*Z;const gc=gem?DROPS.color(l.grade):0;if(gem){g.globalCompositeOperation='lighter';g.drawImage(beamOf(gc,'aa'),X-(l.ability?7:3),Y-(l.ability?230:110)*pop,l.ability?14:6,(l.ability?230:110)*pop);g.globalCompositeOperation='source-over';ell(X,yy,r*1.3,r*1.3,'#07080acc');g.strokeStyle=gc;g.lineWidth=2;g.beginPath();g.arc(X,yy,r*1.3,0,TAU);g.stroke();g.font='700 13px Cinzel,Georgia,serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#05040a';g.strokeText(l.name,X,Y+18);g.fillStyle=gc;g.fillText(l.name,X,Y+18)}else{oval(l.x,l.y,.025,'#9ad0ff44')}if(im&&im.complete&&im.width)g.drawImage(im,X-r,yy-r,r*2,r*2);continue}

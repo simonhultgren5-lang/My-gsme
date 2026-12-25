@@ -11,13 +11,13 @@ const change=(sign,t)=>h('i',{cls:sign>0?'up':sign<0?'down':'same'},sign?(sign>0
 const ruleRow=(t,lost)=>t?h('div',{cls:'wrule'+(lost?' off':'')},pic(t.icon),h('p',{},h('b',{},(lost?'You lose: ':'')+t.title+'. '),t.text)):null;
 const divide=()=>h('div',{cls:'wline','aria-hidden':'true'});
 /** One card for an item. What it does comes first, then every number beside how it changes, and last what he would give up. */
-function wideCard(i,m){const w=wornIn(m,i.slot),own=w&&w.id===i.id,cmp=w&&!own,has=t=>[i.trait,i.also].some(q=>q&&t&&q.text===t.text),pc=/%/.test(i.num.value)?'%':'';
+function wideCard(i,m,acts){const w=wornIn(m,i.slot),own=w&&w.id===i.id,cmp=w&&!own,has=t=>[i.trait,i.also].some(q=>q&&t&&q.text===t.text),pc=/%/.test(i.num.value)?'%':'';
 return h('aside',{cls:'wside wcard '+i.kind},h('div',{cls:'whead'},h('div',{cls:'grow'},h('h2',{},i.name),h('small',{},KINDS[i.kind]+' '+i.slot.toLowerCase()+(own?', you wear this':''))),h('div',{cls:'wart'},pic(i.icon,''))),h('div',{cls:'wnum'},h('b',{},i.num.value),h('span',{},i.num.label),cmp?change(Math.sign(i.num.delta),Math.abs(i.num.delta)+pc):null),divide(),
 h('div',{cls:'wscroll keep'},ruleRow(i.trait),ruleRow(i.also),i.trait&&i.lines.length?divide():null,
 h('div',{cls:'wrows'},i.lines.map(l=>h('div',{cls:l.perfect?'best':''},h('p',{},h('b',{},'+'+l.value),' '+l.title),cmp?change(l.sign,l.diff):h('i'),rolls?h('u',{},h('span',{},l.from),h('s',{style:`--w:${Math.max(4,l.k*100)}%`}),h('span',{},l.to)):null)),cmp?i.loses.map(l=>h('div',{cls:'gone'},h('p',{},'No '+l.title.toLowerCase()),change(-1,l.value))):null),
 cmp&&(!has(w.trait)&&w.trait||!has(w.also)&&w.also)?divide():null,cmp&&!has(w.trait)?ruleRow(w.trait,1):null,cmp&&!has(w.also)?ruleRow(w.also,1):null,
 i.lines.length?h('button',{cls:'wtext',on:()=>{rolls=!rolls;render()}},rolls?'Hide how good the rolls are':'Show how good the rolls are'):null),
-h('div',{cls:'wacts'},own?h('button',{cls:'grow',on:()=>{picked=null;render()}},'Close'):[h('button',{cls:'key'+(i.locked?' on':''),'aria-label':i.locked?'Unlock':'Lock',on:()=>{G.lock(i.id);save();render()}},pic('lock')),h('button',{off:i.locked,on:()=>{G.melt(i.id);sfx('BOSS_SLAM');picked=null;save();render()}},'Salvage +'+i.melt),h('button',{cls:'main grow',on:()=>wearIt(i.id)},'Wear')]))}
+h('div',{cls:'wacts'},acts||(own?h('button',{cls:'grow',on:()=>{picked=null;render()}},'Close'):[h('button',{cls:'key'+(i.locked?' on':''),'aria-label':i.locked?'Unlock':'Lock',on:()=>{G.lock(i.id);save();render()}},pic('lock')),h('button',{off:i.locked,on:()=>{G.melt(i.id);sfx('BOSS_SLAM');picked=null;save();render()}},'Salvage +'+i.melt),h('button',{cls:'main grow',on:()=>wearIt(i.id)},'Wear')])))}
 function wideGear(m){const all=[...m.bag,...m.worn.map(w=>w.item).filter(Boolean)],i=all.find(q=>q.id===picked),list=m.bag.filter(q=>!onlySlot||q.slot===onlySlot);
 const slot=s=>{const it=wornIn(m,s);return h('button',{cls:'wslot'+(onlySlot===s?' on':''),'aria-label':s,on:()=>{onlySlot=onlySlot===s?null:s;picked=onlySlot&&it?it.id:null;render()}},it?wideBox(it):h('div',{cls:'wi none'}),h('span',{},s))};
 return widePage(m,'wgear',h('div',{cls:'wdoll'},wideHim(),WSLOTS.map((l,n)=>h('div',{cls:'wcol '+(n?'r':'l')},l.map(slot)))),
@@ -49,3 +49,7 @@ return widePage(m,'wstat',h('div',{cls:'wdoll'},wideHim(),h('h1',{},'Level '+m.l
 h('div',{cls:'wlist wscroll keep'},m.stats.map(q=>h('button',{cls:q===s?'on':'',on:()=>{statOn=q.id;render()}},statPic(q.id),h('span',{},q.title),h('b',{},q.value)))),
 h('aside',{cls:'wside'},h('div',{cls:'wscroll'},h('div',{cls:'wbig'},h('b',{},s.value),s.title),h('p',{cls:'now'},s.now),h('p',{},s.text),h('h3',{},'Where it comes from'),h('div',{cls:'wfrom'},parts.map(([t,v])=>h('div',{},h('span',{},t),h('s',{style:`--w:${sum?n(v)/sum*100:0}%`}),h('b',{},v)))),s.max?h('p',{cls:'dim'},`It never goes above ${s.max}.`):null)))}
 const wideOf=k=>({bag:wideGear,gems:wideAbilities,stats:wideStats})[k];
+/** The same card wherever an item is looked at: in the shop, the vault, at a beam. */
+const wideOver=(i,m,acts,cls)=>h('div',{cls:'wd wover '+(cls||'')},wideCard(i,m,acts));
+/** Two finds and one to keep: both cards at once, with the words above them. */
+const widePair=(left,m,words)=>h('div',{cls:'wd wpair'},h('header',{},words),left.map(i=>wideCard(i,m,[h('button',{cls:'main grow',on:()=>takeIt(i)},'Take')])));
