@@ -3,3 +3,4 @@
 2. `page_audit.js <address>`: every picture and help text on the built page.
 3. `touch_sideways.js`, `touch_upright.js`: the buttons.
 4. `survive.sh`: strength. Needed when a number changes. Show the owner before it goes live.
+5. `play.sh`: an agent plays the game with plain text commands. Read `docs/FOR_TESTER.md`.

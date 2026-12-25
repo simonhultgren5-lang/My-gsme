@@ -62,6 +62,7 @@ Where it leads and the power of each act: `GAME_PLAN.md` (Swedish).
 | `KNOWLEDGE.md` | What we have learned about good action RPGs |
 | `GAME_PLAN.md` | The plan to the endgame |
 | `FOR_GROK.md` | What a helper reads before each job |
+| `FOR_TESTER.md` | How an agent plays and tests the game |
 | `DIARY.md` | What was done, newest first |
 | `balance/` | Every measurement |
 | `archive/` | Old notes. **Do not build from them** |
