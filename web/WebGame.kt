@@ -161,7 +161,7 @@ object Game {
                 "lastQuench" to p.lastQuench.ordinal, "rest" to p.stormRest, "restMax" to StormRules.seconds(p.lastQuench) * StormRules.REST, "quenchR" to TraitRules.quenchRadius(p) * s.gems.formMods().areaMult * FloodRules.reach(s), "form" to s.gems.form.name, "pull" to p.pull?.let { obj("x" to it.x, "y" to it.y) },
                 "whirl" to p.storm?.let { obj("left" to it.left, "total" to it.total, "r" to it.radius, "stage" to it.stage.ordinal, "far" to (it.x != null), "x" to (it.x ?: p.x), "y" to (it.y ?: p.y)) }, "quenchX" to aim.first, "quenchY" to aim.second,
                 "strikes" to TraitRules.strikes(p), "coal" to TraitRules.coalGlows(p), "cold" to p.coldBlows, "legend" to p.activeLegendaries.size,
-                "dashCd" to p.dashCd, "dashMax" to maxOf(p.dashMaxCd / p.attackSpeedMult, 0.75f), "tier" to (s.equipped[EquipmentSlot.CUIRASS]?.kind?.rarity?.ordinal ?: 0)
+                "dashCd" to p.dashCd, "dashMax" to maxOf(p.dashMaxCd / p.attackSpeedMult, 0.75f), "dashLock" to TraitRules.mustStop(p), "slams" to p.slams, "still" to p.stillFor, "tier" to (s.equipped[EquipmentSlot.CUIRASS]?.kind?.rarity?.ordinal ?: 0)
             ),
             "skills" to s.gems.skills.js { k ->
                 val (left, max) = when (k) {

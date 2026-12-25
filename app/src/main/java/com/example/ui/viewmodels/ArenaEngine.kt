@@ -549,6 +549,7 @@ object ArenaEngine {
         }
         val (heroX, heroY) = FloodRules.around(state, SaltRules.around(state, state.walk(player.x, player.y, player.x + vx * dt, player.y + vy * dt)))
         player = player.copy(x = heroX, y = heroY)
+        player = TraitRules.afterFeet(player, dt, hypot(moveX, moveY) > 0.08f || player.dashTimer > 0f || rope != null)
         val struck = TraitRules.dashHeat(player, state.enemies, state.projectiles, state.hazards)
         if (struck > 0f) player = HeatRules.heated(player, struck).copy(flintCd = TraitRules.FLINT_COOLDOWN)
 
@@ -1603,9 +1604,11 @@ object ArenaEngine {
         if (state.phase != ArenaPhase.PLAYING || state.player.dashCd > 0f || state.player.storm != null) return state
         var nextId = state.nextId
         val p = state.player
+        if (TraitRules.mustStop(p)) return state
         val mag = hypot(moveX, moveY)
         val dx = if (mag > 0.1f) moveX / mag else p.facingX
         val dy = if (mag > 0.1f) moveY / mag else p.facingY
+        if (TraitRules.slamReady(p)) return anvilSlam(state, dx, dy)
 
         val particles = state.particles.toMutableList()
         repeat(10) {
@@ -1622,9 +1625,49 @@ object ArenaEngine {
                 invulnTimer = 0.34f,
                 dashDirX = dx,
                 dashDirY = dy,
-                dashCd = (p.dashMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.75f)
+                dashCd = (p.dashMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.75f),
+                stillFor = 0f,
+                needStop = TraitRules.anvil(p)
             ).let { if (TraitRules.atLastMoment(p, state.enemies, state.projectiles, state.hazards)) TraitRules.lastStep(it) else it },
             particles = particles,
+            soundEvent = ArenaSoundEvent(nextId++, RarityTier.COMMON, CombatSfx.DASH),
+            nextId = nextId
+        )
+    }
+
+    /** Anvil-Heel: the charged Dash stays on the spot, hits around him and cracks shells. */
+    private fun anvilSlam(state: ArenaState, dx: Float, dy: Float): ArenaState {
+        val p = state.player
+        var nextId = state.nextId
+        val texts = state.floatingTexts.toMutableList()
+        val particles = state.particles.toMutableList()
+        val enemies = state.enemies.map { e0 ->
+            if (!e0.awake || e0.hp <= 0f || e0.under || hypot(e0.x - p.x, e0.y - p.y) > TraitRules.SLAM_REACH + e0.type.radius) return@map e0
+            val e = MobRules.risen(e0)
+            val dist = hypot(e.x - p.x, e.y - p.y).coerceAtLeast(0.01f)
+            val cracks = e.shell
+            val dmg = DamageMath.hit(rollAttackDamage(p, 1f), more = TraitRules.SLAM_POWER * if (cracks) e.takes else e.shellMult())
+            texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.1f, "$dmg", isCrit = false))
+            if (cracks) texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.2f, "CRACKED", true, life = 1.1f, maxLife = 1.1f))
+            e.copy(
+                hp = e.hp - dmg, hitFlash = 0.2f, shell = e.shell && !cracks,
+                knockVx = (e.x - p.x) / dist * TraitRules.SLAM_PUSH, knockVy = (e.y - p.y) / dist * TraitRules.SLAM_PUSH
+            ).let { if (cracks) it.staggered(HeatRules.CRACK_STAGGER) else it.struck() }
+        }
+        repeat(14) {
+            val a = Random.nextFloat() * 2f * PI.toFloat()
+            val sp = TraitRules.SLAM_REACH * (0.6f + Random.nextFloat())
+            particles.add(ArenaParticle(p.x, p.y, cos(a) * sp, sin(a) * sp, 0.45f, 0.45f, 5f, if (it % 3 == 0) ParticleColor.GOLD else ParticleColor.EMBER))
+        }
+        val slammed = p.copy(
+            dashTimer = 0f, pull = null, dashStage = HeatRules.stage(p.heat), dashHits = emptySet(),
+            invulnTimer = 0.34f, dashDirX = dx, dashDirY = dy, facingX = dx, facingY = dy,
+            dashCd = (p.dashMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.75f),
+            stillFor = 0f, needStop = true, slams = p.slams + 1
+        ).let { if (TraitRules.atLastMoment(p, state.enemies, state.projectiles, state.hazards)) TraitRules.lastStep(it) else it }
+        return state.copy(
+            player = slammed, enemies = enemies, floatingTexts = texts, particles = particles,
+            shakeMagnitude = maxOf(state.shakeMagnitude, 10f),
             soundEvent = ArenaSoundEvent(nextId++, RarityTier.COMMON, CombatSfx.DASH),
             nextId = nextId
         )

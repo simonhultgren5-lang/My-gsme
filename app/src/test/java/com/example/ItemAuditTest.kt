@@ -20,7 +20,7 @@ class ItemAuditTest {
     private fun wrong(what: List<String>) = assertTrue("\n" + what.joinToString("\n"), what.isEmpty())
 
     /** Things the owner has not decided on yet, or that wait for pictures. */
-    private val KNOWN = setOf("no unique for BOOTS", "Old Hinge gives nothing of his own", "the best stat lines never drop", "Bram's stat lines stay at Act 1")
+    private val KNOWN = setOf("Old Hinge gives nothing of his own", "the best stat lines never drop", "Bram's stat lines stay at Act 1")
 
     private fun gaps(): Set<String> {
         val r = Random(1); val out = mutableSetOf<String>()
@@ -46,7 +46,7 @@ class ItemAuditTest {
             val traits = got.flatMap { listOfNotNull(it.trait, it.also) }.toSet()
             for (t in TraitId.pool(act)) if (t !in traits) bad += "act $act never drops ${t.title}"
             if (act > 1) for (t in TraitId.uniques) if (t !in traits) bad += "act $act never drops the unique ${t.title}"
-            for (s in LootRules.places(act)) for (k in ItemKind.entries) if (LootRules.ODDS[act - 1][k.ordinal] > 0f && !(k == ItemKind.UNIQUE && s == EquipmentSlot.BOOTS) && got.none { it.slot == s && it.kind == k }) bad += "act $act has no $k for $s"
+            for (s in LootRules.places(act)) for (k in ItemKind.entries) if (LootRules.ODDS[act - 1][k.ordinal] > 0f && got.none { it.slot == s && it.kind == k }) bad += "act $act has no $k for $s"
             if (act == 1 && got.any { it.kind > ItemKind.MARKED || it.slot == EquipmentSlot.BOOTS }) bad += "act 1 drops what belongs to act 2"
             // What is not a legendary may never carry something from a later act
             got.filter { it.kind != ItemKind.UNIQUE }.forEach { if ((it.trait?.act ?: 0) > act) bad += "act $act drops ${it.trait}" }

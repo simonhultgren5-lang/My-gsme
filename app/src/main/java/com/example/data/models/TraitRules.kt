@@ -92,7 +92,8 @@ enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String,
     GATEKEEPER("Gatekeeper", EquipmentSlot.CUIRASS, "Being hit no longer costs you folds. Your dash is a quarter shorter."),
     LAMPLIGHTER("Lamplighter", EquipmentSlot.CUIRASS, "Every pile of shards you pick up heals 2% of your life."),
     BANKED_COAL("Banked Coal", EquipmentSlot.AMULET, "A white quench leaves your blade red instead of cold."),
-    NIGHT_LEDGER("Night Ledger", EquipmentSlot.AMULET, "A white quench that hits only one enemy strikes it again for 35%.");
+    NIGHT_LEDGER("Night Ledger", EquipmentSlot.AMULET, "A white quench that hits only one enemy strikes it again for 35%."),
+    ANVIL_HEEL("Anvil-Heel Greaves", EquipmentSlot.BOOTS, "Stand still 1s: next Dash slams and breaks shells. Stop before you Dash again.");
 
     constructor(title: String, slot: EquipmentSlot, rule: String) : this(title, slot, rule, rule, 2, true)
 
@@ -270,6 +271,26 @@ object TraitRules {
 
     fun burstsAtOrange(p: ArenaPlayer): Boolean = p.has(TraitId.RUNNING_FIRE)
     fun burstReach(p: ArenaPlayer): Float = HordeRules.BURST_REACH * if (p.living(TraitId.RUNNING_FIRE)) 1.35f else 1f
+
+    // --- Unique boots ---
+
+    const val STILL_NEED = 1f
+    const val STOP_NEED = 0.2f
+    const val SLAM_REACH = 0.38f
+    const val SLAM_POWER = 1.5f
+    const val SLAM_PUSH = 1.4f
+
+    fun anvil(p: ArenaPlayer): Boolean = p.has(TraitId.ANVIL_HEEL)
+    fun mustStop(p: ArenaPlayer): Boolean = anvil(p) && p.needStop
+    fun slamReady(p: ArenaPlayer): Boolean = anvil(p) && p.stillFor >= STILL_NEED
+
+    /** Standing still fills the slam. After a Dash he must stop before the next one. */
+    fun afterFeet(p: ArenaPlayer, dt: Float, moving: Boolean): ArenaPlayer {
+        if (!anvil(p)) return if (p.stillFor == 0f && !p.needStop) p else p.copy(stillFor = 0f, needStop = false)
+        val still = if (moving) 0f else p.stillFor + dt
+        val held = p.needStop && (moving || p.dashTimer > 0f || still < STOP_NEED)
+        return p.copy(stillFor = still, needStop = held)
+    }
 
     // --- Boots ---
 

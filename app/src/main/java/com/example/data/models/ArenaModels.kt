@@ -126,6 +126,10 @@ data class ArenaPlayer(
     /** Last Step: the rest before it can happen again, and how often it has. */
     val stepCd: Float = 0f,
     val steps: Int = 0,
+    /** Anvil-Heel: seconds stood still, whether the next Dash must wait for a stop, and how often he has slammed. */
+    val stillFor: Float = 0f,
+    val needStop: Boolean = false,
+    val slams: Int = 0,
     // Legendary active states. No item gives them in Act 1.
     val bladestormTimer: Float = 0f,
     val bladestormTickCd: Float = 0f,
@@ -537,6 +541,8 @@ fun ArenaPlayer.withGear(equipped: Map<EquipmentSlot, Item>): ArenaPlayer {
         traits = traits,
         // A charge does not outlive the item that gave it
         coldBlows = if (TraitId.COLD_BITE in traits) coldBlows else 0,
-        redQuenches = if (TraitId.THREE_STRIKES in traits) redQuenches else 0
+        redQuenches = if (TraitId.THREE_STRIKES in traits) redQuenches else 0,
+        stillFor = if (TraitId.ANVIL_HEEL in traits) stillFor else 0f,
+        needStop = TraitId.ANVIL_HEEL in traits && needStop
     )
 }

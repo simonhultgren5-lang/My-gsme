@@ -118,4 +118,61 @@ class BootsTest {
         val back = InventoryRepository.decodeLoadout(InventoryRepository.encodeLoadout(hero().toLoadout().copy(equipped = worn)))
         assertEquals(worn.mapValues { (_, i) -> Triple(i.look, i.trait, i.name) }, back.equipped.mapValues { (_, i) -> Triple(i.look, i.trait, i.name) })
     }
+
+    private fun uniqueBoots() = Item("u", EquipmentSlot.BOOTS, ItemKind.UNIQUE, TraitId.ANVIL_HEEL, 2)
+    private fun stood(s: ArenaState, seconds: Float): ArenaState {
+        var t = s
+        repeat((seconds * 60f).toInt()) { t = ArenaEngine.step(t, 1 / 60f, 0f, 0f) }
+        return t
+    }
+
+    @Test fun anvil_heel_slams_on_the_spot_after_standing_still_and_breaks_shells() {
+        val brute = foe(0.2f, 0f).copy(shell = true)
+        var s = stood(hero(uniqueBoots(), enemies = listOf(brute)), 1.05f)
+        assertTrue(s.player.stillFor >= TraitRules.STILL_NEED)
+        val x = s.player.x
+        s = ArenaEngine.triggerDash(s, 1f, 0f)
+        assertEquals("stays on the spot", x, s.player.x, 0.001f)
+        assertEquals(0f, s.player.dashTimer, 0f)
+        assertEquals(1, s.player.slams)
+        assertFalse(s.enemies.first().shell)
+        assertTrue(s.enemies.first().hp < 1e6f)
+        s = ArenaEngine.step(s, 1 / 60f, 0f, 0f)
+        assertEquals("the slam does not carry him", x, s.player.x, 0.001f)
+    }
+
+    @Test fun anvil_heel_does_not_slam_before_the_second_is_full_and_walking_clears_the_charge() {
+        var s = stood(hero(uniqueBoots(), enemies = listOf(foe(0.2f, 0f).copy(shell = true))), 0.7f)
+        s = ArenaEngine.triggerDash(s, 1f, 0f)
+        assertEquals(0, s.player.slams)
+        assertTrue(s.player.dashTimer > 0f)
+        assertTrue(s.enemies.first().shell)
+        s = stood(hero(uniqueBoots()), 1.05f)
+        s = ArenaEngine.step(s, 1 / 60f, 1f, 0f)
+        assertTrue(s.player.stillFor < TraitRules.STILL_NEED)
+        s = ArenaEngine.triggerDash(s.copy(player = s.player.copy(dashCd = 0f, needStop = false)), 1f, 0f)
+        assertEquals(0, s.player.slams)
+        assertTrue(s.player.dashTimer > 0f)
+    }
+
+    @Test fun anvil_heel_cannot_dash_twice_without_stopping() {
+        var s = ArenaEngine.triggerDash(hero(uniqueBoots()), 1f, 0f)
+        repeat(20) { s = ArenaEngine.step(s, 1 / 60f, 1f, 0f) }
+        s = s.copy(player = s.player.copy(dashCd = 0f))
+        val again = ArenaEngine.triggerDash(s, 1f, 0f)
+        assertEquals("still running", s.player.x, again.player.x, 0.001f)
+        assertEquals(0f, again.player.dashTimer, 0f)
+        s = stood(s, 0.25f)
+        assertFalse(s.player.needStop)
+        s = ArenaEngine.triggerDash(s, 1f, 0f)
+        assertTrue(s.player.dashTimer > 0f)
+    }
+
+    @Test fun anvil_heel_survives_a_save_and_an_old_save_still_opens() {
+        val worn = mapOf(EquipmentSlot.BOOTS to uniqueBoots())
+        val back = InventoryRepository.decodeLoadout(InventoryRepository.encodeLoadout(hero().toLoadout().copy(equipped = worn)))
+        assertEquals(TraitId.ANVIL_HEEL, back.equipped.getValue(EquipmentSlot.BOOTS).trait)
+        assertEquals(ItemKind.UNIQUE, back.equipped.getValue(EquipmentSlot.BOOTS).kind)
+        assertNotNull(InventoryRepository.decodeLoadout("""{"v":2,"characterLevel":12,"equipped":{"BOOTS":{"slot":"BOOTS","kind":"MARKED","trait":"COAL_WALKER"}}}""").equipped[EquipmentSlot.BOOTS])
+    }
 }
