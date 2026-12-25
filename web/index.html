@@ -98,6 +98,10 @@ function miniMap(){const all=LV.rooms,k=11,b={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9};con
 function watchDeaths(){const alive=new Set(V.enemies.map(e=>e.id));for(const id in mem){const m=mem[id];if(m.type&&!alive.has(id)&&T-m.seen<.2){const a=Math.atan2(m.y-V.p.y,m.x-V.p.x);deaths.push({...m,t:0,vx:Math.cos(a)*R(.5,.9),vy:Math.sin(a)*R(.5,.9),spin:R(-1,1)});if(m.type!=='BRUTE')bleed(m.x+Math.cos(a)*.08,m.y+Math.sin(a)*.08,m.type==='BOSS'?.25:.1);delete mem[id]}}if(deaths.length>14)deaths.splice(0,deaths.length-14)}
 function drawDeath(q){if(fallen(q))return;q.t+=DT;const big=q.type==='BOSS',L=big?1.4:.55,k=q.t/L;if(k>=1)return;const x=q.x+q.vx*k*(big?.05:.35),y=q.y+q.vy*k*(big?.05:.35),o={x:0,y:0,r:9,hp:1,max:1,flash:q.t<.07?1:0,walk:q.walk,wind:0,rise:0,aim:0,glow:0,slam:0},X=sx(x,y),Y=sy(x,y),up=big?0:Math.sin(k*Math.PI)*26*Z;g.save();g.globalAlpha=k<.55?1:(1-k)/.45;g.translate(X,Y-up);g.rotate((sx(q.x+q.vx,q.y+q.vy)>sx(q.x,q.y)?1:-1)*k*(big?.25:1.5));g.translate(-X,-Y);if(q.burn>0)g.filter='none';const z=Z;if(big)Z*=1.25;inArt(x,y,o,ART[q.type]);Z=z;g.restore();g.globalAlpha=1;if(q.burn>0||big)flameOn(X,Y-up,(big?70:26)*Z*(1-k*.5))}
 addEventListener('resize',turned);size();
+/** Full screen on a phone: at the first button, and from the pause menu. Where the browser says no, nothing changes. */
+const isFull=()=>!!document.fullscreenElement||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches,canFull=()=>!!document.fullscreenEnabled&&!isFull();
+function fullScreen(){if(!canFull())return;try{document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch{}}
+document.addEventListener('click',e=>{if(matchMedia('(pointer:coarse)').matches&&e.target.closest('.title button.main'))fullScreen()},true);
 const sx=(x,y)=>sw/2+(x-y)*S-camX,sy=(x,y)=>sh*.47+(x+y)*S*K-camY;
 
 // ---------- sound ----------

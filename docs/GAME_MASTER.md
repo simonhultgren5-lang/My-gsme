@@ -818,3 +818,4 @@ View your app in AI Studio: https://ai.studio/apps/2a07e987-310e-45d3-b220-9896e
 - **Handover**: `docs/HANDOVER.md`, test tools in `tools/check`, the built game on `claude/play`.
 - **Launchable (25 Dec, 07:35)**: `web/launch` makes an installable version (icon, full screen, sideways, offline). It lies on `claude/play` and waits for the owner to switch on GitHub Pages. Tested in a browser at phone size with the internet cut off, not on his phone.
 - **48 item icons from Grok** in `docs/from_grok/items/cut`: more looks for weapons, gloves, boots, chests, amulets; helmets and rings for later. Not in the game yet.
+- **Full screen** (25 Dec, 07:45): at the first button on a phone, and in the pause menu, also in the version inside Claude. GitHub Pages could not be switched on from here; the owner does it.
