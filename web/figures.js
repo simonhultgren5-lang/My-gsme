@@ -5,12 +5,17 @@ const TALLNESS={hero:[84,2],imp:[55,2.3],brute:[80,2],warlock:[62,2.3],warden:[1
 // The Salt Stair wears its own creatures over the same minds. The number is the size.
 SALTFIG={IMP:['shoat',.62],BRUTE:['panback',1.5],WARLOCK:['needle',1],TUGMUSSEL:['mussel',1.1],UNDERWING:['ray',1.35],LEECH:['leech',1.0],BOSS:['hinge',1]},skin=(t,bare)=>{if(bare&&t==='BOSS'&&SALT.wet())return['hinge_bare',1];const q=SALT.wet()&&SALTFIG[t];return q||[FIG[t],1]};
 const HEATCOL=['#c9d2e0','#ff5a24','#ff9a2e','#fff1cf'];
-/** Pictures are fetched when they are first needed. */
-function fetchSheet(n){const s=SHEETS[n];if(!s||s.asked)return s;s.asked=1;const i=new Image();i.onerror=()=>{s.asked=0};i.onload=async()=>{s.img=i;try{s.img=await createImageBitmap(i)}catch{}const paint=(c,a)=>{const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const q=k.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=c;q.fillRect(0,0,k.width,k.height);return k};
-s.paint=paint;if(n.endsWith('_hot'))s.heat=HEATCOL.map((c,j)=>j?paint(c,1):null);if(n==='brute')s.open=paint('#6a2412',.3);if(n==='panback')s.open=paint('#5b3f38',.45)};i.src=s.src;return s}
+/** Pictures are fetched when they are first needed, and let go when the hero travels to a place that has no use for them. A phone shuts a page that keeps them all. */
+function fetchSheet(n){const s=SHEETS[n];if(!s||s.asked)return s;const mine=s.asked={},i=new Image();i.onerror=()=>{if(s.asked===mine)s.asked=0};i.onload=async()=>{let im=i;try{im=await createImageBitmap(i)}catch{}if(s.asked!==mine){im.close&&im.close();return}s.img=im;s.from=i;/* kept beside the bitmap: without it the browser unpacks the picture again for every frame */const W=im.width,H=im.height,paint=(c,a)=>{const k=document.createElement('canvas');k.width=W;k.height=H;const q=k.getContext('2d');q.drawImage(im,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=c;q.fillRect(0,0,W,H);return k};
+s.paint=paint;if(n.endsWith('_hot')){s.heat=HEATCOL.map((c,j)=>j?paint(c,1):null);/* only its colours are ever drawn */im.close&&im.close();s.img=s.heat[1]}if(n==='brute')s.open=paint('#6a2412',.3);if(n==='panback')s.open=paint('#5b3f38',.45)};i.src=s.src;return s}
+/** Lets go of a sheet and everything painted from it. The space is given back at once, not when the browser finds the time. */
+function dropSheet(n){const s=SHEETS[n];if(!s||!s.asked)return;s.asked=0;for(const c of[...(s.heat||[]),s.open,s.deep,s.rim,s.img])if(c){if(c.close)c.close();else if(c.getContext)c.width=c.height=0}if(s.from){s.from.onload=null;s.from.src=''}s.from=s.img=s.heat=s.open=s.deep=s.rim=s.paint=null;for(const[k,c]of SHAPES)if(k.startsWith(n)){c.width=0;SHAPES.delete(k)}}
+/** What the place he stands in needs. Called while the picture of the road covers the screen. */
+function tidySheets(){const keep=new Set([...suit(),suit()[1]+'_hot',...(V.zone==='ASHFORD'?FOLK.filter(f=>!f.chest).map(f=>f.id):foes())]);for(const n in SHEETS)if(!keep.has(n))dropSheet(n)}
+const foes=()=>SALT.wet()?Object.values(SALTFIG).map(q=>q[0]).filter(n=>n!=='hinge'||V.zone==='EMPTY_SLUICE').concat(V.zone==='EMPTY_SLUICE'?['hinge_bare']:[]):Object.values(FIG);
 const suit=()=>['hero_'+(V.p.body||1),'weapon_'+(V.p.arms||1)];// weapon_n_hot: the same pictures, but only the part of the steel that glows
 /** Asks for the hero's own sheets first, then the enemies. True when a fight can be drawn. */
-function sheetsReady(){const own=[...suit(),suit()[1]+'_hot'].map(fetchSheet),all=(SALT.wet()?Object.values(SALTFIG).map(q=>q[0]).filter(n=>n!=='hinge'||V&&V.zone==='EMPTY_SLUICE').concat(V&&V.zone==='EMPTY_SLUICE'?['hinge_bare']:[]):Object.values(FIG)).map(fetchSheet);return[...own,...all].every(s=>!s||s.img)}
+function sheetsReady(){const own=[...suit(),suit()[1]+'_hot'].map(fetchSheet),all=(V?foes():Object.values(FIG)).map(fetchSheet);return[...own,...all].every(s=>!s||s.img)}
 /** How far one full turn of the legs carries each figure, in world units. Measured on the models, so that a foot on the floor stays on its spot. */
 const STRIDE={hero:.51,imp:.35,brute:.24,warden:.53,shield:.21,mender:.28,mussel:.28,panback:.25,shoat:.25,needle:.46,ray:.4,leech:.17,hinge:.36,hinge_bare:.36};
 /** The shape of one frame in black, kept, so that a figure throws its own shadow. */

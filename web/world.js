@@ -18,13 +18,13 @@ const GLOW={wy1:{FORGE_DEPTHS:['#ffa04a',.95,.25,.2]},wy3:{OLD_MINE:['#5cb4ff',.
 const pic={},cv2=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
 let Zn=null,sheet=null,M=null,far=[],bits=[],motes=[],outTile=null,seed=1,rest=0;
 const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647},rr=(a,b)=>a+rnd()*(b-a),any=a=>a[Math.floor(rnd()*a.length)];
-const need=n=>{if(pic[n])return pic[n];const i=new Image();pic[n]=i;i.onload=async()=>{try{const b=await createImageBitmap(i);b.ok=1;if(pic[n]===i)pic[n]=b}catch{i.ok=1}};i.src=ART[n].src;return i};
+const need=n=>{if(pic[n])return pic[n];const i=new Image();pic[n]=i;i.onload=async()=>{try{const b=await createImageBitmap(i);b.ok=1;if(pic[n]===i){b.from=i;pic[n]=b}else b.close()}catch{i.ok=1}};i.src=ART[n].src;return i};
 const ground=k=>'g_'+k;
 /** Soft round light, painted once per color. */
 const lamps={};const lampOf=c=>{let q=lamps[c];if(!q){q=lamps[c]=cv2(128,128);const f=q.getContext('2d'),r=f.createRadialGradient(64,64,0,64,64,64);for(const[p,a]of[[0,1],[.18,.86],[.4,.46],[.65,.16],[.85,.04],[1,0]])r.addColorStop(p,c+Math.round(a*255).toString(16).padStart(2,'0'));f.fillStyle=r;f.fillRect(0,0,128,128)}return q};
 /** Cuts a run into pieces that overlap, so any length comes out whole. */
 const runs=(a,b,L)=>{const n=Math.max(1,Math.ceil((b-a)/L-.02)),o=[];for(let i=0;i<n;i++)o.push(n>1?a+i*(b-a-L)/(n-1):a);return o};
-function plan(){const z=ZONES[V.zone];Zn=z;outTile=null;if(!z||!ART[z.s])return;for(const k in pic)if(![z.s,ground(z.base),ground(z.side),ground(z.out),ground(z.deck||z.base),'chest','flame'].includes(k))delete pic[k];
+function plan(){const z=ZONES[V.zone];Zn=z;outTile=null;if(!z||!ART[z.s])return;for(const k in pic)if(![z.s,ground(z.base),ground(z.side),ground(z.out),ground(z.deck||z.base),'chest','flame'].includes(k)){if(pic[k].close)pic[k].close();if(pic[k].from){pic[k].from.onload=null;pic[k].from.src=''}delete pic[k]}
 for(const k of new Set([z.s,ground(z.base),ground(z.side),ground(z.out),ground(z.deck||z.base),'chest','flame']))need(k);M=ART[z.s].m;sheet=z.s;
 seed=Math.floor(Math.abs(LV.rooms.reduce((s,r)=>s+r.x0*7919+r.y1*104729,17))*1000)%2147483000+1;
 bits=[];far=[];const put=(n,x,y,key,o={})=>{if(M[n])bits.push({n,x,y,key,a:1,...o})};
@@ -83,7 +83,8 @@ if(!outTile||outTile.s!==S*dpr){const i=pic[ground(Zn.out)];outTile=cv2(Math.rou
 const w=outTile.width/dpr,h=outTile.height/dpr,x0=px(((sx(0,0)-w/2)%w+w)%w-w),y0=px(((sy(0,0)-h/2)%h+h)%h-h);for(let y=y0;y<sh;y+=h)if(y+h>0)for(let x=x0;x<sw;x+=w)if(x+w>0)g.drawImage(outTile,x,y,w,h);
 const q=S/RS;for(const o of far){const X=sx(o.x,o.y),Y=sy(o.x,o.y),m=M[o.n];if(seen(X,Y,m,q)){g.globalAlpha=.9;stamp(g,pic[sheet],m,X,Y,q)}}g.globalAlpha=1;
 const all=LV.halls.concat(LV.rooms).filter(onScreen),e=.05;for(const r of all)poly(Zn.foot||'#0b0a0e',sx(r.x0-e,r.y0-e),sy(r.x0-e,r.y0-e),sx(r.x1+e,r.y0-e),sy(r.x1+e,r.y0-e),sx(r.x1+e,r.y1+e),sy(r.x1+e,r.y1+e),sx(r.x0-e,r.y1+e),sy(r.x0-e,r.y1+e));// footing, so nothing shines through under the walls
-if(all.every(r=>r.c)){const n=!LV.painted&&LV.rooms.concat(LV.halls).filter(r=>!r.c).sort((a,b)=>Math.hypot(a.x0-V.p.x,a.y0-V.p.y)-Math.hypot(b.x0-V.p.x,b.y0-V.p.y))[0];if(n&&++rest%20===0)n.c=paint(n)}// the next room is painted before it is seen
+const off=r=>Math.hypot(Math.max(r.x0-V.p.x,0,V.p.x-r.x1),Math.max(r.y0-V.p.y,0,V.p.y-r.y1));if(rest%30===7)for(const[i,r]of LV.rooms.entries())if(r.c&&V.cleared.includes(i)&&off(r)>6){r.c.width=0;r.c=null}// a cleared floor far behind him is let go
+if(all.every(r=>r.c)){const n=!LV.painted&&LV.rooms.concat(LV.halls).filter(r=>!r.c&&off(r)<5).sort((a,b)=>Math.hypot(a.x0-V.p.x,a.y0-V.p.y)-Math.hypot(b.x0-V.p.x,b.y0-V.p.y))[0];if(n&&++rest%20===0)n.c=paint(n)}// the next room is painted before it is seen
 for(const r of all.reverse()){r.c=r.c||paint(r);const k=Math.min(2,dpr);g.drawImage(r.c,px(sx(r.x0,r.y1)),px(sy(r.x0,r.y0)),r.c.width/k,r.c.height/k)}}
 /** A wall steps back when somebody is behind it. */
 const hides=(b,e)=>{const d=b.wall==='y'?b.y-e.y:b.x-e.x,k=b.wall==='y'?e.x+d-b.x:e.y+d-b.y;return d>-.01&&d<.5&&k>-.12&&k<b.L+.12};
