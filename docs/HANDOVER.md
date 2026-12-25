@@ -47,3 +47,18 @@ The link he plays on now belongs to Claude, and only Claude can change what is t
 
 ## How to work well
 One small thing at a time, finished and tested, then to Simon. Commit after every step with a plain sentence. Write what is done, what was measured and what is untested at the end of `docs/GAME_MASTER.md`. The helpers remember nothing between chats, so each prompt must hold everything.
+
+## A prompt that works
+The helpers do better work when every job has these parts. (The order comes from the open collection aj-geddes/useful-ai-prompts, the content is ours.)
+
+    You are [who, for this job] for Emberforge, a dark fantasy action RPG on a phone held sideways.
+    Read first: [link to docs/FOR_GROK.md]
+    JOB: [one thing, one sentence]
+    YOU GET: [files, pictures, exact names of functions]
+    MAKE: [exact files, sizes, names, calls]
+    GOOD LOOKS LIKE: [2-4 things that can be seen or measured]
+    AVOID: [what went wrong last time]
+    CHECK YOURSELF: [run it, look at pictures at 800x350, fix the three weakest things]
+    DELIVER: [files + NOTES.md: works, not tested, chosen]
+
+For a fault: what happens, what should happen, when it happens, the error text. Ask for the three likeliest causes and one quick test for each, before anything is changed.
