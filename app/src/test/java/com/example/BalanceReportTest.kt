@@ -14,7 +14,7 @@ import org.junit.Test
 class BalanceReportTest {
     private val c = SkillGemId.CLEAVE; private val b = SkillGemId.BOLT; private val f = SkillGemId.FLAME_WAVE
     private val all = listOf(c, b, f)
-    private val runs = Integer.getInteger("balance.report", 0)
+    private val runs = maxOf(Integer.getInteger("balance.report", 0), Integer.getInteger("balance.risks", 0), if (Integer.getInteger("balance.builds", 0) > 0) 5 else 0)
 
     private fun gear(tier: Int): Map<EquipmentSlot, Item> = listOf(TraitId.COLD_BITE, TraitId.FLINT_STEP, TraitId.BOIL_OVER, TraitId.THREE_STRIKES).associate { t ->
         val lines = StatRules.pools.getValue(t.slot).take(2).map { s -> StatLine(s, tier, (s.range(tier).first + s.range(tier).last) / 2) }
@@ -38,8 +38,11 @@ class BalanceReportTest {
         MobBrain.dice = Random(dice)
         val dt = 0.02f; val log = Log()
         var s = start.copy(enemies = foes)
+        val pins = foes.filter { it.speed <= 0.001f }.associate { it.id to (it.x to it.y) }
         while (log.t < limit && s.enemies.any { it.hp > 0f }) {
             s = s.copy(player = s.player.copy(invulnTimer = 9f, hp = s.player.maxHp))
+            // Counted from before the hands move: Cleave and Quench hurt at once, the rest in the step
+            val before = s.enemies.sumOf { it.hp.toDouble() }
             for (k in skills) s = ArenaEngine.castSkill(s, k)
             val p = s.player; val st = HeatRules.stage(p.heat)
             val near = s.enemies.any { it.hp > 0f && hypot(it.x - p.x, it.y - p.y) < 0.5f }
@@ -55,12 +58,13 @@ class BalanceReportTest {
             log.at[st.ordinal] += dt; if (p.storm != null) log.storm += dt
             val e = s.enemies.filter { it.hp > 0f }.minByOrNull { hypot(it.x - p.x, it.y - p.y) } ?: break
             val d = hypot(e.x - p.x, e.y - p.y); val reach = if (c in skills || p.heat > 60f) 0.24f else 0.4f; val go2 = if (d > reach) 1f / d else 0f
-            val before = s.enemies.sumOf { it.hp.toDouble() }
             // The same steps for everybody: out for a second in every four, as if something heavy was about to land
             val away = moving && log.t % 4f > 3f
             s = if (away) ArenaEngine.step(s, dt, -(e.x - p.x) / d.coerceAtLeast(0.01f), -(e.y - p.y) / d.coerceAtLeast(0.01f) + 0.01f) else ArenaEngine.step(s, dt, (e.x - p.x) * go2, (e.y - p.y) * go2)
             val lost = (before - s.enemies.sumOf { it.hp.coerceAtLeast(0f).toDouble() }).toFloat()
             log.dealt += lost.coerceAtLeast(0f); log.last.addLast(log.t to lost); while (log.last.first().first < log.t - 2f) log.last.removeFirst(); log.burst = maxOf(log.burst, log.last.map { it.second }.sum())
+            // A target that stands still stays where it was put. Pushed away, it would only measure how far the hero has to walk
+            if (pins.isNotEmpty()) s = s.copy(enemies = s.enemies.map { q -> pins[q.id]?.let { q.copy(x = it.first, y = it.second, knockVx = 0f, knockVy = 0f) } ?: q })
             if (endless) s = s.copy(enemies = s.enemies.map { it.copy(hp = it.maxHp) })
             log.t += dt
         }
@@ -71,6 +75,9 @@ class BalanceReportTest {
     private fun row(name: String, v: String) = println("REPORT %-46s %s".format(name, v))
 
     @Test fun report() {
+        // Only the eight builds, for trying a change on a copy: -Dbalance.builds=35, and -Dbalance.nokey=1 takes their keystones away
+        Integer.getInteger("balance.builds", 0).let { if (it > 0) { builds(it); return } }
+        if (Integer.getInteger("balance.report", 0) == 0) return
         if (runs == 0) return
         val z1 = ActOneZone.OLD_MINE; val z2 = ActOneZone.WHITE_FORD
         fun dummies(n: Int, z: ActOneZone) = List(n) { foe(it + 1L, ArenaEnemyType.IMP, -0.2f + 0.13f * (it % 4), -0.05f - 0.13f * (it / 4), z, still = true, life = 1e6f) }
@@ -110,7 +117,11 @@ class BalanceReportTest {
     }
 
     // --- docs/balance/viability_chatgpt.md: the eight ready-made roads, same level, gear and gems ---
-    private fun worn(bd: TreeBuild, tier: Int): Map<EquipmentSlot, Item> = bd.gear.split(" / ").map { t -> TraitId.entries.first { it.title == t.trim() } }.associate { t ->
+    private fun worn(bd: TreeBuild, tier: Int): Map<EquipmentSlot, Item> = bd.gear.split(" / ").map { t -> TraitId.entries.first { it.title == t.trim() } }.let { g ->
+        // The fire roads name no weapon. Everybody gets one, or they would be measured with bare hands
+        val armed = if (g.none { it.slot == EquipmentSlot.WEAPON }) g + TraitId.COLD_BITE else g
+        if (Integer.getInteger("balance.nosledge", 0) > 0) armed.map { if (it == TraitId.SLEDGE_RHYTHM) TraitId.COLD_BITE else it } else armed
+    }.associate { t ->
         val lines = StatRules.pools.getValue(t.slot).take(2).map { s -> StatLine(s, tier, (s.range(tier).first + s.range(tier).last) / 2) }
         t.slot to Item("w$t", t.slot, ItemKind.MARKED, t, 2, 1, lines = lines)
     }
@@ -132,7 +143,7 @@ class BalanceReportTest {
         val best = PassiveTree.builds.associateWith { bd ->
             val act = ActOneProgress(clearedZones = ActOneZone.entries.toSet())
             val g = GemLoadout(all, gems(bd), SupportGemId.entries.toSet(), abilities = AbilityRules.found.toSet())
-            val h = ArenaState.initial(HeroLoadout(heroLevel = lvl, equipped = worn(bd, tier), act = act, passives = bd.ids.take(points).toSet(), gems = g)).let { it.copy(player = it.player.copy(x = 0f, y = 0.2f)) }
+            val h = ArenaState.initial(HeroLoadout(heroLevel = lvl, equipped = worn(bd, tier), act = act, passives = bd.ids.take(points).filter { id -> Integer.getInteger("balance.nokey", 0) == 0 || PassiveTree.nodes.first { it.id == id }.size != NodeSize.KEY }.toSet(), gems = g)).let { it.copy(player = it.player.copy(x = 0f, y = 0.2f)) }
             val still = List(1) { ActOneRules.hardened(MobRules.make(1, ArenaEnemyType.WARLOCK, 0f, -0.1f, lvl), z, false).copy(awake = true, damage = 0f, speed = 0.0001f, hp = 1e6f, maxHp = 1e6f) }
             fun test(moving: Boolean) = Way.entries.map { w -> w to (0 until runs).map { fight(h, still, all, w, 60f, it, true, moving) } }.maxByOrNull { (_, l) -> mid(l.map { it.dealt }) }!!
             listOf(test(false), test(true)) to meets.map { (_, make) ->
@@ -166,5 +177,24 @@ class BalanceReportTest {
             }
             row("Healing, $name, $n enemies", "%.1f%% of life a second".format(won / 20f * 100))
         }
+    }
+
+    /** The five risks of docs/balance/checklist.md that the main report does not cover. */
+    @Test fun risks() {
+        if (runs == 0 || Integer.getInteger("balance.builds", 0) > 0) return
+        val z = ActOneZone.WHITE_FORD
+        fun still(n: Int) = List(n) { foe(it + 1L, ArenaEnemyType.WARLOCK, -0.1f + 0.1f * it, -0.05f, z, still = true, life = 1e6f) }
+        // The same 60 points in Strength or in Focus
+        for ((name, sk) in listOf("Cleave" to listOf(c), "Bolt" to listOf(b), "Flame Wave" to listOf(f), "All three" to all, "Shockwave" to listOf(SkillGemId.SHOCKWAVE), "Brinehook" to listOf(SkillGemId.BRINEHOOK))) for (w in listOf(Way.NEVER, Way.WHITE)) {
+            fun d(st: Float, fo: Float) = mid((0 until runs).map { i -> fight(hero(20, sk).let { it.copy(player = it.player.copy(gemStats = HeroStats(strength = st, focus = fo)).withGear(it.equipped)) }, still(2), sk, w, 60f, i, true).dealt / 60f })
+            val none = d(0f, 0f); row("60 points, $name, $w", "bare %.0f dps, Strength %+.0f%%, Focus %+.0f%%".format(none, (d(60f, 0f) / none - 1) * 100, (d(0f, 60f) / none - 1) * 100))
+        }
+        // Red as often as it goes
+        for ((name, tree) in listOf("no tree" to emptySet(), "The quick dips" to PassiveTree.builds[4].ids.toSet())) for (n in listOf(1, 5)) for (heat in listOf(0f, StatRules.MAX_HEAT)) {
+            val l = fight(hero(36, all, tree).let { it.copy(player = it.player.copy(gemStats = HeroStats(heat = heat)).withGear(it.equipped)) }, still(n), all, Way.RED, 60f, 1, true)
+            row("Red at once, $name, $n enemies, heat gain +%.0f%%".format(heat * 100), "${l.quenches.sum()} quenches a minute, one every %.1f s".format(60f / l.quenches.sum().coerceAtLeast(1)))
+        }
+        // Crits
+        for (cr in listOf(0f, 0.25f, 0.5f)) { val l = (0 until runs).map { i -> fight(hero(20, all).let { it.copy(player = it.player.copy(critChance = cr)) }, still(2), all, Way.FOLDS5, 60f, i, true) }; row("Crit chance %.0f%%".format(cr * 100), "%.0f dps, burst %.0f".format(mid(l.map { it.dealt / 60f }), l.maxOf { it.burst } / 2)) }
     }
 }

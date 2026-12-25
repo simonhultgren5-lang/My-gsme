@@ -756,3 +756,10 @@ View your app in AI Studio: https://ai.studio/apps/2a07e987-310e-45d3-b220-9896e
 7. If you have already published your app in AI Studio, please [request upload key reset](https://support.google.com/googleplay/android-developer/answer/9842756#zippy=%2Crequest-an-upload-key-reset) in Google Play Console.
 
 ````
+
+## 25 December, 02:30: balance comes first
+- The owner sent a checklist (`docs/balance/checklist.md`, with targets, viability and measuring rules beside it). Order: P0 core combat, P1 eight builds, P2 tree, P3, P4. **No balance is changed before he has said yes.**
+- His living checklist: https://claude.ai/artifact/HiD4BukSG7AHHviNhKB1CK (Swedish, a doc). Update it whenever something is done, started or waits for him.
+- `BalanceReportTest.kt` measures (`-Dbalance.report=5`; `-Dbalance.builds=35` for the builds only). Results: `docs/balance/measured_25dec.txt`. The hero in it is never hit, never misses and never dodges.
+- Five proposals wait for his yes, tried together on a copy (`trial_five_changes_25dec.txt`): Bladestorm rests 1.5 times its own length, Undertow Trough 2 to 1.25, Shut the Valve 2.2 to 1.3, Sledge Rhythm triple heat to double, heat per extra enemy 2 to 1.
+- The Rope Mile, the Salt Leech and the roomier maps are built on `claude/rope-mile`, 256 tests OK, not live. Not done: draw cost, touch test.
