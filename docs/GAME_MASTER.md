@@ -804,3 +804,5 @@ View your app in AI Studio: https://ai.studio/apps/2a07e987-310e-45d3-b220-9896e
 - Harder than The Rope Mile by the same step as before: blows 3.1, life 2.6, pressure 0.27.
 - **Nell** comes to Ashford after The Rope Mile and gives the quest The Missing Gate.
 - Next: the boss Old Hinge at the top.
+
+- **Workshop (25 Dec):** Grok built it, checked and fixed by Claude: `tools/workshop/app`. Tests run the real rules; edits in Bygg reach only the sketch arena until built in here.

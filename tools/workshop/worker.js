@@ -1,6 +1,7 @@
 // ===== EMBERFORGE ENGINE HOST (tested, use it as it is) =====
 self.localStorage = { getItem() { return null }, setItem() {}, removeItem() {} };
 let G = null, ENGINE = '';
+const ALL_ZONES = ['ASHFORD_FIELDS', 'OLD_MINE', 'BURNED_VILLAGE', 'FORGE_DEPTHS', 'WHITE_FORD', 'MIRROR_PANS', 'ROPE_MILE', 'EMPTY_SLUICE'];
 function seeded(n) { let a = n >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
 function boot(seed) {              // a fresh engine for every seed makes a run repeatable
   Math.random = seeded(seed); self.game = undefined;
@@ -20,8 +21,11 @@ function wayTo(L, p, goal) {
 }
 // One visit to one zone. style: 'skilled' | 'plain' (never dodges) | 'spam' (quenches as soon as it can) | 'none' (never quenches)
 function run({ save, zone, firing = null, seed = 1, style = 'skilled', maxSeconds = 600 }) {
-  boot(seed); G.start(typeof save === 'string' ? save : JSON.stringify(save));
+  const hero = typeof save === 'string' ? JSON.parse(save) : JSON.parse(JSON.stringify(save || {}));
+  hero.act1 = Object.assign({}, hero.act1, { zones: ALL_ZONES });   // a test may visit every zone, also those the hero has not opened yet
+  boot(seed); G.start(JSON.stringify(hero));
   if (firing === null) G.zone(zone); else G.fire(firing);
+  if (!G.level()) throw new Error('Could not enter ' + (firing === null ? zone : 'Great Forge ' + firing));
   const L = G.level(), dt = 1 / 60, react = style === 'skilled' ? .35 : 0;
   const o = { zone, seed, style, taken: 0, hits: 0, biggestHit: 0, casts: {}, quenches: { red: 0, orange: 0, white: 0 }, heat: [0, 0, 0, 0], lowestLife: 1, curve: [] };
   let v = G.view(), mv = [0, 0], hp = v.p.hp, stuck = 0, lx = 0, ly = 0, side = 1;
