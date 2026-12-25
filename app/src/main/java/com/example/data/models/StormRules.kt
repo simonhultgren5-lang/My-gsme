@@ -3,7 +3,7 @@ package com.example.data.models
 /** What Quench turns into. The hero has one form at a time, and each act opens a new one. */
 enum class QuenchForm(val title: String, val text: String) {
     PLAIN("Burst", "All the heat leaves at once. You are free the moment it is over."),
-    BLADESTORM("Bladestorm", "The heat becomes blades that whirl around you while you walk. You take 40% less damage, but cannot strike or Dash. Press again to stop and keep the heat that is left.")
+    BLADESTORM("Bladestorm", "The heat becomes blades that whirl around you while you walk. You take 40% less damage, but cannot strike or Dash. Press again to stop and keep the heat that is left. Afterwards the blade must rest before the next quench.")
 }
 
 /** A whirl that is running. Everything about it was decided when it began. */
@@ -37,6 +37,8 @@ object StormRules {
     const val WHOLE = 1.7f
     /** It cannot be stopped before this, so that starting and stopping is never a trick. */
     const val LEAST = 0.4f
+    /** Afterwards the blade rests this many times as long as it whirled, so it never whirls more than two fifths of the time. */
+    const val REST = 1.5f
     const val PUSH = 0.35f
     /** The blades catch part of every blow, in return for the Dash. */
     const val TAKES = 0.6f

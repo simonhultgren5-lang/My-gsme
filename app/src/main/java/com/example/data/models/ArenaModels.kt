@@ -114,6 +114,8 @@ data class ArenaPlayer(
     val pull: Pull? = null,
     /** Bladestorm, while it whirls. */
     val storm: Storm? = null,
+    /** Seconds until he can quench again after a Bladestorm. Not the same as [quenchCd], which others read as "just quenched". */
+    val stormRest: Float = 0f,
     // Item traits: which are worn (true for the Living one), and what they count
     val traits: Map<TraitId, Boolean> = emptyMap(),
     val coldBlows: Int = 0,

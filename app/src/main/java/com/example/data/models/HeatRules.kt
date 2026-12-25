@@ -23,7 +23,7 @@ enum class HeatStage(
 object HeatRules {
     const val MAX = 100f
     const val PER_SWING = 8f
-    const val PER_EXTRA_TARGET = 2f
+    const val PER_EXTRA_TARGET = 1f
     const val MAX_EXTRA_TARGETS = 3
     /** Seconds without a blow before the weapon starts to cool, and how fast it then cools. */
     const val COOL_AFTER = 2.2f
@@ -58,12 +58,13 @@ object HeatRules {
         // A storm burns the heat by its own clock
         if (p.storm != null) return p.copy(heat = p.storm.heat, heatIdle = 0f, whiteTimer = 0f)
         val idle = p.heatIdle + dt
+        val rest = (p.stormRest - dt).coerceAtLeast(0f)
         val white = if (stage(p.heat) == HeatStage.WHITE) p.whiteTimer + dt else 0f
-        if (white > 0f && TraitRules.holdsWhite(p)) return p.copy(heatIdle = 0f, whiteTimer = 0f, quenchCd = (p.quenchCd - dt).coerceAtLeast(0f))
-        if (white >= whiteSeconds(p)) return p.copy(heat = AFTER_OVERHEAT, heatIdle = 0f, whiteTimer = 0f, folds = 0)
+        if (white > 0f && TraitRules.holdsWhite(p)) return p.copy(heatIdle = 0f, whiteTimer = 0f, quenchCd = (p.quenchCd - dt).coerceAtLeast(0f), stormRest = rest)
+        if (white >= whiteSeconds(p)) return p.copy(heat = AFTER_OVERHEAT, heatIdle = 0f, whiteTimer = 0f, folds = 0, stormRest = rest)
         // White holds its full time, also when the hero only walks
         val heat = if (white <= 0f && idle > if (FiringFlaw.COLD_DRAUGHT in p.flaws) FiringRules.DRAUGHT_COOL_AFTER else COOL_AFTER) (p.heat - COOL_PER_SECOND * (1f - p.tree.slowCool) * dt).coerceAtLeast(0f) else p.heat
-        return p.copy(heat = heat, heatIdle = idle, whiteTimer = white, quenchCd = (p.quenchCd - dt).coerceAtLeast(0f))
+        return p.copy(heat = heat, heatIdle = idle, whiteTimer = white, quenchCd = (p.quenchCd - dt).coerceAtLeast(0f), stormRest = rest)
     }
 
     /** A blow that landed while the blade was already white. */
@@ -86,5 +87,5 @@ object HeatRules {
     /** Quenches that make the dash ready again. */
     fun readiesDash(p: ArenaPlayer, stage: HeatStage): Boolean = stage == HeatStage.RED
 
-    fun canQuench(p: ArenaPlayer): Boolean = p.quenchCd <= 0f && !TreeRules.valve(p) && stage(p.heat) != HeatStage.COLD
+    fun canQuench(p: ArenaPlayer): Boolean = p.quenchCd <= 0f && p.stormRest <= 0f && !TreeRules.valve(p) && stage(p.heat) != HeatStage.COLD
 }

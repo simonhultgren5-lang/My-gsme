@@ -29,10 +29,10 @@ object TreeRules {
     const val RIVETS = 2
     const val ROAST_BURN = 3f
     const val BUCKET_HEAT = 10f
-    const val TROUGH_POWER = 2f
+    const val TROUGH_POWER = 1.25f
     const val TROUGH_PULL = -2.2f
     const val VALVE_SECONDS = 3f
-    const val VALVE_POWER = 2.2f
+    const val VALVE_POWER = 1.3f
     const val KILN_RUNNING = 1.6f
     const val KILN_STILL = 0.7f
 

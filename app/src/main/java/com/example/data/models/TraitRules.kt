@@ -11,8 +11,8 @@ enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String,
     ),
     SLEDGE_RHYTHM(
         "Sledge Rhythm", EquipmentSlot.WEAPON,
-        "You swing half as often. Each blow is huge and gives triple heat.",
-        "You swing half as often. Blows give triple heat and knock brutes down.", act = 2
+        "You swing half as often. Each blow is huge and gives double heat.",
+        "You swing half as often. Blows give double heat and knock brutes down.", act = 2
     ),
     FLINT_STEP(
         "Flint Step", EquipmentSlot.GLOVES,
@@ -109,7 +109,7 @@ data class SwingRules(
 object TraitRules {
     const val SLEDGE_MORE = 2.1f
     const val SLEDGE_COOLDOWN = 2f
-    const val SLEDGE_HEAT = 3f
+    const val SLEDGE_HEAT = 2f
     const val SLEDGE_KNOCK = 0.8f
     const val LAST_COAL_BELOW = 0.5f
     const val FLINT_HEAT = 30f

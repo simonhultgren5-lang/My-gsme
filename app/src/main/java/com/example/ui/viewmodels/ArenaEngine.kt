@@ -1321,7 +1321,7 @@ object ArenaEngine {
     private fun endStorm(state: ArenaState): ArenaState {
         val p = state.player
         val storm = p.storm ?: return state
-        return state.copy(player = p.copy(storm = null, heat = storm.heat, heatIdle = 0f, whiteTimer = 0f, quenchCd = HeatRules.QUENCH_COOLDOWN, dashCd = if (HeatRules.readiesDash(p, storm.stage)) 0f else p.dashCd))
+        return state.copy(player = p.copy(storm = null, heat = storm.heat, heatIdle = 0f, whiteTimer = 0f, quenchCd = HeatRules.QUENCH_COOLDOWN, stormRest = (storm.total - storm.left) * StormRules.REST, dashCd = if (HeatRules.readiesDash(p, storm.stage)) 0f else p.dashCd))
     }
 
     private fun countFelled(was: ArenaState, now: ArenaState): ArenaState {
@@ -1785,7 +1785,7 @@ object ArenaEngine {
         val p = state.player
         return state.copy(
             phase = ArenaPhase.PLAYING,
-            player = p.copy(x = at.cx, y = at.cy, hp = p.maxHp, invulnTimer = 1.5f, dashTimer = 0f, hurtFlash = 0f, heat = 0f, whiteTimer = 0f, folds = 0, storm = null, pull = null),
+            player = p.copy(x = at.cx, y = at.cy, hp = p.maxHp, stormRest = 0f, invulnTimer = 1.5f, dashTimer = 0f, hurtFlash = 0f, heat = 0f, whiteTimer = 0f, folds = 0, storm = null, pull = null),
             // Whoever is left goes back to sleep at full health
             enemies = map.spawns.indices.mapNotNull { i ->
                 state.enemies.firstOrNull { it.id == i + 1L }?.let(MobRules::asleep)

@@ -111,4 +111,29 @@ class StormTest {
     @Test fun enemiesTakeNothingFromAStormThatHasNoHeat() {
         assertNull(ArenaEngine.triggerQuench(state(10f, ArenaEnemyType.IMP)).player.storm)
     }
+
+    @Test fun theBladeRestsAfterAStorm() {
+        for (heat in listOf(30f, 70f, 95f)) {
+            val time = StormRules.seconds(HeatRules.stage(heat))
+            val over = ArenaEngine.triggerQuench(state(heat, ArenaEnemyType.IMP)).run(time + 0.1f)
+            assertNull(over.player.storm)
+            val hot = over.copy(player = over.player.copy(heat = 95f, quenchCd = 0f))
+            assertNull("Too soon", ArenaEngine.triggerQuench(hot).player.storm)
+            assertNotNull("Rested", ArenaEngine.triggerQuench(hot.run(time * StormRules.REST + 0.1f) { it.copy(player = it.player.copy(heat = 95f, whiteTimer = 0f)) }).player.storm)
+        }
+        // Stopped early it rests less, and a plain quench never has to
+        val stopped = ArenaEngine.triggerQuench(ArenaEngine.triggerQuench(state(95f, ArenaEnemyType.IMP)).run(0.6f))
+        assertTrue(stopped.player.stormRest in 0.7f..1.1f)
+        assertEquals(0f, ArenaEngine.triggerQuench(state(95f, ArenaEnemyType.IMP, form = QuenchForm.PLAIN)).player.stormRest, 0f)
+    }
+
+    @Test fun theStormNeverRunsMoreThanTwoFifthsOfTheTime() {
+        var s = state(30f, ArenaEnemyType.IMP); var on = 0
+        repeat(3000) {
+            if (s.player.storm == null) s = ArenaEngine.triggerQuench(s.copy(player = s.player.copy(heat = 30f)))
+            if (s.player.storm != null) on++
+            s = held(ArenaEngine.step(s.copy(hitStopRemaining = 0f), 0.02f, 0f, 0f))
+        }
+        assertTrue("$on of 3000", on in 900..1230)
+    }
 }

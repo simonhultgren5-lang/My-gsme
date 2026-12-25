@@ -57,7 +57,7 @@ class TraitTest {
         val plain = state(null, 0f, false, foe()).swing().player
         val sledge = state(TraitId.SLEDGE_RHYTHM, 0f, false, foe()).swing().player
         assertEquals(plain.cleaveCd * 2f, sledge.cleaveCd, 0.001f)
-        assertEquals(plain.heat * 3f, sledge.heat, 0.001f)
+        assertEquals(plain.heat * TraitRules.SLEDGE_HEAT, sledge.heat, 0.001f)
         val brute = foe(type = ArenaEnemyType.BRUTE).copy(telegraphTimer = 0.3f)
         assertEquals(0f, state(TraitId.SLEDGE_RHYTHM, 0f, false, brute).swing().enemies[0].staggerTimer, 0f)
         val knocked = state(TraitId.SLEDGE_RHYTHM, 0f, true, brute).swing().enemies[0]

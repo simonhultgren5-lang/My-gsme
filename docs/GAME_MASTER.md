@@ -763,3 +763,10 @@ View your app in AI Studio: https://ai.studio/apps/2a07e987-310e-45d3-b220-9896e
 - `BalanceReportTest.kt` measures (`-Dbalance.report=5`; `-Dbalance.builds=35` for the builds only). Results: `docs/balance/measured_25dec.txt`. The hero in it is never hit, never misses and never dodges.
 - Five proposals wait for his yes, tried together on a copy (`trial_five_changes_25dec.txt`): Bladestorm rests 1.5 times its own length, Undertow Trough 2 to 1.25, Shut the Valve 2.2 to 1.3, Sledge Rhythm triple heat to double, heat per extra enemy 2 to 1.
 - The Rope Mile, the Salt Leech and the roomier maps are built on `claude/rope-mile`, 256 tests OK, not live. Not done: draw cost, touch test.
+
+## 25 December, 02:40: his yes, first balance round and The Rope Mile are live
+- He said yes to the five proposals and to The Rope Mile. Live version `1798162821-d679`. Branch `claude/first-build` holds it.
+- In the rules: `StormRules.REST` 1.5 (own field `stormRest`; `quenchCd` stays 0.6 because others read it as "just quenched"), `TROUGH_POWER` 1.25, `VALVE_POWER` 1.3, `SLEDGE_HEAT` 2, `PER_EXTRA_TARGET` 1. Texts changed with them. The Quench button shows REST and the seconds.
+- Checked: 258 tests, touch test of every button, bot from a fresh save through all seven zones (deaths 0, 0, 3, 1, 0, 1, 4), three more bots through The Rope Mile (2 deaths each, 270-325 s; it was 1 death and 193 s in one run before the round). Drawing on the roomier maps costs the same as before (Burned Village 31 and 33 ms here, without a graphics card).
+- Not checked: his phone, how it feels, the sounds by ear.
+- Next, in order: bots that take damage (survival and red quench), Inside the Wheel, the two fire builds, The Last Nail against groups, then life of groups and bosses in Act 2. Every new number goes to him first.
