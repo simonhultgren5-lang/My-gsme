@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Emberforge menus sideways</title>
+<meta name="claude:search" content="A tappable test of new sideways menus for the action RPG Emberforge: gear and bag with an item card, abilities with gem sockets, and hero stats. Dark forge look with gold lettering. A UI prototype, not the game itself.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+/* Plan: dark forge, no boxes in boxes. Orange only for the button to press and for the hot steel. Grade colour is a thin edge. Left rail, then list, then detail. */
+@font-face{font-family:Cinzel;font-weight:600 800;src:url(i/cinzel.woff2)}
+:root{--bg:#0c0908;--ink:#efe6d6;--dim:#a79c8b;--gold:#e0b46a;--hot:#ff8a2e;--up:#8fd98a;--down:#ff9079;--line:#3a2d23;--PLAIN:#b9b2a6;--FINE:#7fc46a;--MARKED:#6fa8e8;--LIVING:#b48af0;--LEGENDARY:#ff9a3c;--UNIQUE:#f2dc6b}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;overflow:hidden;background:#000}
+body{color:var(--ink);font:14px/1.35 system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{grid-template-rows:minmax(0,1fr);position:absolute;left:50%;top:50%;width:min(100vw,1000px);height:min(100dvh,470px);transform:translate(-50%,-50%);display:grid;grid-template-columns:64px 1fr;background:radial-gradient(70% 90% at 28% 105%,#4a1f0c 0,#1b0f0a 45%,var(--bg) 80%);overflow:hidden;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+@media(orientation:portrait){#app{width:min(100dvh,1000px);height:min(100vw,470px);transform:translate(-50%,-50%) rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1,h2,b.c{font-family:Cinzel,Georgia,serif;font-weight:700;color:var(--gold);line-height:1.15}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+img{display:block;pointer-events:none}
+.scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+nav{display:grid;grid-template-rows:repeat(4,1fr);background:#0008;border-right:1px solid var(--line)}
+nav button{display:grid;place-content:center;justify-items:center;gap:1px;color:var(--dim);font-size:12px;position:relative}nav img{width:30px;height:30px;opacity:.6}
+nav .on{color:var(--gold)}nav .on img{opacity:1}nav .on::before{content:"";position:absolute;left:0;top:14%;bottom:14%;width:3px;background:var(--hot)}
+main{display:grid;grid-template-rows:minmax(0,1fr);height:100%;overflow:hidden}
+.it{position:relative;aspect-ratio:1;border-radius:6px;background:#0a0706cc;border:1px solid var(--line);border-bottom:3px solid var(--k,var(--line));display:grid;place-items:center;width:100%}
+.it img{width:86%;height:86%;object-fit:contain}.it.on{outline:2px solid var(--gold)}.it em{position:absolute;right:3px;top:0;font:700 13px system-ui;color:var(--up)}
+.main{background:var(--hot);color:#2a0f02;font:700 17px Cinzel,Georgia,serif;border-radius:6px;min-height:46px;padding:0 16px}
+.soft{border:1px solid #6a543d;border-radius:6px;min-height:46px;padding:0 12px;color:var(--ink)}
+.side{background:#0a0706d9;border-left:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:9px;height:100%;overflow:hidden}
+.side>.scroll{flex:1;display:grid;grid-auto-rows:max-content;gap:9px;align-content:start;padding-bottom:16px;-webkit-mask:linear-gradient(#000 calc(100% - 20px),#0000);mask:linear-gradient(#000 calc(100% - 20px),#0000)}
+.acts{display:flex;gap:8px}.acts .main{flex:1}
+</style></head><body><div id="app"><nav></nav><main></main></div>
+<style>
+.gear{grid-template-columns:minmax(190px,27%) 1fr minmax(268px,39%)}
+.doll{position:relative;overflow:hidden}.doll>img{position:absolute;left:50%;bottom:-8%;height:104%;transform:translateX(-50%);filter:drop-shadow(0 0 18px #ff7a2055)}
+.doll .col{position:absolute;top:10px;bottom:10px;display:flex;flex-direction:column;gap:14px;width:56px}.doll .l{left:8px;justify-content:flex-start;gap:14px}.doll .r{right:8px}
+.doll button{width:56px}.doll .none{opacity:.55;border-style:dashed}.doll span{display:block;font-size:12px;text-align:center;color:var(--ink);text-shadow:0 1px 3px #000,0 0 3px #000}
+.bag{padding:10px 10px 0;display:flex;flex-direction:column;gap:8px;height:100%}.bag header{display:flex;align-items:baseline;gap:8px}.bag header small{color:var(--dim);font-size:13px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:7px;padding:3px 3px 14px;align-content:start;flex:1}
+.top{display:flex;gap:10px;align-items:center}.top .it{width:50px;flex:none}.top>div:nth-child(2){flex:1}.top h2{font-size:15px}.num{text-align:right;flex:none}.num b{font:700 24px/1 Cinzel,Georgia,serif;display:block}.num span{font-size:12px;color:var(--dim);display:block}.num i{font-size:13px}.top small{color:var(--k);font-size:13px}
+.big{display:flex;align-items:baseline;gap:7px}.big b{font:700 26px/1 Cinzel,Georgia,serif}.big i{margin-left:auto}
+i{font-style:normal;font-weight:600}.up{color:var(--up)}.down{color:var(--down)}.same{color:var(--dim)}
+.rule{display:grid;grid-template-columns:28px 1fr;gap:9px;font-size:14px;line-height:1.35}.rule img{width:28px;height:28px}.rule.off{color:var(--dim)}.rule.off img{filter:grayscale(1);opacity:.6}
+.rows{display:grid;gap:1px}.rows>div{display:grid;grid-template-columns:1fr auto 66px;gap:6px;padding:3px 0;border-top:1px solid #2a2019}.rows i{text-align:right}.rows .gone span,.rows .gone b{color:var(--dim)}
+.rows u{grid-column:1/-1;text-decoration:none;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;color:var(--dim);font-size:12px}.rows u s{height:5px;background:#33261c;position:relative;border-radius:3px}.rows u s::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--gold);border-radius:3px}
+.more{color:var(--gold);min-height:34px;text-align:left}
+</style>
+<style>
+.abil{grid-template-columns:minmax(150px,21%) 1fr minmax(250px,35%)}
+.list{padding:8px 6px;display:grid;gap:3px;align-content:start;height:100%}
+.list button{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center;text-align:left;padding:4px 6px;border-radius:6px;min-height:48px}.list button img{width:40px;height:40px}.list .on{background:#ff8a2e24;box-shadow:inset 3px 0 var(--hot)}.list b{font-size:14px;display:block;line-height:1.15}
+.pips{display:flex;gap:4px;margin-top:4px}.pips i{width:9px;height:9px;border-radius:50%;border:1px solid #8d7355}.pips .f{background:var(--k);border-color:var(--k)}
+.list h2{font-size:13px;padding:8px 6px 2px}
+.forge{position:relative;overflow:hidden}.forge svg{position:absolute;inset:0;width:100%;height:100%}
+.core{position:absolute;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:radial-gradient(#5a2409,#160c07 70%);border:2px solid #b0702f;display:grid;place-items:center}.core img{width:72px;height:72px}
+.sock{position:absolute;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;border:2px dashed #8d7355;background:#0a0706;display:grid;place-items:center;font-size:24px;color:#c9a878}.sock.f{border:2px solid var(--k)}.sock img{width:46px;height:46px}.sock.on{outline:3px solid var(--gold);outline-offset:2px}
+.lab{position:absolute;transform:translate(-50%,0);font-size:12px;text-align:center;white-space:nowrap;text-shadow:0 1px 3px #000}
+.name{position:absolute;left:0;right:0;top:9px;text-align:center}.name h1{font-size:20px}
+.two{display:flex;gap:22px}.two div{display:grid}.two b{font:700 24px/1.1 Cinzel,Georgia,serif}.two span{font-size:13px;color:var(--dim)}
+.heat{display:grid;grid-template-columns:62px 1fr;gap:5px 8px}.heat b{font-weight:600}
+.pick{display:grid;grid-template-columns:40px 1fr;gap:9px;text-align:left;align-items:center;padding:6px;border-radius:6px;background:#1a120d;border-left:3px solid var(--k);min-height:50px;width:100%}.pick img{width:38px;height:38px}.pick b{display:block}.pick small{color:var(--dim);font-size:13px;line-height:1.25;display:block}
+</style>
+<style>
+.stat{grid-template-columns:minmax(200px,30%) 1fr minmax(260px,38%)}.stat .doll h1{position:absolute;left:12px;top:10px;font-size:18px}.stat .doll p{position:absolute;left:12px;bottom:10px;text-shadow:0 1px 4px #000}.stat .doll p b{font:700 28px/1 Cinzel,Georgia,serif;display:block}
+.stats{padding:8px;display:grid;height:100%;align-content:start;gap:2px}.stats button{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;text-align:left;padding:3px 10px 3px 6px;min-height:44px;border-radius:6px}.stats img{width:32px;height:32px}.stats b{font:700 19px Cinzel,Georgia,serif;color:var(--gold)}.stats .on{background:#ff8a2e24;box-shadow:inset 3px 0 var(--hot)}
+.from{display:grid;gap:9px}.from div{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center}.from s{height:10px;background:#2a2019;border-radius:3px;position:relative}.from s::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--gold);border-radius:3px}.from b{text-align:right}
+</style>
+<script src="data.js"></script>
+<script>{
+const $=q=>document.querySelector(q),main=$('main'),nav=$('nav'),pic=n=>`<img src="i/${n}.webp" alt="">`;
+let page='gear',sel=D.bag[0].id,only=null,more=false,ab='CLEAVE',at=null,st='strength';
+const SLOTS=['Weapon','Cuirass','Gloves','Amulet','Boots'],worn=s=>D.worn.find(i=>i.slot===s),n=v=>parseFloat(String(v).replace('+',''))||0;
+const unit=v=>String(v).includes('%')?'%':'',fmt=(x,u)=>(+x.toFixed(2)).toString()+u;
+const chg=(a,b,u)=>{const d=+(a-b).toFixed(2);return d>0?`<i class="up">▲ ${fmt(d,u)}</i>`:d<0?`<i class="down">▼ ${fmt(-d,u)}</i>`:'<i class="same">same</i>'};
+const box=(i,x='')=>`<div class="it ${x}" style="--k:var(--${i.kind})">${pic(i.icon)}</div>`;
+const GR={PLAIN:'Common',FINE:'Uncommon',MARKED:'Rare',LIVING:'Epic',LEGENDARY:'Legendary',UNIQUE:'Unique'};
+function card(i){const w=worn(i.slot),own=w&&w.id===i.id,cmp=w&&!own,all=[...i.lines],lost=cmp?w.lines.filter(l=>!all.some(a=>a.id===l.id)):[];
+ const rule=(t,c='')=>t?`<div class="rule ${c}">${pic(t[2])}<p>${c?'<b>You lose: </b>':''}${t[1]}</p></div>`:'';
+ const kept=t=>i.trait&&t&&[i.trait,i.also].some(q=>q&&q[1]===t[1]);
+ return `<div class="top" style="--k:var(--${i.kind})">${box(i)}<div><h2>${i.name}</h2><small>${GR[i.kind]} ${i.slot.toLowerCase()}${own?', you wear this':''}</small></div><div class="num"><b>${i.num[1]}</b><span>${i.num[0]}</span>${cmp?chg(n(i.num[1]),n(w.num[1]),unit(i.num[1])):''}</div></div>
+ <div class="scroll">
+ ${rule(i.trait)}${rule(i.also)}
+ <div class="rows">${all.map(l=>{const o=cmp&&w.lines.find(q=>q.id===l.id);return `<div><span>${l.t}</span><b>${l.v}</b>${cmp?chg(n(l.v),o?n(o.v):0,unit(l.v)):'<i></i>'}${more?`<u><span>${l.lo}</span><s style="--w:${Math.max(4,l.k*100)}%"></s><span>${l.hi}</span></u>`:''}</div>`}).join('')}
+ ${lost.map(l=>`<div class="gone"><span>${l.t}</span><b>0</b><i class="down">▼ ${l.v}</i></div>`).join('')}</div>
+ ${cmp&&!kept(w.trait)?rule(w.trait,'off'):''}${cmp&&w.also&&!kept(w.also)?rule(w.also,'off'):''}
+ <button class="more" data-more>${more?'Hide how good the rolls are':'Show how good the rolls are'}</button></div>
+ <div class="acts">${own?'<button class="soft" data-off style="flex:1">Close</button>':`<button class="soft">Salvage +${i.melt}</button><button class="main" data-wear="${i.id}">Wear</button>`}</div>`}
+function gear(){const slot=s=>{const i=worn(s);return `<button data-slot="${s}" aria-label="${s}">${i?box(i,only===s?'on':''):`<div class="it none ${only===s?'on':''}">${pic('boots_1')}</div>`}<span>${s}</span></button>`};
+ const list=D.bag.filter(i=>!only||i.slot===only),i=[...D.bag,...D.worn].find(i=>i.id===sel);
+ main.className='gear';main.innerHTML=`<div class="doll">${pic('him_1')}<div class="col l">${['Weapon','Gloves'].map(slot).join('')}</div><div class="col r">${['Cuirass','Amulet','Boots'].map(slot).join('')}</div></div>
+ <section class="bag"><header><h1 style="font-size:18px">${only||'Bag'}</h1>${only?'<button class="more" data-all>Show all</button>':''}<small>${D.bag.length} of ${D.bagMax}</small></header><div class="grid scroll">${list.map(i=>{const w=worn(i.slot),up=w&&n(i.num[1])>n(w.num[1]);return `<button data-item="${i.id}" aria-label="${i.name}"><div class="it ${i.id===sel?'on':''}" style="--k:var(--${i.kind})">${pic(i.icon)}${up?'<em>▲</em>':''}</div></button>`}).join('')||`<p style="grid-column:1/-1;color:var(--dim)">No ${only.toLowerCase()} in your bag yet.</p>`}</div></section>
+ <aside class="side">${i?card(i):'<p style="color:var(--dim);margin:auto;text-align:center">Tap an item to read it.<br>Tap a place on the hero to see only what fits there.</p>'}</aside>`}
+const HOT=['#a9b4bd','#ff6a4d','#ffa03c','#fff3d6'],ico=s=>pic(s.id==='QUENCH'?'quench_plain':s.id.toLowerCase()),inn=s=>D.gems.filter(g=>g.at===s.id).sort((a,b)=>(a.n||0)-(b.n||0));
+const PL={1:[[50,82]],2:[[24,76],[76,76]],3:[[18,58],[50,85],[82,58]]};
+function abil(){const s=D.skills.find(s=>s.id===ab),row=s=>`<button data-ab="${s.id}" class="${s.id===ab?'on':''}">${ico(s)}<span><b>${s.t}</b><span class="pips">${Array.from({length:s.room},(_,k)=>{const g=inn(s)[k];return `<i class="${g?'f':''}" style="--k:var(--${g?g.kind:'PLAIN'})"></i>`}).join('')}</span></span></button>`;
+ const used=D.skills.filter(s=>D.bar.includes(s.id)||s.id==='QUENCH'||s.id==='DASH'),rest=D.skills.filter(s=>!used.includes(s)),g=inn(s),P=PL[s.room];
+ const bag=D.gems.filter(q=>!q.at&&s.fits.includes(q.id)),pick=(q,b)=>`<button class="pick" data-put="${q.id}" style="--k:var(--${q.kind})">${pic(q.icon)}<span><b>${q.v?q.v+' ':''}${q.t}</b><small>${b||q.text}</small></span></button>`;
+ const cur=at!==null&&g[at];
+ main.className='abil';main.innerHTML=`<div class="list scroll">${used.map(row).join('')}${rest.length?'<h2>Not in use</h2>'+rest.map(row).join(''):''}</div>
+ <div class="forge"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${P.map(([x,y],k)=>`<path d="M50 42L${x} ${y}" stroke="${g[k]?'#ff8a2e':'#4a382a'}" stroke-width="${g[k]?6:4}" vector-effect="non-scaling-stroke"/>`).join('')}</svg><div class="name"><h1>${s.t}</h1></div>
+ <button class="core" data-core style="left:50%;top:42%" aria-label="${s.t}">${ico(s)}</button>${P.map(([x,y],k)=>`<button class="sock ${g[k]?'f':''} ${at===k?'on':''}" data-sock="${k}" style="left:${x}%;top:${y}%;--k:var(--${g[k]?g[k].kind:'PLAIN'})" aria-label="${g[k]?g[k].t:'Empty socket'}">${g[k]?pic(g[k].icon):'+'}</button>`).join('')}</div>
+ <aside class="side">${at===null?`<div class="scroll"><p>${s.text}</p>${s.hit?`<div class="two"><div><b>${s.hit}</b><span>damage, cold blade</span></div><div><b>${s.ready} s</b><span>until ready again</span></div></div>`:''}<h2 style="font-size:15px">What the heat changes</h2><div class="heat">${s.heats.map(([a,b,c])=>`<b style="color:${HOT[a]}">${b}</b><span>${c}</span>`).join('')}</div>${g.length?`<h2 style="font-size:15px">Its gems</h2>${g.map(q=>`<div class="rule">${pic(q.icon)}<p><b>${q.v?q.v+' ':''}${q.t}</b><br><span style="color:var(--dim)">${q.text}</span></p></div>`).join('')}`:''}</div>`
+ :`<h2 style="font-size:16px">${cur?'In this socket':'Choose a gem'}</h2><div class="scroll">${cur?`<div class="rule">${pic(cur.icon)}<p><b>${cur.v?cur.v+' ':''}${cur.t}</b><br>${cur.text}</p></div><h2 style="font-size:15px">Change it for</h2>`:''}${bag.map(q=>pick(q)).join('')||'<p style="color:var(--dim)">You have no loose gem that fits here.</p>'}</div><div class="acts">${cur?`<button class="soft" data-out="${cur.id}">Take out</button>`:''}<button class="soft" data-core style="flex:1">Close</button></div>`}</aside>`}
+const total=s=>{const u=s.max?'%':'',g=D.worn.flatMap(i=>i.lines).filter(l=>l.id===s.id).reduce((a,l)=>a+n(l.v),0),e=D.gems.filter(g=>g.pas&&g.at&&g.icon==='pg_'+s.id).reduce((a,g)=>a+n(g.v),0);return{u,parts:[['Level',n(s.level)],['Gear',g],['Tree',n(s.tree)],['Gems',e]],sum:n(s.level)+g+n(s.tree)+e}};
+function stat(){const s=D.stats.find(s=>s.id===st),T=total(s),ic=s=>pic('stat_'+(s.id==='resistance'?'resilience':s.id));
+ main.className='stat';main.innerHTML=`<div class="doll">${pic('him_1')}<h1>Level ${D.level}</h1><p><b>${D.life}</b>life</p></div><div class="stats scroll">${D.stats.map(q=>{const t=total(q);return `<button data-st="${q.id}" class="${q.id===st?'on':''}">${ic(q)}<span>${q.title}</span><b>${fmt(t.sum,t.u)}</b></button>`}).join('')}</div>
+ <aside class="side"><div class="scroll"><div class="big"><b style="font-size:34px;color:var(--gold)">${fmt(T.sum,T.u)}</b><span>${s.title}</span></div><p>${s.text}</p><h2 style="font-size:15px">Where it comes from</h2><div class="from">${T.parts.map(([a,v])=>`<div><span>${a}</span><s style="--w:${T.sum?v/T.sum*100:0}%"></s><b>${fmt(v,T.u)}</b></div>`).join('')}</div>${s.max?`<p style="color:var(--dim)">The most you can have is ${s.max}.</p>`:''}</div></aside>`}
+const PAGES=[['gear','bag','Gear'],['abil','skills','Abilities'],['stat','stat_strength','Stats']];
+function draw(){const keep=[...main.querySelectorAll('.grid,.list')].map(e=>e.scrollTop),was=main.className;nav.innerHTML=PAGES.map(([k,i,t])=>`<button data-page="${k}" class="${page===k?'on':''}">${pic(i)}${t}</button>`).join('')+`<button data-page="tree">${pic('tree')}Tree</button>`;({gear,abil,stat})[page]();if(was===main.className)[...main.querySelectorAll('.grid,.list')].forEach((e,k)=>e.scrollTop=keep[k]||0)}
+$('#app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.page){if(d.page==='tree')return;page=d.page;at=null}
+ else if(d.slot){only=only===d.slot?null:d.slot;const w=worn(d.slot);sel=w?w.id:null}
+ else if('all'in d)only=null;else if(d.item)sel=d.item;else if('more'in d)more=!more;else if('off'in d)sel=null;
+ else if(d.wear){const i=D.bag.find(i=>i.id===d.wear),k=D.bag.indexOf(i),w=worn(i.slot);D.bag.splice(k,1,...(w?[w]:[]));D.worn=[...D.worn.filter(q=>q!==w),i]}
+ else if(d.ab){ab=d.ab;at=null}else if(d.sock)at=at===+d.sock?null:Math.min(+d.sock,inn(D.skills.find(s=>s.id===ab)).length);else if('core'in d)at=null;
+ else if(d.put){const s=D.skills.find(s=>s.id===ab),old=inn(s)[at],g=D.gems.find(g=>g.id===d.put);inn(s).forEach((q,k)=>q.n=k);if(old)old.at=null;g.at=ab;g.n=at;at=null}
+ else if(d.out){D.gems.find(g=>g.id===d.out).at=null;at=null}
+ else if(d.st)st=d.st;else return;draw()});
+draw()}</script></body></html>
