@@ -76,4 +76,20 @@ class HeatTest {
         s = s.copy(player = s.player.copy(cleaveCd = 0f), enemies = s.enemies.map { it.copy(telegraphTimer = 0.2f) })
         assertTrue(ArenaEngine.triggerCleave(s).enemies[0].telegraphTimer > 0f)
     }
+
+    @Test fun redKnocksALeaderBackOnlyOnceInAWhile() {
+        fun red(rank: MobRank, s0: ArenaState = state(30f, ArenaEnemyType.BRUTE).let { it.copy(enemies = it.enemies.map { e -> e.copy(rank = rank, awake = true, shell = false) }) }) =
+            ArenaEngine.triggerQuench(s0.copy(player = s0.player.copy(heat = 30f, quenchCd = 0f)))
+        // Some time passes: the knock is over, but he still stands on his guard
+        fun later(s: ArenaState, t: Float) = s.copy(hitStopRemaining = 0f, enemies = s.enemies.map { it.copy(staggerTimer = (it.staggerTimer - t).coerceAtLeast(0f), staggerGuard = (it.staggerGuard - t).coerceAtLeast(0f), x = 0.2f, y = 0f) })
+        val first = red(MobRank.ELITE)
+        assertTrue(first.enemies[0].staggerTimer > 0.5f)
+        val soon = red(MobRank.ELITE, later(first, 0.8f))
+        assertEquals("He stands", 0f, soon.enemies[0].staggerTimer, 0f)
+        assertTrue("But it hurts", soon.enemies[0].hp < first.enemies[0].hp)
+        assertTrue("After a while it works again", red(MobRank.ELITE, later(first, 2.2f)).enemies[0].staggerTimer > 0.5f)
+        assertTrue("Ordinary ones always give way", red(MobRank.NORMAL, later(red(MobRank.NORMAL), 0.8f)).enemies[0].staggerTimer > 0.5f)
+        val white = later(first, 0.8f).let { ArenaEngine.triggerQuench(it.copy(player = it.player.copy(heat = 95f, quenchCd = 0f))) }
+        assertTrue("White always stops him", white.enemies[0].staggerTimer > 1f)
+    }
 }

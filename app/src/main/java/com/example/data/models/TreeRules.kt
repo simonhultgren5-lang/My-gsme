@@ -24,7 +24,7 @@ object TreeRules {
 
     const val NAIL_ALONE = 1.6f
     const val NAIL_MORE_THAN_ONE = 0.25f
-    const val MILL_POWER = 1.6f
+    const val MILL_POWER = 1.35f
     const val MILL_REACH = 0.65f
     const val RIVETS = 2
     const val ROAST_BURN = 3f
@@ -32,9 +32,9 @@ object TreeRules {
     const val TROUGH_POWER = 1.25f
     const val TROUGH_PULL = -2.2f
     const val VALVE_SECONDS = 3f
-    const val VALVE_POWER = 1.3f
+    const val VALVE_POWER = 0.8f
     const val KILN_RUNNING = 1.6f
-    const val KILN_STILL = 0.7f
+    const val KILN_STILL = 0.85f
 
     private infix fun ArenaPlayer.has(s: TreeSkill) = s in tree
     private infix fun ArenaPlayer.has(k: Keystone) = k in tree

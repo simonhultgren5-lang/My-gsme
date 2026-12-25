@@ -130,6 +130,14 @@ class BalanceReportTest {
         val skill = when (k) { "Cleave" -> c; "Bolt" -> b; else -> f }
         skill to g.split(", ").map { t -> SupportGemId.entries.first { it.title == t.trim() } }.filter { GemRules.fits(skill, it) }
     }
+    /** The cards of the builds name from three to six gems. With -Dbalance.fill=1 everybody gets every place filled in the same way, from what is left. */
+    private fun filled(g: Map<SkillGemId, List<SupportGemId>>, act: Int): Map<SkillGemId, List<SupportGemId>> {
+        if (Integer.getInteger("balance.fill", 0) == 0) return g
+        val out = g.mapValues { it.value.toMutableList() }.toMutableMap(); val used = g.values.flatten().toMutableSet()
+        val wants = mapOf(b to listOf("CHAIN", "SPLIT", "HOMEWARD", "KINDLE", "CHILL"), c to listOf("ECHO", "KINDLE", "WIDEN", "BACKDRAFT", "FORCE"), f to listOf("KINDLE", "WIDEN", "ECHO", "BACKDRAFT", "CHILL"))
+        repeat(3) { for (k in listOf(c, b, f)) { val l = out.getOrPut(k) { mutableListOf() }; if (l.size < 3) wants.getValue(k).map { SupportGemId.valueOf(it) }.firstOrNull { it.act <= act && it !in used && GemRules.fits(k, it) }?.let { l += it; used += it } } }
+        return out
+    }
     private fun mid(v: List<Float>) = v.sorted().let { (it[it.size / 2] + it[(it.size - 1) / 2]) / 2 }
     private fun builds(points: Int) {
         val lvl = points + 1; val tier = if (points <= 10) 1 else if (points <= 20) 2 else 3; val z = ActOneZone.WHITE_FORD
@@ -142,7 +150,7 @@ class BalanceReportTest {
         )
         val best = PassiveTree.builds.associateWith { bd ->
             val act = ActOneProgress(clearedZones = ActOneZone.entries.toSet())
-            val g = GemLoadout(all, gems(bd), SupportGemId.entries.toSet(), abilities = AbilityRules.found.toSet())
+            val g = GemLoadout(all, filled(gems(bd), 3), SupportGemId.entries.toSet(), abilities = AbilityRules.found.toSet())
             val h = ArenaState.initial(HeroLoadout(heroLevel = lvl, equipped = worn(bd, tier), act = act, passives = bd.ids.take(points).filter { id -> Integer.getInteger("balance.nokey", 0) == 0 || PassiveTree.nodes.first { it.id == id }.size != NodeSize.KEY }.toSet(), gems = g)).let { it.copy(player = it.player.copy(x = 0f, y = 0.2f)) }
             val still = List(1) { ActOneRules.hardened(MobRules.make(1, ArenaEnemyType.WARLOCK, 0f, -0.1f, lvl), z, false).copy(awake = true, damage = 0f, speed = 0.0001f, hp = 1e6f, maxHp = 1e6f) }
             fun test(moving: Boolean) = Way.entries.map { w -> w to (0 until runs).map { fight(h, still, all, w, 60f, it, true, moving) } }.maxByOrNull { (_, l) -> mid(l.map { it.dealt }) }!!

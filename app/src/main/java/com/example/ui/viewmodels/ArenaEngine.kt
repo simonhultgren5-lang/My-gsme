@@ -1463,6 +1463,8 @@ object ArenaEngine {
                     if (stage == HeatStage.WHITE && e.staggerGuard <= 0f) hit.staggered(stage.stagger).copy(staggerGuard = 6f) else hit
                 cracks -> hit.staggered(HeatRules.CRACK_STAGGER)
                 e.shell -> if (mods.crushes) hit.crushed() else hit
+                // Red knocks a leader back once, and then he stands for a moment. Otherwise red for ever would be a fight without an answer
+                stage == HeatStage.RED && e.rank == MobRank.ELITE -> if (e.staggerGuard > 0f) hit else hit.staggered(stage.stagger).copy(staggerGuard = stage.stagger + HeatRules.STAGGER_GUARD)
                 else -> hit.staggered(stage.stagger)
             }.let(MobRules::quenched).let { if (dmg > 0) it.ignite(dmg, mods.burnFraction, mods.chillSeconds) else it }
         }

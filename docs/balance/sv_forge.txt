@@ -1,0 +1,13 @@
+JUnit version 4.13.2
+..ZONE FORGE_DEPTHS, 9 points: deaths in a whole zone, minutes, share without a death
+ZONE The Last Nail      RED | ordinary: 0.6 deaths, 2.0 min, 55% clean, 0 never got through, life lost 1.8 | clumsy: 2.7 deaths, 2.6 min, 0% clean, 0 never got through, life lost 4.0
+ZONE Inside the Wheel   RED far | ordinary: 0.5 deaths, 2.2 min, 55% clean, 0 never got through, life lost 1.5 | clumsy: 1.5 deaths, 2.5 min, 5% clean, 0 never got through, life lost 2.8
+ZONE Five Hot Nails     WHITE | ordinary: 0.1 deaths, 1.3 min, 95% clean, 0 never got through, life lost 0.9 | clumsy: 0.5 deaths, 1.4 min, 50% clean, 0 never got through, life lost 1.6
+ZONE The Long Bake      FOLDS3 | ordinary: 0.9 deaths, 1.8 min, 35% clean, 0 never got through, life lost 2.1 | clumsy: 2.9 deaths, 2.3 min, 0% clean, 0 never got through, life lost 4.4
+ZONE Three Quick Dips   RED far | ordinary: 0.2 deaths, 1.9 min, 85% clean, 0 never got through, life lost 1.2 | clumsy: 0.8 deaths, 2.0 min, 35% clean, 0 never got through, life lost 2.0
+ZONE The Shell Yard     RED far | ordinary: 0.3 deaths, 1.9 min, 75% clean, 0 never got through, life lost 1.2 | clumsy: 0.9 deaths, 2.1 min, 20% clean, 0 never got through, life lost 2.2
+ZONE The Walking Kiln   RED | ordinary: 0.3 deaths, 2.3 min, 75% clean, 0 never got through, life lost 1.2 | clumsy: 2.3 deaths, 2.8 min, 5% clean, 0 never got through, life lost 3.7
+ZONE The Fifth Body     RED | ordinary: 1.0 deaths, 2.7 min, 15% clean, 0 never got through, life lost 2.2 | clumsy: 4.3 deaths, 3.6 min, 0% clean, 3 never got through, life lost 5.8
+.
+Time: 251.666
+OK (3 tests)

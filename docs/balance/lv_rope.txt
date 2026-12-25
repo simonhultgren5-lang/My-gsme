@@ -1,0 +1,6 @@
+JUnit version 4.13.2
+..ZONE ROPE_MILE, 12 points: deaths in a whole zone, minutes, share without a death
+ZONE The Last Nail      ORANGE far | ordinary: 0.3 deaths, 1.5 min, 75% clean, 0 never got through, life lost 0.9 | clumsy: 0.3 deaths, 1.3 min, 75% clean, 0 never got through, life lost 1.0
+ZONE Inside the Wheel   WHITE | ordinary: 0.1 deaths, 1.1 min, 95% clean, 0 never got through, life lost 0.7 | clumsy: 0.1 deaths, 1.1 min, 90% clean, 0 never got through, life lost 0.7
+ZONE Five Hot Nails     WHITE | ordinary: 0.0 deaths, 0.9 min, 100% clean, 0 never got through, life lost 0.3 | clumsy: 0.0 deaths, 0.8 min, 100% clean, 0 never got through, life lost 0.4
+ZONE The Long Bake      WHITE | ordinary: 0.0 deaths, 0.9 min, 100% clean, 0 never got through, life lost 0.2 | clumsy: 0.1 deaths, 0.8 min, 95% clean, 0 never got through, life lost 0.6
