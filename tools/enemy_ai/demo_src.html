@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Emberforge fiende-AI</title>
+<style>
+:root{--iron:#17191c;--iron2:#22262a;--line:#3b4147;--text:#e9e4d8;--dim:#9aa0a2;--ember:#f0a03c;--ok:#8fc9a0;--bad:#ffd24a}
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:#0b0c0e;overflow:hidden;overscroll-behavior:none}
+body{display:grid;place-items:center;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);-webkit-user-select:none;user-select:none}
+#stage{position:relative;width:390px;height:780px;overflow:hidden;transform-origin:center;background:#0b0c0e}
+canvas{position:absolute;inset:0;width:390px;height:780px;touch-action:none}
+#meter{position:absolute;left:12px;right:12px;top:12px;display:grid;grid-template-columns:repeat(4,1fr);background:#101214e0;border:1px solid var(--line);border-radius:10px;padding:8px 4px;pointer-events:none}
+#meter div{text-align:center;font-size:12px;color:var(--dim)}#meter b{display:block;font-size:17px;font-weight:650;color:var(--text);font-variant-numeric:tabular-nums}
+#row{position:absolute;left:12px;right:12px;top:80px;display:flex;gap:8px}
+button{font:600 14px/1 inherit;font-family:inherit;color:var(--text);background:var(--iron2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ember);outline-offset:2px}button[aria-pressed=true]{background:var(--ember);color:#1a1206;border-color:var(--ember)}
+#seg{display:flex;flex:1}#seg button{flex:1;border-radius:0;border-right-width:0;padding:0 4px}#seg button:first-child{border-radius:10px 0 0 10px}#seg button:last-child{border-radius:0 10px 10px 0;border-right-width:1px}
+.act{position:absolute;border-radius:50%;padding:0;background:#17191ce6;border-color:#6a6250}#hit{right:20px;bottom:36px;width:92px;height:92px;font-size:16px;border:2px solid var(--ember)}#dash{right:124px;bottom:28px;width:64px;height:64px}
+#sheet{position:absolute;inset:0;background:#0f1113;padding:20px 16px;display:none;overflow:auto;-webkit-overflow-scrolling:touch}#sheet.on{display:block}
+#sheet h1{font-size:21px;line-height:1.2;margin-bottom:4px}#sheet p{color:var(--dim)}.t{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}.t h2{font-size:16px}.t p{grid-column:1;font-size:13px}
+.t button{grid-column:2;grid-row:1/3;width:64px}.t .r{grid-column:1/3;font-size:14px;color:var(--text)}.r b{margin-right:4px}.r.ok b{color:var(--ok)}.r.no b{color:var(--bad)}
+.foot{display:flex;gap:8px;padding:14px 0 6px;border-top:1px solid var(--line)}.foot button{flex:1}#all{background:var(--ember);color:#1a1206;border-color:var(--ember)}
+</style></head><body>
+<div id="stage"><canvas id="c"></canvas>
+<div id="meter"><div><b id="m1">0</b>AI ms</div><div><b id="m2">0</b>ritning ms</div><div><b id="m3">0/2</b>tokens</div><div><b id="m4">–</b>tätast slag</div></div>
+<div id="row"><div id="seg" role="group" aria-label="Antal fiender"><button data-n="10">10</button><button data-n="20" aria-pressed="true">20</button><button data-n="40">40</button><button data-n="60">60</button></div><button id="open">Tester</button></div>
+<button class="act" id="dash">Dash</button><button class="act" id="hit">Slag</button>
+<div id="sheet"><h1>Fem tester</h1><p>Körs utan bild, med 60 Hz, 120 Hz och ryckig klocka.</p><div id="list"></div><div class="foot"><button id="close">Tillbaka</button><button id="all">Kör alla</button></div></div></div>
+<script>
+/*MODULE*/
+</script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), TAU = Math.PI * 2, W = 390, H = 780, S = 22, cv = $('c'), dpr = Math.min(2, window.devicePixelRatio || 1);
+cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d', { alpha: false });
+const fit = () => { const k = Math.min(innerWidth / W, innerHeight / H); $('stage').style.transform = 'scale(' + k + ')'; }; addEventListener('resize', fit); fit();
+
+// ---------- baked pictures: everything is drawn once and only copied afterwards
+const bake = (w, h, f) => { const c = document.createElement('canvas'); c.width = w * dpr; c.height = h * dpr; const x = c.getContext('2d'); x.scale(dpr, dpr); f(x); return c; };
+const world = new ENEMY_AI.World(40, 60);
+for (const [x, y, w, h] of [[8, 8, 6, 1], [8, 9, 1, 5], [25, 10, 7, 2], [12, 21, 2, 2], [26, 22, 2, 2], [12, 36, 2, 2], [26, 37, 2, 2], [6, 28, 3, 1], [31, 30, 3, 1], [9, 46, 8, 1], [16, 47, 1, 4], [26, 48, 6, 2]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) world.set(x + i, y + j, 1);
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const floor = bake(world.w * S, world.h * S, x => {
+  x.fillStyle = '#23272a'; x.fillRect(0, 0, 9999, 9999);
+  for (let j = 0; j < world.h; j++) for (let i = 0; i < world.w; i++) { const v = 34 + (rnd() * 9 | 0); x.fillStyle = `rgb(${v},${v + 4},${v + 7})`; x.fillRect(i * S + 1, j * S + 1, S - 2, S - 2); if (rnd() < .12) { x.strokeStyle = '#181b1d'; x.beginPath(); x.moveTo(i * S + rnd() * S, j * S + 2); x.lineTo(i * S + rnd() * S, j * S + S - 2); x.stroke(); } }
+  for (let j = 0; j < world.h; j++) for (let i = 0; i < world.w; i++) if (world.at(i, j)) { x.fillStyle = '#0d0f11'; x.fillRect(i * S, j * S + 5, S, S); }
+  for (let j = 0; j < world.h; j++) for (let i = 0; i < world.w; i++) if (world.at(i, j)) { x.fillStyle = '#5a5f61'; x.fillRect(i * S, j * S - 5, S, S); x.fillStyle = '#6d7271'; x.fillRect(i * S + 1, j * S - 4, S - 2, 3); x.fillStyle = '#3c4144'; x.fillRect(i * S, j * S + S - 5, S, 5); }
+});
+const shade = bake(48, 48, x => { x.fillStyle = '#0007'; x.beginPath(); x.ellipse(24, 26, 17, 13, 0, 0, TAU); x.fill(); });
+/** Seen from above, facing right. */
+const body = (c1, c2, eye, spikes, lit) => bake(64, 64, x => {
+  x.translate(32, 32); x.fillStyle = lit ? '#fff' : c2; for (let i = 0; i < spikes; i++) { const a = Math.PI + (i - (spikes - 1) / 2) * .55; x.beginPath(); x.moveTo(Math.cos(a - .2) * 17, Math.sin(a - .2) * 17); x.lineTo(Math.cos(a) * 28, Math.sin(a) * 28); x.lineTo(Math.cos(a + .2) * 17, Math.sin(a + .2) * 17); x.fill(); }
+  x.beginPath(); x.ellipse(0, 0, 20, 19, 0, 0, TAU); x.fill(); x.fillStyle = lit ? '#fff' : c1; x.beginPath(); x.ellipse(2, 0, 15, 15, 0, 0, TAU); x.fill();
+  x.fillStyle = lit ? '#fff' : c2; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(11, s * 16, 7, 5, s * .5, 0, TAU); x.fill(); }
+  x.fillStyle = eye; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(11, s * 5, 2.6, 3.4, 0, 0, TAU); x.fill(); }
+  x.strokeStyle = '#0c0d0e'; x.lineWidth = 2; x.beginPath(); x.ellipse(0, 0, 20, 19, 0, .7, TAU - .7); x.stroke();
+});
+const LOOK = { light: ['#b9b5a4', '#6f6c5f', '#1b1b18', 3], heavy: ['#7d86a6', '#424a66', '#dfe7ff', 5], caster: ['#6fae94', '#2f5f50', '#eafff4', 0] }, PIC = {}, LIT = {};
+for (const k in LOOK) { PIC[k] = body(...LOOK[k]); LIT[k] = body(...LOOK[k], true); }
+const hero = bake(64, 64, x => { x.translate(32, 32); x.fillStyle = '#c9ccd0'; x.fillRect(4, 13, 26, 4); x.fillStyle = '#7a4a18'; x.beginPath(); x.ellipse(-3, 0, 19, 20, 0, 0, TAU); x.fill(); x.fillStyle = '#f0a03c'; x.beginPath(); x.ellipse(1, 0, 13, 14, 0, 0, TAU); x.fill(); x.fillStyle = '#ffe3b0'; x.beginPath(); x.ellipse(5, 0, 6, 7, 0, 0, TAU); x.fill(); });
+
+// ---------- the game around the module
+let ai, want = 20, hits = 0, cam = { x: 20, y: 30 }, sx = 0, sy = 0, face = 0, hitT = 9, hitCd = 0, dashT = 0, dashCd = 0, hurtT = 0, spawnT = 0, dx = 0, dy = 0;
+const sparks = Array.from({ length: 80 }, () => ({ t: 0, x: 0, y: 0, vx: 0, vy: 0 })); let sp = 0;
+const spark = (x, y, n) => { while (n--) { const s = sparks[sp = (sp + 1) % sparks.length], a = Math.random() * TAU, v = 2 + Math.random() * 4; s.t = .35; s.x = x; s.y = y; s.vx = Math.cos(a) * v; s.vy = Math.sin(a) * v; } };
+const flash = new WeakMap();
+const seen = a => Math.abs(a.x - cam.x) * S < W / 2 - 4 && Math.abs(a.y - cam.y) * S < H / 2 - 10;
+function start() {
+  ai = ENEMY_AI.create({ world, maxAgents: 64, seed: (Math.random() * 1e9) | 0, isVisible: seen, onHit: () => { hits++; hurtT = .25; } });
+  ai.player.x = 20; ai.player.y = 30; cam.x = 20; cam.y = 30; for (let i = 0; i < want; i++) arrive(7);
+}
+function arrive(min) {
+  for (let i = 0; i < 40; i++) { const a = Math.random() * TAU, r = min + Math.random() * 9, x = ai.player.x + Math.cos(a) * r, y = ai.player.y + Math.sin(a) * r; if (x < 2 || y < 2 || x > world.w - 2 || y > world.h - 2 || world.at(x, y)) continue; const q = Math.random(); ai.spawn(q < .6 ? 'light' : q < .8 ? 'caster' : 'heavy', x, y); return; }
+}
+function strike() {
+  if (hitCd > 0) return; hitCd = .36; hitT = 0; const p = ai.player; let near = null, bd = 6;
+  for (let i = 0; i < ai.count; i++) { const a = ai.agents[i], d = Math.hypot(a.x - p.x, a.y - p.y); if (a.state !== 'DEAD' && d < bd) { bd = d; near = a; } }
+  if (near && bd < 3) face = Math.atan2(near.y - p.y, near.x - p.x);
+  for (let i = 0; i < ai.count; i++) { const a = ai.agents[i], ex = a.x - p.x, ey = a.y - p.y, d = Math.hypot(ex, ey); if (a.state === 'DEAD' || d > 2.3 + a.kind.radius) continue; let o = Math.atan2(ey, ex) - face; o -= Math.round(o / TAU) * TAU; if (Math.abs(o) > 1.1) continue; a.vx += ex / d * 7; a.vy += ey / d * 7; flash.set(a, .1); spark(a.x, a.y, 5); ai.hurt(a, 14, a.kindId === 'heavy' ? 0 : .45); }
+}
+function dash() { if (dashCd > 0) return; dashCd = .9; dashT = .16; const l = Math.hypot(sx, sy); dx = l ? sx / l : Math.cos(face); dy = l ? sy / l : Math.sin(face); }
+$('hit').addEventListener('pointerdown', e => { e.preventDefault(); strike(); }); $('dash').addEventListener('pointerdown', e => { e.preventDefault(); dash(); });
+let stick = null; const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+cv.addEventListener('pointerdown', e => { if (stick) return; const [x, y] = at(e); stick = { id: e.pointerId, x, y, nx: x, ny: y }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!stick || e.pointerId !== stick.id) return; [stick.nx, stick.ny] = at(e); }); const up = e => { if (stick && e.pointerId === stick.id) stick = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+const keys = {}; addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; if (e.key === ' ') { e.preventDefault(); strike(); } if (e.key === 'Shift') dash(); }); addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
+
+function play(dt) {
+  sx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0); sy = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+  if (stick) { const x = stick.nx - stick.x, y = stick.ny - stick.y, l = Math.hypot(x, y); if (l > 8) { const k = Math.min(1, l / 46) / l; sx = x * k; sy = y * k; } }
+  const p = ai.player, l = Math.hypot(sx, sy), v = l > 1 ? 5 / l : 5; if (l > .1 && hitT > .2) face = Math.atan2(sy, sx);
+  if (dashT > 0) { dashT -= dt; p.x += dx * 17 * dt; p.y += dy * 17 * dt; } else { p.x += sx * v * dt; p.y += sy * v * dt; } world.keepOut(p, p.r);
+  hitCd -= dt; dashCd -= dt; hitT += dt; hurtT -= dt; const k = 1 - Math.exp(-9 * dt); cam.x += (p.x - cam.x) * k; cam.y += (p.y - cam.y) * k;
+  if ((spawnT -= dt) < 0 && ai.count < want) { spawnT = .5; arrive(12); }
+  for (const s of sparks) if (s.t > 0) { s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt; }
+}
+const X = x => Math.round((W / 2 + (x - cam.x) * S) * dpr) / dpr, Y = y => Math.round((H / 2 + (y - cam.y) * S) * dpr) / dpr, order = [];
+function put(im, x, y, a, size, alpha = 1) { const c = Math.cos(a) * dpr, s = Math.sin(a) * dpr; g.globalAlpha = alpha; g.setTransform(c, s, -s, c, x * dpr, y * dpr); g.drawImage(im, -size / 2, -size / 2, size, size); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; }
+function draw(dt) {
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0b0c0e'; g.fillRect(0, 0, W, H); g.drawImage(floor, X(0), Y(0), world.w * S, world.h * S);
+  // Red is only ever used here: ground that is about to hurt
+  for (let i = 0; i < ai.count; i++) {
+    const a = ai.agents[i], t = a.tel; if (!t.on) continue; const x = X(t.x), y = Y(t.y), R = t.len * S, hot = a.state === 'STRIKE', k = a.state === 'WINDUP' ? a.phase : 1;
+    const form = r => { g.beginPath(); if (t.shape === 'CIRCLE') g.arc(x, y, r, 0, TAU); else { g.moveTo(x, y); g.arc(x, y, r, t.ang - t.half, t.ang + t.half); g.closePath(); } };
+    form(R); g.fillStyle = hot ? '#ff3b22d0' : '#c8201440'; g.fill(); if (!hot) { form(R * k); g.fillStyle = '#f0301a80'; g.fill(); } form(R); g.strokeStyle = hot ? '#fff1ea' : '#ff5a40'; g.lineWidth = 2; g.stroke();
+  }
+  order.length = 0; for (let i = 0; i < ai.count; i++) if (Math.abs(ai.agents[i].x - cam.x) * S < W / 2 + 30 && Math.abs(ai.agents[i].y - cam.y) * S < H / 2 + 30) order.push(ai.agents[i]); order.sort((a, b) => a.y - b.y);
+  for (const a of order) g.drawImage(shade, X(a.x) - 24 * a.kind.radius * 2, Y(a.y) - 22 * a.kind.radius * 2, 96 * a.kind.radius, 96 * a.kind.radius);
+  const p = ai.player; g.drawImage(shade, X(p.x) - 20, Y(p.y) - 18, 40, 40);
+  for (const a of order) {
+    let size = a.kind.radius * 2 * S * 1.75, f = flash.get(a) || 0, off = 0; if (f > 0) flash.set(a, f - dt);
+    if (a.state === 'WINDUP') off = -4 * a.phase; if (a.state === 'STRIKE') off = 9; if (a.state === 'RECOVERY') off = 6 * (1 - a.phase); const bob = a.go ? 1 + Math.sin(ai.now / 70 + a.id) * .03 : 1;
+    put(f > 0 ? LIT[a.kindId] : PIC[a.kindId], X(a.x) + Math.cos(a.face) * off, Y(a.y) + Math.sin(a.face) * off, a.face + (a.state === 'STAGGERED' ? Math.sin(ai.now / 40) * .25 : 0), size * bob, a.state === 'DEAD' ? Math.max(0, 1 - a.stateT / .6) : 1);
+    // A ring in ember: he holds a token
+    if (a.token) { g.strokeStyle = '#f0a03c'; g.lineWidth = 2; g.beginPath(); g.arc(X(a.x), Y(a.y), size * .5, 0, TAU); g.stroke(); }
+  }
+  put(hero, X(p.x), Y(p.y), face, 38, hurtT > 0 && Math.sin(hurtT * 60) > 0 ? .4 : 1);
+  if (hitT < .14) { g.strokeStyle = '#ffe9c4'; g.lineWidth = 7 * (1 - hitT / .14); g.beginPath(); g.arc(X(p.x), Y(p.y), 2 * S, face - 1.1, face - 1.1 + 2.2 * Math.min(1, hitT / .08)); g.stroke(); }
+  g.fillStyle = '#ffcf7a'; for (const s of sparks) if (s.t > 0) g.fillRect(X(s.x) - 1.5, Y(s.y) - 1.5, 3, 3);
+  if (stick) { g.lineWidth = 2; g.strokeStyle = '#e9e4d866'; g.beginPath(); g.arc(stick.x, stick.y, 46, 0, TAU); g.stroke(); const x = stick.nx - stick.x, y = stick.ny - stick.y, l = Math.max(1, Math.hypot(x, y) / 46); g.fillStyle = '#e9e4d899'; g.beginPath(); g.arc(stick.x + x / l, stick.y + y / l, 20, 0, TAU); g.fill(); }
+}
+let last = 0, tA = 0, tD = 0, n = 0, shown = 0; const comma = (v, d) => v.toFixed(d).replace('.', ',');
+function frame(t) {
+  requestAnimationFrame(frame); const raw = Math.max(0, (t - last) / 1000), dt = Math.min(.04, raw); last = t; if ($('sheet').classList.contains('on') || !dt) return;
+  play(dt); const a = performance.now(); ai.update(raw); const b = performance.now(); draw(dt); const c = performance.now(); tA += b - a; tD += c - b; n++;
+  if (t - shown > 400) { shown = t; $('m1').textContent = comma(tA / n, 2); $('m2').textContent = comma(tD / n, 1); $('m3').textContent = ai.director.active + '/' + ai.cfg.maxTokens; $('m4').textContent = ai.stats.minGap < 1e6 ? Math.floor(ai.stats.minGap) + ' ms' : '–'; tA = tD = n = 0; }
+}
+for (const b of document.querySelectorAll('#seg button')) b.addEventListener('click', () => { want = +b.dataset.n; for (const o of document.querySelectorAll('#seg button')) o.setAttribute('aria-pressed', o === b); start(); });
+
+// ---------- the tests
+const list = $('list'), out = {}; for (const [id, t] of Object.entries(ENEMY_AI.TESTS)) {
+  const el = document.createElement('div'); el.className = 't'; el.innerHTML = '<h2></h2><p></p><button>Kör</button><div class="r" role="status"></div>'; el.children[0].textContent = t.name; el.children[1].textContent = t.text; el.children[2].setAttribute('aria-label', 'Kör ' + t.name); list.append(el); out[id] = el.children[3]; el.children[2].addEventListener('click', () => go([id]));
+}
+function go(ids) { if (!ids.length) return; const [id, ...rest] = ids, r = out[id]; r.className = 'r'; r.textContent = 'Kör…'; setTimeout(() => { const q = ENEMY_AI.TESTS[id].run(); r.className = 'r ' + (q.ok ? 'ok' : 'no'); r.innerHTML = '<b></b><span></span>'; r.children[0].textContent = q.ok ? '✓ Godkänt.' : '✕ Underkänt.'; r.children[1].textContent = q.line; go(rest); }, 30); }
+$('all').addEventListener('click', () => go(Object.keys(ENEMY_AI.TESTS))); $('open').addEventListener('click', () => $('sheet').classList.add('on')); $('close').addEventListener('click', () => $('sheet').classList.remove('on'));
+window.DEMO = { get ai() { return ai; }, strike }; start(); requestAnimationFrame(t => { last = t; frame(t); });
+})();
+</script></body></html>

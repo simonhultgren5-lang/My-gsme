@@ -770,3 +770,9 @@ View your app in AI Studio: https://ai.studio/apps/2a07e987-310e-45d3-b220-9896e
 - Checked: 258 tests, touch test of every button, bot from a fresh save through all seven zones (deaths 0, 0, 3, 1, 0, 1, 4), three more bots through The Rope Mile (2 deaths each, 270-325 s; it was 1 death and 193 s in one run before the round). Drawing on the roomier maps costs the same as before (Burned Village 31 and 33 ms here, without a graphics card).
 - Not checked: his phone, how it feels, the sounds by ear.
 - Next, in order: bots that take damage (survival and red quench), Inside the Wheel, the two fire builds, The Last Nail against groups, then life of groups and bosses in Act 2. Every new number goes to him first.
+- The live rules were measured again after the round (`docs/balance/after_round_one_25dec.txt`): Bladestorm at most 39 % of the time; moving damage against the middle at 35 points: Shell Yard +29, Kiln +35, Wheel +30, Last Nail +10, Dips -10, Fifth Body -11, Five Hot Nails -11, Long Bake -30.
+
+## 25 December: enemy AI as its own module (tools/enemy_ai)
+- Asked for by the owner as a separate JavaScript module with a demo: `enemy_ai.js`, `demo_src.html` (the page), `enemy_ai_demo.html` (both in one file), `test.js` (`node test.js 1` also breaks the rules on purpose, to see that the tests notice).
+- **It is not in the game.** The game's enemies are run by the Kotlin rules (`MobBrain` and its neighbours), which the tests, bots and saves lean on.
+- Worth taking into the game: booking the moment of the blow before the windup (lending tokens 340 ms apart is not enough by itself), one place that takes the token back, a heavy enemy first in line holds the queue.
