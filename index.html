@@ -40444,7 +40444,11 @@ spot=[p.x,p.y];
 if(p.sure&&!(p.dash>0)&&Math.hypot(p.x-at[0],p.y-at[1])>.15){const mud=(V.mires||[]).some(q=>!(q.dry>0)&&Math.hypot(q.x-p.x,q.y-p.y)<q.r),wet=mud||V.deep||SALT.wet();if(wet)BOOTS_FX.wetStep(p.x,p.y,p.x-at[0],p.y-at[1],mud);at=[p.x,p.y]}
 BOOTS_FX.step(DT)}
 BOOTS_FX.blade=()=>{const p=V.p;return[sx(p.x,p.y)+(p.fx-p.fy)*S*.09,sy(p.x,p.y)-S*.13+(p.fx+p.fy)*S*.05]};
-return{watch,floor:()=>BOOTS_FX.drawFloor(g,ts),air:()=>BOOTS_FX.drawAir(g,ts)}})();
+/** Anvil-Heel: a gold ring fills while he stands, as wide as the slam reaches, and shines when it is ready. Gold and never red: red is danger. */
+function anvilRing(){const p=V.p,k=Math.min(1,p.still||0);if(inHub()||k<.15||p.dash>0||p.whirl)return;const x=sx(p.x,p.y),y=sy(p.x,p.y),rx=.38*S*Math.SQRT2,full=k>=1,b=full?.72+.2*Math.sin(T*7):.42;g.save();g.lineCap='round';
+g.lineWidth=full?7:5;g.strokeStyle=`rgba(20,12,6,${full?.5:.35})`;g.beginPath();g.ellipse(x,y,rx,rx*.56,0,-Math.PI/2,-Math.PI/2+TAU*k);g.stroke();g.lineWidth=full?3.4:2.2;g.strokeStyle=`rgba(255,206,104,${b})`;g.stroke();
+if(full){g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const a=i*TAU/4+Math.PI/4;g.fillStyle=`rgba(255,190,90,${b*.8})`;g.beginPath();g.arc(x+Math.cos(a)*rx,y+Math.sin(a)*rx*.56,3.4,0,TAU);g.fill()}}g.restore()}
+return{watch,floor:()=>{anvilRing();BOOTS_FX.drawFloor(g,ts)},air:()=>BOOTS_FX.drawAir(g,ts)}})();
 // Light over what lies on the floor: six grades told apart by shape. Made by Gemini (docs/from_gemini/loot_drops.html), here it follows the camera.
 const DROPS=(function () {
 
