@@ -28,3 +28,8 @@
 - **Floor tile resolution (`1024 × 1024`):** Kept the floor tile as a true `1024 × 1024` square rather than stretching it to `1536 × 1024`, because a seamless square tile stretched to 3:2 would distort the stone slabs and break 1:1 UV tiling.
 - **1:1 uniform prop scaling on `1536 × 1024`:** Composed the 4:3 generated prop sheets onto `1536 × 1024` using connected-component isolation and uniform 1:1 scaling rather than stretching the sheet, preserving exact ~35°/45° isometric geometry across all 14 props.
 - **Quenching trough steam:** Kept the steam faint and low directly above the dark water so it reads clearly in-game without turning into a white blob or complicating background cutout.
+
+## Walls, standing pieces and loading picture (25 December)
+- `wall.webp` repeats sideways without a visible seam. It is dark (mean 38 of 255), so it needs light in the zone.
+- `standing.webp` is the sheet; `cut/` holds pillar, gate, window, lamp, furnace and bell_rack without the grey.
+- `scene_bell_foundry_wide.webp` is the loading picture for the phone held sideways. It also works upright.
