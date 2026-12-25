@@ -52,8 +52,9 @@ object ShopRules {
      * One item for each slot. The special one comes first: as strong as a find can be, with a trait that is new to the hero
      * while there are any. The others avoid the trait he already wears there. Living items only come from the Warden.
      */
-    fun stock(level: Int, found: Set<TraitId>, worn: Map<EquipmentSlot, Item>, random: Random = Random): List<StockItem> {
+    fun stock(level: Int, found: Set<TraitId>, worn: Map<EquipmentSlot, Item>, random: Random = Random, act: Int = 1): List<StockItem> {
         val wearing = worn.values.mapNotNull { it.trait }.toSet()
+        val tier = LootRules.tier(act)
         // What belongs to later acts must be found there first
         val sold = TraitId.entries.filter { !it.unique && (it.act == 1 || it in found) }
         val star = (TraitId.common - found).ifEmpty { sold - wearing }.ifEmpty { sold }.random(random)
@@ -61,8 +62,8 @@ object ShopRules {
         val rest = (EquipmentSlot.entries - star.slot).filter { slot -> sold.any { it.slot == slot } }.map { slot ->
             // Act 1 has one trait for each place, so there the choice is between two finds of the same kind
             val trait = sold.filter { it.slot == slot }.let { all -> (all - wearing).ifEmpty { all } }.random(random)
-            StockItem(LootRules.roll(trait, random = random).copy(quality = better + random.nextInt(2)))
+            StockItem(LootRules.roll(trait, random = random, tier = tier).copy(quality = better + random.nextInt(2)))
         }
-        return listOf(StockItem(LootRules.roll(star, random = random).copy(quality = ItemRules.MAX_QUALITY), special = true)) + rest
+        return listOf(StockItem(LootRules.roll(star, random = random, tier = tier).copy(quality = ItemRules.MAX_QUALITY), special = true)) + rest
     }
 }

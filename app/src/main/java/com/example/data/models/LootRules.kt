@@ -50,15 +50,15 @@ object LootRules {
     fun find(act: Int, good: Boolean, random: Random = Random): Item = made(grade(act, good, random), act, random)
 
     fun made(kind: ItemKind, act: Int, random: Random = Random): Item = when {
-        kind == ItemKind.UNIQUE -> roll(TraitId.uniques.random(random), kind, random, tier(act > 1))
+        kind == ItemKind.UNIQUE -> roll(TraitId.uniques.random(random), kind, random, tier(act))
         kind == ItemKind.LEGENDARY -> {
             val first = TraitId.pool(act).random(random)
             // The second may come from the act after, or some places would only have one kind
             val second = TraitId.pool(act + 1).filter { it.slot == first.slot && it != first && setOf(it, first) !in apart }.ifEmpty { TraitId.pool(4).filter { it.slot == first.slot && it != first && setOf(it, first) !in apart } }.random(random)
-            roll(first, kind, random, tier(act > 1)).copy(also = second).let { if (second == TraitId.SLEDGE_RHYTHM && ItemRules.arms(it) != 3) it.copy(look = 3) else it }
+            roll(first, kind, random, tier(act)).copy(also = second).let { if (second == TraitId.SLEDGE_RHYTHM && ItemRules.arms(it) != 3) it.copy(look = 3) else it }
         }
-        kind.marked -> roll(TraitId.pool(act).random(random), kind, random, tier(act > 1))
-        else -> steel(kind, places(act).random(random), random, tier(act > 1))
+        kind.marked -> roll(TraitId.pool(act).random(random), kind, random, tier(act))
+        else -> steel(kind, places(act).random(random), random, tier(act))
     }
 
     /** Where things from this act go. Nobody finds boots in Act 1. */
@@ -68,7 +68,7 @@ object LootRules {
     fun steelDrop(s: ArenaState, onFloor: List<ArenaGroundLoot> = emptyList(), random: Random = Random): Item {
         val act = act(s.actRun)
         val has = (s.equipped.values + s.backpack + s.vault.flatten() + onFloor.mapNotNull { it.item }).any { it.slot == EquipmentSlot.BOOTS }
-        return if (act > 1 && !has) steel(ItemKind.FINE, EquipmentSlot.BOOTS, random, tier(true)) else find(act, good = false, random)
+        return if (act > 1 && !has) steel(ItemKind.FINE, EquipmentSlot.BOOTS, random, tier(act)) else find(act, good = false, random)
     }
 
     private fun steel(kind: ItemKind, slot: EquipmentSlot, random: Random, tier: Int): Item = StatRules.filled(
@@ -77,7 +77,7 @@ object LootRules {
 
     /** One legendary and one unique to choose between. New uniques first. */
     fun greatPair(found: Set<TraitId>, act: Int, pair: Int, random: Random = Random): List<PendingChoice> = listOf(
-        PendingChoice(roll((TraitId.uniques - found).ifEmpty { TraitId.uniques }.random(random), ItemKind.UNIQUE, random, 2), pair),
+        PendingChoice(roll((TraitId.uniques - found).ifEmpty { TraitId.uniques }.random(random), ItemKind.UNIQUE, random, tier(act)), pair),
         PendingChoice(made(ItemKind.LEGENDARY, act, random), pair)
     )
 
@@ -104,8 +104,11 @@ object LootRules {
     fun act(run: ActOneRun?): Int = if (run?.firing != null) act(run.firing) else run?.zone?.act ?: 1
     fun act(step: Int): Int = if (step <= 0) 1 else if (step < 5) 2 else if (step < 9) 3 else 4
 
-    /** The great forge gives better stats than the act, and later acts will come in between. */
-    fun tier(forge: Boolean): Int = if (forge) 2 else 1
+    /** The act the hero is in: 1 until Act 1 is done, then 2. */
+    fun campaign(progress: ActOneProgress): Int = if (progress.isComplete) 2 else 1
+
+    /** Stat lines: 1 in Act 1, 2 after that, and the best lines from the endgame on, which is great-forge steps 9 to 12. */
+    fun tier(act: Int): Int = if (act >= 4) StatRules.TOP_TIER else if (act > 1) 2 else 1
 
     /** Two different traits. The first one is new to the hero as long as there are new ones. */
     fun pair(found: Set<TraitId>, living: Boolean = false, random: Random = Random, act: Int = 1, tier: Int = 1): List<Item> {

@@ -20,13 +20,13 @@ class ItemAuditTest {
     private fun wrong(what: List<String>) = assertTrue("\n" + what.joinToString("\n"), what.isEmpty())
 
     /** Things the owner has not decided on yet, or that wait for pictures. */
-    private val KNOWN = setOf("the best stat lines never drop", "Bram's stat lines stay at Act 1")
+    private val KNOWN = emptySet<String>()
 
     private fun gaps(): Set<String> {
         val r = Random(1); val out = mutableSetOf<String>()
         for (s in EquipmentSlot.entries) if (TraitId.uniques.none { it.slot == s }) out += "no unique for $s"
-        if ((1..4).all { LootRules.tier(it > 1) < StatRules.TOP_TIER }) out += "the best stat lines never drop"
-        if ((0 until 60).all { ShopRules.stock(14, TraitId.pool(2).toSet(), emptyMap(), Random(it)).all { g -> g.item.lines.all { l -> l.tier == 1 } } }) out += "Bram's stat lines stay at Act 1"
+        if (LootRules.tier(LootRules.act(9)) < StatRules.TOP_TIER || LootRules.tier(LootRules.act(12)) < StatRules.TOP_TIER) out += "the best stat lines never drop"
+        if ((0 until 60).all { ShopRules.stock(14, TraitId.pool(2).toSet(), emptyMap(), Random(it), 2).all { g -> g.item.lines.all { l -> l.tier == 1 } } }) out += "Bram's stat lines stay at Act 1"
         // The boss falls once, and nothing better than rare lies there although the hero never met him before
         val z = ArenaEngine.startZone(hero(14).copy(livingGiven = true, dry = 0), ActOneZone.EMPTY_SLUICE)
         val boss = z.enemies.first { it.type == ArenaEnemyType.BOSS }.copy(awake = true, hp = 1f, shell = false)

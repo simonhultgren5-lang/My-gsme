@@ -892,7 +892,7 @@ object ArenaEngine {
                     if (living) { if (hinge) hingeGiven = true else livingGiven = true }
                     val spots = LootRules.beamSpots(e.x, e.y) { x, y -> state.walk(e.x, e.y, x, y) }
                     val fine = state.actRun?.firing?.prize == FiringPrize.FINE_STEEL
-                    LootRules.pair(state.foundTraits, living, act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun) > 1)).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
+                    LootRules.pair(state.foundTraits, living, act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun))).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
                         loot.add(ArenaGroundLoot(nextId++, at.first, at.second, item = item, pair = pair))
                     }
                     soundEvent = ArenaSoundEvent(nextId++, if (living) RarityTier.MYTHIC else RarityTier.UNIQUE)
@@ -902,7 +902,7 @@ object ArenaEngine {
                 if (e.gem != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, gem = e.gem, gemKind = e.gemKind))
                 if (e.stone != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, stone = e.stone))
                 if (e.ability != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, ability = e.ability))
-                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun) > 1))))
+                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun)))))
                 if (e.steel) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.steelDrop(state, loot)))
                 if (e.gem != null || e.surprise) soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE)
             } else {
@@ -1092,7 +1092,7 @@ object ArenaEngine {
             dry = if (great) 0 else dry,
             choice = LootRules.beams(state.groundLoot) + (if (great) LootRules.greatPair(state.foundTraits, far, GREAT_PAIR) else emptyList()) + if (firing?.prize == FiringPrize.LIVING) FiringRules.livingPair(state.foundTraits, firing.step) else emptyList(),
             firing = if (firing != null) FiringRules.won(state.firing, firing) else FiringRules.ready(state.firing, act),
-            stock = ShopRules.stock(state.player.level, state.foundTraits, state.equipped),
+            stock = ShopRules.stock(state.player.level, state.foundTraits, state.equipped, act = LootRules.campaign(act)),
             act = act,
             actRun = run,
             actReward = result?.reward,

@@ -141,7 +141,7 @@ object SaltRules {
         return when (c.holds) {
             CrustHolds.SHARDS -> s.copy(groundLoot = s.groundLoot + ArenaGroundLoot(id++, c.x, c.y, shards = 8 + dice.nextInt(7)), nextId = id)
             CrustHolds.GEM -> s.copy(groundLoot = s.groundLoot + (if (c.gem != null) ArenaGroundLoot(id++, c.x, c.y, gem = c.gem, gemKind = PassiveGems.grade(act, dice)) else ArenaGroundLoot(id++, c.x, c.y, stone = PassiveGems.roll(act, dice))), nextId = id)
-            CrustHolds.ITEM -> s.copy(groundLoot = s.groundLoot + ArenaGroundLoot(id++, c.x, c.y, item = LootRules.surprise(dice, act, LootRules.tier(act > 1))), nextId = id)
+            CrustHolds.ITEM -> s.copy(groundLoot = s.groundLoot + ArenaGroundLoot(id++, c.x, c.y, item = LootRules.surprise(dice, act, LootRules.tier(act))), nextId = id)
             CrustHolds.SPRING -> {
                 val heal = (s.player.maxHp * SPRING_HEALS).roundToInt()
                 s.copy(player = s.player.copy(hp = (s.player.hp + heal).coerceAtMost(s.player.maxHp)), floatingTexts = s.floatingTexts + text("Sweet water +$heal", heal = true), nextId = id)

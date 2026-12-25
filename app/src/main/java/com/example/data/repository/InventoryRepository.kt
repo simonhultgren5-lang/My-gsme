@@ -18,6 +18,7 @@ import com.example.data.models.Firing
 import com.example.data.models.FiringFlaw
 import com.example.data.models.FiringPrize
 import com.example.data.models.FiringProgress
+import com.example.data.models.LootRules
 import com.example.data.models.FiringRules
 import com.example.data.models.GemRules
 import com.example.data.models.Item
@@ -175,7 +176,7 @@ class InventoryRepository(context: Context? = null) {
             val saved = root.optJSONArray("stock")
             return hero.copy(stock = when {
                 saved != null -> objects(saved).mapNotNull { obj -> decodeItem(obj)?.let { StockItem(it, obj.optBoolean("special", false)) } }
-                ShopRules.merchantOpen(hero.act) -> ShopRules.stock(hero.heroLevel, hero.foundTraits, hero.equipped, Random(raw.hashCode()))
+                ShopRules.merchantOpen(hero.act) -> ShopRules.stock(hero.heroLevel, hero.foundTraits, hero.equipped, Random(raw.hashCode()), LootRules.campaign(hero.act))
                 else -> emptyList()
             })
         }

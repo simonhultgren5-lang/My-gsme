@@ -49,7 +49,7 @@ Rules: ShopRules.kt. Prices are our own guesses [O] and have only been tested by
 - **Prices:** Hilda's steps cost 70, 105, 140, 175, 210 (700 for all five). Changing a trait costs 180. Bram's goods cost 130 to 170, and the special one 250. So a zone pays for about one thing. `ShopTest` fails if loot and prices drift apart.
 - Finds have strength 0 to 3, and only Hilda reaches 5. A step is 6% weapon damage, 10% health, 2 attack speed or 3 quench power, so she cannot become too strong the way Temper was.
 - Each slot has two traits, so changing one is no gamble: the player sees both and picks. When a slot gets a third trait, every other one is shown.
-- Bram pays exactly the melt value, so nobody has to carry things home. He never sells Living items: those come from the Warden, and from Old Hinge the first time he falls.
+- Bram pays exactly the melt value, so nobody has to carry things home. He never sells Living items: those come from the Warden, and from Old Hinge the first time he falls. His stat lines follow the act: tier 1 in Act 1, tier 2 after that.
 - The page must ignore taps for about half a second after a deal. The second half of a double tap hit the Back button under Buy [own test, 23 Dec 2026].
 - Menu files share one scope with index.html. A name used twice stops the whole page, and the Kotlin tests do not see it. Open the page before pushing [own test, 23 Dec 2026].
 

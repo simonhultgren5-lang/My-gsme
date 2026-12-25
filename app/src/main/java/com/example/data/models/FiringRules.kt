@@ -115,5 +115,5 @@ object FiringRules {
 
     /** Living steel at the end: two different ones, new traits first. */
     fun livingPair(found: Set<TraitId>, step: Int, dice: Random = Random): List<PendingChoice> =
-        LootRules.pair(found, living = true, random = dice, act = LootRules.act(step), tier = 2).map { PendingChoice(StatRules.filled(it.copy(kind = ItemKind.LIVING, quality = maxOf(it.quality, 2)), 2, dice), PRIZE_PAIR) }
+        LootRules.pair(found, living = true, random = dice, act = LootRules.act(step), tier = LootRules.tier(LootRules.act(step))).map { PendingChoice(it.copy(kind = ItemKind.LIVING, quality = maxOf(it.quality, 2)), PRIZE_PAIR) }
 }

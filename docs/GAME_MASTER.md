@@ -43,7 +43,7 @@ A new thing belongs in the game when it touches at least two of these: heat, Que
 10. Work on `claude/*` branches. `main` is his. Never ask for a password or a token.
 
 ## 5. What comes next
-1. **Drops:** Old Hinge's first epic is built and waits for yes (`balance/hinge_epic_25dec.txt`). Still open: better stat lines at the end of the great forge, Bram's goods from the act he is in.
+1. **Drops:** Old Hinge gives one epic the first time he falls. Best stat lines on great-forge steps 9 to 12, and Bram's lines from the act he is in, are built and wait for yes (`balance/stat_lines_25dec.txt`).
 2. **Two unique boots:** Backdraft Sabatons and Anvil-Heel Greaves are built and wait for yes on the numbers (`from_grok/uniques`).
 3. **Great forge** with the zones of Act 2, and drops that follow how far he has come.
 4. **Two currencies:** Whetstone (one stat more) and Hilda's Mark (rolls one again).
