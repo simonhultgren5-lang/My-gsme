@@ -1,44 +1,52 @@
-2026-12-25 | Act 3 The Bell Foundry combat effects (`FOUNDRY_FX`) + 360 px portrait demo | `bell_foundry_fx.html`, `NOTES.md` | Not yet integrated into live Emberforge game loop or tested on physical mobile GPU
+2026-12-25 | Act 3 The Bell Foundry combat effects v2 (`FOUNDRY_FX` with `drawFloor`/`drawAir` split, painted offscreen bell/mould/chain/shard/steam sprites, organic crusting molten bronze, clipped soft steam) | `bell_foundry_fx.html`, `NOTES.md` | Not yet integrated into live Emberforge game loop or tested on physical mobile GPU
 
-# Act 3: The Bell Foundry — Combat Effects Notes
+# Act 3: The Bell Foundry — Combat Effects Notes (v2)
 
-## What Works & Verification Results
-All checks were run against `/workspace/act3/bell_foundry_fx.html` using `node --check` and headless Google Chrome at `360 × 800` (DPR 2, mobile emulation):
+## What Changed in v2
+All v1 timings, sizes, function signatures, and exact world-space hit shapes remain unchanged, with five major visual & architectural upgrades:
+1. **Split Draw Pipeline (`drawFloor` + `drawAir`):**
+   - `FOUNDRY_FX.drawFloor(g, toScreen)` renders floor warnings, mould shadow, molten & cooling bronze lane, sonic rings, floor stone fractures, and clipped floor condensation.
+   - `FOUNDRY_FX.drawAir(g, toScreen)` renders the swinging painted bell, falling cast-iron mould & heavy iron chain, soft clipped steam vapour, sparks, painted bronze shards, dust, and rising embers.
+   - `FOUNDRY_FX.draw(g, toScreen)` calls `drawFloor` then `drawAir` for backward compatibility.
+   - The demo renders in the exact order: **stone floor → `drawFloor` → hero & enemies → `drawAir`** (and `drawHitShapes` on top when toggled ON), displaying the combined `drawFloor + drawAir` time in ms.
+2. **Hero Always Clear:**
+   - Because the mould's growing shadow and molten bronze lane live in `drawFloor`, the hero is drawn on top of both and is never obscured by the shadow or lane.
+   - Overhead steam, sparks, shards, and dust in `drawAir` use light layered opacity so the hero stays clearly readable through active steam blasts and debris.
+3. **Real Painted Offscreen Sprites (pre-rendered once, reused via `drawImage`):**
+   - **Cast-Bronze Bell (`128 × 144`):** dark weathered patina, raised cast bands, iron headstock yoke & crown loops, worn bright golden-bronze bottom rim, clapper, cold blue moonlight on the upper-left shoulder, and warm forge firelight bounce from below. Rotates around its upper yoke pivot to visibly swing when `toll()` rings.
+   - **Cast-Iron Mould (`144 × 136`) & Heavy Iron Chain (`32 × 48` tileable link pair):** thick soot-black iron body with rough beveled edges, parting seam, two riveted clamping bands, cold-blue top-left moonlight rim, warm amber under-bounce, and tiled forged-iron chain links descending from above with a heavy damped impact settle and stone fractures.
+   - **Curved Bronze Shards (4 variants, `48 × 48`):** thick asymmetric cast-bronze fragments with dark patina outer faces, dark thickness bevels, and bright freshly-broken golden-bronze fracture edges that tumble realistically in 2.5D flight.
+4. **Upgraded Molten Bronze (`pour`):**
+   - Exact world-space hit rectangle (`halfW = 0.13`, total width `0.26`) unchanged; warning and Hit Shape overlay match it pixel-for-pixel.
+   - Inside that exact rectangle: uneven organic molten edges along the sides (never exceeding `halfW`), a bright undulating white-gold core streaming forward during the `0.5 s` pour, and irregular dark soot-iron crust plates forming over a pulsing molten-orange under-bed with glowing cracks during the `4.0 s` cooling phase.
+5. **Upgraded Steam (`steam`):**
+   - Three pre-rendered `96 × 96` soft multi-lobe vapour puff sprites (cold moonlight blue-grey + subtle warm under-tint) layered with thin directional wisps—no opaque white blobs, hero stays clearly readable through the blast.
+   - Clipped strictly to the exact world-space cone sector (`pathSector` + `g.clip()`) so zero vapour spills outside the cone.
 
-- **Syntax & Static Checks:** `node --check` passed with zero errors. Static scan confirmed `0` occurrences of `shadowBlur`, `ctx.filter`, `g.filter`, `alert(`, `confirm(`, `prompt(`, external `<script src>`, `<link href>`, or `fetch(`.
-- **Global Namespace:** Verified against a clean iframe `window` — `FOUNDRY_FX` is the **only** global added by the page. The demo page controller is wrapped in an IIFE.
+## What Works & Verification Results (v2)
+Verified against `/workspace/act3/bell_foundry_fx.html` with `node --check` and headless Google Chrome at `360 × 800` (DPR 2, mobile emulation):
+
+- **Syntax & Static Checks:** `node --check` passed. Static scan confirmed `0` occurrences of `shadowBlur`, `ctx.filter`, `g.filter`, `alert(`, `confirm(`, `prompt(`, external `<script src>`, `<link href>`, or `fetch(`.
+- **Global Namespace & API:** Confirmed `FOUNDRY_FX` is the **only** global added to `window`, exposing `toll`, `pour`, `mould`, `steam`, `crack`, `step`, `drawFloor`, `drawAir`, `draw`, `drawHitShapes`, `clear`, `count`, and `particleCount`.
 - **Console & Runtime Errors:** `0` console errors and `0` uncaught page errors.
-- **360 × 800 Portrait Layout:** `scrollWidth === 360`, `clientWidth === 360` (zero horizontal overflow). All 9 interactive buttons (`Toll`, `Pour`, `Mould`, `Steam`, `Crack`, `All at once`, `Slow-Mo`, `Hit Shape`, `Clear`) measure `46 px` high (`>= 44 px`).
-- **Exact Warning-to-Hit-Shape Match:** Toggling **Hit Shape** draws `FOUNDRY_FX.drawHitShapes(g, toScreen)` using the exact same world-space geometry builders (`pathCircle`, `pathPourRect`, `pathSector`) used by the floor danger warnings. Visual inspection of warning and active-phase screenshots confirms pixel-for-pixel alignment for `toll`, `pour`, `mould`, and `steam`.
-- **10 Simultaneous Effects Benchmark (2× "All at once", 90 frames @ 60 Hz):**
-  - Average `FOUNDRY_FX.draw(g, toScreen)` time: **0.267 ms/frame** (budget: `< 4 ms`)
-  - Peak single-frame draw time: **1.600 ms**
-  - Peak active particles: **119 / 200**
+- **360 × 800 Portrait Layout:** `scrollWidth === 360`, `clientWidth === 360` (zero horizontal overflow). All 9 buttons measure `46 px` high (`>= 44 px`).
+- **Visual Inspection (4 screenshots with Hit Shape ON):**
+  - Warning phase: pixel-for-pixel alignment between red warnings and dashed green hit shapes on `toll`, `pour`, `mould`, and `steam`; hero clearly visible on top of mould shadow; painted swinging bell, riveted cast-iron mould + forged chain, and tumbling bronze shards verified.
+  - Active phase: heavy mould impact with stone fractures, swinging bell strike, active molten pour, and clipped steam verified.
+  - Cooling phase: uneven molten edges strictly inside the exact rectangle, irregular dark crust plates with glowing molten-orange cracks, and hero clearly visible on top.
+  - Steam solo check: soft layered vapour strictly inside the cone with zero bleed outside and hero clearly readable in the middle of the blast.
+- **10 Simultaneous Effects Benchmark (2× "All at once", 90 frames @ 60 Hz, measuring `drawFloor + drawAir`):**
+  - Average combined draw time: **3.110 ms/frame** (budget: `< 4 ms`, measured in headless software Chrome without GPU; live single-frame HUD reads `0.23–0.44 ms`)
+  - Peak active particles: **111 / 200**
 - **10× "All at once" Stress Test (50 simultaneous effects launched, stepped 400 frames / 6.67 s):**
-  - Launched effects: **50**
-  - Peak particles: **200 / 200** (hard cap enforced cleanly)
-  - Final state after completion: `FOUNDRY_FX.count() === 0` and `FOUNDRY_FX.particleCount() === 0` (nothing left behind).
+  - Peak particles: **200 / 200** (hard cap enforced by fixed 200-slot pool)
+  - Completion state: `FOUNDRY_FX.count() === 0` and `FOUNDRY_FX.particleCount() === 0`.
 
 ## What Could Not Be Tested
-- **Real physical phone GPU / touch feel:** Tested in headless Chrome mobile emulation (`360 × 800`, DPR 2), not on a physical Android/iOS browser or 120 Hz hardware display (though all motion is purely `dt`-based in seconds, so 60 Hz and 120 Hz produce identical trajectories).
+- **Real physical phone GPU / touch feel:** Tested in headless Chrome mobile emulation (`360 × 800`, DPR 2, software rendering), not on a physical Android/iOS GPU or 120 Hz hardware screen (all simulation is purely `dt`-driven in seconds).
 - **Live Emberforge engine integration:** Tested standalone with the specified isometric `toScreen` projection (`S = 150`), not wired into the live `app/` or `web/` game loop.
 
-## Design & Engineering Choices
-- **`pour` lane width:** Chose half-width `0.13` world units (total lane width `0.26`, ~2.1× the `0.12`-wide hero) so the lane reads clearly as a dodgeable molten trough on a 360 px screen. Made the molten fill and cooling slag semi-translucent (`0.56–0.62` alpha) with crisp molten rims and cooling slag cracks so the hero and enemies remain readable even when standing directly inside the lane.
-- **`mould` impact aftermath:** Chose `0.65 s` after the `1.2 s` shadow-drop warning for floor radial fracture lines, a fast expanding thin dust ring, and gravity-driven iron sparks (total `1.85 s`).
-- **Distinct visual & motion language per effect:**
-  - `toll`: harmonic perimeter ticks + vibrating overhead bell silhouette during warning -> thin rippling concentric sonic wave rolling outward.
-  - `pour`: marching directional flow chevrons during warning -> advancing incandescent molten front -> crusting iron-bronze slag with cooling veins and rising embers.
-  - `mould`: heavy industrial 4-notch crosshair + growing cast-iron shadow + descending iron chain and bell-mould silhouette -> radial floor fractures, dust ring, and arcing sparks.
-  - `steam`: radiating pressure arcs + small nozzle pre-wisps during warning -> 7 thin wavy high-velocity cold-moonlit steam ribbons and directional streaks (zero opaque white blobs).
-  - `crack`: instant 2.5D burst of tumbling angular bronze armor shards with floor bounce + sharp spark streaks and brief fracture arcs.
-- **Danger red discipline:** Red (`#e02a22` / `#ec382e`) is used exclusively for floor danger telegraphs. All UI chrome, forge underglow, enemy eyes, and molten bronze use soot-black iron, bronze, warm amber/gold, and cold blue moonlight.
-- **Zero-allocation particle pool & pre-rendered glows:** A fixed 200-entry pre-allocated particle pool enforces the `<= 200` particle cap without GC churn. Four `64 × 64` radial glow sprites (`amber`, `gold`, `steam`, `danger`) are rendered once onto hidden canvases and reused via `drawImage`, with zero `shadowBlur` or `ctx.filter` calls.
-- **Screen-size independence:** `FOUNDRY_FX` never assumes a fixed canvas size or scale. All floor shapes project world-space vertices through `toScreen(x, y)`, and stroke/height scaling is derived dynamically from the local Jacobian of `toScreen`.
-- **Optional helper methods on `FOUNDRY_FX`:** Added `drawHitShapes(g, toScreen)` and `particleCount()` inside `FOUNDRY_FX` so the demo's Hit Shape toggle and HUD work without adding any second global name.
-
 ---
-## Checked by Claude, 25 December 2026
-Holds: no errors, no network, right lengths at 30, 60 and 120 steps a second, warnings match the hit area (only the line width goes outside), 10 effects draw in 2.0 ms (median, no GPU), nothing left after ten "All at once".
-To fix (asked Grok for version 2): everything is drawn over the hero, and the shadow of the mould hides him, so floor and air need their own draw calls. The bell and the mould are only outlines. The pour is flat.
-Not in the game yet. Act 3 is not built.
+## Checked by Claude, 25 December 2026 (version 2)
+Approved. No errors, same lengths and hit shapes as version 1, floor and air are drawn apart, the hero stays clear, the bell, the mould and the shards are painted. Ten effects draw in 3.1 ms (median, no GPU, 10 ms at worst the first time the pictures are painted).
+When it is built in: paint the pictures during loading, and let the landed mould fade faster if the hero stands inside it. Act 3 is not built yet.
