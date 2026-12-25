@@ -20,6 +20,7 @@ White Heat is the heart: strike, heat, choose when to let go. A new thing belong
 | Shards | Hilda's five steps, change of trait, Bram | one kind of money, nothing to save for later |
 
 ## Loose ends, worst first
+**25 December, 1, 2 and the wrong text in 7 are built and wait for the owner's yes before they go live** (`docs/balance/dash_25dec.txt`).
 1. **Ways to play are older than half the game.** `PassiveTree.builds`.
 2. **Dash has no home.** Its gem places close as soon as he has four abilities (`PassiveGems.open`), while tree and gear have eight things about Dash: Hot Crossing, Open Road, Braced Boots, Flint Step, Tongs Grip, Gatekeeper, Coal Walker, Last Step. The plan (GAME_PLAN, "Fler platser för gear") says that Dash moves into the boots with places of its own. That was not done when the boots were built.
 3. **The great forge jumps past Act 2.** It opens after Act 1 and gives items of act 3 from step 5 and of the endgame from step 9 (`LootRules.act(step)`), with none of the enemies, waters or bosses of Act 2.

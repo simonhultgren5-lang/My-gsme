@@ -67,14 +67,30 @@ class PassiveTreeTest {
     }
     /** Every build on the list can be bought node by node in the order it is written, and has one keystone. */
     @Test fun theBuildsCanBeFollowed() {
-        assertEquals(8, PassiveTree.builds.size)
+        assertEquals(10, PassiveTree.builds.size)
         for (b in PassiveTree.builds) {
             var t = emptySet<String>()
             for (id in b.ids) { assertTrue("${b.name}: $id", PassiveTree.canTake(60, t, id)); t = t + id }
             assertEquals(b.name, 35, t.size)
             assertEquals(b.name, 1, PassiveTree.totals(t).keystones.size)
         }
-        assertEquals("Eight ways to play", 8, PassiveTree.builds.map { PassiveTree.totals(it.ids.toSet()).keystones.first() }.toSet().size)
+        assertEquals("Every keystone has a way", Keystone.entries.size, PassiveTree.builds.map { PassiveTree.totals(it.ids.toSet()).keystones.first() }.toSet().size)
+    }
+    /** A way that names something that cannot be done is worse than no way. */
+    @Test fun theBuildsUseEverythingAndNothingTwice() {
+        for (b in PassiveTree.builds) {
+            assertEquals(b.name, GemRules.MAX_SKILL_SLOTS, b.skills.map { it.first }.toSet().size)
+            for ((k, l) in b.skills) { assertTrue(b.name, l.size <= GemRules.MAX_SUPPORTS); for (u in l) assertTrue("${b.name}: $k $u", GemRules.fits(k, u)) }
+            val all = b.skills.flatMap { it.second } + b.quenchGem
+            assertEquals("${b.name}: one support lies in one place", all.size, all.toSet().size)
+            assertTrue(b.name, b.quenchGem in GemRules.FORM_FITS)
+            assertEquals("${b.name}: one trait for each place on the body", EquipmentSlot.entries.toSet(), b.gear.map { it.slot }.toSet())
+            assertEquals(EquipmentSlot.entries.size, b.gear.size)
+            assertTrue(b.name, b.unique.unique && b.gear.none { it.unique } && b.dash.all { PassiveGems.fits("DASH", it) })
+        }
+        assertEquals("Every ability has a way", SkillGemId.entries.toSet(), PassiveTree.builds.flatMap { b -> b.skills.map { it.first } }.toSet())
+        assertEquals("So has every pair of boots", TraitId.pool(4).filter { it.slot == EquipmentSlot.BOOTS }.toSet(), PassiveTree.builds.flatMap { it.gear }.filter { it.slot == EquipmentSlot.BOOTS }.toSet())
+        assertTrue(PassiveTree.builds.any { it.form == QuenchForm.BLADESTORM })
     }
     @Test fun oneKeystoneAtATime() {
         val dice = Random(3)

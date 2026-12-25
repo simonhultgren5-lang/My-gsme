@@ -41,6 +41,15 @@ class PassiveGemTest {
         assertEquals("Never more than a quarter", StatRules.MAX_COOLDOWN, StatRules.cooldownCut(HeroStats(focus = 160f), 0.5f), 0f)
     }
 
+    @Test fun dashKeepsItsPlacesWithFourAbilities() {
+        val s = state(12, gem("a", PassiveId.STAMINA), gem("b", PassiveId.HEAT), gem("c", PassiveId.CRIT)).let { it.copy(gems = it.gems.copy(skills = SkillGemId.entries.take(4), abilities = AbilityRules.found.toSet())) }
+        val on = listOf("a", "b", "c").fold(s) { t, id -> ArenaEngine.togglePassiveGem(t, "DASH", id) }
+        assertEquals("Two places and no third", listOf("a", "b"), on.gems.placed["DASH"])
+        val back = InventoryRepository.decodeLoadout(InventoryRepository.encodeLoadout(on.toLoadout())).gems
+        assertEquals(4, back.skills.size)
+        assertEquals(listOf("a", "b"), back.placed["DASH"])
+    }
+
     @Test fun theSaveKeepsGemsPlacesAndGrades() {
         var s = state(12, gem("a", PassiveId.HEAT, ItemKind.LIVING), gem("b", PassiveId.CRIT), owned = setOf(SupportGemId.KINDLE))
         s = ArenaEngine.togglePassiveGem(s, "DASH", "a").let { it.copy(gems = it.gems.found(SupportGemId.KINDLE, ItemKind.MARKED)) }

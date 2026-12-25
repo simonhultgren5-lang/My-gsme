@@ -11,7 +11,7 @@ import kotlin.random.Random
 import org.junit.Test
 
 /**
- * Which of the eight roads live through a fight, when the hero can be hurt. It changes nothing and fails nothing: it prints.
+ * Which of the ways to play live through a fight, when the hero can be hurt. It changes nothing and fails nothing: it prints.
  * Run with -Dsurvival=12 (points in the tree; 12 is what a hero has in The Rope Mile, and up to there he only has gems and traits of Act 2).
  * [survival] is five fights with full life. [zones] is a whole zone from the gate to the last room, which is what the game is.
  * The player here sees a warning after a moment,
@@ -25,6 +25,15 @@ class SurvivalReportTest {
     /** What can have been found by now. */
     private val actNow = if (points <= 9) 1 else 2
 
+    /** For trying another version of one way without building again: -Dsurvival.only=The Millrace, with .gear, .bar, .quench, .form and .ids in the words of the code. */
+    private val tried: List<TreeBuild> by lazy {
+        fun said(k: String) = System.getProperty("survival.$k")
+        PassiveTree.builds.filter { said("only") == null || it.name == said("only") }.map { b -> b.copy(
+            gear = said("gear")?.split(",")?.map { TraitId.valueOf(it) } ?: b.gear, ids = said("ids")?.split(",") ?: b.ids,
+            skills = said("bar")?.split(" ")?.map { w -> w.split(":").let { (k, l) -> SkillGemId.valueOf(k) to l.split(",").filter { it.isNotEmpty() }.map { SupportGemId.valueOf(it) } } } ?: b.skills,
+            quenchGem = said("quench")?.let { SupportGemId.valueOf(it) } ?: b.quenchGem, form = said("form")?.let { QuenchForm.valueOf(it) } ?: b.form) }
+    }
+
     private enum class Way { NEVER, RED, ORANGE, WHITE, FOLDS3, FOLDS5 }
     /** [react]: seconds before he answers a warning. [miss]: the share he never sees. */
     private class Player(val react: Float, val miss: Float)
@@ -32,24 +41,22 @@ class SurvivalReportTest {
     private val clumsy = Player(0.50f, 0.45f)
     private class Result(val won: Boolean, val t: Float, val lost: Float, val back: Float, val hits: Int, val quenches: IntArray, val deaths: Int = 0)
 
-    private fun gear(names: String, tier: Int): Map<EquipmentSlot, Item> {
-        val traits = names.split(" / ").map { t -> TraitId.entries.first { it.title == t.trim() } }
+    private fun gear(traits: List<TraitId>, tier: Int): Map<EquipmentSlot, Item> {
         val armed = (if (traits.none { it.slot == EquipmentSlot.WEAPON }) traits + TraitId.COLD_BITE else traits)
-            .map { if (points > 12 || it.act <= actNow) it else TraitId.entries.first { o -> o.slot == it.slot && o.act == 1 } }
+            .mapNotNull { if (points > 12 || it.act <= actNow) it else TraitId.entries.firstOrNull { o -> o.slot == it.slot && o.act == 1 } }
         // -Dsurvival.boots=COAL_WALKER: the same hero with boots. PLAIN is boots without a trait
         val boots = System.getProperty("survival.boots")
         val feet = if (boots == "PLAIN") mapOf(EquipmentSlot.BOOTS to Item("b", EquipmentSlot.BOOTS, ItemKind.FINE, null, 2, 1, lines = StatRules.pools.getValue(EquipmentSlot.BOOTS).take(2).map { s -> StatLine(s, tier, (s.range(tier).first + s.range(tier).last) / 2) })) else emptyMap()
-        val all = if (boots == null || boots == "PLAIN") armed else armed + TraitId.valueOf(boots)
+        val all = if (boots == null) armed else armed.filter { it.slot != EquipmentSlot.BOOTS } + if (boots == "PLAIN" || boots == "NONE") emptyList() else listOf(TraitId.valueOf(boots))
         return feet + all.associate { t ->
             val lines = StatRules.pools.getValue(t.slot).take(2).map { s -> StatLine(s, tier, (s.range(tier).first + s.range(tier).last) / 2) }
             t.slot to Item("w$t", t.slot, ItemKind.MARKED, t, 2, 1, lines = lines)
         }
     }
-    private fun gems(text: String): Map<SkillGemId, List<SupportGemId>> = text.split(". ").associate { part ->
-        val (k, g) = part.trim(' ', '.').split(": ")
-        val skill = when (k) { "Cleave" -> c; "Bolt" -> b; else -> f }
-        skill to g.split(", ").map { t -> SupportGemId.entries.first { it.title == t.trim() } }.filter { GemRules.fits(skill, it) && (points > 12 || it.act <= actNow) }
-    }
+    private fun gems(bd: TreeBuild): Map<SkillGemId, List<SupportGemId>> = bd.skills.associate { (k, l) -> k to l.filter { points > 12 || it.act <= actNow } }
+    /** -Dsurvival.dash=1: two rare passive gems of the kinds the way asks for, with middling rolls, lie with Dash. */
+    private val withDash = Integer.getInteger("survival.dash", 0) > 0
+    private fun dashGems(bd: TreeBuild): List<PassiveGem> = if (!withDash) emptyList() else bd.dash.take(2).mapIndexed { i, t -> PassiveGem("dash$i", t, ItemKind.MARKED, t.range(ItemKind.MARKED).let { (it.first + it.last) / 2 }) }
     /** The cards of the builds name from three to six gems. With -Dbalance.fill=1 everybody gets every place filled in the same way, from what is left. */
     private fun filled(g: Map<SkillGemId, List<SupportGemId>>, act: Int): Map<SkillGemId, List<SupportGemId>> {
         if (Integer.getInteger("balance.fill", 0) == 0) return g
@@ -61,7 +68,7 @@ class SurvivalReportTest {
     private fun hero(bd: TreeBuild, tree: Boolean = true): ArenaState {
         val tier = if (points <= 9) 1 else if (points <= 12) 2 else 3
         val s = ArenaState.initial(HeroLoadout(heroLevel = points + 1, equipped = gear(bd.gear, tier), act = ActOneProgress(clearedZones = ActOneZone.entries.toSet()),
-            passives = if (tree) bd.ids.take(points).toSet() else emptySet(), gems = GemLoadout(all, filled(gems(bd.skills), if (points > 12) 4 else actNow), SupportGemId.entries.toSet(), abilities = AbilityRules.found.toSet())))
+            passives = if (tree) bd.ids.take(points).toSet() else emptySet(), gems = GemLoadout(bd.skills.map { it.first }, if (points > 12) gems(bd) else filled(gems(bd), actNow), SupportGemId.entries.toSet(), bd.form, listOf(bd.quenchGem), abilities = AbilityRules.found.toSet(), passives = dashGems(bd), placed = mapOf("DASH" to dashGems(bd).map { it.id }))))
         return s.copy(enemyLevel = points + 1, player = s.player.copy(x = 0f, y = 0.3f, pressure = ActOneRules.pressure(zone, null)))
     }
 
@@ -137,7 +144,7 @@ class SurvivalReportTest {
                 }
                 mx = ox; my = oy
             } else if ((mx != 0f || my != 0f) && hot(p.x + mx * 0.07f, p.y + my * 0.07f)) { mx = 0f; my = 0f }
-            if (d < 0.7f && fighting) for (k in all) s = ArenaEngine.castSkill(s, k)
+            if (d < 0.7f && fighting) for (k in s.gems.skills) s = ArenaEngine.castSkill(s, k)
             val n = s.player; val st = HeatRules.stage(n.heat)
             val go = fighting && d < 0.5f && n.storm == null && when (way) {
                 Way.NEVER -> false; Way.RED -> st >= HeatStage.RED; Way.ORANGE -> st >= HeatStage.ORANGE; Way.WHITE -> st == HeatStage.WHITE
@@ -160,7 +167,7 @@ class SurvivalReportTest {
         val shares = IntArray(4)
         println("SURVIVE $points points, level ${points + 1}, $zone. Won by an ordinary / a clumsy player, median seconds, life lost / won back in a fight")
         val times = mutableMapOf<String, MutableMap<String, Float>>()
-        for (bd in PassiveTree.builds) {
+        for (bd in tried) {
             val h = hero(bd)
             val out = meets.map { (name, make) ->
                 // First he finds out how the build is played here, then the fights that count, with other dice
@@ -180,7 +187,7 @@ class SurvivalReportTest {
 
     /** Is red at once, for ever, a way never to be hurt? */
     @Test fun redForEver() {
-        if (points == 0 || System.getProperty("survival.zones") != null) return
+        if (System.getProperty("survival.only") != null || points == 0 || System.getProperty("survival.zones") != null) return
         val n = Integer.getInteger("survival.runs", 20); val dips = PassiveTree.builds[4]
         for ((name, h) in listOf("no tree" to hero(dips, tree = false), "The quick dips" to hero(dips))) for ((m, make) in meets) {
             val by = Way.entries.map { w -> w to (100 until 100 + n).map { fight(h, make(Random(it)), w, 0.22f, ordinary, it) } }
@@ -195,7 +202,7 @@ class SurvivalReportTest {
         val n = Integer.getInteger("survival.runs", 10)
         for (zone in ids.split(",").map { ActOneZone.valueOf(it) }) {
             println("ZONE $zone, $points points: deaths in a whole zone, minutes, share without a death")
-            for (bd in PassiveTree.builds) {
+            for (bd in tried) {
                 val h = hero(bd)
                 fun run(w: Way, r: Float, who: Player, seed: Int): Result { MobBrain.dice = Random(seed); return fight(ArenaEngine.startZone(h, zone), null, w, r, who, seed) }
                 val how = (listOf(Way.RED, Way.ORANGE, Way.WHITE, Way.FOLDS3) + if (Keystone.SHUT_THE_VALVE in h.player.tree) listOf(Way.NEVER) else emptyList()).flatMap { w -> listOf(0.22f, 0.45f).map { w to it } }

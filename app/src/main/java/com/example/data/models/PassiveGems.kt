@@ -44,8 +44,8 @@ object PassiveGems {
 
     fun sockets(place: String, level: Int): Int = if (place != "DASH") GemRules.supportSockets(level) else if (level >= 12) 2 else if (level >= 4) 1 else 0
 
-    /** The places there are now. Dash lies in the cuirass until a fourth ability takes it. */
-    fun open(g: GemLoadout): List<String> = g.skills.map { it.name } + if (g.skills.size < GemRules.MAX_SKILL_SLOTS) listOf("DASH") else emptyList()
+    /** The places there are now. Dash lies in the boots and is always there, however many abilities he has. */
+    fun open(g: GemLoadout): List<String> = g.skills.map { it.name } + "DASH"
 
     fun melt(kind: ItemKind): Int = kind.melt / 2 + 1
 
@@ -90,11 +90,7 @@ object PassiveGems {
     }
 
     /** Only places that exist, with gems that fit and room beside the supports. */
-    fun clean(start: GemLoadout, level: Int): GemLoadout {
-        // A fourth ability in the cuirass takes over what lay with Dash
-        val fourth = start.skills.getOrNull(GemRules.MAX_SKILL_SLOTS - 1)?.name
-        val g = if (fourth == null || start.placed["DASH"].isNullOrEmpty()) start
-            else start.copy(placed = start.placed - "DASH" + (fourth to start.placed[fourth].orEmpty() + start.placed["DASH"].orEmpty()))
+    fun clean(g: GemLoadout, level: Int): GemLoadout {
         val here = open(g)
         val seen = mutableSetOf<String>()
         val placed = PLACES.filter { it in here }.associateWith { place ->

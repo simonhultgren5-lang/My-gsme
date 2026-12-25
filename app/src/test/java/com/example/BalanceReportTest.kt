@@ -117,7 +117,7 @@ class BalanceReportTest {
     }
 
     // --- docs/balance/viability_chatgpt.md: the eight ready-made roads, same level, gear and gems ---
-    private fun worn(bd: TreeBuild, tier: Int): Map<EquipmentSlot, Item> = bd.gear.split(" / ").map { t -> TraitId.entries.first { it.title == t.trim() } }.let { g ->
+    private fun worn(bd: TreeBuild, tier: Int): Map<EquipmentSlot, Item> = bd.gear.let { g ->
         // The fire roads name no weapon. Everybody gets one, or they would be measured with bare hands
         val armed = if (g.none { it.slot == EquipmentSlot.WEAPON }) g + TraitId.COLD_BITE else g
         if (Integer.getInteger("balance.nosledge", 0) > 0) armed.map { if (it == TraitId.SLEDGE_RHYTHM) TraitId.COLD_BITE else it } else armed
@@ -125,11 +125,7 @@ class BalanceReportTest {
         val lines = StatRules.pools.getValue(t.slot).take(2).map { s -> StatLine(s, tier, (s.range(tier).first + s.range(tier).last) / 2) }
         t.slot to Item("w$t", t.slot, ItemKind.MARKED, t, 2, 1, lines = lines)
     }
-    private fun gems(bd: TreeBuild): Map<SkillGemId, List<SupportGemId>> = bd.skills.split(". ").associate { part ->
-        val (k, g) = part.trim(' ', '.').split(": ")
-        val skill = when (k) { "Cleave" -> c; "Bolt" -> b; else -> f }
-        skill to g.split(", ").map { t -> SupportGemId.entries.first { it.title == t.trim() } }.filter { GemRules.fits(skill, it) }
-    }
+    private fun gems(bd: TreeBuild): Map<SkillGemId, List<SupportGemId>> = bd.skills.toMap()
     /** The cards of the builds name from three to six gems. With -Dbalance.fill=1 everybody gets every place filled in the same way, from what is left. */
     private fun filled(g: Map<SkillGemId, List<SupportGemId>>, act: Int): Map<SkillGemId, List<SupportGemId>> {
         if (Integer.getInteger("balance.fill", 0) == 0) return g
@@ -150,12 +146,12 @@ class BalanceReportTest {
         )
         val best = PassiveTree.builds.associateWith { bd ->
             val act = ActOneProgress(clearedZones = ActOneZone.entries.toSet())
-            val g = GemLoadout(all, filled(gems(bd), 3), SupportGemId.entries.toSet(), abilities = AbilityRules.found.toSet())
+            val g = GemLoadout(bd.skills.map { it.first }, gems(bd), SupportGemId.entries.toSet(), bd.form, listOf(bd.quenchGem), abilities = AbilityRules.found.toSet())
             val h = ArenaState.initial(HeroLoadout(heroLevel = lvl, equipped = worn(bd, tier), act = act, passives = bd.ids.take(points).filter { id -> Integer.getInteger("balance.nokey", 0) == 0 || PassiveTree.nodes.first { it.id == id }.size != NodeSize.KEY }.toSet(), gems = g)).let { it.copy(player = it.player.copy(x = 0f, y = 0.2f)) }
             val still = List(1) { ActOneRules.hardened(MobRules.make(1, ArenaEnemyType.WARLOCK, 0f, -0.1f, lvl), z, false).copy(awake = true, damage = 0f, speed = 0.0001f, hp = 1e6f, maxHp = 1e6f) }
-            fun test(moving: Boolean) = Way.entries.map { w -> w to (0 until runs).map { fight(h, still, all, w, 60f, it, true, moving) } }.maxByOrNull { (_, l) -> mid(l.map { it.dealt }) }!!
+            fun test(moving: Boolean) = Way.entries.map { w -> w to (0 until runs).map { fight(h, still, h.gems.skills, w, 60f, it, true, moving) } }.maxByOrNull { (_, l) -> mid(l.map { it.dealt }) }!!
             listOf(test(false), test(true)) to meets.map { (_, make) ->
-                Way.entries.map { w -> w to (0 until runs).map { fight(h, make(Random(it)), all, w, 240f, it) } }.minByOrNull { (_, l) -> mid(l.map { it.t }) }!!
+                Way.entries.map { w -> w to (0 until runs).map { fight(h, make(Random(it)), h.gems.skills, w, 240f, it) } }.minByOrNull { (_, l) -> mid(l.map { it.t }) }!!
             }
         }
         val dmid = (0..1).map { k -> mid(best.values.map { v -> mid(v.first[k].second.map { it.dealt / 60f }) }) }

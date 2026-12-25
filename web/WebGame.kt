@@ -322,11 +322,21 @@ object Game {
                     obj("id" to u.name, "title" to u.title, "text" to SupportGrades.text(u, s.gems.grade(u)), "kind" to s.gems.grade(u).name, "grade" to s.gems.grade(u).label, "lvl" to 1, "owned" to (u in s.gems.owned), "on" to (u in s.gems.formGems), "owner" to null)
                 }
             ),
-            "dash" to obj("title" to "Dash", "heats" to heats { SkillHeat.dash.getValue(it) }),
+            "dash" to obj("title" to "Dash", "text" to "Always with you, and free. It lies in your boots and holds passive gems.", "heats" to heats { SkillHeat.dash.getValue(it) }),
             "tree" to obj(
                 "points" to PassiveTree.points(lv, s.passives, FavourRules.points(s.act)), "used" to s.passives.size, "max" to PassiveTree.MAX_POINTS, "w" to PassiveTree.WIDTH, "h" to PassiveTree.HEIGHT,
                 "arms" to TreeArm.entries.filter { it != TreeArm.NONE }.js { obj("id" to it.name, "title" to it.title) },
-                "builds" to PassiveTree.builds.js { b -> obj("name" to b.name, "play" to b.play, "skills" to b.skills, "gear" to b.gear, "ids" to b.ids.toTypedArray()) },
+                "builds" to PassiveTree.builds.js { b -> 
+                    fun support(u: SupportGemId, on: Boolean) = obj("id" to u.name, "title" to u.title, "own" to (u in s.gems.owned), "on" to on, "act" to u.act)
+                    val worn = s.equipped.values.flatMap { listOfNotNull(it.trait, it.also) }
+                    val kept = (s.backpack + s.vault.flatten()).flatMap { listOfNotNull(it.trait, it.also) }
+                    fun part(t: TraitId): dynamic { val o: dynamic = trait(t, false); o.slot = t.slot.label; o.own = t in kept; o.on = t in worn; o.act = t.act; return o }
+                    obj("name" to b.name, "play" to b.play, "ids" to b.ids.toTypedArray(), "form" to b.form.title, "formOn" to (s.gems.form == b.form), "formOpen" to (GemRules.formSockets(s.act) > 0),
+                        "quenchGem" to support(b.quenchGem, b.quenchGem in s.gems.formGems),
+                        "bar" to b.skills.js { (k, l) -> obj("id" to k.name, "title" to k.title, "own" to (s.gems.knows(k, lv)), "on" to (k in s.gems.skills), "act" to k.act, "gems" to l.js { support(it, it in s.gems.supportsOf(k)) }) },
+                        "dash" to b.dash.js { obj("title" to it.title, "icon" to "pg_" + it.name.lowercase()) },
+                        "parts" to b.gear.js { part(it) }, "unique" to part(b.unique))
+                 },
                 "nodes" to PassiveTree.nodes.js { n ->
                     obj("id" to n.id, "title" to n.title, "text" to n.text, "x" to n.x, "y" to n.y, "size" to n.size.name, "opens" to PassiveTree.opensAt(n), "arm" to n.arm.name, "on" to (n.id == PassiveTree.START || n.id in s.passives),
                         "can" to PassiveTree.canTake(lv, s.passives, n.id, FavourRules.points(s.act)), "back" to PassiveTree.canGiveBack(s.passives, n.id))

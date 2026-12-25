@@ -274,3 +274,9 @@ h2{color:#f7e3bf}
 }
 @media(min-aspect-ratio:6/5){.box>.grid{grid-template-columns:repeat(auto-fit,72px)!important;justify-content:center}.box.center{gap:8px}.boss{max-width:none;background-size:cover!important;background-position:50% 66%!important;animation:show 1.2s ease-out both!important}@keyframes show{0%{opacity:0;background-position:50% 74%}}}
 @media(min-aspect-ratio:6/5) and (max-width:720px){.wbag .money{display:none}.wd .wacts button{padding:0 8px;font-size:13px}.wnum span{font-size:13px}}
+
+/* Ways to play: what a way is made of */
+.wways{grid-template-columns:62px minmax(150px,24%) 1fr minmax(250px,38%)}.wway{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:10px 13px;height:100%;min-height:0}.wway>.wscroll{display:grid;align-content:start;gap:9px}.wways .wlist small{color:var(--ash)}
+.wpart{display:grid;grid-template-columns:34px 1fr;gap:9px;padding:5px 0;border-top:1px solid #3a2d2370}.wpart>img{width:34px;height:34px;object-fit:contain}.wpart b{color:#ffcf8a}.wpart p{margin:1px 0 0;font-size:14px;line-height:1.3}.wpart small{float:right;font-size:13px;color:var(--ash)}.wpart small.on{color:#8fd68a}.wpart small.own{color:#ffcf8a}
+.wgems{display:flex;flex-wrap:wrap;gap:2px 10px}.wgem{display:inline-flex;align-items:center;gap:4px;color:var(--ash)}.wgem img{width:20px;height:20px;object-fit:contain}.wgem.on{color:#8fd68a}.wgem.own{color:var(--ink)}
+.card details summary{min-height:44px;display:flex;align-items:center;color:#ffcf8a;cursor:pointer}

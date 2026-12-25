@@ -27,8 +27,8 @@ i?wideCard(i,m):h('aside',{cls:'wside empty'},h('p',{},'Tap an item to read it.'
 const WPLACES={0:[],1:[[50,84]],2:[[20,74],[80,74]],3:[[15,58],[50,85],[85,58]]};
 const gemPic=u=>pic(u.icon||u.id.toLowerCase()),abPic=s=>pic(s.id==='QUENCH'?(s.form==='BLADESTORM'?'quench_bladestorm':'quench_plain'):s.id.toLowerCase());
 const gemWords=u=>[h('b',{},(u.pas?u.value+' ':'')+u.title),h('small',{},u.pas?u.say:u.text)];
-function wideAbilities(m0){const m=learnt(castMenuNow()),lines=[...(m.quench.sockets?[]:[m.quench]),...m.skills];if(!lines.some(s=>s.id==='DASH'))lines.push({...m.dash,id:'DASH',lvl:1,supports:[],bare:1});
-const s=lines.find(q=>q.id===abOn)||lines[0],room=q=>q.bare?0:roomIn(m,q),used=q=>m.bar.includes(q.id)||q.id==='QUENCH'||q.id==='DASH',shut=q=>q.lvl>m.level,loose=allGems(m).filter(u=>u.owned&&!u.in);
+function wideAbilities(m0){const m=learnt(castMenuNow()),lines=[...(m.quench.sockets?[]:[m.quench]),...m.skills];
+const s=lines.find(q=>q.id===abOn)||lines[0],room=q=>roomIn(m,q),used=q=>m.bar.includes(q.id)||q.id==='QUENCH'||q.id==='DASH',shut=q=>q.lvl>m.level,loose=allGems(m).filter(u=>u.owned&&!u.in);
 const row=q=>h('button',{cls:(q===s&&!pouch?'on':'')+(shut(q)?' shut':''),on:()=>{abOn=q.id;sockOn=null;pouch=false;formSeen=null;render()}},abPic(q),h('span',{},h('b',{},q.title),shut(q)?h('small',{},'Level '+q.lvl):h('span',{cls:'wpips'},Array.from({length:room(q)},(_,k)=>h('i',{cls:gemsOf(q)[k]?'f '+gemsOf(q)[k].kind:''},gemsOf(q)[k]?gemPic(gemsOf(q)[k]):null)))));
 const order={QUENCH:0,DASH:9},main=lines.filter(used).sort((a,b)=>(order[a.id]??1+m.bar.indexOf(a.id))-(order[b.id]??1+m.bar.indexOf(b.id))),rest=lines.filter(q=>!used(q)),on=gemsOf(s),n=shut(s)?0:room(s),P=WPLACES[Math.min(3,n)]||[],cur=sockOn!=null?on[sockOn]:null;
 const forge=h('div',{cls:'wforge'});forge.insertAdjacentHTML('beforeend','<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+P.map(([x,y],k)=>`<path d="M50 40L${x} ${y}" stroke="${on[k]?'#ff8a2e':'#4a382a'}" stroke-width="${on[k]?6:4}" vector-effect="non-scaling-stroke"/>`).join('')+'</svg>');
@@ -40,7 +40,7 @@ else{const Q=s.id==='QUENCH',f=Q&&(s.forms.find(f=>f.id===(formSeen||s.form))||s
 side=[h('div',{cls:'wscroll keep'},Q&&s.forms.length>1?h('div',{cls:'wforms'},s.forms.map(o=>h('button',{cls:o.id===f.id?'on':'',on:()=>{formSeen=o.id;render()}},o.title))):null,h('p',{},shut(s)?`Opens at level ${s.lvl}.`:Q?f.text:s.text||'Always with you, and free.'),
 Q&&f.id!==s.form?h('button',{cls:'main',on:()=>{G.form(f.id);formSeen=null;sfx('FORGE');save();render()}},'Use '+f.title):null,
 s.hit&&!shut(s)?h('div',{cls:'wtwo'},h('div',{},h('b',{},s.hit),h('span',{},'damage, cold blade')),h('div',{},h('b',{},s.ready+' s'),h('span',{},'until ready again'))):null,HELPS[s.id]?h('p',{cls:'dim'},Q&&s.forms.length<2?HELPS.QUENCH+' New forms open after the Warden.':HELPS[s.id]):null,
-s.bare&&m.dashSockets?h('p',{cls:'dim'},'Dash holds gems only while you use fewer than four abilities.'):null,
+s.id==='DASH'&&m.dashSockets<2?h('p',{cls:'dim'},m.dashSockets?'A second socket opens at level 12.':'The first socket opens at level 4.'):null,
 !used(s)&&!shut(s)?[h('h3',{},'Put it in place of'),seats(m,s)]:null,
 h('h3',{},'What the heat changes'),h('div',{cls:'wheat'},heats.map(q=>[h('b',{style:'color:'+HEATCOL[q.st]},q.name),h('span',{},q.text)])),on.length?[h('h3',{},'Its gems'),on.map(u=>h('div',{cls:'wrule'},gemPic(u),h('p',{},gemWords(u))))]:null)]}
 return widePage(m,'wabil',h('div',{cls:'wlist wscroll keep'},main.map(row),rest.length?[h('h3',{},'Not in use'),rest.map(row)]:null,loose.length?h('button',{cls:pouch?'on':'',on:()=>{pouch=true;sockOn=null;render()}},gemPic(loose[0]),h('span',{},h('b',{},'Loose gems'),h('small',{},loose.length))):null),forge,h('aside',{cls:'wside'},side))}
@@ -48,6 +48,22 @@ function wideStats(m){const s=m.stats.find(q=>q.id===statOn)||m.stats[0],n=v=>pa
 return widePage(m,'wstat',h('div',{cls:'wdoll'},wideHim(),h('h1',{},'Level '+m.level),h('p',{cls:'wlife'},h('b',{},m.life),'life')),
 h('div',{cls:'wlist wscroll keep'},m.stats.map(q=>h('button',{cls:q===s?'on':'',on:()=>{statOn=q.id;render()}},statPic(q.id),h('span',{},q.title),h('b',{},q.value)))),
 h('aside',{cls:'wside'},h('div',{cls:'wscroll'},h('div',{cls:'wbig'},h('b',{},s.value),s.title),h('p',{cls:'now'},s.now),h('p',{},s.text),h('h3',{},'Where it comes from'),h('div',{cls:'wfrom'},parts.map(([t,v])=>h('div',{},h('span',{},t),h('s',{style:`--w:${sum?n(v)/sum*100:0}%`}),h('b',{},v)))),s.max?h('p',{cls:'dim'},`It never goes above ${s.max}.`):null)))}
+// --- ways to play: the whole of a way, and what he already has of it ---
+let waySeen=null;const FROM={2:'From Act 2',3:'From Act 3',4:'In the endgame'};
+const gotIt=q=>q.on?h('small',{cls:'on'},'In use'):q.own?h('small',{cls:'own'},'You have it'):h('small',{},FROM[q.act]||'Not found yet');
+const wayGems=l=>l.length?l.map(u=>h('span',{cls:'wgem'+(u.on?' on':u.own?' own':'')},pic(u.id.toLowerCase()),u.title)):h('span',{cls:'wgem'},'Any passive gems');
+/** The parts of one way: abilities with their gems, Quench, Dash, and then what he wears. */
+function wayParts(b,m){const skill=(p,t,q,...g)=>h('div',{cls:'wpart'},pic(p),h('div',{},h('b',{},t),q,h('p',{cls:'wgems'},...g)));
+return[h('h3',{},'Abilities and gems'),b.bar.map(k=>skill(k.id.toLowerCase(),k.title,gotIt(k),wayGems(k.gems))),
+skill(b.form==='Bladestorm'?'quench_bladestorm':'quench_plain','Quench: '+b.form,b.formOpen?gotIt({on:b.formOn,own:true}):h('small',{},'After the Warden'),wayGems([b.quenchGem])),
+skill('dash','Dash',null,b.dash.map(g=>h('span',{cls:'wgem'},pic(g.icon),g.title))),
+h('h3',{},'What to wear'),b.parts.map(t=>h('div',{cls:'wpart'},pic(t.icon),h('div',{},h('b',{},t.title),gotIt(t),h('p',{},t.slot+'. '+t.text)))),
+h('h3',{},'If you are lucky'),h('div',{cls:'wpart'},pic(b.unique.icon),h('div',{},h('b',{},b.unique.title),gotIt(b.unique),h('p',{},b.unique.slot+'. '+b.unique.text)))]}
+function wideWays(m,at){const B=m.tree.builds,b=B.find(q=>q.name===(waySeen||following))||B[0],keyOf=q=>q.ids.map(i=>at[i]).find(n=>n.size==='KEY'),got=q=>q.ids.filter(i=>at[i].on).length,K=keyOf(b),on=b.name===following;
+return widePage(m,'wways',h('div',{cls:'wlist wscroll keep'},B.map(q=>h('button',{cls:q===b?'on':'',on:()=>{waySeen=q.name;render()}},pic(keyOf(q).id),h('span',{},h('b',{},q.name),h('small',{},q.name===following?'You follow this':got(q)+' of '+q.ids.length))))),
+h('section',{cls:'wway'},h('div',{cls:'wscroll keep'},h('h1',{},b.name),h('p',{},b.play),h('div',{cls:'wrule'},pic(K.id),h('p',{},h('b',{},K.title+'. '),K.text,m.level<K.opens?h('small',{},'Opens at level '+K.opens):null))),
+h('div',{cls:'wacts'},h('button',{on:()=>{waysOpen=false;waySeen=null;render()}},'Back'),h('button',{cls:'grow'+(on?'':' main'),on:()=>{follow(on?null:b.name);waysOpen=false;waySeen=null;picked=null;TV.s=0;render()}},on?'Stop following':'Follow'))),
+h('aside',{cls:'wside'},h('div',{cls:'wscroll keep'},wayParts(b,m))))}
 const wideOf=k=>({bag:wideGear,gems:wideAbilities,stats:wideStats})[k];
 /** The same card wherever an item is looked at: in the shop, the vault, at a beam. */
 const wideOver=(i,m,acts,cls)=>h('div',{cls:'wd wover '+(cls||'')},wideCard(i,m,acts));
