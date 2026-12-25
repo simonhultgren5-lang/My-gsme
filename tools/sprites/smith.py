@@ -41,27 +41,27 @@ class Paint:
     def __init__(s, n, tmp):
         from scipy import ndimage as nd
         s.nd = nd; s.tmp = tmp; os.makedirs(tmp, exist_ok=True); s.n = n
-        s.a = np.array(Image.open(ART + (SETS[n] + '.webp').replace('foes_', '../foes/')).convert('RGB')).astype(np.float32); bg = np.median(s.a[:60, :60].reshape(-1, 3), 0)
+        s.a = np.array(Image.open(ART + (SETS[n] + '.webp').replace('foes_', '../foes/').replace('folk_', '../../from_gemini/villagers/ready/')).convert('RGB')).astype(np.float32); bg = np.median(s.a[:60, :60].reshape(-1, 3), 0)
         near = (np.abs(s.a - bg).max(2) < 20); lab, _ = nd.label(near); edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])); s.fg = nd.binary_erosion(~(np.isin(lab, edge[edge > 0])), iterations=3); s.core = nd.binary_erosion(s.fg, iterations=10)
         x = s.a / 255; hi, lo = x.max(2), x.min(2); s.v = hi; s.s = (hi - lo) / np.maximum(hi, 1e-4)
         r, g, b = x[..., 0], x[..., 1], x[..., 2]; s.h = np.where(hi == r, 60 * (g - b) / np.maximum(hi - lo, 1e-4), 90)
         hot = (s.h > 2) & (s.h < HOT) & (s.v > .82) & (s.s > .62) | (s.h > 15) & (s.h < 62) & (s.v > .97) & (s.s > .3)
         s.glow = nd.gaussian_filter(hot.astype(np.float32), 1.0); s.count = 0
-    def cut(s, pts, mask=None, alpha=False, box=None):
+    def cut(s, pts, mask=None, alpha=False, box=None, shift=0):
         """Paint within an outline, spread outwards so that nothing grey can show. Returns the box and two files."""
         m = inside(s.fg.shape, pts) & (s.fg if alpha else s.core)
         if mask is not None: m &= mask
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]; x0, x1, y0, y1 = box or (int(min(xs)) - 8, int(max(xs)) + 8, int(min(ys)) - 8, int(max(ys)) + 8)
         x0, y0, x1, y1 = max(0, x0), max(0, y0), min(1536, x1), min(1024, y1)
         idx = s.nd.distance_transform_edt(~m, return_distances=False, return_indices=True); f = s.a[idx[0], idx[1]][y0:y1, x0:x1]; gl = s.glow[idx[0], idx[1]][y0:y1, x0:x1]
-        s.count += 1; a, b = (f'{s.tmp}/{s.n}_{s.count}{k}.png' for k in 'ab'); im = Image.fromarray(f.astype(np.uint8))
+        x0 -= shift; x1 -= shift; s.count += 1; a, b = (f'{s.tmp}/{s.n}_{s.count}{k}.png' for k in 'ab'); im = Image.fromarray(f.astype(np.uint8))
         if alpha: im.putalpha(Image.fromarray((s.nd.binary_closing(m, iterations=2)[y0:y1, x0:x1] * 255).astype(np.uint8)))
         im.save(a); Image.fromarray((f * np.clip(gl, 0, 1)[..., None] * EMBER).astype(np.uint8)).save(b); return (x0, y0, x1, y1), a, b
 
 def build(bpy, sc, arm, C, lin, piv):
-    beast = C.get('beast')
+    beast = C.get('beast'); folk = False
     if beast:  # a creature after its own picture: same bones, other measures
-        import beasts; q = beasts.SHAPES[beast]; globals().update(q['measure']); SETS[0] = 'foes_' + beast
+        import beasts, people; folk = beast in people.SHAPES; q = (people if folk else beasts).SHAPES[beast]; globals().update(q['measure']); SETS[0] = ('folk_' if folk else 'foes_') + beast
     n = C.get('smith', 0); body_only = bool(C.get('weapon'))
     for o in sc.objects:
         if o.type == 'MESH': o.hide_render = True
@@ -100,11 +100,15 @@ def build(bpy, sc, arm, C, lin, piv):
             (x0, y0, x1, y1), _, _ = cuts[k]; x = p[0] if k == 0 else BX - (p[0] - CX) if k == 1 else SX + p[2]
             return ((x - x0) / (x1 - x0), 1 - (p[1] - y0) / (y1 - y0))
         return uv
-    def cuts_for(pts, depth, front=None, back=None, side=None, use_side=True, mask=None):
+    def cuts_for(pts, depth, front=None, back=None, side=None, use_side=True, mask=None, far=0, afar=0):
+        if folk:  # the paint covers the whole part, also where only a piece of the picture is used
+            xs, ys = zip(*pts); y0, y1 = int(min(ys)) - 8, int(max(ys)) + 8; f, b = min(d[1] for d in depth), max(d[2] for d in depth); w = lambda a, b: (int(a) - 12, int(b) + 12, y0, y1); bk = [(BX - (x - CX), y) for x, y in pts]
+            out = [paint.cut(front or pts, mask, box=w(min(xs), max(xs))), paint.cut(back or bk, mask, box=w(BX - (max(xs) - CX) + far, BX - (min(xs) - CX) + far), shift=far)]
+            return out + ([paint.cut(side or [(SX + f, y) for y, f, b in depth] + [(SX + b, y) for y, f, b in reversed(depth)], mask, box=w(SX + f + afar, SX + b + afar), shift=afar)] if use_side else [])
         out = [paint.cut(front or pts, mask), paint.cut(back or [(BX - (x - CX), y) for x, y in (front or pts)], mask)]
         if use_side: out.append(paint.cut(side or [(SX + f, y) for y, f, b in depth] + [(SX + b, y) for y, f, b in reversed(depth)], mask))
         return out
-    def loft(name, pts, depth, weights, front=None, back=None, side=None, use_side=True, rows=26, seg=22, power=2.3, flat=False, rough=.8, metal=0, noise=0, light=1, grow=1, mask=None, top=False):
+    def loft(name, pts, depth, weights, front=None, back=None, side=None, use_side=True, rows=26, seg=22, power=2.3, flat=False, rough=.8, metal=0, noise=0, light=1, grow=1, mask=None, top=False, far=0, afar=0):
         ys = [p[1] for p in pts]; lo, hi = min(ys), max(ys); v = []; faces = []; t = np.linspace(0, 1, rows); t = .5 - .5 * np.cos(np.pi * (t * .92 + .04)) if not flat else t * .96 + .02
         dy, df, db = (np.array(c, float) for c in zip(*depth)); rng = np.random.default_rng(len(name) * 7 + n)
         for y in lo + (hi - lo) * t:
@@ -117,7 +121,7 @@ def build(bpy, sc, arm, C, lin, piv):
                 v.append(((l + r) / 2 + (r - l) / 2 * c * e * grow, y, (f + b) / 2 + (b - f) / 2 * s * e * grow))
         for a in range(rows - 1):
             for i in range(seg): j = (i + 1) % seg; faces.append((a * seg + i, a * seg + j, (a + 1) * seg + j, (a + 1) * seg + i))
-        faces += [tuple(reversed(range(seg))), tuple(range((rows - 1) * seg, rows * seg))]; v = np.array(v); c = cuts_for(pts, depth, front, back, side, use_side, mask)
+        faces += [tuple(reversed(range(seg))), tuple(range((rows - 1) * seg, rows * seg))]; v = np.array(v); c = cuts_for(pts, depth, front, back, side, use_side, mask, far, afar)
         def pick(no): return 3 if top and no.z > .62 else 2 if use_side and abs(no.x) > .72 else 0 if no.y < 0 else 1
         fix(v, faces); return add(name, v, faces, weights(v), [material(k, rough=rough, metal=metal, light=light) for k in (c + [c[0]] if top else c)], spread(c), pick, smooth=not flat)
     def fix(v, faces):
@@ -137,6 +141,7 @@ def build(bpy, sc, arm, C, lin, piv):
         return f
     covered = {1: 'L'}.get(n, 'LR')
     cloth = (paint.s > .45) & ((paint.h > 30) & (paint.h < 60) if n == 1 else (paint.h < 11.5)) & (paint.v > .2); cloth |= (paint.glow > .3) & (np.arange(1024)[:, None] > 640) & (n > 2); cloth = paint.nd.binary_closing(cloth, iterations=3); lab, k = paint.nd.label(cloth); cloth = np.isin(lab, 1 + np.flatnonzero(np.bincount(lab.ravel())[1:] > 900))
+    loft.SX = SX
     if beast: q['make'](loft, flip, only, spine, limb, leg)
     # --- the body ---
     if not beast:
@@ -164,7 +169,7 @@ def build(bpy, sc, arm, C, lin, piv):
     if beast:
         def hold(box, size, grip, thick, bone, spot, B, neck=1., glow=2, shine=1.5):
             em = bpy.data.objects.new('held', None); sc.collection.objects.link(em); weapon(bpy, sc, lin, 0, em, cut=paint_cut(paint, box), size=size, grip=grip, thick=thick, neck=neck, shine=shine); B = np.array(B, float); HELD.append((em, bone, spot, B / np.linalg.norm(B, axis=0)))
-        q['extras'](dict(hold=hold, loft=loft, tube=tube, slab=slab, flip=flip, only=only, plain=plain, paint=paint, material=material, parts=parts))
+        q['extras'](dict(hold=hold, loft=loft, tube=tube, slab=slab, flip=flip, only=only, plain=plain, paint=paint, material=material, parts=parts, CX=CX, BX=BX, SX=SX))
     if not body_only and not beast:
         if n == 1:
             P = [(286, 240), (298, 237), (340, 250), (366, 292), (376, 333), (350, 334), (318, 320), (282, 296), (278, 262)]

@@ -15,10 +15,10 @@ const FOLK=[
 {id:'vault',chest:1,name:'Vault',x:-.4,y:-1.2},
 {id:'edric',who:'elder',name:'Edric',x:.42,y:.22,face:[.1,1]},
 {id:'maren',name:'Maren',x:1.12,y:1.05,face:[.9,.5]},
-{id:'toby',name:'Toby',size:.66,x:.2,y:.6,walk:[[.45,.55],[.75,-.05],[.45,-.35],[-.2,-.25],[-.35,.15],[-.1,.55]],pace:.42},
+{id:'toby',name:'Toby',x:.2,y:.6,walk:[[.45,.55],[.75,-.05],[.45,-.35],[-.2,-.25],[-.35,.15],[-.1,.55]],pace:.42},
 {id:'orvar',name:'Orvar',x:1.52,y:.84,face:[.4,-1]},
 {id:'signe',name:'Signe',x:.3,y:1.36,face:[.3,1]},
-{id:'knut',name:'Knut',size:1.03,x:-.7,y:1.75,walk:[[-.9,1.78],[-.1,1.8],[-.1,1.55],[-.9,1.5]],pace:.2},
+{id:'knut',name:'Knut',x:-.7,y:1.75,walk:[[-.9,1.78],[-.1,1.8],[-.1,1.55],[-.9,1.5]],pace:.2},
 {id:'britta',name:'Britta',size:.62,dog:1,x:-.85,y:1.1,walk:[[-.95,1.05],[-.6,1.2],[-.45,.95],[-.7,.8]],pace:.3}];
 const TALK={
 maren:["Mind the loose flagstone; it has claimed three ankles this week.","At least the ore dust smells like iron instead of rot now.","Good. Now maybe the roof stops arguing with the wind.","Even my cold toes have run out of complaints. Almost."],
