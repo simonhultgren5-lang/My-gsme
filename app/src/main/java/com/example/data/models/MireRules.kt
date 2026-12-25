@@ -49,7 +49,7 @@ object MireRules {
 
     fun under(s: ArenaState, x: Float, y: Float): Mire? = s.mires.firstOrNull { it.dry <= 0f && hypot(it.x - x, it.y - y) < it.r * 0.86f }
 
-    fun pace(s: ArenaState): Float = if (s.mires.isNotEmpty() && s.player.dashTimer <= 0f && under(s, s.player.x, s.player.y) != null) SLOW else 1f
+    fun pace(s: ArenaState): Float = if (s.mires.isNotEmpty() && !TraitRules.sureFooted(s.player) && s.player.dashTimer <= 0f && under(s, s.player.x, s.player.y) != null) SLOW else 1f
 
     fun sheltered(s: ArenaState): Boolean = s.poles.any { !it.lies && !it.down && hypot(it.x - s.player.x, it.y - s.player.y) < SHELTER }
 

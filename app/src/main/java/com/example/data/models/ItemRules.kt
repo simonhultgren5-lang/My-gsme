@@ -2,6 +2,7 @@ package com.example.data.models
 
 import java.util.UUID
 import kotlin.math.roundToInt
+import kotlin.random.Random
 
 /**
  * The six grades, weakest first. The names are in every save, so they stay: PLAIN is shown as common, MARKED as rare, LIVING as epic.
@@ -55,25 +56,48 @@ object ItemRules {
     const val MAX_QUALITY = 3
     const val MELT_SHARDS = 10
 
-    /** The three pictures of each slot, in the order of the icon keys. */
+    /** The pictures of each slot, in the order of the icon keys. The number is in every save, so new ones only come last. */
     val looks: Map<EquipmentSlot, List<String>> = mapOf(
-        EquipmentSlot.WEAPON to listOf("Blade", "Axe", "Hammer"),
-        EquipmentSlot.GLOVES to listOf("Wraps", "Grips", "Gauntlets"),
-        EquipmentSlot.CUIRASS to listOf("Vest", "Mail", "Plate"),
-        EquipmentSlot.AMULET to listOf("Pendant", "Charm", "Locket")
+        EquipmentSlot.WEAPON to listOf("Blade", "Axe", "Hammer", "Cleaver", "Broadaxe", "Sabre", "Twin Axe", "Maul", "Ember Blade"),
+        EquipmentSlot.GLOVES to listOf("Wraps", "Grips", "Gauntlets", "Mitts", "Studded Grips", "Chain Gloves", "Ember Gauntlets"),
+        EquipmentSlot.CUIRASS to listOf("Vest", "Mail", "Plate", "Apron", "Coat", "Jerkin", "Ember Plate"),
+        EquipmentSlot.AMULET to listOf("Pendant", "Charm", "Locket", "Loop", "Seal", "Cog", "Glass", "Rune", "Ember Sun"),
+        EquipmentSlot.BOOTS to listOf("Boots", "Ironshoes", "Low Boots", "Tall Boots", "Strapped Boots", "Chain Boots", "Greaves", "Ember Greaves")
     )
+
+    /** The one look of each place that glows. Only legendary items have it. */
+    val glows: Map<EquipmentSlot, Int> = mapOf(EquipmentSlot.WEAPON to 9, EquipmentSlot.GLOVES to 7, EquipmentSlot.CUIRASS to 7, EquipmentSlot.AMULET to 9, EquipmentSlot.BOOTS to 8)
+
+    /** What the hero is seen holding: 1 a blade, 2 an axe, 3 a hammer. */
+    private val held = listOf(1, 2, 3, 1, 2, 1, 2, 3, 1)
+    /** What he is seen wearing on his chest: one of the three figures there are. */
+    private val dressed = listOf(1, 2, 3, 1, 1, 1, 3)
+    fun arms(item: Item?): Int = item?.let { held.getOrNull(it.look - 1) } ?: 1
+    fun body(item: Item?): Int = item?.let { dressed.getOrNull(it.look - 1) } ?: 1
+
+    /** A picture for a new item. A sledge is always a hammer, and nothing else is one. */
+    fun someLook(slot: EquipmentSlot, kind: ItemKind, trait: TraitId?, random: Random): Int {
+        val plain = (1..looks.getValue(slot).size) - glows.getValue(slot)
+        return when {
+            trait == TraitId.SLEDGE_RHYTHM -> plain.filter { held[it - 1] == 3 }.random(random)
+            kind == ItemKind.LEGENDARY -> glows.getValue(slot)
+            slot == EquipmentSlot.WEAPON -> plain.filter { held[it - 1] != 3 }.random(random)
+            else -> plain.random(random)
+        }
+    }
 
     fun newId(): String = UUID.randomUUID().toString()
 
     /** The first weapon is the same for everyone. */
     fun plainWeapon(): Item = Item(newId(), EquipmentSlot.WEAPON, lines = listOf(StatLine(StatId.STRENGTH, 1, 3)))
 
-    /** Weapon: damage. Gloves: attack speed %. Cuirass: health. Amulet: quench power %. */
+    /** Weapon: damage. Gloves: attack speed %. Cuirass: health. Amulet: quench power %. Boots: walking speed %, the same at every level. */
     fun number(slot: EquipmentSlot, quality: Int, level: Int): Int = when (slot) {
         EquipmentSlot.WEAPON -> 20.5f * LootBalanceConfig.weaponLevelScale(level) * (1f + 0.06f * quality)
         EquipmentSlot.GLOVES -> 8f + level * 0.5f + 2f * quality
         EquipmentSlot.CUIRASS -> (24f + 4f * (level - 1)) * (1f + 0.10f * quality)
         EquipmentSlot.AMULET -> 12f + level + 3f * quality
+        EquipmentSlot.BOOTS -> 4f + quality
     }.roundToInt()
 
     fun number(item: Item?, level: Int): Int = if (item == null) 0 else (number(item.slot, item.quality, level) * item.kind.more).roundToInt()
@@ -83,6 +107,7 @@ object ItemRules {
         EquipmentSlot.GLOVES -> "Attack speed"
         EquipmentSlot.CUIRASS -> "Health"
         EquipmentSlot.AMULET -> "Quench power"
+        EquipmentSlot.BOOTS -> "Walking speed"
     }
 
     fun text(item: Item, level: Int): String = when (item.slot) {

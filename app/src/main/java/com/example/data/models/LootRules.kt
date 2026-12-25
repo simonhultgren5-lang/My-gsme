@@ -55,14 +55,24 @@ object LootRules {
             val first = TraitId.pool(act).random(random)
             // The second may come from the act after, or some places would only have one kind
             val second = TraitId.pool(act + 1).filter { it.slot == first.slot && it != first && setOf(it, first) !in apart }.ifEmpty { TraitId.pool(4).filter { it.slot == first.slot && it != first && setOf(it, first) !in apart } }.random(random)
-            roll(first, kind, random, tier(act > 1)).copy(also = second).let { if (second == TraitId.SLEDGE_RHYTHM) it.copy(look = 3) else it }
+            roll(first, kind, random, tier(act > 1)).copy(also = second).let { if (second == TraitId.SLEDGE_RHYTHM && ItemRules.arms(it) != 3) it.copy(look = 3) else it }
         }
         kind.marked -> roll(TraitId.pool(act).random(random), kind, random, tier(act > 1))
-        else -> steel(kind, EquipmentSlot.entries.random(random), random, tier(act > 1))
+        else -> steel(kind, places(act).random(random), random, tier(act > 1))
+    }
+
+    /** Where things from this act go. Nobody finds boots in Act 1. */
+    fun places(act: Int): List<EquipmentSlot> = if (act > 1) EquipmentSlot.entries else EquipmentSlot.entries - EquipmentSlot.BOOTS
+
+    /** Ordinary steel from an enemy. The first in Act 2 is always a pair of boots, so that the new place does not stand empty for long. */
+    fun steelDrop(s: ArenaState, onFloor: List<ArenaGroundLoot> = emptyList(), random: Random = Random): Item {
+        val act = act(s.actRun)
+        val has = (s.equipped.values + s.backpack + s.vault.flatten() + onFloor.mapNotNull { it.item }).any { it.slot == EquipmentSlot.BOOTS }
+        return if (act > 1 && !has) steel(ItemKind.FINE, EquipmentSlot.BOOTS, random, tier(true)) else find(act, good = false, random)
     }
 
     private fun steel(kind: ItemKind, slot: EquipmentSlot, random: Random, tier: Int): Item = StatRules.filled(
-        Item(ItemRules.newId(), slot, kind, quality = random.nextInt(if (kind == ItemKind.PLAIN) 2 else 3), look = 1 + random.nextInt(if (slot == EquipmentSlot.WEAPON) 2 else 3)), tier, random
+        Item(ItemRules.newId(), slot, kind, quality = random.nextInt(if (kind == ItemKind.PLAIN) 2 else 3), look = ItemRules.someLook(slot, kind, null, random)), tier, random
     )
 
     /** One legendary and one unique to choose between. New uniques first. */
@@ -82,8 +92,7 @@ object LootRules {
             in 0.70f..0.92f -> 2
             else -> ItemRules.MAX_QUALITY
         },
-        // A sledge is always a hammer
-        look = if (trait == TraitId.SLEDGE_RHYTHM) 3 else 1 + random.nextInt(if (trait.slot == EquipmentSlot.WEAPON) 2 else 3)
+        look = ItemRules.someLook(trait.slot, kind, trait, random)
     ), tier, random)
 
     /**

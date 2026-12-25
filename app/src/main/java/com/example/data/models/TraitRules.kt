@@ -67,6 +67,23 @@ enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String,
         "Enemies killed at orange heat burst too, and every burst reaches further.", act = 4
     ),
 
+    // Boots, from Act 2 on. The page shows them with BOOTS_FX (web/boots.js).
+    WET_SOLES(
+        "Wet Soles", EquipmentSlot.BOOTS,
+        "Nothing slows your feet: not water, not mud, not your own blows.",
+        "Nothing slows your feet, and deep water does not cool your blade.", act = 2
+    ),
+    COAL_WALKER(
+        "Coal Walker", EquipmentSlot.BOOTS,
+        "Your dash leaves a trail of fire.",
+        "Your dash leaves a wide trail of fire.", act = 2
+    ),
+    LAST_STEP(
+        "Last Step", EquipmentSlot.BOOTS,
+        "Dash just before a blow lands: your blade jumps to its next color.",
+        "Dash just before a blow lands: next color, and the dash is ready again.", act = 2
+    ),
+
     // Unique items. Each is one thing with its own name and picture, and no other item can have its rule. Designed by ChatGPT (items.json).
     RIMEHOOK("Rimehook", EquipmentSlot.WEAPON, "A red quench drags enemies to you instead of pushing them away."),
     LAST_RATION("The Last Ration", EquipmentSlot.WEAPON, "Cleave bites twice when it hits only one enemy. The second bite deals 60%."),
@@ -91,7 +108,7 @@ enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String,
 }
 
 /** Fire that the hero left on the floor. Only enemies burn in it. */
-data class HeroPool(val x: Float, val y: Float, val r: Float, val life: Float, val perSecond: Float)
+data class HeroPool(val x: Float, val y: Float, val r: Float, val life: Float, val perSecond: Float, /** Left by a dash (Coal Walker). */ val trail: Boolean = false)
 
 /** How a trait changes one swing. */
 data class SwingRules(
@@ -253,6 +270,48 @@ object TraitRules {
 
     fun burstsAtOrange(p: ArenaPlayer): Boolean = p.has(TraitId.RUNNING_FIRE)
     fun burstReach(p: ArenaPlayer): Float = HordeRules.BURST_REACH * if (p.living(TraitId.RUNNING_FIRE)) 1.35f else 1f
+
+    // --- Boots ---
+
+    /** The fire of Coal Walker: small patches, so far apart that a standing enemy burns in one of them. */
+    const val COAL_REACH = 0.12f
+    const val COAL_WIDE = 0.20f
+    const val COAL_APART = 1.5f
+    const val COAL_SECONDS = 2.5f
+    const val COAL_BURN = 0.6f
+    /** A blow lands within this time, or a shot is this near. Then the dash was made at the last moment. */
+    const val STEP_WINDOW = 0.35f
+    const val STEP_SHOT = 0.30f
+    const val STEP_COOLDOWN = 5f
+
+    fun sureFooted(p: ArenaPlayer): Boolean = p.has(TraitId.WET_SOLES)
+    fun dryBlade(p: ArenaPlayer): Boolean = p.living(TraitId.WET_SOLES)
+
+    fun coal(p: ArenaPlayer, pools: List<HeroPool>): HeroPool? {
+        if (!p.has(TraitId.COAL_WALKER) || p.dashTimer <= 0f) return null
+        val r = if (p.living(TraitId.COAL_WALKER)) COAL_WIDE else COAL_REACH
+        if (pools.any { it.trail && it.life > COAL_SECONDS - 0.25f && hypot(it.x - p.x, it.y - p.y) < r * COAL_APART }) return null
+        return HeroPool(p.x, p.y, r, COAL_SECONDS, p.heroDamage * COAL_BURN, trail = true)
+    }
+
+    /** Whether something would have struck him where he stood. Asked in the moment he dashes. */
+    fun atLastMoment(p: ArenaPlayer, enemies: List<ArenaEnemy>, shots: List<ArenaProjectile>, hazards: List<MobHazard>): Boolean {
+        if (!p.has(TraitId.LAST_STEP) || p.stepCd > 0f) return false
+        val near = shots.filter { s ->
+            val dx = p.x - s.x
+            val dy = p.y - s.y
+            val d = hypot(dx, dy)
+            !s.fromPlayer && d <= STEP_SHOT + s.radius && dx * s.vx + dy * s.vy > 0.6f * d * hypot(s.vx, s.vy)
+        }
+        return near.isNotEmpty() || crosses(p, enemies.filter { it.hp > 0f && it.telegraphTimer > 0f && it.telegraphTimer <= STEP_WINDOW }, emptyList(), hazards.filter { it.wait > 0f && it.wait <= STEP_WINDOW })
+    }
+
+    /** The blade takes the next color at once. White cannot get hotter, so there it counts as one more fold. */
+    fun lastStep(p: ArenaPlayer): ArenaPlayer {
+        val next = when (HeatRules.stage(p.heat)) { HeatStage.COLD -> HeatStage.RED; HeatStage.RED -> HeatStage.ORANGE; else -> HeatStage.WHITE }
+        val hot = if (HeatRules.stage(p.heat) == HeatStage.WHITE) p.copy(folds = (p.folds + 1).coerceAtMost(HeatRules.maxFolds(p))) else p.copy(heat = maxOf(p.heat, next.from))
+        return hot.copy(heatIdle = 0f, stepCd = STEP_COOLDOWN, steps = p.steps + 1, dashCd = if (p.living(TraitId.LAST_STEP)) 0f else p.dashCd)
+    }
 
     // --- A dash ---
 

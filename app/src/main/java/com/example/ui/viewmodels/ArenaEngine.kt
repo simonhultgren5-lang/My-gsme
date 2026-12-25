@@ -513,7 +513,7 @@ object ArenaEngine {
             hurtFlash = (state.player.hurtFlash - dt).coerceAtLeast(0f),
             crimsonPulseTimer = (state.player.crimsonPulseTimer - dt).coerceAtLeast(0f),
             bladestormTickCd = (state.player.bladestormTickCd - dt).coerceAtLeast(0f)
-        ).let { p -> p.copy(flintCd = (p.flintCd - dt).coerceAtLeast(0f)) }
+        ).let { p -> p.copy(flintCd = (p.flintCd - dt).coerceAtLeast(0f), stepCd = (p.stepCd - dt).coerceAtLeast(0f)) }
         // A burst that a trait sets off when this step is done, with the heat and folds it uses
         var burstPower = if (HeatRules.whiteEnds(player, dt)) TraitRules.burstWhenWhiteEnds(player) else 0f
         val burstFrom = player
@@ -541,7 +541,7 @@ object ArenaEngine {
                 player = player.copy(facingX = nx, facingY = ny)
                 // A blow has weight: the feet slow down while it lands
                 val striking = player.cleaveCd > 0f && player.cleaveMaxCd - player.cleaveCd < STRIKE_SECONDS
-                val speedFactor = mag.coerceAtMost(1f) * player.moveSpeed * HordeRules.pace(TreeRules.row(state)) * TreeRules.pace(state) * MireRules.pace(state) * FloodRules.pace(state) * if (striking) STRIKE_PACE else 1f
+                val speedFactor = mag.coerceAtMost(1f) * player.moveSpeed * HordeRules.pace(TreeRules.row(state)) * TreeRules.pace(state) * MireRules.pace(state) * FloodRules.pace(state) * if (striking && !TraitRules.sureFooted(player)) STRIKE_PACE else 1f
                 Pair(nx * speedFactor, ny * speedFactor)
             } else Pair(0f, 0f)
         }
@@ -560,9 +560,9 @@ object ArenaEngine {
             enemies[i] = e.copy(x = ex, y = ey).staggered(0.45f)
         }
         val dragged = if (!TraitRules.drags(player)) emptySet() else state.dragged + enemies.filter { it.staggerTimer > 0.4f && hypot(it.x - heroX, it.y - heroY) < 0.4f }.map { it.id }
-        val pools = state.pools.mapNotNull { q -> (q.life - dt).takeIf { it > 0f }?.let { q.copy(life = it) } }
+        val pools = state.pools.mapNotNull { q -> (q.life - dt).takeIf { it > 0f }?.let { q.copy(life = it) } }.let { l -> l + listOfNotNull(TraitRules.coal(player, l)) }
         for (q in state.pools) for (i in enemies.indices) enemies[i].let { e ->
-            if (e.awake && !e.under && hypot(e.x - q.x, e.y - q.y) <= q.r) enemies[i] = e.copy(hp = e.hp - q.perSecond * dt * e.shellMult(), burnTimer = maxOf(e.burnTimer, 0.3f), burnTickCd = maxOf(e.burnTickCd, 0.35f))
+            if (e.awake && !e.under && hypot(e.x - q.x, e.y - q.y) <= q.r + if (q.trail) e.type.radius else 0f) enemies[i] = e.copy(hp = e.hp - q.perSecond * dt * e.shellMult(), burnTimer = maxOf(e.burnTimer, 0.3f), burnTickCd = maxOf(e.burnTickCd, 0.35f))
         }
         val projectiles = state.projectiles.toMutableList()
         val arcs = state.slashArcs.mapNotNull {
@@ -892,7 +892,7 @@ object ArenaEngine {
                 if (e.stone != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, stone = e.stone))
                 if (e.ability != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, ability = e.ability))
                 if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun) > 1))))
-                if (e.steel) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.find(LootRules.act(state.actRun), good = false)))
+                if (e.steel) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.steelDrop(state, loot)))
                 if (e.gem != null || e.surprise) soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE)
             } else {
                 survivingEnemies.add(e)
@@ -1621,7 +1621,7 @@ object ArenaEngine {
                 dashDirX = dx,
                 dashDirY = dy,
                 dashCd = (p.dashMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.75f)
-            ),
+            ).let { if (TraitRules.atLastMoment(p, state.enemies, state.projectiles, state.hazards)) TraitRules.lastStep(it) else it },
             particles = particles,
             soundEvent = ArenaSoundEvent(nextId++, RarityTier.COMMON, CombatSfx.DASH),
             nextId = nextId

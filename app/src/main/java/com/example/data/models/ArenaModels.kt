@@ -123,6 +123,9 @@ data class ArenaPlayer(
     val kilnReady: Boolean = false,
     val redQuenches: Int = 0,
     val flintCd: Float = 0f,
+    /** Last Step: the rest before it can happen again, and how often it has. */
+    val stepCd: Float = 0f,
+    val steps: Int = 0,
     // Legendary active states. No item gives them in Act 1.
     val bladestormTimer: Float = 0f,
     val bladestormTickCd: Float = 0f,
@@ -526,7 +529,7 @@ fun ArenaPlayer.withGear(equipped: Map<EquipmentSlot, Item>): ArenaPlayer {
         attackPower = c.attackPower * blows,
         spellPower = c.spellPower * StatRules.spells(stats),
         critChance = StatRules.crit(c.critChance, stats),
-        moveSpeed = ArenaPlayer().moveSpeed * (1f + tree.move),
+        moveSpeed = ArenaPlayer().moveSpeed * (1f + tree.move + c.pace),
         critMultiplier = c.critMultiplier,
         attackSpeedMult = c.attackSpeedMultiplier + tree.speed,
         quenchBonus = c.quenchBonus + tree.quench,

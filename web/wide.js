@@ -2,7 +2,7 @@
 /* The same rules as the upright pages, laid out in three columns: a list or the hero, the thing itself, and one card that says everything about what was tapped.
    Tried out first as docs/ui/sideways. WD is true when the screen is clearly wider than it is tall. */
 let onlySlot=null,abOn='CLEAVE',sockOn=null,rolls=false,pouch=false;
-const WSLOTS=[['Weapon','Gloves'],['Cuirass','Amulet']];
+const WSLOTS=[['Weapon','Gloves'],['Cuirass','Amulet','Boots']];
 const wideNav=m=>h('div',{cls:'wnav'},[['bag','bag','Gear',0],['gems','skills','Abilities',V.gemDot],['stats','stat_strength','Stats',0],['tree','tree','Tree',m.tree.points]].map(([k,i,t,dot])=>h('button',{cls:kind===k?'on':'',...(kind===k?{'aria-current':'page'}:{}),on:()=>{if(kind!==k)open(k)}},pic(i),h('span',{},t),dot?h('i',{cls:'dot'}):null)),h('button',{cls:'out',on:leave},'×',h('span',{cls:'sr'},'Close')));
 const widePage=(m,cls,...c)=>h('div',{cls:'wd '+cls},wideNav(m),...c);
 const wideBox=(i,sel)=>h('div',{cls:'wi '+i.kind+(sel?' on':'')},pic(i.icon,i.name),i.found?h('b',{},'New'):i.num.delta>0?h('em',{},'▲'):null,i.locked?h('u',{},pic('lock')):null);

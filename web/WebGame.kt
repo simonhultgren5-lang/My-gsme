@@ -149,7 +149,7 @@ object Game {
             "sfx" to s.soundEvent?.let { obj("id" to it.id.toString(), "name" to (it.combatSfx?.name ?: ("LOOT_" + it.rarity.name))) },
             "p" to obj(
                 "x" to p.x, "y" to p.y, "fx" to p.facingX, "fy" to p.facingY, "hp" to p.hp, "maxHp" to p.maxHp, "xp" to p.xp / p.xpToNext,
-                "body" to (s.equipped[EquipmentSlot.CUIRASS]?.look ?: 1), "arms" to (s.equipped[EquipmentSlot.WEAPON]?.let { when (it.trait) { TraitId.RIMEHOOK -> 4; TraitId.LAST_RATION -> 5; else -> it.look } } ?: 1),
+                "body" to ItemRules.body(s.equipped[EquipmentSlot.CUIRASS]), "blade" to (s.equipped[EquipmentSlot.WEAPON]?.icon ?: "weapon_1"), "sure" to TraitRules.sureFooted(p), "steps" to p.steps, "stepCd" to p.stepCd / TraitRules.STEP_COOLDOWN, "coalR" to (if (TraitId.COAL_WALKER !in p.traits) 0f else if (p.traits[TraitId.COAL_WALKER] == true) TraitRules.COAL_WIDE else TraitRules.COAL_REACH), "arms" to (s.equipped[EquipmentSlot.WEAPON]?.let { when (it.trait) { TraitId.RIMEHOOK -> 4; TraitId.LAST_RATION -> 5; else -> ItemRules.arms(it) } } ?: 1),
                 "level" to p.level, "hurt" to p.hurtFlash, "dash" to p.dashTimer, "dashSt" to p.dashStage.ordinal, "storm" to maxOf(p.bladestormTimer, p.storm?.takeIf { it.x == null }?.left ?: 0f), "spin" to (p.storm?.let { (it.total - it.left) * 15f } ?: p.spinAngleRad),
                 "sunk" to p.sunk, "heat" to p.heat, "stage" to HeatRules.stage(p.heat).ordinal, "white" to p.whiteTimer / HeatRules.whiteSeconds(p), "quenches" to p.quenches, "folds" to p.folds, "lastFolds" to p.lastFolds, "foldsLost" to p.foldsLost,
                 "lastQuench" to p.lastQuench.ordinal, "rest" to p.stormRest, "restMax" to StormRules.seconds(p.lastQuench) * StormRules.REST, "quenchR" to TraitRules.quenchRadius(p) * s.gems.formMods().areaMult * FloodRules.reach(s), "form" to s.gems.form.name, "pull" to p.pull?.let { obj("x" to it.x, "y" to it.y) },
@@ -184,7 +184,7 @@ object Game {
                     "telA" to e.telA, "telLen" to (if (e.move == MobMove.NONE) e.telegraphRadius else e.telLen), "telW" to e.telWide
                 )
             },
-            "pools" to s.pools.js { obj("x" to it.x, "y" to it.y, "r" to it.r, "k" to it.life / TraitRules.POOL_SECONDS) },
+            "pools" to s.pools.filter { !it.trail }.js { obj("x" to it.x, "y" to it.y, "r" to it.r, "k" to it.life / TraitRules.POOL_SECONDS) },
             "hazards" to s.hazards.js { h ->
                 obj("id" to h.id.toString(), "kind" to h.kind.name, "shape" to h.shape.name, "x" to h.x, "y" to h.y, "r" to h.r, "a" to h.a, "len" to h.len, "w" to h.w,
                     "k" to (if (h.armed) h.life / h.lifeMax.coerceAtLeast(0.01f) else 1f - h.wait / h.waitMax), "armed" to h.armed)

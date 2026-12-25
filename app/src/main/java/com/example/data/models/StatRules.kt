@@ -80,7 +80,8 @@ object StatRules {
         EquipmentSlot.WEAPON to listOf(StatId.STRENGTH, StatId.FOCUS, StatId.CRIT, StatId.LEECH, StatId.HEAT),
         EquipmentSlot.GLOVES to listOf(StatId.STRENGTH, StatId.FOCUS, StatId.CRIT, StatId.LEECH),
         EquipmentSlot.CUIRASS to listOf(StatId.STAMINA, StatId.RESISTANCE, StatId.STRENGTH, StatId.FOCUS),
-        EquipmentSlot.AMULET to listOf(StatId.FOCUS, StatId.HEAT, StatId.STAMINA, StatId.RESISTANCE)
+        EquipmentSlot.AMULET to listOf(StatId.FOCUS, StatId.HEAT, StatId.STAMINA, StatId.RESISTANCE),
+        EquipmentSlot.BOOTS to listOf(StatId.STAMINA, StatId.RESISTANCE, StatId.HEAT, StatId.LEECH)
     )
 
     fun linesFor(kind: ItemKind): Int = when (kind) {

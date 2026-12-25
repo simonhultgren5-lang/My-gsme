@@ -77,7 +77,7 @@ object FloodRules {
     private fun roomOf(s: ArenaState): Int = s.map?.roomAt(s.player.x, s.player.y) ?: -1
     fun depth(s: ArenaState): Float = if (s.wheels.isEmpty()) 0f else s.water[roomOf(s)] ?: 0f
     fun deep(s: ArenaState): Boolean = depth(s) >= DEEP
-    fun pace(s: ArenaState): Float = if (s.player.dashTimer <= 0f && deep(s)) SLOW else 1f
+    fun pace(s: ArenaState): Float = if (s.player.dashTimer <= 0f && deep(s) && !TraitRules.sureFooted(s.player)) SLOW else 1f
     /** How far a quench reaches here. */
     fun reach(s: ArenaState): Float = if (deep(s)) STEAM else 1f
 
@@ -107,7 +107,7 @@ object FloodRules {
             if (next > 0f) water[w.room] = next else water.remove(w.room)
         }
         var p = s.player
-        if ((water[here] ?: 0f) >= DEEP && p.storm == null && p.heatIdle > 0.8f && HeatRules.stage(p.heat) != HeatStage.WHITE) p = p.copy(heat = (p.heat - COOLS * dt).coerceAtLeast(0f))
+        if ((water[here] ?: 0f) >= DEEP && !TraitRules.dryBlade(p) && p.storm == null && p.heatIdle > 0.8f && HeatRules.stage(p.heat) != HeatStage.WHITE) p = p.copy(heat = (p.heat - COOLS * dt).coerceAtLeast(0f))
         return jets(s.copy(wheels = wheels, water = water, player = p), here, fight, dt)
     }
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Diamond
+import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.FrontHand
 import androidx.compose.material.icons.rounded.Hardware
 import androidx.compose.material.icons.rounded.Shield
@@ -43,6 +44,7 @@ fun slotIconFor(slot: EquipmentSlot): ImageVector = when (slot) {
     EquipmentSlot.CUIRASS -> Icons.Rounded.Shield
     EquipmentSlot.GLOVES -> Icons.Rounded.FrontHand
     EquipmentSlot.AMULET -> Icons.Rounded.Diamond
+    EquipmentSlot.BOOTS -> Icons.Rounded.DirectionsWalk
 }
 
 /**

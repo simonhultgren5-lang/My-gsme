@@ -41,7 +41,7 @@ object ShopRules {
         trait = trait,
         kind = if (!item.kind.marked) ItemKind.MARKED else item.kind,
         // A sledge is always a hammer, and no other weapon is
-        look = if (trait == TraitId.SLEDGE_RHYTHM) 3 else if (trait.slot == EquipmentSlot.WEAPON) item.look.coerceAtMost(2) else item.look
+        look = if (trait == TraitId.SLEDGE_RHYTHM) (if (ItemRules.arms(item) == 3) item.look else 3) else if (trait.slot == EquipmentSlot.WEAPON && ItemRules.arms(item) == 3) 1 else item.look
     ))
 
     // --- Bram ---
@@ -58,7 +58,7 @@ object ShopRules {
         val sold = TraitId.entries.filter { !it.unique && (it.act == 1 || it in found) }
         val star = (TraitId.common - found).ifEmpty { sold - wearing }.ifEmpty { sold }.random(random)
         val better = if (level >= BETTER_GOODS_LEVEL) 1 else 0
-        val rest = (EquipmentSlot.entries - star.slot).map { slot ->
+        val rest = (EquipmentSlot.entries - star.slot).filter { slot -> sold.any { it.slot == slot } }.map { slot ->
             // Act 1 has one trait for each place, so there the choice is between two finds of the same kind
             val trait = sold.filter { it.slot == slot }.let { all -> (all - wearing).ifEmpty { all } }.random(random)
             StockItem(LootRules.roll(trait, random = random).copy(quality = better + random.nextInt(2)))

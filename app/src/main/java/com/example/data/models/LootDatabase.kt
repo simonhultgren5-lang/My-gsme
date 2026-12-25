@@ -11,7 +11,9 @@ enum class EquipmentSlot(val label: String, val shortLabel: String) {
     WEAPON("Weapon", "WPN"),
     GLOVES("Gloves", "GLV"),
     CUIRASS("Cuirass", "CHT"),
-    AMULET("Amulet", "AMU");
+    AMULET("Amulet", "AMU"),
+    /** From Act 2 on. */
+    BOOTS("Boots", "BTS");
 
     companion object {
         fun fromLabel(raw: String): EquipmentSlot = entries.firstOrNull {
@@ -67,7 +69,9 @@ data class ComputedHeroStats(
     val maxHp: Float,
     val attackSpeedMultiplier: Float,
     /** Increased quench damage, 0.12 for 12%. */
-    val quenchBonus: Float
+    val quenchBonus: Float,
+    /** Walking speed from the boots, 0.05 for 5%. */
+    val pace: Float = 0f
 ) {
     val attackPower: Float get() = (weaponMinDamage + weaponMaxDamage) * 0.5f + heroDamage
 }
@@ -213,7 +217,8 @@ object LootBalanceConfig {
             critMultiplier = CRIT_MULT,
             maxHp = heroHealth(heroLevel) + number(EquipmentSlot.CUIRASS),
             attackSpeedMultiplier = HERO_SPEED + number(EquipmentSlot.GLOVES) / 100f,
-            quenchBonus = number(EquipmentSlot.AMULET) / 100f
+            quenchBonus = number(EquipmentSlot.AMULET) / 100f,
+            pace = number(EquipmentSlot.BOOTS) / 100f
         )
     }
 

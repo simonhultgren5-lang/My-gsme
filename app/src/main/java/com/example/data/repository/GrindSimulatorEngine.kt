@@ -112,7 +112,8 @@ object GrindSimulatorEngine {
         EquipmentSlot.WEAPON to listOf("Emberblade", "War Axe", "Runestaff", "Sunhammer", "Reaver"),
         EquipmentSlot.CUIRASS to listOf("Forgeplate", "Rune Mantle", "Iron Brigandine", "Starweave"),
         EquipmentSlot.GLOVES to listOf("Anvil Grips", "Arcane Wraps", "Tempest Gauntlets", "Gilded Mitts"),
-        EquipmentSlot.AMULET to listOf("Talisman", "Core Pendant", "Solar Locket", "Shard Choker")
+        EquipmentSlot.AMULET to listOf("Talisman", "Core Pendant", "Solar Locket", "Shard Choker"),
+        EquipmentSlot.BOOTS to listOf("Forge Treads", "Ash Walkers")
     )
     private val epicNames = listOf(
         "Cinderwake Oath",

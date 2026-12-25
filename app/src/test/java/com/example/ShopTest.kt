@@ -37,7 +37,7 @@ class ShopTest {
             val worn = found.groupBy { it.slot }.mapValues { LootRules.roll(it.value.random(r), random = r) }
             val level = 1 + r.nextInt(10)
             val stock = ShopRules.stock(level, found, worn, r)
-            assertEquals(EquipmentSlot.entries.toSet(), stock.map { it.item.slot }.toSet())
+            assertEquals(EquipmentSlot.entries.toSet() - EquipmentSlot.BOOTS, stock.map { it.item.slot }.toSet())
             assertEquals(4, stock.size)
             val star = stock.single { it.special }
             assertEquals(ItemRules.MAX_QUALITY, star.item.quality)

@@ -345,7 +345,7 @@ class InventoryRepository(context: Context? = null) {
                 kind = kind,
                 trait = trait,
                 quality = obj.optInt("quality", 0).coerceIn(0, ShopRules.MAX_STEP),
-                look = obj.optInt("look", 1).coerceIn(1, 3),
+                look = obj.optInt("look", 1).coerceIn(1, ItemRules.looks.getValue(slot).size),
                 locked = obj.optBoolean("locked", false),
                 lines = lines,
                 also = TraitId.fromId(obj.optString("also", "")).takeIf { kind == ItemKind.LEGENDARY && it?.slot == slot && it != trait && !it.unique }

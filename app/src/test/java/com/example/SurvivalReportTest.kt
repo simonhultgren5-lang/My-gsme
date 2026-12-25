@@ -36,7 +36,11 @@ class SurvivalReportTest {
         val traits = names.split(" / ").map { t -> TraitId.entries.first { it.title == t.trim() } }
         val armed = (if (traits.none { it.slot == EquipmentSlot.WEAPON }) traits + TraitId.COLD_BITE else traits)
             .map { if (points > 12 || it.act <= actNow) it else TraitId.entries.first { o -> o.slot == it.slot && o.act == 1 } }
-        return armed.associate { t ->
+        // -Dsurvival.boots=COAL_WALKER: the same hero with boots. PLAIN is boots without a trait
+        val boots = System.getProperty("survival.boots")
+        val feet = if (boots == "PLAIN") mapOf(EquipmentSlot.BOOTS to Item("b", EquipmentSlot.BOOTS, ItemKind.FINE, null, 2, 1, lines = StatRules.pools.getValue(EquipmentSlot.BOOTS).take(2).map { s -> StatLine(s, tier, (s.range(tier).first + s.range(tier).last) / 2) })) else emptyMap()
+        val all = if (boots == null || boots == "PLAIN") armed else armed + TraitId.valueOf(boots)
+        return feet + all.associate { t ->
             val lines = StatRules.pools.getValue(t.slot).take(2).map { s -> StatLine(s, tier, (s.range(tier).first + s.range(tier).last) / 2) }
             t.slot to Item("w$t", t.slot, ItemKind.MARKED, t, 2, 1, lines = lines)
         }
