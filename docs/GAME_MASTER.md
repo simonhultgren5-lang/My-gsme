@@ -806,3 +806,5 @@ View your app in AI Studio: https://ai.studio/apps/2a07e987-310e-45d3-b220-9896e
 - Next: the boss Old Hinge at the top.
 
 - **Workshop (25 Dec):** Grok built it, checked and fixed by Claude: `tools/workshop/app`. Tests run the real rules; edits in Bygg reach only the sketch arena until built in here.
+
+- **Your save (25 Dec):** pause menu, and the title screen for a new hero: save to a file, open a file, copy or paste as text. The hero played now is laid aside first (`emberforge_save_before_file`) and can be brought back. Code in `web/menus.js`.
