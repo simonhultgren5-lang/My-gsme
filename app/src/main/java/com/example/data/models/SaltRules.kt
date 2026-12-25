@@ -45,6 +45,7 @@ object SaltRules {
         ActOneZone.WHITE_FORD -> 10
         ActOneZone.MIRROR_PANS -> 5
         ActOneZone.ROPE_MILE -> 4
+        ActOneZone.EMPTY_SLUICE -> 5
         else -> 0
     }
 
@@ -119,7 +120,9 @@ object SaltRules {
 
     /** Cracks every crust that [hit] says was struck. What breaks gives up what it held. */
     fun struck(at: ArenaState, force: Int, dice: Random = Random, hit: (SaltCrust) -> Boolean): ArenaState {
-        val s = if (at.poles.isEmpty()) at else MireRules.struck(at, dice) { x, y -> hit(SaltCrust(-1, x, y, 0, CrustHolds.SHARDS)) }
+        val there = { x: Float, y: Float -> hit(SaltCrust(-1, x, y, 0, CrustHolds.SHARDS)) }
+        val poled = if (at.poles.isEmpty()) at else MireRules.struck(at, dice, there)
+        val s = if (poled.wheels.isEmpty()) poled else FloodRules.struck(poled, force, there)
         if (s.crusts.none { !it.broken && hit(it) }) return s
         var out = s
         val crusts = s.crusts.map { c ->

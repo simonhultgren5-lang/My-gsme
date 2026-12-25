@@ -1,0 +1,50 @@
+/* The Empty Sluice: water that climbs, wheels that open the drain, and stone mouths that throw water. The idea of the foam and the net of light follows Gemini's file
+   (docs/from_gemini/empty_sluice.html). Everything only draws and listens; the rules are in FloodRules.kt. */
+const FLOOD=(()=>{let key='',lvl={},wheel={},mouth={},wade=0,loopT=0,fast={},rise=0;const here=()=>V&&V.zone==='EMPTY_SLUICE',drops=[];
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+let NET=null,FOAM=null;function bake(){if(NET)return;NET=cv(256,256);{const x=NET.getContext('2d');let s=77;const r=()=>{s=s*16807%2147483647;return s/2147483647};x.lineCap='round';for(let i=0;i<34;i++){const cx=r()*256,cy=r()*256,R=14+r()*24,a=r()*6.3,b=a+1.1+r()*1.7;for(const ox of[-256,0,256])for(const oy of[-256,0,256]){x.strokeStyle='rgba(196,240,240,'+(.10+r()*.14)+')';x.lineWidth=1.2+r()*2.2;x.beginPath();x.ellipse(cx+ox,cy+oy,R,R*.8,0,a,b);x.stroke()}}}
+FOAM=cv(32,32);{const x=FOAM.getContext('2d'),q=x.createRadialGradient(16,16,1,16,16,15);q.addColorStop(0,'rgba(236,250,250,.9)');q.addColorStop(.5,'rgba(196,232,236,.35)');q.addColorStop(1,'rgba(196,232,236,0)');x.fillStyle=q;x.fillRect(0,0,32,32)}}
+const room=i=>LV.rooms[i],say=(...a)=>VOICES.say(...a);
+/** The level each room shows. It glides, so that a step in the rules is never seen. */
+function watch(){if(!here()){key='';return}if(V.zone+runNo!==key){key=V.zone+runNo;lvl={};wheel={};mouth={};loopT=0;drops.length=0}const now={};for(const w of V.water||[])now[w.room]=w.k;for(let i=0;i<LV.rooms.length;i++){const a=lvl[i]||0,b=now[i]||0;if(a||b)lvl[i]=Math.abs(a-b)<.004?b:a+(b-a)*(1-Math.exp(-6*DT))}
+const k=now[V.room]||0;if(k>.5&&rise<=.5)say('flood_rise',.7,6);rise=k;
+for(const q of V.wheels||[]){const o=wheel[q.id]=wheel[q.id]||{turned:q.turned,open:q.open,a:q.id*1.3,to:q.id*1.3,at:-9};if(q.turned>o.turned+.01){o.to+=1.57*Math.round((q.turned-o.turned)*4);o.at=T;say('wheel_turn',.8,.12);SALT.learn.did('wheel')}if(q.open>o.open+.3){o.drain=T;say('wheel_open',1,.2);say('drain',1,.3)}o.turned=q.turned;o.open=q.open;o.a+=(o.to-o.a)*(1-Math.exp(-7*DT))}
+for(const m of V.mouths||[]){const o=mouth[m.id]=mouth[m.id]||{w:0,r:0},near=Math.hypot(m.x-V.p.x,m.y-V.p.y)<1.3;if(near&&m.warn>0&&!o.w)say('spout_warn',.8,.1);if(near&&m.run>0&&!o.r)say('spout',1,.1);o.w=m.warn;o.r=m.run;if(m.run>0&&m.run<.85)for(let i=0;i<3&&drops.length<110;i++){const d=Math.random()*m.len,s=R(-1,1)*m.half;drops.push({x:m.x+Math.cos(m.a)*d-Math.sin(m.a)*s,y:m.y+Math.sin(m.a)*d+Math.cos(m.a)*s,vx:Math.cos(m.a)*R(.3,1.1)+R(-.2,.2),vy:Math.sin(m.a)*R(.3,1.1)+R(-.2,.2),z:R(4,22),vz:R(40,150),t:0,s:R(1.6,3.6)})}}
+if(k>.2&&moveLen>.1){wade-=DT;if(wade<0){wade=.36;say('wade_'+(1+(Math.random()*3|0)),.35+.4*k,.2);SALT.ring(V.p.x,V.p.y,.16,.7)}}loopT-=DT;if(loopT<0){loopT=11.4;say('sluice_loop',.16,5)}}
+const quad=r=>{g.beginPath();g.moveTo(sx(r.x0,r.y0),sy(r.x0,r.y0));g.lineTo(sx(r.x1,r.y0),sy(r.x1,r.y0));g.lineTo(sx(r.x1,r.y1),sy(r.x1,r.y1));g.lineTo(sx(r.x0,r.y1),sy(r.x0,r.y1));g.closePath()};
+let net=null;
+/** Water over the floor. It comes in from the edges and closes over the middle last, so the dry spot that is left can be seen. It is clear: every warning shows through. */
+function floor(){if(!here()||!LV)return;bake();const u=S*Q;for(let i=0;i<LV.rooms.length;i++){const k=lvl[i]||0,r=room(i);if(k<.01||!onScreen(r))continue;const w=(r.x1-r.x0)/2,h=(r.y1-r.y0)/2,cx=(r.x0+r.x1)/2,cy=(r.y0+r.y1)/2,X=sx(cx,cy),Y=sy(cx,cy),left=clamp(1-k/.5,0,1);
+g.save();quad(r);if(left>.01){// the dry spot in the middle
+const n=40;for(let j=n;j>=0;j--){const a=j/n*TAU,e=left*(1+.07*Math.sin(a*3+i+T*.5)+.05*Math.sin(a*5-T*.7)),px=cx+Math.cos(a)*w*1.05*e,py=cy+Math.sin(a)*h*1.05*e;g[j===n?'moveTo':'lineTo'](sx(px,py),sy(px,py))}g.closePath()}
+g.clip('evenodd');g.globalAlpha=.20+.32*k;g.fillStyle=k>.55?'#1c6a72':'#2b7f86';const ax=Math.max(0,X-(w+h)*u),ay=Math.max(0,Y-(w+h)*u*K),bx=Math.min(sw,X+(w+h)*u),by=Math.min(sh,Y+(w+h)*u*K);g.fillRect(ax,ay,bx-ax,by-ay);
+if(!net)net=g.createPattern(NET,'repeat');g.globalAlpha=.45+.45*k;{const z=u*1.1/256,ox=sx(0,0)+Math.sin(T*.3)*11,oy=sy(0,0)+T*4%(256*z*K);g.translate(ox,oy);g.scale(z,z*K);g.fillStyle=net;g.fillRect((ax-ox)/z,(ay-oy)/z/K,(bx-ax)/z,(by-ay)/z/K)}
+g.globalCompositeOperation='source-over';g.restore();
+if(left>.01){// foam along the edge that closes in
+for(let j=0;j<46;j++){const a=j/46*TAU,e=left*(1+.07*Math.sin(a*3+i+T*.5)+.05*Math.sin(a*5-T*.7)),px=cx+Math.cos(a)*w*1.05*e,py=cy+Math.sin(a)*h*1.05*e;if(px<r.x0||px>r.x1||py<r.y0||py>r.y1)continue;const q=(.035+.02*Math.sin(j*7.3+T*2))*u;g.globalAlpha=.55;g.drawImage(FOAM,sx(px,py)-q,sy(px,py)-q*K,q*2,q*2*K)}}g.globalAlpha=1}
+if(!WORLD.ready())return;for(const q of V.wheels||[]){const o=wheel[q.id];if(!o)continue;WORLD.shot('grate',q.x+.13,q.y+.13,.62);const t=T-(o.drain||-99);if(t<1.7){// the drain drinks
+const X=sx(q.x+.13,q.y+.13),Y=sy(q.x+.13,q.y+.13),f=Math.sin(Math.min(1,t/1.7)*Math.PI);g.strokeStyle='#dff6f8';g.lineCap='round';for(let j=0;j<5;j++){g.globalAlpha=f*(.75-j*.11);g.lineWidth=(3-j*.35)*Z;g.beginPath();for(let n=0;n<=16;n++){const c=n/16,a=T*9+j*1.26+c*3.4,d=(.62-.54*c)*u*(.55+.45*f);g[n?'lineTo':'moveTo'](X+Math.cos(a)*d,Y+Math.sin(a)*d*K)}g.stroke()}g.globalAlpha=1}}
+for(const m of V.mouths||[]){if(!(m.warn>0||m.run>0))continue;const c=Math.cos(m.a),s=Math.sin(m.a),P=(d,q)=>[m.x+c*d-s*q,m.y+s*d+c*q],pt=(d,q)=>{const[x,y]=P(d,q);return[sx(x,y),sy(x,y)]},lane=(L,q,col,al)=>{g.globalAlpha=al;poly(col,...pt(0,-q),...pt(L,-q),...pt(L,q),...pt(0,q));g.globalAlpha=1};
+if(m.warn>0){lane(m.len,m.half,'#d8261c',.20+.12*Math.sin(T*16));lane(m.len*m.warn,m.half,'#ff4a2c',.30);g.globalAlpha=.9;g.strokeStyle='#ff6a4a';g.lineWidth=2;g.beginPath();[pt(0,-m.half),pt(m.len,-m.half),pt(m.len,m.half),pt(0,m.half)].forEach((q,j)=>g[j?'lineTo':'moveTo'](...q));g.closePath();g.stroke();g.globalAlpha=1}
+else lane(m.len*Math.min(1,m.run*5),m.half*1.15,'#dff4f6',.35*(1-m.run))}}
+/** The wheel turns with every blow. It glows when he stands near it in the wet. */
+function wheelAt(q){const o=wheel[q.id]||{a:0,at:-9},j=T-o.at<.18?Math.sin(T*80)*2.4*Z*(1-(T-o.at)/.18):0,X=sx(q.x,q.y)+j,Y=sy(q.x,q.y);WORLD.shot('wheel',q.x,q.y,1);
+// how far it has turned, on the stone itself
+const r=17*Z,y=Y-66*S/300;if(q.open>0||q.turned>0){g.lineWidth=5*Z;g.strokeStyle='#07090bcc';g.beginPath();g.ellipse(X,y,r*1.55,r*.78,0,0,TAU);g.stroke();g.lineWidth=3*Z;g.strokeStyle=q.open>0?'#7fe3ea':'#ffae4a';g.beginPath();g.ellipse(X,y,r*1.55,r*.78,0,-Math.PI/2,-Math.PI/2+TAU*(q.open>0?q.open:q.turned));g.stroke()}
+else if((lvl[q.room]||0)>.35&&q.room===V.room){g.globalCompositeOperation='lighter';g.globalAlpha=.30+.2*Math.sin(T*4);g.drawImage(glowOf('#ffae4a'),X-34*Z,y-26*Z,68*Z,52*Z);g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
+/** A stone face in the wall. Water runs down its chin before it spits. */
+function mouthAt(m){const flat=m.a>1;WORLD.shot(flat?'spouty':'spoutx',m.x+(flat?0:.02),m.y+(flat?.02:0),1);if(m.warn>0){const X=sx(m.x,m.y),Y=sy(m.x,m.y)-34*S/300;g.globalAlpha=.5+.4*Math.sin(T*22);ell(X+(flat?-9:9)*Z,Y,5*Z,7*Z,'#dff6f8');g.globalAlpha=1}}
+function jet(m){const c=Math.cos(m.a),s=Math.sin(m.a),L=m.len*Math.min(1,m.run*6),f=1-Math.max(0,m.run-.7)*3.3,n=12,at=(k,q)=>{const d=L*k,h=(36*Math.pow(1-k,1.5)+3)*S/300,w=(.035+.075*k)*q;return[sx(m.x+c*d-s*w,m.y+s*d+c*w),sy(m.x+c*d-s*w,m.y+s*d+c*w)-h]};
+// a body of water that widens and tears, with white threads running along it
+for(const[w,col,a]of[[1.25,'#3f7f88',.34],[.85,'#8fc3c9',.42],[.42,'#e4f3f4',.55]]){g.globalAlpha=a*f;g.fillStyle=col;g.beginPath();for(let i=0;i<=n;i++){const k=i/n;g[i?'lineTo':'moveTo'](...at(k,w*(1+.22*Math.sin(k*13-T*30+w*9)*k)))}for(let i=n;i>=0;i--){const k=i/n;g.lineTo(...at(k,-w*(1+.22*Math.sin(k*11-T*27+w*5)*k)))}g.closePath();g.fill()}
+g.strokeStyle='#ffffff';g.lineCap='round';for(let i=0;i<12;i++){const k=(i*.29+T*3.1)%1,q=Math.sin(i*2.7)*.85;g.globalAlpha=.6*f*(1-k*.6);g.lineWidth=(1+i%3)*Z*.8;g.beginPath();g.moveTo(...at(k,q));g.lineTo(...at(Math.min(1,k+.10),q*1.04));g.stroke()}
+for(let i=0;i<7;i++){const k=.78+.24*((i*.37+T*2.3)%1),[x,y]=at(k,Math.sin(i*4.1)*1.2),r=(6+7*((i*.61+T*1.7)%1))*Z;g.globalAlpha=.5*f;g.drawImage(FOAM,x-r,y-r*.7,r*2,r*1.4)}g.globalAlpha=1}
+/** Water round the feet of those who stand in it. */
+function feet(e,hero){const k=lvl[V.room]||0;if(k<.4)return;const X=sx(e.x,e.y),Y=sy(e.x,e.y),b=hero?1:({IMP:.8,LEECH:.6,BRUTE:1.5}[e.type]||1.05),f=clamp((k-.4)/.4,0,1);g.globalAlpha=.62*f;ell(X,Y+1,15*b*Z,(5+4*f)*b*Z,'#1f6f77');g.globalAlpha=.7*f;g.strokeStyle='#d9f3f5';g.lineWidth=1.4;g.beginPath();g.ellipse(X,Y+1,(15+2*Math.sin(T*5+(e.id?+e.id%7:0)))*b*Z,6.4*b*Z,0,0,TAU);g.stroke();g.globalAlpha=1}
+const items=()=>{if(!here()||!WORLD.ready())return[];bake();const o=[];for(const q of V.wheels||[])o.push([q.x+q.y,()=>wheelAt(q)]);for(const m of V.mouths||[]){o.push([m.x+m.y-.05,()=>mouthAt(m)]);if(m.run>0)o.push([m.x+m.y+m.len*.55,()=>jet(m)])}if((lvl[V.room]||0)>.4){o.push([V.p.x+V.p.y+.013,()=>feet(V.p,1)]);for(const e of V.enemies)if(!e.sleep&&!e.under&&V.enemies.length<40)o.push([e.x+e.y+.012,()=>feet(e)])}return o};
+function above(){if(!drops.length)return;for(let i=drops.length;i--;){const q=drops[i];q.t+=DT;q.vz-=430*DT;q.z+=q.vz*DT;q.x+=q.vx*DT;q.y+=q.vy*DT;if(q.z<0){drops.splice(i,1);continue}const r=q.s*Z*.8;g.globalAlpha=.8;ell(sx(q.x,q.y),sy(q.x,q.y)-q.z*Z,r,r,'#dff6f8')}g.globalAlpha=1}
+/** Cold light from the wet floor. */
+function lights(L){if(!here())return;for(const q of V.wheels||[])if(q.room===V.room)L('#ffcf90',sx(q.x,q.y),sy(q.x,q.y)-20*Z,S*.5,.6)}
+function tip(){if(!here()||V.phase!=='PLAYING')return null;const n=SALT.learn.n,p=V.p,near=(q,d)=>Math.hypot(q.x-p.x,q.y-p.y)<d;if(n('mouth')<2&&(V.mouths||[]).some(m=>m.warn>0&&near(m,.9))){return'The stone face spits. Step out of its lane'}
+if((lvl[V.room]||0)>.55&&n('wheel')<6)return'Strike the wheel to drain the room';if(V.deep&&p.stage>1&&n('steam')<2)return'Deep water: your quench reaches further';return null}
+return{watch,floor,items,above,tip,here,lights}})();

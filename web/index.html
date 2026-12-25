@@ -147,7 +147,7 @@ const wake=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(
 const SONGS={/*SONGS*/};let song=null,quiet=false;try{quiet=localStorage.getItem('emberforge_quiet')==='1'}catch{}
 const songFor=()=>kind==='forge'&&SONGS.forge?'forge':inVillage?'village':V&&V.phase==='VICTORY'&&SONGS.victory?'victory':LV&&V&&V.enemies.some(e=>e.type==='BOSS'&&!e.sleep)&&SONGS.boss?'boss':V&&V.firing&&SONGS.forge?'forge':SONGS.mine&&V&&V.zone==='OLD_MINE'?'mine':SONGS.depths&&V&&V.zone==='FORGE_DEPTHS'?'depths':SONGS.salt&&SALT.wet()?'salt':SONGS.burned&&V&&V.zone==='BURNED_VILLAGE'?'burned':'fight';
 function music(){const want=quiet||document.hidden||!ac?null:songFor(),next=SONGS[want]?want:null;if(song&&song.n!==next){song.a.volume=Math.max(0,song.a.volume-.05);if(song.a.volume<=.01||document.hidden){song.a.pause();song=null}return}
-if(!next)return;if(!song){const a=new Audio(SONGS[next]);a.loop=next!=='victory';a.volume=next==='victory'?.5:0;song={n:next,a,ok:0}}if(next==='salt'){song.a.preservesPitch=false;song.a.playbackRate=V.zone==='MIRROR_PANS'?.88:V.zone==='ROPE_MILE'?.94:1}if(song.a.paused&&!song.wait&&!song.a.ended){song.wait=1;song.a.play().then(()=>{song&&(song.wait=0)},()=>{setTimeout(()=>{song&&(song.wait=0)},1500)})}if(song.a.volume<.5)song.a.volume=Math.min(.5,song.a.volume+.025)}
+if(!next)return;if(!song){const a=new Audio(SONGS[next]);a.loop=next!=='victory';a.volume=next==='victory'?.5:0;song={n:next,a,ok:0}}if(next==='salt'){song.a.preservesPitch=false;song.a.playbackRate=V.zone==='MIRROR_PANS'?.88:V.zone==='ROPE_MILE'?.94:V.zone==='EMPTY_SLUICE'?.82:1}if(song.a.paused&&!song.wait&&!song.a.ended){song.wait=1;song.a.play().then(()=>{song&&(song.wait=0)},()=>{setTimeout(()=>{song&&(song.wait=0)},1500)})}if(song.a.volume<.5)song.a.volume=Math.min(.5,song.a.volume+.025)}
 setInterval(music,80);addEventListener('pointerup',wake);document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();music()});
 function hush(on){quiet=on;try{localStorage.setItem('emberforge_quiet',on?'1':'0')}catch{}}
 
@@ -230,12 +230,12 @@ watchDeaths();glowWatch();FX.watch();glowFires();const tx=(p.x-p.y)*S*(LV?1:.8)+
 g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#07050d';g.fillRect(0,0,sw,sh);
 if(LV)WORLD.ready()?WORLD.under():drawPlan();else{walls();for(const[a,b,c]of[[[-1.07,1.07],[1.07,1.07],'#141020'],[[1.07,1.07],[1.07,-1.07],'#0f0c19']]){const x1=sx(...a),y1=sy(...a),x2=sx(...b),y2=sy(...b);poly(c,x1,y1,x2,y2,x2,y2+34*Z,x1,y1+34*Z)}const fw=W0*4*S,ox=sx(0,0),oy=sy(0,0);g.drawImage(floor,ox-fw/2,oy-fw*K/2,fw,fw*K);}
 // warnings lie on the floor, at their real size
-SALT.watch();SALT.floor();MIRE.watch();MIRE.floor();FX.floor();glowFloor();drawDust();heroPools();threats();
+SALT.watch();SALT.floor();MIRE.watch();MIRE.floor();FLOOD.watch();FLOOD.floor();FX.floor();glowFloor();drawDust();heroPools();threats();
 for(const r of v.rifts){g.globalAlpha=Math.min(1,r.k*2);oval(r.x,r.y,r.r,'#5a1fb033','#a86bff',2);oval(r.x,r.y,r.r*(.35+.1*Math.sin(T*9)),'#000c','#d9b8ff',3);g.globalAlpha=1}
 for(const w of v.flames)flameWave(w);watchQuench();drawQuench();STORM.watch();STORM.floor();ABILITIES.watch();ABILITIES.floor();
 for(const a of v.arcs)if(a.nova&&a.c!=='GOLD'){g.globalAlpha=a.k;oval(a.x,a.y,a.r*(1.05-a.k*.35),null,COL[a.c],10*a.k);g.globalAlpha=1}
 const items=WORLD.ready()?WORLD.items():LV?[...v.enemies.map(e=>[e.x+e.y,()=>enemy(e)]),...LV.pillars.map(q=>[q.x+q.y,()=>pillarAt(q)]),...v.chests.map(c=>[c.x+c.y,()=>chestAt(c)]),...deaths.filter(q=>q.t<6).map(q=>[q.x+q.y-(q.t>.6?.25:.01),()=>drawDeath(q)]),...LV.rooms.filter(onScreen).flatMap(r=>[...r.posts.map(q=>[q[0]+q[1],()=>brazier(...q)]),...r.props.map(q=>[q[0]+q[1]-.05,()=>q[2](g,sx(q[0],q[1]),sy(q[0],q[1]),Z*.8,T)])]),[p.x+p.y,knightNow]].sort((a,b)=>a[0]-b[0]):[...v.enemies.map(e=>[e.x+e.y,()=>enemy(e)]),[p.x+p.y,knightNow],...deaths.map(q=>[q.x+q.y-.01,()=>drawDeath(q)]),...POST.map(q=>[q[0]+q[1],()=>brazier(...q)])].sort((a,b)=>a[0]-b[0]);for(const i of items)i[1]();
-chains();SALT.above();MIRE.above();
+chains();SALT.above();MIRE.above();FLOOD.above();
 for(const a of v.arcs)if(!a.nova)FX.swing(a);
 // darkness with holes of light
 if(WORLD.ready())WORLD.light();else{
@@ -266,7 +266,7 @@ function bar(x,y,w,h,k,c){g.fillStyle='#000b';g.fillRect(x-2,y-2,w+4,h+4);g.fill
 const TOP=14;
 /** A pillar of light, painted once for each colour and then stretched. */
 const BEAMS={};function beamOf(c,a){return BEAMS[c+a]||(BEAMS[c+a]=(()=>{const k=document.createElement('canvas');k.width=4;k.height=128;const q=k.getContext('2d'),r=q.createLinearGradient(0,0,0,128);r.addColorStop(0,c+'00');r.addColorStop(1,c+a);q.fillStyle=r;q.fillRect(0,0,4,128);return k})())}
-const ZONES={ASHFORD_FIELDS:'Ashford Fields',OLD_MINE:'Old Mine',ASHFORD:'Ashford',BURNED_VILLAGE:'Burned Village',FORGE_DEPTHS:'Forge Depths',WHITE_FORD:'The White Ford',MIRROR_PANS:'The Mirror Pans',ROPE_MILE:'The Rope Mile'};
+const ZONES={ASHFORD_FIELDS:'Ashford Fields',OLD_MINE:'Old Mine',ASHFORD:'Ashford',BURNED_VILLAGE:'Burned Village',FORGE_DEPTHS:'Forge Depths',WHITE_FORD:'The White Ford',MIRROR_PANS:'The Mirror Pans',ROPE_MILE:'The Rope Mile',EMPTY_SLUICE:'The Empty Sluice'};
 function hud(){const v=V,p=v.p,z=ZONES[v.zone];HUD.top(z&&(v.firing?'Step '+v.firing+': ':'')+z,inHub());if(inHub()){miniMap();hubTalk();hubHud();drawControls(p);return}
 leaderBar();
 if(!LV){g.textAlign='left';g.fillText('Wave '+v.wave+' of '+v.waves,14,TOP+14)}

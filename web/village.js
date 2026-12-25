@@ -14,6 +14,7 @@ const FOLK=[
 {id:'bram',who:'merchant',name:'Bram',x:1.05,y:-1.12,face:[-.2,1]},
 {id:'vault',chest:1,name:'Vault',x:-.4,y:-1.2},
 {id:'edric',who:'elder',name:'Edric',x:.42,y:.22,face:[.1,1]},
+{id:'nell',who:'nell',name:'Nell',x:-.15,y:-.62,face:[.5,1]},
 {id:'maren',name:'Maren',x:1.12,y:1.05,face:[.9,.5]},
 {id:'toby',name:'Toby',x:.2,y:.6,walk:[[.45,.55],[.75,-.05],[.45,-.35],[-.2,-.25],[-.35,.15],[-.1,.55]],pace:.42},
 {id:'orvar',name:'Orvar',x:1.52,y:.84,face:[.4,-1]},

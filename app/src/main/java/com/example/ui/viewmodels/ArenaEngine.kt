@@ -18,6 +18,7 @@ import com.example.data.models.AbilityRules
 import com.example.data.models.Hook
 import com.example.data.models.Shock
 import com.example.data.models.LeechRules
+import com.example.data.models.FloodRules
 import com.example.data.models.MireRules
 import com.example.data.models.PassiveTree
 import com.example.data.models.TreeRules
@@ -147,7 +148,7 @@ object ArenaEngine {
             ),
             nextId = nextId
         )
-        next = LeechRules.step(MireRules.step(stepHooks(stepShocks(dashThrough(next), dt), dt), dt), dt)
+        next = LeechRules.step(FloodRules.step(MireRules.step(stepHooks(stepShocks(dashThrough(next), dt), dt), dt), dt), dt)
         echoes.filter { it.timer <= 0f }.forEach { next = castSkill(next, it.skill, it) }
         return next
     }
@@ -539,11 +540,11 @@ object ArenaEngine {
                 player = player.copy(facingX = nx, facingY = ny)
                 // A blow has weight: the feet slow down while it lands
                 val striking = player.cleaveCd > 0f && player.cleaveMaxCd - player.cleaveCd < STRIKE_SECONDS
-                val speedFactor = mag.coerceAtMost(1f) * player.moveSpeed * HordeRules.pace(TreeRules.row(state)) * TreeRules.pace(state) * MireRules.pace(state) * if (striking) STRIKE_PACE else 1f
+                val speedFactor = mag.coerceAtMost(1f) * player.moveSpeed * HordeRules.pace(TreeRules.row(state)) * TreeRules.pace(state) * MireRules.pace(state) * FloodRules.pace(state) * if (striking) STRIKE_PACE else 1f
                 Pair(nx * speedFactor, ny * speedFactor)
             } else Pair(0f, 0f)
         }
-        val (heroX, heroY) = SaltRules.around(state, state.walk(player.x, player.y, player.x + vx * dt, player.y + vy * dt))
+        val (heroX, heroY) = FloodRules.around(state, SaltRules.around(state, state.walk(player.x, player.y, player.x + vx * dt, player.y + vy * dt)))
         player = player.copy(x = heroX, y = heroY)
         val struck = TraitRules.dashHeat(player, state.enemies, state.projectiles, state.hazards)
         if (struck > 0f) player = HeatRules.heated(player, struck).copy(flintCd = TraitRules.FLINT_COOLDOWN)
@@ -1292,7 +1293,7 @@ object ArenaEngine {
         val thrown = TraitRules.throwsQuench(p)
         val time = StormRules.seconds(stage)
         val storm = Storm(
-            stage, time, time, TraitRules.quenchRadius(p) * state.gems.formMods().areaMult,
+            stage, time, time, TraitRules.quenchRadius(p) * state.gems.formMods().areaMult * FloodRules.reach(state),
             HeatRules.quenchPower(p) * StormRules.WHOLE / StormRules.cuts(stage), from = p.heat, floor = 0f,
             tick = StormRules.TICK, x = if (thrown) cx else null, y = if (thrown) cy else null
         )
@@ -1382,7 +1383,7 @@ object ArenaEngine {
     private fun quenchedFloor(state: ArenaState, p: ArenaPlayer, cx: Float, cy: Float, radius: Float, power: Float, stage: HeatStage): ArenaState {
         val (firm, held) = MireRules.baked(state, stage, cx, cy, radius)
         val caught = if (held.isEmpty()) firm else firm.copy(enemies = firm.enemies.map { if (it.id in held && it.type != ArenaEnemyType.BOSS) it.staggered(MireRules.BAKED) else it })
-        val out = SaltRules.struck(caught, SaltRules.quenchForce(stage)) { hypot(it.x - cx, it.y - cy) <= radius + SaltRules.SIZE }
+        val out = SaltRules.struck(FloodRules.struck(caught, FloodRules.TURNS) { x, y -> hypot(x - cx, y - cy) <= radius }, SaltRules.quenchForce(stage)) { hypot(it.x - cx, it.y - cy) <= radius + SaltRules.SIZE }
         val up = out.hotPools.filter { it.dry <= 0f && hypot(it.x - cx, it.y - cy) <= radius }
         if (up.isEmpty()) return out
         val reach = SaltRules.STEAM_REACH * state.gems.formMods().areaMult
@@ -1431,7 +1432,7 @@ object ArenaEngine {
         val p = state.player
         val stage = TraitRules.quenchStage(p)
         val mods = state.gems.formMods()
-        val radius = TraitRules.quenchRadius(p) * mods.areaMult
+        val radius = TraitRules.quenchRadius(p) * mods.areaMult * FloodRules.reach(state)
         val (cx, cy) = TraitRules.quenchCenter(p, state.enemies)
         val push = if (stage == HeatStage.RED && TraitRules.hooks(p)) -TraitRules.HOOK_PULL else TreeRules.quenchPush(p, stage, if (stage == HeatStage.RED) 2.4f else 1.1f)
         val caught = state.enemies.count { it.awake && it.hp > 0f && hypot(it.x - cx, it.y - cy) <= radius + it.type.radius }
@@ -1800,6 +1801,9 @@ object ArenaEngine {
             pools = emptyList(),
             hotPools = state.hotPools.map { it.copy(dry = 0f) },
             mires = state.mires.map { it.copy(dry = 0f) },
+            wheels = state.wheels.map { it.copy(turned = 0, open = 0f) },
+            mouths = state.mouths.map { it.copy(t = 0f) },
+            water = emptyMap(),
             comboCount = 0
         )
     }
@@ -1815,6 +1819,8 @@ object ArenaEngine {
             it.copy(choice = emptyList(), shards = it.shards + it.choice.sumOf { c -> c.item.kind.melt }, enemyLevel = level, levelUps = state.levelUps, pickups = state.pickups)
         }
         val (soft, poles) = if (firing != null) emptyList<com.example.data.models.Mire>() to emptyList() else MireRules.make(zone, map, MobBrain.dice)
+        val crusts = if (firing != null) emptyList() else SaltRules.crusts(zone, map, base.gems.owned, MobBrain.dice)
+        val (wheels, mouths) = if (firing != null) emptyList<com.example.data.models.SluiceWheel>() to emptyList() else FloodRules.make(zone, map, crusts.map { it.x to it.y }, MobBrain.dice)
         val enemies = MobRules.muster(zone, map, level, MobBrain.dice).let { if (firing != null) FiringRules.temper(it, map, firing, MobBrain.dice) else it }
             .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }
         return base.copy(
@@ -1823,10 +1829,12 @@ object ArenaEngine {
             actRun = run,
             map = map,
             chests = map.chests.map { ArenaChest(it.first, it.second) },
-            crusts = if (firing != null) emptyList() else SaltRules.crusts(zone, map, base.gems.owned, MobBrain.dice),
+            crusts = crusts,
             hotPools = if (firing != null) emptyList() else SaltRules.hotPools(zone, map, MobBrain.dice),
             mires = soft,
             poles = poles,
+            wheels = wheels,
+            mouths = mouths,
             wave = 1,
             maxWaves = map.fightRooms.size,
             nextId = 10_000L

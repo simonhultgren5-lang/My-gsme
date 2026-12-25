@@ -24,7 +24,7 @@ CAST = {
      ('maren', 'b88a6a', 'c9c4ba', '7a4028', '4a3024', {}), ('signe', 'b5835f', '8d8a86', '5f7350', '3c4434', {}), ('orvar', 'a06e4a', '3a2a1c', '8a7c64', '33281f', {'UpperArm.L': 1.15, 'UpperArm.R': 1.15}),
      ('knut', 'c09070', '6a4a28', 'a09684', '5a4a38', {}), ('toby', 'c79874', '7a5228', 'b98a2e', '4a3a2a', {'Head': 1.32}))},
  # The people after their own pictures (people.py). Heights are in people.py; all share one frame, so they stand in the right size to each other.
- **{n: dict(BODY, beast=n, zoom=2.0, height=1.875, acts={'idle': ('Idle_Neutral', 8), **({'run': ('Walk', 12)} if n in ('toby', 'knut') else {})}) for n in ('hilda', 'bram', 'edric', 'maren', 'signe', 'orvar', 'knut', 'toby')},
+ **{n: dict(BODY, beast=n, zoom=2.0, height=1.875, acts={'idle': ('Idle_Neutral', 8), **({'run': ('Walk', 12)} if n in ('toby', 'knut') else {})}) for n in ('hilda', 'bram', 'edric', 'maren', 'signe', 'orvar', 'knut', 'toby', 'nell')},
  'britta': dict(src='wolf.glb', zoom=3.0, colors={'Main': ('6e6c6a', {}), 'Main_Light': ('9a948c', {}), 'Nose': ('14100e', {}), 'Eyes_Black': ('0c0a08', {})}, acts={'idle': ('Idle', 8), 'run': ('Walk', 12)}),
 }
 

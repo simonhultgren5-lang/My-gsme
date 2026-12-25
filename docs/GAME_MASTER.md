@@ -795,3 +795,12 @@ View your app in AI Studio: https://ai.studio/apps/2a07e987-310e-45d3-b220-9896e
 - Saved for later: rings, helmets, boots (`docs/from_grok/gear`), Bell Foundry picture and Bellows Brute (`docs/from_chatgpt/act3`).
 - **Workshop** (`tools/workshop/PROMPT.md`): the prompt for Grok to build an editor and test bench. `worker.js` runs the real rules (`game.js` of the build) without the page; the same seed gives the same run. Give him a new engine file when rules change.
 - Checked: 267 rule tests, touch test, photos of the village and four zones. Not checked: his phone, speed there.
+
+## 25 December, 05:10: The Empty Sluice and Nell
+- **Zone 8, `EMPTY_SLUICE`, levels 13-17.** Rules in `FloodRules.kt` (tests in `FloodTest`), looks in `web/flood.js`, walls in `tools/world/sluice.py`, packed by `sluice_sheet.py`.
+- Water rises in 20 s while he fights in a room. From 55% it is deep: he walks at 78%, a resting blade cools 5 per second, but a quench reaches 25% further.
+- A wheel in every room: 4 quarter turns by blows, or one orange or white quench. It drains the room for 12 s and drags light enemies to it. Never on the way between two doors.
+- Stone faces: 0.95 s warning in red, then a jet that throws everybody. The hero loses 7% life and 20 heat.
+- Harder than The Rope Mile by the same step as before: blows 3.1, life 2.6, pressure 0.27.
+- **Nell** comes to Ashford after The Rope Mile and gives the quest The Missing Gate.
+- Next: the boss Old Hinge at the top.

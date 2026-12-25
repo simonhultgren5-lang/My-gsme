@@ -169,6 +169,22 @@ enum class ActOneZone(
             salt(6, needles = 2, mussels = 3, leeches = 3, kind = PackKind.AMBUSH), salt(10, panbacks = 2, needles = 3, mussels = 2, leeches = 3)
         ),
         firstClearReward = ActReward(shards = 110)
+    ),
+    EMPTY_SLUICE(
+        title = "The Empty Sluice",
+        levels = 13..17,
+        theme = ArenaDungeon.FROSTSPIRE_SANCTUM,
+        goalType = ActGoalType.CLEAR,
+        goalText = "Climb to the empty gate.",
+        // Light ones in numbers, so that the drain has somebody to drag
+        waves = listOf(
+            salt(9), salt(8, panbacks = 1), salt(13, needles = 1, kind = PackKind.SWARM),
+            salt(8, mussels = 2), salt(12, leeches = 2, kind = PackKind.SWARM), salt(8, panbacks = 2, needles = 1),
+            salt(9, needles = 3, kind = PackKind.AMBUSH), salt(14, mussels = 1, kind = PackKind.HORDE), salt(8, panbacks = 1, mussels = 1, leeches = 2),
+            salt(13, needles = 2, kind = PackKind.SWARM), salt(9, panbacks = 2, leeches = 2), salt(9, needles = 2, mussels = 2),
+            salt(14, panbacks = 1, leeches = 3, kind = PackKind.HORDE), salt(11, panbacks = 2, needles = 3, mussels = 2, leeches = 2)
+        ),
+        firstClearReward = ActReward(shards = 120)
     );
 
     /** Which act the zone belongs to. */
@@ -243,6 +259,13 @@ enum class ActOneQuest(
         text = "Salt cutters marked the way over the Rope Mile with yellow cloth, and for sixty years nobody sank. This spring four did. Somebody moves the poles. A true cloth dances in the wind. If one hangs still, hit it before you trust it.",
         zone = ActOneZone.ROPE_MILE,
         reward = ActReward(shards = 130, xp = 520)
+    ),
+    THE_MISSING_GATE(
+        title = "The Missing Gate",
+        giver = "Nell the Sluice Keeper",
+        text = "I kept that gate for forty years, and one night it stood up and left. The water has no master now. It climbs when you stand still. There is a wheel in every chamber: strike it until it turns, and the floor drinks. Go up and see where my gate has gone.",
+        zone = ActOneZone.EMPTY_SLUICE,
+        reward = ActReward(shards = 140, xp = 580)
     );
 
     companion object {
@@ -333,10 +356,10 @@ object ActOneRules {
      * The first zone teaches, the others ask for more each time: how hard enemies hit and how much they take.
      * Imps only hit harder, because a horde should still fall like grass.
      */
-    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f, 2.8f, 2.9f, 3.0f)
+    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f, 2.8f, 2.9f, 3.0f, 3.1f)
     /** Resistance that each zone takes away. */
-    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f, 0.20f, 0.22f, 0.25f)
-    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f, 2.3f, 2.4f, 2.5f)
+    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f, 0.20f, 0.22f, 0.25f, 0.27f)
+    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f, 2.3f, 2.4f, 2.5f, 2.6f)
     const val BOSS_HARDER = 1.2f
     const val BOSS_LONGER = 1.5f
     const val FORGE_HARDER = 2.2f

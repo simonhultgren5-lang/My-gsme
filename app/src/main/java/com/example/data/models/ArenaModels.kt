@@ -386,6 +386,10 @@ data class ArenaState(
     val hotPools: List<HotPool> = emptyList(),
     val mires: List<Mire> = emptyList(),
     val poles: List<WayPole> = emptyList(),
+    /** The Empty Sluice: wheels, stone mouths, and how high the water stands in each room, 0 to 1. */
+    val wheels: List<SluiceWheel> = emptyList(),
+    val mouths: List<WaterMouth> = emptyList(),
+    val water: Map<Int, Float> = emptyMap(),
     /** Danger on the floor and lines between enemies (MobBrain). */
     val hazards: List<MobHazard> = emptyList(),
     val links: List<MobLink> = emptyList(),

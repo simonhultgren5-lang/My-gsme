@@ -139,6 +139,9 @@ object Game {
             "crusts" to s.crusts.js { c -> obj("id" to c.id, "x" to c.x, "y" to c.y, "n" to c.cracks, "gone" to c.broken, "breathes" to (c.holds == CrustHolds.AMBUSH)) },
             "mires" to s.mires.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "r" to q.r, "hid" to q.hidden, "dry" to q.dry / MireRules.DRY) },
             "poles" to s.poles.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "lies" to q.lies, "down" to q.down) },
+            "wheels" to s.wheels.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "room" to q.room, "turned" to q.turned.toFloat() / FloodRules.TURNS, "open" to q.open / FloodRules.OPEN_SECONDS) },
+            "mouths" to s.mouths.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "a" to q.a, "room" to q.room, "len" to FloodRules.LANE, "half" to FloodRules.HALF, "warn" to (if (q.warns) (q.t - FloodRules.REST) / FloodRules.WARN else 0f), "run" to (if (q.runs) (q.t - FloodRules.REST - FloodRules.WARN) / FloodRules.RUNS else 0f)) },
+            "water" to s.water.entries.toList().js { q -> obj("room" to q.key, "k" to q.value) }, "deep" to FloodRules.deep(s),
             "baths" to s.hotPools.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "r" to q.r, "dry" to q.dry / SaltRules.DRY) },
             "chests" to s.chests.js { obj("x" to it.x, "y" to it.y, "open" to it.opened) },
             "combo" to TreeRules.row(s), "key" to p.tree.keystones.firstOrNull()?.name, "kills" to s.kills, "score" to s.score, "bag" to s.backpack.size,
@@ -148,7 +151,7 @@ object Game {
                 "body" to (s.equipped[EquipmentSlot.CUIRASS]?.look ?: 1), "arms" to (s.equipped[EquipmentSlot.WEAPON]?.let { when (it.trait) { TraitId.RIMEHOOK -> 4; TraitId.LAST_RATION -> 5; else -> it.look } } ?: 1),
                 "level" to p.level, "hurt" to p.hurtFlash, "dash" to p.dashTimer, "dashSt" to p.dashStage.ordinal, "storm" to maxOf(p.bladestormTimer, p.storm?.takeIf { it.x == null }?.left ?: 0f), "spin" to (p.storm?.let { (it.total - it.left) * 15f } ?: p.spinAngleRad),
                 "sunk" to p.sunk, "heat" to p.heat, "stage" to HeatRules.stage(p.heat).ordinal, "white" to p.whiteTimer / HeatRules.whiteSeconds(p), "quenches" to p.quenches, "folds" to p.folds, "lastFolds" to p.lastFolds, "foldsLost" to p.foldsLost,
-                "lastQuench" to p.lastQuench.ordinal, "rest" to p.stormRest, "restMax" to StormRules.seconds(p.lastQuench) * StormRules.REST, "quenchR" to TraitRules.quenchRadius(p) * s.gems.formMods().areaMult, "form" to s.gems.form.name, "pull" to p.pull?.let { obj("x" to it.x, "y" to it.y) },
+                "lastQuench" to p.lastQuench.ordinal, "rest" to p.stormRest, "restMax" to StormRules.seconds(p.lastQuench) * StormRules.REST, "quenchR" to TraitRules.quenchRadius(p) * s.gems.formMods().areaMult * FloodRules.reach(s), "form" to s.gems.form.name, "pull" to p.pull?.let { obj("x" to it.x, "y" to it.y) },
                 "whirl" to p.storm?.let { obj("left" to it.left, "total" to it.total, "r" to it.radius, "stage" to it.stage.ordinal, "far" to (it.x != null), "x" to (it.x ?: p.x), "y" to (it.y ?: p.y)) }, "quenchX" to aim.first, "quenchY" to aim.second,
                 "strikes" to TraitRules.strikes(p), "coal" to TraitRules.coalGlows(p), "cold" to p.coldBlows, "legend" to p.activeLegendaries.size,
                 "dashCd" to p.dashCd, "dashMax" to maxOf(p.dashMaxCd / p.attackSpeedMult, 0.75f), "tier" to (s.equipped[EquipmentSlot.CUIRASS]?.kind?.rarity?.ordinal ?: 0)

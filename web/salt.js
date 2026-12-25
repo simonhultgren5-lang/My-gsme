@@ -1,10 +1,10 @@
 /* The Salt Stair: rain, rings in the water, still water that mirrors, the rope of the Tugmussel, rays under the surface,
    hot pools and salt that breaks. Everything here only draws and listens. Rain, rings and shards follow Gemini's sketch (docs/from_gemini/salt_effects.html). */
-const SALT=(()=>{const ZONE={WHITE_FORD:{mirror:.15,rain:1},MIRROR_PANS:{mirror:.36,rain:0},ROPE_MILE:{mirror:0,rain:1}};
+const SALT=(()=>{const ZONE={WHITE_FORD:{mirror:.15,rain:1},MIRROR_PANS:{mirror:.36,rain:0},ROPE_MILE:{mirror:0,rain:1},EMPTY_SLUICE:{mirror:0,rain:1}};
 const rings=[],shards=[],drops=[],clouds=[];let told={},lump={},bath={},key='',pulled=0,held=-9;
 const here=()=>V&&ZONE[V.zone],wet=()=>!!here();
 for(let i=0;i<60;i++)drops.push([Math.random(),Math.random(),.8+Math.random()*.5]);
-const ring=(x,y,r=.16,a=.7)=>{if(r>.061&&here()&&!here().mirror)return;rings.push({x,y,r,a,t:0,L:.45+r*1.4});if(rings.length>48)rings.shift()};
+const ring=(x,y,r=.16,a=.7)=>{if(r>.061&&here()&&!here().mirror&&!V.deep)return;rings.push({x,y,r,a,t:0,L:.45+r*1.4});if(rings.length>48)rings.shift()};
 /** A crust that breaks: white pieces fly and lie still. */
 function shatter(x,y,n=12,w=1){for(let i=0;i<n;i++){const a=R(0,TAU),v=R(.25,.8)*w;shards.push({x,y,z:R(14,40),vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:R(60,190),a:R(0,6),w:R(-9,9),s:R(3,7),t:0})}while(shards.length>90)shards.shift()}
 /** Water thrown up. */
@@ -15,7 +15,7 @@ function boom(q){for(let i=0;i<40;i++){const a=R(0,TAU),r=.5*Math.sqrt(Math.rand
 const learn=(()=>{let k={};try{k=JSON.parse(localStorage.getItem('emberforge_hints')||'{}')||{}}catch{}return{n:w=>k[w]||0,did(w){k[w]=(k[w]||0)+1;try{localStorage.setItem('emberforge_hints',JSON.stringify(k))}catch{}}}})();
 /** The quench would reach the middle of this pool now, and set it off. */
 const ripe=q=>{const p=V.p;return p.stage>0&&!q.dry&&p.quenchX!==undefined&&Math.hypot(q.x-p.quenchX,q.y-p.quenchY)<=p.quenchR};
-function tip(){if(!wet()||V.phase!=='PLAYING')return null;{const t=MIRE.tip();if(t)return t}const p=V.p,near=(q,d)=>Math.hypot(q.x-p.x,q.y-p.y)<d;if(p.pull&&learn.n('rope')<4)return'Dash or Quench snaps the rope';
+function tip(){if(!wet()||V.phase!=='PLAYING')return null;{const t=MIRE.tip()||FLOOD.tip();if(t)return t}const p=V.p,near=(q,d)=>Math.hypot(q.x-p.x,q.y-p.y)<d;if(p.pull&&learn.n('rope')<4)return'Dash or Quench snaps the rope';
 if(learn.n('bath')<2&&(V.baths||[]).some(ripe)&&V.enemies.some(e=>!e.sleep&&near(e,.9)))return'Quench now: the pool goes up in steam';
 if(learn.n('ray')<2&&V.enemies.some(e=>e.under&&!e.sleep&&near(e,.6)))return p.stage>0?'Quench throws it up out of the water':'No blade reaches it down there. Step out of its circle';
 if(learn.n('crust')<2&&(V.crusts||[]).some(c=>!c.gone&&near(c,.36))&&!V.enemies.some(e=>!e.sleep&&near(e,.9)))return'Strike the salt. Something is inside';return null}

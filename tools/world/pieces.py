@@ -276,6 +276,7 @@ if zone == 'chest':  # shared by all zones
         if n == 'open': k.stone(mat('coins', '7a5a20', 'e0b050', rough=.3, metal=.6, scale=14), (0, -.02, .22), (.7, .4, .2), k=.05, f=6)
     T['closed'] = T['open'] = chest
 if zone == 'rope': exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rope.py')).read())
+if zone == 'sluice': exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sluice.py')).read())
 if zone == 'pans': exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pans.py')).read())
 if place == 'ashford': exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ashford.py')).read())
 def shoot(n):
