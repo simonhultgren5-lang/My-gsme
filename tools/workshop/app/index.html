@@ -802,6 +802,9 @@ const BASE = {
   {"id": "COLD_CORE", "name": "Cold Core", "text": "Always acts as if your blade is cold. Gives 50% more heat, but never white."}
  ],
  "traits": [
+  {"id": "WET_SOLES", "name": "Wet Soles", "slot": "Boots", "text": "Nothing slows your feet: not water, not mud, not your own blows."},
+  {"id": "COAL_WALKER", "name": "Coal Walker", "slot": "Boots", "text": "Your dash leaves a trail of fire."},
+  {"id": "LAST_STEP", "name": "Last Step", "slot": "Boots", "text": "Dash just before a blow lands: your blade jumps to its next color."},
   {"id": "COLD_BITE", "name": "Cold Bite", "slot": "Weapon", "text": "Your first blow after a quench always crits."},
   {"id": "SLEDGE_RHYTHM", "name": "Sledge Rhythm", "slot": "Weapon", "text": "You swing half as often. Each blow is huge and gives double heat."},
   {"id": "FLINT_STEP", "name": "Flint Step", "slot": "Gloves", "text": "Dash through an attack to gain 30 heat."},
@@ -977,7 +980,7 @@ const SLOT_STATS = {
   GLOVES: ["STRENGTH", "FOCUS", "CRIT", "LEECH"],
   CUIRASS: ["STAMINA", "RESISTANCE", "STRENGTH", "FOCUS"],
   AMULET: ["FOCUS", "HEAT", "STAMINA", "RESISTANCE"],
-  BOOTS: ["STAMINA", "RESISTANCE", "STRENGTH"],
+  BOOTS: ["STAMINA", "RESISTANCE", "HEAT", "LEECH"],
   HELMET: ["STAMINA", "RESISTANCE", "FOCUS"],
   RING: ["STRENGTH", "FOCUS", "CRIT", "HEAT", "LEECH"]
 };
@@ -2106,7 +2109,7 @@ function renderGemsTraitsEditor() {
         <div style="margin-top:4px">${esc(cur.text)}</div>
       </div>
       ${fieldWrap(kind, cur.id, "name", "Namn (engelska)", `<input type="text" value="${esc(cur.name)}" onchange="updateSimpleField('${kind}','${esc(cur.id)}','name',this.value)">`)}
-      ${kind === "traits" ? fieldWrap(kind, cur.id, "slot", "Plats", `<select onchange="updateSimpleField('${kind}','${esc(cur.id)}','slot',this.value)">${["Weapon", "Gloves", "Cuirass", "Amulet"].map(s => `<option value="${s}" ${cur.slot === s ? "selected" : ""}>${s}</option>`).join("")}</select>`) : ""}
+      ${kind === "traits" ? fieldWrap(kind, cur.id, "slot", "Plats", `<select onchange="updateSimpleField('${kind}','${esc(cur.id)}','slot',this.value)">${["Weapon", "Gloves", "Cuirass", "Amulet", "Boots"].map(s => `<option value="${s}" ${cur.slot === s ? "selected" : ""}>${s}</option>`).join("")}</select>`) : ""}
       ${fieldWrap(kind, cur.id, "text", "Effekttext (engelska)", `<textarea onchange="updateSimpleField('${kind}','${esc(cur.id)}','text',this.value)">${esc(cur.text)}</textarea>`)}
     </div>
   `;
@@ -2157,7 +2160,7 @@ function equipItemOnTestHero(id) {
   const item = getMergedItem("items", id);
   if (!item) return;
   const slot = item.slot;
-  if (!["WEAPON", "GLOVES", "CUIRASS", "AMULET"].includes(slot)) {
+  if (!["WEAPON", "GLOVES", "CUIRASS", "AMULET", "BOOTS"].includes(slot)) {
     uiToast("Planerad plats (" + slot + ") finns inte i nuvarande motor-sparfil ännu.");
     return;
   }
@@ -4177,9 +4180,9 @@ function renderHeroBuilder() {
         </div>
       </div>
 
-      <h3 style="margin:12px 0 6px">Utrustning (4 platser)</h3>
+      <h3 style="margin:12px 0 6px">Utrustning (5 platser)</h3>
       <div class="grid-2">
-        ${["WEAPON", "GLOVES", "CUIRASS", "AMULET"].map(slot => {
+        ${["WEAPON", "GLOVES", "CUIRASS", "AMULET", "BOOTS"].map(slot => {
           const it = (s.equipped && s.equipped[slot]) || { slot, kind: "MARKED", quality: 2, trait: "" };
           return `
             <div class="card" style="background:var(--panel-3);margin:0">

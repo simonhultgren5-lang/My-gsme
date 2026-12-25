@@ -23,7 +23,7 @@ Result: `out/index.html` and `out/pics/`. Both are needed. Open through a web se
 **Without the Kotlin compiler** you can still change how things look: the rules are already compiled inside the page. Change the files in `web/`, and make the same change in the built `index.html` on the branch `claude/play`. Anything in the rules needs the compiler.
 
 ## Test before Simon gets it
-- Rules: `KOTLINC=<folder> JUNIT=<junit4.jar> HAMCREST=<hamcrest-core.jar> tools/check/rules.sh` (280 tests, about 90 seconds).
+- Rules: `KOTLINC=<folder> JUNIT=<junit4.jar> HAMCREST=<hamcrest-core.jar> tools/check/rules.sh` (290 tests, about 90 seconds).
 - Touch: `npm install playwright`, start the server, then `node tools/check/touch_sideways.js` and `node tools/check/touch_upright.js`. Every line must say ok, and `errors []`. Pictures land in `/tmp` or `$SHOTS`: look at them.
 - Who survives a fight: `tools/check/survive.sh 13 -Dsurvival.zones=EMPTY_SLUICE -Dsurvival.runs=12`.
 - A bot that wins says nothing about fun. Only Simon can say that.
@@ -42,7 +42,7 @@ The link he plays on now belongs to Claude, and only Claude can change what is t
 - When something new comes in, old things are changed so that everything fits.
 
 ## Next, in order
-1. **Boots** (Simon said yes). A fifth place on the body, found from The White Ford on. Number: walking speed. Three traits: Wet Soles (water and mud do not slow you), Coal Walker (your dash leaves fire), Last Step (a dash just before a blow lands heats the blade). Icons are in `web/icons` (`boots_1..3`, `wet_soles`, `coal_walker`, `last_step`), effects in `docs/from_grok/boots` with three small things to repair. Places that must change: `EquipmentSlot`, `ItemRules`, `StatRules.pools`, `TraitRules`, `LootRules.steel` (not in Act 1), `ShopRules.stock` (skip a place with nothing to sell), `ItemArt.kt`, `WSLOTS` in `wide.js`, `MOULDS` in `cast.js`. Measure strength before and after and show him.
+1. **Boots**: done 25 December. Rings and helmets can be made the same way (pictures in `docs/from_grok/items/cut`); look at the commit "Boots: the fifth place" for every file that must change.
 2. **New look for the UI.** Gemini draws the style first; the prompt asks for the fight, then gear, then abilities. `docs/from_gemini/icons_84.jpg` shows the item style, Grok remakes the items big.
 3. **Act 3, The Bell Foundry**, boss The Bellmother: floor, walls, pieces, effects, loading picture and four enemies are ready in `docs/from_grok/act3` and `docs/from_chatgpt/act3`. Missing: her final pictures, rules, zone.
 4. Later: helmet, ring, sets, more kinds of currency, real maps, lava wings, legendary gems.
