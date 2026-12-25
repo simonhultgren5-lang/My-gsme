@@ -33,6 +33,8 @@ The link he plays on now belongs to Claude, and only Claude can change what is t
 
 **His hero does not follow to a new link.** In the old game: pause menu, Your save, Save to file. In the new one: Your save (or I have a save file on the first screen), Open file.
 
+**The version for its own link** is an app: icon, full screen, sideways, works without internet. Make it from a normal build with `web/launch/pack.sh <built folder> <out folder>`, put the result on `claude/play`, and test with `PAGE=<address> node tools/check/launch_test.js` first. The version inside Claude cannot do these things.
+
 ## Never break
 - Old saves must open. Names in the save (`TraitId`, `ItemKind`, `EquipmentSlot`, gem and zone names) are never renamed.
 - Act 1 gives nothing above rare. Red on the floor means danger and nothing else. Bright orange is for the button to press now.
