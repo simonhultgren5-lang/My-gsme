@@ -90,6 +90,8 @@ object MobMinds {
             ArenaEnemyType.LEECH -> e.copy(mood = calm, mind = m.near(a + m.side * 0.25f, 0.10f, if (dist > 0.5f) 1.15f else 1f))
             // Keeps the length of its rope between itself and the hero, and comes in when he hangs on it
             ArenaEnemyType.TUGMUSSEL -> e.copy(mood = calm, mind = m.near(a + gap(t, e, a) * 0.5f, if (m.moveCd > 0f) 0.5f else 0.72f, 0.95f))
+            // Behind the others, where the hero has to come and fetch him
+            ArenaEnemyType.BELL_RINGER -> e.copy(mood = calm, mind = m.near(a + m.side * 0.3f, if (m.moveCd > 3f) 0.40f else 0.66f, 0.9f))
             // Round and round under the surface, closer the sooner it can leap. Above it only lies there.
             ArenaEnemyType.UNDERWING -> if (!e.under) e.copy(mood = calm, mind = m.at(e.x, e.y, 0f))
                 else e.copy(mood = calm, mind = m.near(a + m.side * 0.95f, 0.30f + 0.09f * m.moveCd.coerceAtMost(2f), 1f))

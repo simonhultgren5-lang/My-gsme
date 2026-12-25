@@ -28,7 +28,7 @@ data class FiringProgress(val done: Int = 0, val cards: List<Firing> = emptyList
 
 /**
  * After the Warden: Hilda relights the great forge, and the zones he has already walked burn hotter. Twelve steps, and then it is over.
- * No timers and nothing lost by staying away. Losing costs nothing but the walk. Act 2 joins once each of its zones is cleared.
+ * No timers and nothing lost by staying away. Losing costs nothing but the walk. The later acts join once each of their zones is cleared.
  */
 object FiringRules {
     const val STEPS = 12
@@ -47,7 +47,7 @@ object FiringRules {
     fun isOpen(act: ActOneProgress): Boolean = act.isComplete
     fun flawCount(step: Int): Int = if (step < 5) 1 else if (step < 9) 2 else 3
     fun shards(f: Firing): Int = (60 + 15 * f.step) * if (f.prize == FiringPrize.PURSE) 2 else 1
-    /** Act 1 always, and each Act 2 zone once he has cleared it. */
+    /** Act 1 always, and each later zone once he has cleared it. */
     fun roads(act: ActOneProgress): List<ActOneZone> = ActOneZone.entries.filter { it.act == 1 || it in act.clearedZones }
 
     /** The draught takes the heat that the shells ask for, so they never meet. */

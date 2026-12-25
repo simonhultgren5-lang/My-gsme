@@ -21,6 +21,7 @@ import com.example.data.models.Hook
 import com.example.data.models.Shock
 import com.example.data.models.LeechRules
 import com.example.data.models.FloodRules
+import com.example.data.models.FoundryRules
 import com.example.data.models.Hinge
 import com.example.data.models.MireRules
 import com.example.data.models.SmithRules
@@ -74,6 +75,7 @@ import com.example.data.models.SupportGemId
 import com.example.data.models.LegendaryId
 import com.example.data.models.LootBalanceConfig
 import com.example.data.models.MobBrain
+import com.example.data.models.MobMove
 import com.example.data.models.MobRules
 import com.example.data.models.MobTurn
 import com.example.data.models.ParticleColor
@@ -153,7 +155,7 @@ object ArenaEngine {
             ),
             nextId = nextId
         )
-        next = Hinge.step(LeechRules.step(FloodRules.step(MireRules.step(stepHooks(stepShocks(dashThrough(next), dt), dt), dt), dt), dt), dt)
+        next = FoundryRules.step(Hinge.step(LeechRules.step(FloodRules.step(MireRules.step(stepHooks(stepShocks(dashThrough(next), dt), dt), dt), dt), dt), dt), dt)
         echoes.filter { it.timer <= 0f }.forEach { next = castSkill(next, it.skill, it) }
         return next
     }
@@ -1009,6 +1011,7 @@ object ArenaEngine {
         ).let { s ->
             var out = s
             if (mobs.rammed.isNotEmpty()) out = SaltRules.struck(out, SaltRules.TOUGH) { it.id in mobs.rammed }
+            if (mobs.bells.isNotEmpty()) out = FoundryRules.tolled(out, mobs.bells)
             for ((id, force) in chipped) out = SaltRules.struck(out, force) { it.id == id }
             out
         }
@@ -1271,7 +1274,8 @@ object ArenaEngine {
 
     /** A swing knocks light enemies out of their blow. Slag and the Warden do not care. */
     private fun ArenaEnemy.struck(): ArenaEnemy =
-        if (MobRules.standsFirm(this) || staggerGuard > 0f) this
+        // An arm lifted to ring the bell is always stopped
+        if (MobRules.standsFirm(this) || staggerGuard > 0f && move != MobMove.TOLL) this
         else staggered(HeatRules.HIT_STAGGER).copy(staggerGuard = HeatRules.STAGGER_GUARD)
 
     /** Force: shell, shield and rank do not help. Only the Warden stands. */
@@ -1405,18 +1409,22 @@ object ArenaEngine {
         val caught = if (held.isEmpty()) firm else firm.copy(enemies = firm.enemies.map { if (it.id in held && it.type != ArenaEnemyType.BOSS) it.staggered(MireRules.BAKED) else it })
         val out = SaltRules.struck(FloodRules.struck(caught, FloodRules.TURNS) { x, y -> hypot(x - cx, y - cy) <= radius }, SaltRules.quenchForce(stage)) { hypot(it.x - cx, it.y - cy) <= radius + SaltRules.SIZE }
         val up = out.hotPools.filter { it.dry <= 0f && hypot(it.x - cx, it.y - cy) <= radius }
-        if (up.isEmpty()) return out
-        val reach = SaltRules.STEAM_REACH * state.gems.formMods().areaMult
+        val bronze = FoundryRules.ripe(out, cx, cy, radius)
+        if (up.isEmpty() && bronze.isEmpty()) return out
+        val area = state.gems.formMods().areaMult
+        val reach = SaltRules.STEAM_REACH * area
         var nextId = out.nextId
         val texts = out.floatingTexts.toMutableList()
         val enemies = out.enemies.map { e0 ->
             val near = up.count { hypot(it.x - e0.x, it.y - e0.y) <= reach + e0.type.radius }
-            if (near == 0 || !e0.awake || e0.hp <= 0f) return@map e0
+            // A channel bursts along its whole length, but nobody is hit by more than one
+            val lane = if (bronze.any { FoundryRules.inside(it, e0.x, e0.y, FoundryRules.BURST * area + e0.type.radius) }) 1 else 0
+            if (near + lane == 0 || !e0.awake || e0.hp <= 0f) return@map e0
             val e = MobRules.risen(e0)
             val cracks = e.shell && stage >= HeatStage.ORANGE
             val dmg = DamageMath.hit(
                 rollAttackDamage(p, 1f), increased = p.quenchBonus,
-                more = StatRules.quenchEdge(p.stats) * power * SaltRules.STEAM_SHARE * near * if (cracks) e.takes else e.shellMult()
+                more = StatRules.quenchEdge(p.stats) * power * (SaltRules.STEAM_SHARE * near + FoundryRules.BURST_SHARE * lane) * if (cracks) e.takes else e.shellMult()
             )
             texts.add(ArenaFloatingText(nextId++, e.x, e.y - 0.16f, "$dmg", isCrit = false, style = 5))
             val hit = e.copy(hp = e.hp - dmg, hitFlash = 0.2f, shell = e.shell && !cracks)
@@ -1429,7 +1437,7 @@ object ArenaEngine {
             }
         }
         val dried = up.map { it.id }.toSet()
-        return out.copy(
+        return FoundryRules.hardened(out, bronze).copy(
             enemies = enemies, floatingTexts = texts, shakeMagnitude = maxOf(out.shakeMagnitude, 9f),
             slashArcs = out.slashArcs + up.map { ArenaSlashArc(nextId++, it.x, it.y, 0f, reach, 0.4f, 0.4f, isNova = true, colorKey = ParticleColor.FROST) },
             hotPools = out.hotPools.map { if (it.id in dried) it.copy(dry = SaltRules.DRY) else it }, nextId = nextId
@@ -1932,6 +1940,7 @@ object ArenaEngine {
             mires = state.mires.map { it.copy(dry = 0f) },
             wheels = state.wheels.map { it.copy(turned = 0, open = 0f) },
             mouths = state.mouths.map { it.copy(t = 0f) },
+            pours = state.pours.map { it.copy(t = 0f, bites = 0f) },
             water = emptyMap(),
             walls = null,
             comboCount = 0
@@ -1965,6 +1974,7 @@ object ArenaEngine {
             poles = poles,
             wheels = wheels,
             mouths = mouths,
+            pours = FoundryRules.make(zone, map, crusts.map { it.x to it.y }, MobBrain.dice),
             wave = 1,
             maxWaves = map.fightRooms.size,
             nextId = 10_000L

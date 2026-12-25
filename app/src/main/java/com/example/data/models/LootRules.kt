@@ -96,16 +96,15 @@ object LootRules {
     ), tier, random)
 
     /**
-     * How far the hero has come: 1 is Act 1, 4 is the endgame. Act 3 is not built yet, so the great forge still stands in for the later acts,
-     * and what belongs there is found on its steps.
+     * How far the hero has come: 1 is Act 1, 4 is the endgame. The steps of the great forge count as the acts that they are as hard as.
      */
     fun act(firing: Firing?): Int = if (firing == null) 1 else act(firing.step)
     /** What a zone may give: its own act, or the step of the great forge. */
     fun act(run: ActOneRun?): Int = if (run?.firing != null) act(run.firing) else run?.zone?.act ?: 1
     fun act(step: Int): Int = if (step <= 0) 1 else if (step < 5) 2 else if (step < 9) 3 else 4
 
-    /** The act the hero is in: 1 until Act 1 is done, then 2. */
-    fun campaign(progress: ActOneProgress): Int = if (progress.isComplete) 2 else 1
+    /** The act the hero is in: 1 until Act 1 is done, 2 until the Salt Stair is, then 3. */
+    fun campaign(progress: ActOneProgress): Int = if (!progress.isComplete) 1 else if (ActOneZone.entries.all { it.act != 2 || it in progress.clearedZones }) 3 else 2
 
     /** Stat lines: 1 in Act 1, 2 after that, and the best lines from the endgame on, which is great-forge steps 9 to 12. */
     fun tier(act: Int): Int = if (act >= 4) StatRules.TOP_TIER else if (act > 1) 2 else 1

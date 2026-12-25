@@ -122,7 +122,8 @@ object MobRules {
     private val first = listOf("Kiln", "Slag", "Soot", "Cinder", "Rust", "Char", "Ember", "Grate", "Tallow", "Clinker", "Smoke", "Anvil")
     private val second = listOf("Maw", "Knuckle", "Tongue", "Hook", "Widow", "Gnasher", "Crown", "Splinter", "Hound", "Grin", "Tooth", "Lantern")
     private val salt = listOf("Brine", "Salt", "Tide", "Silt", "Shell", "Rope", "Pale", "Winch", "Reed", "Kelp", "Drown", "Ebb")
-    fun name(dice: Random, act: Int = 1): String = (if (act == 2) salt else first).random(dice) + " " + second.random(dice)
+    private val bronze = listOf("Knell", "Bronze", "Dross", "Clapper", "Crucible", "Vesper", "Mould", "Chime", "Tin", "Requiem", "Cope", "Sexton")
+    fun name(dice: Random, act: Int = 1): String = (when (act) { 2 -> salt; 3 -> bronze; else -> first }).random(dice) + " " + second.random(dice)
 
     /** Swings cannot stop these. */
     fun standsFirm(e: ArenaEnemy): Boolean =

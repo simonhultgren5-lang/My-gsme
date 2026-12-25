@@ -1,7 +1,7 @@
 package com.example.data.models
 
 /** What a favour counts. All of them are counted within one visit to the zone. */
-enum class FavourKind { ROW, UNHURT, CRACK, BIG_QUENCH, MENDER_FIRST, DASH_THROUGH, ROPE_SNAP, POOL_WHITE, FEW_DASHES, DEEP_BOSS }
+enum class FavourKind { ROW, UNHURT, CRACK, BIG_QUENCH, MENDER_FIRST, DASH_THROUGH, ROPE_SNAP, POOL_WHITE, FEW_DASHES, DEEP_BOSS, STOPPED_BELL }
 
 /**
  * Small things the neighbours in Ashford ask for. Each one makes the next visit to a zone play differently, and pays with a point for the tree in Act 1,
@@ -40,7 +40,12 @@ enum class Favour(val title: String, val giver: String, val zone: ActOneZone, va
         "Clear the mile with 3 dashes at most", "See? The road's fine if you use your eyes instead of your ankles.", PassiveId.RESISTANCE),
     HIGH_WATER_STRIKE("High-Water Strike", "Nell", ActOneZone.EMPTY_SLUICE, FavourKind.DEEP_BOSS, 3,
         "Old Hinge stiffens up when the sluice fills. Save your big burst for the deep water, and crack him three times while his joints are wet.",
-        "Hit Old Hinge with 3 quenches in deep water", "Heard that ring from the gatehouse. Maybe the old bolt will stay shut this week.", PassiveId.STRENGTH);
+        "Hit Old Hinge with 3 quenches in deep water", "Heard that ring from the gatehouse. Maybe the old bolt will stay shut this week.", PassiveId.STRENGTH),
+
+    // Act 3
+    QUIET_HOURS("Quiet Hours", "Signe", ActOneZone.BELL_FOUNDRY, FavourKind.STOPPED_BELL, 5,
+        "Nobody in this house has slept since the ringing began. He lifts his arm before every stroke. That is when you hit him.",
+        "Stop 5 Bell Ringers before they strike", "I heard the silence from here. Three of my patients are snoring.", PassiveId.FOCUS);
 
     val reward: ActReward get() = ActReward(shards = 25, xp = 40 + 60 * zone.ordinal)
     companion object { fun fromId(raw: String?): Favour? = entries.firstOrNull { it.name == raw } }
@@ -105,6 +110,7 @@ object FavourRules {
                 FavourKind.POOL_WHITE -> if ((released || storm != null) && now.player.lastQuench == HeatStage.WHITE) before + was.hotPools.count { q -> q.dry <= 0f && now.hotPools.any { it.id == q.id && it.dry > 0f } } else before
                 FavourKind.FEW_DASHES -> if (dashing && !old.dashing) before + 1 else before
                 FavourKind.DEEP_BOSS -> if (released && FloodRules.deep(was) && was.enemies.any { it.type == ArenaEnemyType.BOSS && it.awake && (left[it.id]?.hp ?: 0f) < it.hp }) before + 1 else before
+                FavourKind.STOPPED_BELL -> before + was.enemies.count { r -> r.move == MobMove.TOLL && r.telegraphTimer > 0.05f && left[r.id].let { it == null || it.hp <= 0f || it.move != MobMove.TOLL } }
                 FavourKind.DASH_THROUGH -> if (through) before + 1 else before
             }.coerceAtMost(if (f.kind == FavourKind.FEW_DASHES) f.need + 1 else f.need)
         }

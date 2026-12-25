@@ -77,13 +77,13 @@ class FavourTest {
         assertEquals("And starts afresh", 2, FavourRules.watch(second, second.copy(clearedRooms = setOf(1, 2, 3))).count(f))
     }
     @Test fun actTwoPaysWithARareGemAndNotWithAPoint() {
-        for (f in Favour.entries.filter { it.zone.act == 2 }) {
+        for (f in Favour.entries.filter { it.zone.act > 1 }) {
             val s = asked(f, 0f).let { it.copy(actRun = null, act = it.act.copy(favours = mapOf(f to FavourState.MET))) }
             val paid = ArenaEngine.handInFavour(s, f)
             assertEquals(0, FavourRules.points(paid.act))
             assertEquals(listOf(f.gem to ItemKind.MARKED), paid.gems.passives.filter { it !in s.gems.passives }.map { it.type to it.kind })
         }
-        assertEquals("One for each zone", ActOneZone.entries.filter { it.act == 2 }.toSet(), Favour.entries.filter { it.gem != null }.map { it.zone }.toSet())
+        assertEquals("One for each zone", ActOneZone.entries.filter { it.act > 1 }.toSet(), Favour.entries.filter { it.gem != null }.map { it.zone }.toSet())
     }
     @Test fun onlyAQuenchSnapsTobysRope() {
         val f = Favour.KEEP_YOUR_FEET

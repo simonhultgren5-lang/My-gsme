@@ -1,4 +1,12 @@
 # Diary, newest first
+## 25 December, 21:30: The Bell Foundry can be played (not live yet)
+- **Rules** (`FoundryRules.kt`, `FoundryTest.kt`): channels from wall to wall. 6.5 s rest, 1.1 s warning, 0.5 s pour, 4 s hot. He loses 10 % when it is poured over him, 5 % each 0.6 s that he stands in it, never his last life. Enemies burn 11 % of their life each second, leaders 1.2 %. Within 0.24 the blade warms 14 a second, up to 80 (white is his own work). A quench that reaches hot bronze bursts the whole channel (75 % of the quench) and hardens it.
+- **Four enemies**: Slag Hound, Bellows Brute and Ash Choir over the old minds, and the Bell Ringer with a move of his own (`TOLL`): the nearest channel starts and those who hear it are wild for 2.5 s. Any blow stops his arm, also right after another blow. A leader is only stopped by a quench.
+- **Joined to**: levels 14 to 18, quest (Nell, The Bell Below), side quest (Signe, Quiet Hours, pays Focus), great forge, road, loading picture, tips, own sounds (`tools/check/foundry_sounds.py`), song (the depths, slower), clay moulds instead of salt lumps, names of leaders, `LootRules.campaign` = 3 once the Salt Stair is cleared, so Bram sells goods of act 3.
+- **Measured** with the test player, level 14, three runs each: The Bell Foundry 106 to 122 s and 1, 2, 1 falls; The Empty Sluice 150 to 173 s and 3, 2, 1 falls. At level 13 it is clearly too hard (0, 7, 8 falls). The test player does not know that it can stand beside bronze.
+- **Upright at 320 points**: tips stand above the buttons instead of behind them, a road card grows with its text, and the counter of a side quest no longer lies on its name.
+- **Not checked**: a person, a phone, the sounds by ear.
+
 ## 25 December, 20:35: empty boxes in the vault
 - Upright, no item box was drawn anywhere: vault, bag, shop, Hilda, beams. The crash guard from 18:40 added a function called `frame`, and the menus already had one. The later one won. Renamed to `oneStep`.
 - Two new checks on every build: `tools/check/names.js` (nothing on the page may have the same name twice) and `tools/check/pages_upright.js` (every menu page at 320 x 549, each box must show its picture). Photos land in `UP_*.png`.

@@ -82,7 +82,7 @@ object MobBrain {
     private fun giveTurn(t: MobTurn, packs: Map<Int, List<ArenaEnemy>>) {
         if (t.wishes.isEmpty()) return
         val p = t.player
-        val falling = t.enemies.filter { it.hp > 0f && it.move != MobMove.MEND && (it.telegraphTimer > 0f || it.moveTimer > 0f) }.map { MobAttacks.landsIn(it, p.x, p.y) } +
+        val falling = t.enemies.filter { it.hp > 0f && it.move != MobMove.MEND && it.move != MobMove.TOLL && (it.telegraphTimer > 0f || it.moveTimer > 0f) }.map { MobAttacks.landsIn(it, p.x, p.y) } +
             t.projectiles.filter { !it.fromPlayer }.map { hypot(it.x - p.x, it.y - p.y) / MobAttacks.SHOT_SPEED } +
             t.hazards.filter { it.kind == HazardKind.PIT && !it.armed }.map { it.wait }
         fun free(e: ArenaEnemy): Boolean = MobAttacks.landsIn(e, p.x, p.y).let { at -> falling.none { abs(it - at) < MobRules.LANDING_GAP } }
@@ -159,7 +159,7 @@ object MobBrain {
             val attack = if (!boss) MobAttacks.start(t, e, pack) else if (e.mood != MobMood.IDLE) (if (Hinge.isIt(e)) Hinge.start(t, e) else Warden.start(t, e)) else null
             if (attack != null) {
                 if (attack.move == MobMove.WALLS) Hinge.flood(t, attack)
-                if (boss || attack.move == MobMove.MEND) return guarded(t, attack, pack)
+                if (boss || attack.move == MobMove.MEND || attack.move == MobMove.TOLL) return guarded(t, attack, pack)
                 // Not yet: first everybody says what he wants, then one of them gets the turn
                 t.wishes += place to attack
             }

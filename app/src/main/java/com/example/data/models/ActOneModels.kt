@@ -33,6 +33,11 @@ private fun salt(shoats: Int, panbacks: Int = 0, needles: Int = 0, mussels: Int 
     mapOf(ArenaEnemyType.IMP to shoats, ArenaEnemyType.BRUTE to panbacks, ArenaEnemyType.WARLOCK to needles, ArenaEnemyType.TUGMUSSEL to mussels, ArenaEnemyType.UNDERWING to rays, ArenaEnemyType.LEECH to leeches).filterValues { it > 0 }, kind
 )
 
+/** The same for the Bell Foundry: Slag Hounds, Bellows Brutes, the Ash Choir and Bell Ringers. */
+private fun bronze(hounds: Int, brutes: Int = 0, choirs: Int = 0, ringers: Int = 0, kind: PackKind = PackKind.PACK) = ActWave(
+    mapOf(ArenaEnemyType.IMP to hounds, ArenaEnemyType.BRUTE to brutes, ArenaEnemyType.WARLOCK to choirs, ArenaEnemyType.BELL_RINGER to ringers).filterValues { it > 0 }, kind
+)
+
 private fun swarm(imps: Int, warlocks: Int = 0) = wave(imps = imps, warlocks = warlocks, kind = PackKind.SWARM)
 private fun horde(imps: Int, brutes: Int = 1) = wave(imps = imps, brutes = brutes, kind = PackKind.HORDE)
 private fun ambush(imps: Int, warlocks: Int = 0, brutes: Int = 0) = wave(imps = imps, brutes = brutes, warlocks = warlocks, kind = PackKind.AMBUSH)
@@ -185,10 +190,27 @@ enum class ActOneZone(
             salt(14, panbacks = 1, leeches = 3, kind = PackKind.HORDE), ActWave(mapOf(ArenaEnemyType.IMP to 5, ArenaEnemyType.BOSS to 1))
         ),
         firstClearReward = ActReward(shards = 140)
+    ),
+
+    // --- Act 3, the Hanging Furnace ---
+    BELL_FOUNDRY(
+        title = "The Bell Foundry",
+        levels = 14..18,
+        theme = ArenaDungeon.MOLTEN_FOUNDRY,
+        goalType = ActGoalType.CLEAR,
+        goalText = "Follow the ringing. Stop the ringers.",
+        waves = listOf(
+            bronze(9), bronze(8, ringers = 1), bronze(13, choirs = 1, kind = PackKind.SWARM),
+            bronze(8, brutes = 1, ringers = 1), bronze(9, choirs = 2, ringers = 1), bronze(14, ringers = 2, kind = PackKind.SWARM),
+            bronze(8, brutes = 2, choirs = 1), bronze(10, choirs = 2, ringers = 1, kind = PackKind.AMBUSH), bronze(13, brutes = 1, ringers = 2, kind = PackKind.HORDE),
+            bronze(8, brutes = 1, choirs = 2, ringers = 1), bronze(15, ringers = 2, kind = PackKind.SWARM), bronze(9, brutes = 2, choirs = 1, ringers = 1),
+            bronze(14, brutes = 1, choirs = 2, ringers = 1, kind = PackKind.HORDE), bronze(10, brutes = 2, choirs = 2, ringers = 2)
+        ),
+        firstClearReward = ActReward(shards = 150)
     );
 
     /** Which act the zone belongs to. */
-    val act: Int get() = if (ordinal <= FORGE_DEPTHS.ordinal) 1 else 2
+    val act: Int get() = if (ordinal <= FORGE_DEPTHS.ordinal) 1 else if (ordinal <= EMPTY_SLUICE.ordinal) 2 else 3
 
     val totalEnemies: Int get() = waves.sumOf { it.total }
 
@@ -266,6 +288,13 @@ enum class ActOneQuest(
         text = "I kept that gate for forty years, and one night it stood up and left. The water has no master now. It climbs when you stand still. There is a wheel in every chamber: strike it until it turns, and the floor drinks. Go up and see where my gate has gone.",
         zone = ActOneZone.EMPTY_SLUICE,
         reward = ActReward(shards = 140, xp = 580)
+    ),
+    THE_BELL_BELOW(
+        title = "The Bell Below",
+        giver = "Nell the Sluice Keeper",
+        text = "The basin ran dry, and there are chains at the bottom. They go down into the dark, and it is warm there, and something is ringing. Nobody casts bells under a mountain for people. Mind the channels in the floor when it rings. That is no water.",
+        zone = ActOneZone.BELL_FOUNDRY,
+        reward = ActReward(shards = 150, xp = 640)
     );
 
     companion object {
@@ -337,7 +366,7 @@ sealed interface ActOneStep {
     }
 
     data object ActComplete : ActOneStep {
-        override val hint get() = "The path up the Salt Stair is not open yet"
+        override val hint get() = "The chains go deeper, but the way is not open yet"
     }
 }
 
@@ -356,10 +385,10 @@ object ActOneRules {
      * The first zone teaches, the others ask for more each time: how hard enemies hit and how much they take.
      * Imps only hit harder, because a horde should still fall like grass.
      */
-    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f, 2.8f, 2.9f, 3.0f, 3.1f)
+    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f, 2.8f, 2.9f, 3.0f, 3.1f, 3.2f)
     /** Resistance that each zone takes away. */
-    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f, 0.20f, 0.22f, 0.25f, 0.27f)
-    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f, 2.3f, 2.4f, 2.5f, 2.6f)
+    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f, 0.20f, 0.22f, 0.25f, 0.27f, 0.29f)
+    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f, 2.3f, 2.4f, 2.5f, 2.6f, 2.75f)
     const val BOSS_HARDER = 1.2f
     const val BOSS_LONGER = 1.5f
     const val FORGE_HARDER = 2.2f

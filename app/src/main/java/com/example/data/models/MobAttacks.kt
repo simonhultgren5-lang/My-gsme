@@ -38,6 +38,8 @@ object MobAttacks {
         val m = e.mind
         val dist = t.distance(e)
         if (e.type == ArenaEnemyType.MENDER) return mend(e, pack, dist)
+        // The bell needs no turn: it hurts nobody by itself
+        if (e.type == ArenaEnemyType.BELL_RINGER && m.moveCd <= 0f && dist in 0.24f..1.3f) return begin(e, MobMove.TOLL, atan2(p.y - e.y, p.x - e.x), 0f).copy(mind = m.copy(moveCd = FoundryRules.BELL_EVERY + t.dice.nextFloat() * 2f))
         val limit = MobRules.maxAttackers(t.level) + if (e.rank == MobRank.ELITE) 1 else 0
         if (e.attackCd > 0f || t.attackGap > 0f || t.attackers >= limit || dist > 1.35f) return null
         // The hero is worth a moment after a blow
@@ -81,6 +83,7 @@ object MobAttacks {
             }
             ArenaEnemyType.UNDERWING -> if (!e.under || m.moveCd > 0f || dist > 0.8f) null
                 else begin(e, MobMove.BREACH, a, MobMove.BREACH.reach * e.size.coerceAtMost(1.25f), p.x, p.y).copy(mind = m.copy(moveCd = 2.4f))
+            ArenaEnemyType.BELL_RINGER -> if (dist < 0.22f * e.size) begin(e, MobMove.BASH, a, MobMove.BASH.reach * e.size) else null
             ArenaEnemyType.SHIELDBEARER -> if (dist < 0.24f * e.size) begin(e, MobMove.BASH, a, MobMove.BASH.reach * e.size) else null
             else -> null
         }
@@ -155,6 +158,7 @@ object MobAttacks {
                 return again.copy(x = e.telX, y = e.telY, mind = e.mind.copy(up = MobMove.BREACH_UP))
             }
             MobMove.PIT -> t.danger(HazardKind.PIT, TelShape.CIRCLE, e.telX, e.telY, e.telLen, PIT_WAIT, e.damage * move.power)
+            MobMove.TOLL -> { t.bells += e.x to e.y; t.ring(e.x, e.y, FoundryRules.HEARD); t.shake = maxOf(t.shake, 6f) }
             MobMove.MEND -> {
                 val i = t.enemies.indexOfFirst { it.id == e.mind.patient && it.hp > 0f }
                 if (i >= 0) {

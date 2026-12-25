@@ -47,6 +47,8 @@ object SaltRules {
         ActOneZone.MIRROR_PANS -> 5
         ActOneZone.ROPE_MILE -> 4
         ActOneZone.EMPTY_SLUICE -> 5
+        // In the foundry they are clay moulds with something cast inside
+        ActOneZone.BELL_FOUNDRY -> 6
         else -> 0
     }
 
@@ -145,7 +147,7 @@ object SaltRules {
             CrustHolds.ITEM -> s.copy(groundLoot = s.groundLoot + ArenaGroundLoot(id++, c.x, c.y, item = LootRules.surprise(dice, act, LootRules.tier(act))), nextId = id)
             CrustHolds.SPRING -> {
                 val heal = (s.player.maxHp * SPRING_HEALS).roundToInt()
-                s.copy(player = s.player.copy(hp = (s.player.hp + heal).coerceAtMost(s.player.maxHp)), floatingTexts = s.floatingTexts + text("Sweet water +$heal", heal = true), nextId = id)
+                s.copy(player = s.player.copy(hp = (s.player.hp + heal).coerceAtMost(s.player.maxHp)), floatingTexts = s.floatingTexts + text(if (act == 3) "Quenching water +$heal" else "Sweet water +$heal", heal = true), nextId = id)
             }
             CrustHolds.AMBUSH -> {
                 val zone = s.actRun?.zone ?: return s

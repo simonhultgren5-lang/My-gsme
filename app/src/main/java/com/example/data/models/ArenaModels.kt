@@ -33,7 +33,9 @@ enum class ArenaEnemyType(
     /** Swims under the surface, where no blade reaches it, and leaps up under the hero. Any quench throws it up. */
     UNDERWING("Underwing", 66f, 9f, 0.52f, 0.085f, 30f),
     /** Clings to the hero and drinks the heat out of the blade. Felled, it gives back what it took. White steel burns it. */
-    LEECH("Salt Leech", 30f, 6f, 0.60f, 0.055f, 9f)
+    LEECH("Salt Leech", 30f, 6f, 0.60f, 0.055f, 9f),
+    /** Strikes the bell he wears on his head: the bronze runs, and those who hear it go wild. Any blow stops his arm. */
+    BELL_RINGER("Bell Ringer", 64f, 11f, 0.32f, 0.075f, 30f)
 }
 
 /** A rope between the hero and whoever threw it. */
@@ -398,6 +400,8 @@ data class ArenaState(
     /** The Empty Sluice: wheels, stone mouths, and how high the water stands in each room, 0 to 1. */
     val wheels: List<SluiceWheel> = emptyList(),
     val mouths: List<WaterMouth> = emptyList(),
+    /** The Bell Foundry: channels in the floor that bronze runs through. */
+    val pours: List<BronzePour> = emptyList(),
     val water: Map<Int, Float> = emptyMap(),
     /** Old Hinge has let the water loose. */
     val walls: BrineWalls? = null,

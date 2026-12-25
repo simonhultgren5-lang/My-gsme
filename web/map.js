@@ -38,10 +38,10 @@ const k=Math.min(46,(w-44)/(b[2]-b[0]),(ht-44)/(b[3]-b[1])),ox=w/2-(b[0]+b[2])/2
 c.beginPath();c.arc(x,y,z*8,0,TAU);c.strokeStyle='#ffffffb0';c.lineWidth=1.5;c.stroke();chartMe(c,x,y,z*3.6)}
 // ---------- the road, sideways: every place on one page, and the chosen one beside it ----------
 let stopOn=null;const ROMAN=['','I','II','III','IV'];
-function wideRoad(m){const next=m.zones.find(q=>q.open&&!q.done),acts=[1,2].filter(n=>m.zones.some(q=>q.act===n&&q.open)),forge=m.firing.open,F={id:'FORGE',open:true,title:'The great forge',forge:1},on=(stopOn==='FORGE'&&forge?F:m.zones.find(q=>q.id===stopOn&&q.open))||next||(forge?F:m.zones[0]);
+function wideRoad(m){const next=m.zones.find(q=>q.open&&!q.done),acts=[3,2,1].filter(n=>m.zones.some(q=>q.act===n&&q.open)),forge=m.firing.open,F={id:'FORGE',open:true,title:'The great forge',forge:1},on=(stopOn==='FORGE'&&forge?F:m.zones.find(q=>q.id===stopOn&&q.open))||next||(forge?F:m.zones[0]);
 const art=q=>`background-image:url(${q.forge?ICON.scene_hilda:ICON['scene_'+q.id.toLowerCase()]})`,asked=q=>(m.favours||[]).filter(f=>f.zoneId===q.id&&(f.state==='TAKEN'));
 const stop=q=>h('button',{cls:'stop'+(q===on||q.id===on.id?' on':'')+(q===next?' next':'')+(q.done?' done':''),off:!q.open,'aria-label':q.title+(q.done?', cleared':q.open?'':', closed'),on:()=>{stopOn=q.id;render()}},h('span',{cls:'stopface '+q.id,style:art(q)},q.done?h('i',{},'✓'):!q.open?pic('lock'):null,asked(q).length?h('u',{},'!'):null),h('b',{},q.open?q.title.replace(/^The /,''):'?'));
-const names={1:'Act I: Ashford',2:'Act II: The Salt Stair'};
+const names={1:'Act I: Ashford',2:'Act II: The Salt Stair',3:'Act III: The Hanging Furnace'};
 return h('div',{cls:'wd wroad'},h('section',{cls:'wstops wscroll keep'},h('header',{},h('h1',{},'The road'),h('button',{cls:'wtext',on:leave},'Back')),acts.map(n=>[h('h3',{},names[n]),h('div',{cls:'line',style:'--n:'+(m.zones.filter(q=>q.act===n).length+(n===1&&forge?1:0))},m.zones.filter(q=>q.act===n).map(stop),n===1&&forge?stop(F):null)])),
 h('aside',{cls:'wplace '+on.id,style:art(on)},h('div',{},h('h1',{},on.title),h('small',{},on.forge?`Step ${Math.min(m.firing.steps,m.firing.done+1)} of ${m.firing.steps}`:on.done?`Cleared. Level ${on.from} to ${on.to}`:`Level ${on.from} to ${on.to}`),h('p',{},on.forge?forgeWords(m.firing):on.goal),asked(on).map(f=>h('p',{cls:'ask'},h('b',{},f.title+'. '),f.goal)),
 h('div',{cls:'wacts'},h('button',{cls:'main grow',on:()=>{const q=on;stopOn=null;q.forge?open('forge'):go(q)}},on.forge?'See the cards':on.done?'Fight here again':'Travel')))))}

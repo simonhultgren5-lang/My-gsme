@@ -29,6 +29,7 @@ enum class MobMove(
     ASH_STEP(TelShape.CIRCLE, 0.95f, 0.20f, 0f, 1.2f, 0.70f),
     HOOK(TelShape.LANE, 0.90f, 1.05f, 0.060f, 0f, 1.00f),
     BREACH(TelShape.CIRCLE, 1.05f, 0.17f, 0f, 1.25f, 1.70f),
+    TOLL(null, 1.35f, 1.0f, 0f, 0f, 0.9f),
     // The Forge Warden
     COMBO(TelShape.CONE, 0.70f, 0.42f, 0.90f, 0.75f, 0.90f),
     SLAM(TelShape.CIRCLE, 1.10f, 0.46f, 0f, 1.25f, 1.80f),
