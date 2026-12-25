@@ -17,6 +17,7 @@ import com.example.data.models.GemLoadout
 import com.example.data.models.AbilityRules
 import com.example.data.models.Hook
 import com.example.data.models.Shock
+import com.example.data.models.MireRules
 import com.example.data.models.PassiveTree
 import com.example.data.models.TreeRules
 import com.example.data.models.MobRank
@@ -145,7 +146,7 @@ object ArenaEngine {
             ),
             nextId = nextId
         )
-        next = stepHooks(stepShocks(dashThrough(next), dt), dt)
+        next = MireRules.step(stepHooks(stepShocks(dashThrough(next), dt), dt), dt)
         echoes.filter { it.timer <= 0f }.forEach { next = castSkill(next, it.skill, it) }
         return next
     }
@@ -537,7 +538,7 @@ object ArenaEngine {
                 player = player.copy(facingX = nx, facingY = ny)
                 // A blow has weight: the feet slow down while it lands
                 val striking = player.cleaveCd > 0f && player.cleaveMaxCd - player.cleaveCd < STRIKE_SECONDS
-                val speedFactor = mag.coerceAtMost(1f) * player.moveSpeed * HordeRules.pace(TreeRules.row(state)) * TreeRules.pace(state) * if (striking) STRIKE_PACE else 1f
+                val speedFactor = mag.coerceAtMost(1f) * player.moveSpeed * HordeRules.pace(TreeRules.row(state)) * TreeRules.pace(state) * MireRules.pace(state) * if (striking) STRIKE_PACE else 1f
                 Pair(nx * speedFactor, ny * speedFactor)
             } else Pair(0f, 0f)
         }
@@ -1376,7 +1377,9 @@ object ArenaEngine {
 
     /** What a quench does to the floor of the Salt Stair: crusts break, and hot pools go up in steam that boils everybody around them. */
     private fun quenchedFloor(state: ArenaState, p: ArenaPlayer, cx: Float, cy: Float, radius: Float, power: Float, stage: HeatStage): ArenaState {
-        val out = SaltRules.struck(state, SaltRules.quenchForce(stage)) { hypot(it.x - cx, it.y - cy) <= radius + SaltRules.SIZE }
+        val (firm, held) = MireRules.baked(state, stage, cx, cy, radius)
+        val caught = if (held.isEmpty()) firm else firm.copy(enemies = firm.enemies.map { if (it.id in held && it.type != ArenaEnemyType.BOSS) it.staggered(MireRules.BAKED) else it })
+        val out = SaltRules.struck(caught, SaltRules.quenchForce(stage)) { hypot(it.x - cx, it.y - cy) <= radius + SaltRules.SIZE }
         val up = out.hotPools.filter { it.dry <= 0f && hypot(it.x - cx, it.y - cy) <= radius }
         if (up.isEmpty()) return out
         val reach = SaltRules.STEAM_REACH * state.gems.formMods().areaMult
@@ -1791,6 +1794,7 @@ object ArenaEngine {
             pendingEchoes = emptyList(),
             pools = emptyList(),
             hotPools = state.hotPools.map { it.copy(dry = 0f) },
+            mires = state.mires.map { it.copy(dry = 0f) },
             comboCount = 0
         )
     }
@@ -1805,6 +1809,7 @@ object ArenaEngine {
             // Whoever leaves the beams behind gets the shards for them
             it.copy(choice = emptyList(), shards = it.shards + it.choice.sumOf { c -> c.item.kind.melt }, enemyLevel = level, levelUps = state.levelUps, pickups = state.pickups)
         }
+        val (soft, poles) = if (firing != null) emptyList<com.example.data.models.Mire>() to emptyList() else MireRules.make(zone, map, MobBrain.dice)
         val enemies = MobRules.muster(zone, map, level, MobBrain.dice).let { if (firing != null) FiringRules.temper(it, map, firing, MobBrain.dice) else it }
             .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }
         return base.copy(
@@ -1815,6 +1820,8 @@ object ArenaEngine {
             chests = map.chests.map { ArenaChest(it.first, it.second) },
             crusts = if (firing != null) emptyList() else SaltRules.crusts(zone, map, base.gems.owned, MobBrain.dice),
             hotPools = if (firing != null) emptyList() else SaltRules.hotPools(zone, map, MobBrain.dice),
+            mires = soft,
+            poles = poles,
             wave = 1,
             maxWaves = map.fightRooms.size,
             nextId = 10_000L

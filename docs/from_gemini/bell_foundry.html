@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Emberforge — The Bell Foundry</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #0b0a09; color: #e8decb;
+    font-family: Georgia, serif;
+    overflow: hidden; display: flex; justify-content: center; align-items: center;
+  }
+  #wrap {
+    position: relative; width: 100%; max-width: 390px; height: 100%; max-height: 780px;
+    background: #171412; overflow: hidden;
+    box-shadow: 0 0 40px rgba(0,0,0,0.92); border: 1px solid #352c22;
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #top {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none; font-size: 12px; text-shadow: 0 1px 2px #000;
+  }
+  .badge {
+    background: rgba(16,13,11,0.88); padding: 5px 9px; border-radius: 4px;
+    border: 1px solid rgba(201,151,70,0.32); color: #efe5d6;
+    font-variant-numeric: tabular-nums;
+  }
+  #hud {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 8px 8px 12px;
+    background: linear-gradient(to top, rgba(11,9,8,0.97) 74%, rgba(11,9,8,0));
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .lbl {
+    font-size: 10px; letter-spacing: 0.7px; color: #b5a48b;
+    text-transform: uppercase; margin: 2px 2px 0;
+  }
+  .row { display: flex; gap: 4px; }
+  button {
+    flex: 1; min-height: 36px; padding: 3px 2px;
+    font-family: Georgia, serif; font-size: 11px; font-weight: bold;
+    border-radius: 4px; border: 1px solid #524231;
+    background: #211b16; color: #efe5d6; cursor: pointer;
+    text-shadow: 0 1px 2px #000;
+  }
+  button:active { transform: scale(0.95); }
+  .h0 { border-color: #8b8272; color: #d8d0c0; }
+  .h1 { border-color: #c27848; color: #f0b88e; }
+  .h2 { border-color: #e8962e; color: #ffd28a; }
+  .h3 { border-color: #fff2cc; color: #ffffff; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="390" height="780"></canvas>
+  <div id="top">
+    <span class="badge" id="ms">FX: 0.00 ms</span>
+    <span class="badge" id="pos">0.0, 0.0</span>
+  </div>
+  <div id="hud">
+    <div class="lbl">Strike Bell at Heat (0–3)</div>
+    <div class="row">
+      <button class="h0" data-h="0">0 Cold</button>
+      <button class="h1" data-h="1">1 Red</button>
+      <button class="h2" data-h="2">2 Orange</button>
+      <button class="h3" data-h="3">3 White</button>
+    </div>
+    <div class="row">
+      <button id="btnStrike">Strike Bell</button>
+      <button id="btnStun">Stun</button>
+      <button id="btnThrow">Throw Shot</button>
+    </div>
+    <div class="row">
+      <button id="btnCall">Call Wave</button>
+      <button id="btnWalk">Walk Far (20u)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Replace this function with your own camera returning {x, y, s}
+// Floor to screen: sx = o.x + (x - y) * o.s, sy = o.y + (x + y) * o.s * 0.56
+function origin() {
+  return window.__CAM || { x: 195, y: 370, s: 168 };
+}
+
+// =========================================================================
+// 1. BELL — cracked bronze bells hanging in chains from beams
+// =========================================================================
+window.BELL = (function () {
+  var SQUASH = 0.56;
+  var bells = [];
+  var dust = [];
+  var MAX_DUST = 48;
+  var dustCur = 0;
+  for (var d = 0; d < MAX_DUST; d++) {
+    dust.push({ active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, t: 0, dur: 0.7, s: 6 });
+  }
+
+  var bellSpr = null;
+  var crackGlowSpr = null;
+  var chainSpr = null;
+  var shadowSpr = null;
+  var dustSpr = null;
+
+  function bake() {
+    if (bellSpr) return;
+
+    // Offscreen cracked bronze bell sprite
+    var bc = document.createElement("canvas");
+    bc.width = 76; bc.height = 84;
+    var bx = bc.getContext("2d");
+    var bg = bx.createLinearGradient(12, 0, 64, 0);
+    bg.addColorStop(0.0, "#3b2c1a");
+    bg.addColorStop(0.28, "#8c6838");
+    bg.addColorStop(0.55, "#b38748");
+    bg.addColorStop(0.82, "#594124");
+    bg.addColorStop(1.0, "#291e12");
+    bx.fillStyle = bg;
+    bx.beginPath();
+    bx.moveTo(27, 10);
+    bx.quadraticCurveTo(38, 2, 49, 10);
+    bx.lineTo(54, 42);
+    bx.quadraticCurveTo(58, 62, 68, 70);
+    bx.lineTo(8, 70);
+    bx.quadraticCurveTo(18, 62, 22, 42);
+    bx.closePath();
+    bx.fill();
+    bx.strokeStyle = "#22180e";
+    bx.lineWidth = 2;
+    bx.stroke();
+
+    // Bell mouth interior shadow
+    bx.fillStyle = "#16100a";
+    bx.beginPath();
+    bx.ellipse(38, 70, 29, 7, 0, 0, Math.PI * 2);
+    bx.fill();
+    // Clapper tip
+    bx.fillStyle = "#4d3a24";
+    bx.beginPath();
+    bx.arc(38, 74, 5, 0, Math.PI * 2);
+    bx.fill();
+    // Moulded bronze bands
+    bx.strokeStyle = "rgba(235,200,130,0.45)";
+    bx.lineWidth = 2;
+    bx.beginPath(); bx.moveTo(23, 30); bx.lineTo(53, 30); bx.stroke();
+    bx.beginPath(); bx.moveTo(18, 56); bx.lineTo(58, 56); bx.stroke();
+    // Dark crack
+    bx.strokeStyle = "#120d08";
+    bx.lineWidth = 2.4;
+    bx.beginPath();
+    bx.moveTo(41, 18); bx.lineTo(35, 34); bx.lineTo(43, 50); bx.lineTo(37, 68);
+    bx.stroke();
+    bellSpr = bc;
+
+    // Warm glowing crack overlay sprite
+    var gc = document.createElement("canvas");
+    gc.width = 76; gc.height = 84;
+    var gx = gc.getContext("2d");
+    gx.lineCap = "round";
+    gx.strokeStyle = "rgba(255,168,64,0.85)";
+    gx.lineWidth = 5;
+    gx.beginPath();
+    gx.moveTo(41, 18); gx.lineTo(35, 34); gx.lineTo(43, 50); gx.lineTo(37, 68);
+    gx.stroke();
+    gx.strokeStyle = "rgba(255,244,200,0.95)";
+    gx.lineWidth = 2;
+    gx.beginPath();
+    gx.moveTo(41, 18); gx.lineTo(35, 34); gx.lineTo(43, 50); gx.lineTo(37, 68);
+    gx.stroke();
+    crackGlowSpr = gc;
+
+    // Chain segment sprite
+    var cc = document.createElement("canvas");
+    cc.width = 12; cc.height = 48;
+    var cx = cc.getContext("2d");
+    cx.strokeStyle = "#6e6558";
+    cx.lineWidth = 2;
+    for (var l = 0; l < 6; l++) {
+      cx.beginPath();
+      cx.ellipse(6, 4 + l * 8, l & 1 ? 2.5 : 4, 4.5, 0, 0, Math.PI * 2);
+      cx.stroke();
+    }
+    chainSpr = cc;
+
+    // Ground shadow oval sprite
+    var sc = document.createElement("canvas");
+    sc.width = 64; sc.height = 64;
+    var sx = sc.getContext("2d");
+    var sg = sx.createRadialGradient(32, 32, 6, 32, 32, 30);
+    sg.addColorStop(0.0, "rgba(0,0,0,0.58)");
+    sg.addColorStop(0.6, "rgba(0,0,0,0.28)");
+    sg.addColorStop(1.0, "rgba(0,0,0,0)");
+    sx.fillStyle = sg;
+    sx.fillRect(0, 0, 64, 64);
+    shadowSpr = sc;
+
+    // Dust puff sprite
+    var dc = document.createElement("canvas");
+    dc.width = 16; dc.height = 16;
+    var dx = dc.getContext("2d");
+    var dg = dx.createRadialGradient(8, 8, 1, 8, 8, 7.5);
+    dg.addColorStop(0.0, "rgba(218,200,170,0.75)");
+    dg.addColorStop(1.0, "rgba(218,200,170,0)");
+    dx.fillStyle = dg;
+    dx.fillRect(0, 0, 16, 16);
+    dustSpr = dc;
+  }
+
+  function set(list) {
+    bake();
+    bells.length = 0;
+    var arr = list || [];
+    for (var i = 0; i < arr.length; i++) {
+      var b = arr[i];
+      bells.push({
+        x: b.x, y: b.y, size: b.size || 1,
+        phase: i * 1.9,
+        swingT: 99, swingDur: 2.5,
+        amp: 0, dirX: 1, glow: 0
+      });
+    }
+  }
+
+  function strike(i, angle, force) {
+    if (i < 0 || i >= bells.length) return;
+    bake();
+    var b = bells[i];
+    var f = force === undefined ? 1 : force;
+    b.swingT = 0;
+    b.amp = Math.min(0.45, 0.28 * f);
+    b.dirX = Math.cos(angle || 0) >= 0 ? 1 : -1;
+    b.glow = 1.0;
+
+    // Dust falling from the overhead beam
+    for (var k = 0; k < 8; k++) {
+      var p = dust[dustCur];
+      dustCur = (dustCur + 1) % MAX_DUST;
+      p.active = true;
+      p.x = b.x + (Math.random() - 0.5) * 0.28 * b.size;
+      p.y = b.y + (Math.random() - 0.5) * 0.14 * b.size;
+      p.z = 0.62 * b.size;
+      p.vx = (Math.random() - 0.5) * 0.12;
+      p.vy = (Math.random() - 0.5) * 0.08;
+      p.vz = -0.25 - Math.random() * 0.22;
+      p.t = 0; p.dur = 0.75 + Math.random() * 0.35;
+      p.s = 7 + Math.random() * 6;
+    }
+  }
+
+  function draw(ctx, dt, time) {
+    bake();
+    var o = origin();
+    var S = o.s;
+    var st = dt > 0.05 ? 0.05 : (dt < 0 ? 0 : dt);
+    var tNow = time || 0;
+
+    ctx.save();
+    for (var i = 0; i < bells.length; i++) {
+      var b = bells[i];
+      if (b.swingT < b.swingDur) b.swingT += st;
+      if (b.glow > 0) b.glow = Math.max(0, b.glow - st * 1.1);
+
+      var idle = Math.sin(tNow * 1.05 + b.phase) * 0.03;
+      var struck = b.swingT < b.swingDur
+        ? Math.sin(b.swingT * 10.5) * b.amp * Math.exp(-b.swingT * 1.45) * b.dirX
+        : 0;
+      var rot = idle + struck;
+
+      var sx = o.x + (b.x - b.y) * S;
+      var sy = o.y + (b.x + b.y) * S * SQUASH;
+      var mouthLift = 0.12 * S;
+      var bw = 62 * b.size;
+      var bh = 68 * b.size;
+      var beamY = sy - mouthLift - bh - 34;
+
+      // Ground shadow under the bell
+      ctx.drawImage(shadowSpr, sx - bw * 0.55 + rot * 22, sy - bw * 0.32, bw * 1.1, bw * 0.64);
+
+      // Overhead beam bar
+      ctx.fillStyle = "#2b231b";
+      ctx.fillRect(sx - 34 * b.size, beamY - 5, 68 * b.size, 8);
+      ctx.fillStyle = "#524333";
+      ctx.fillRect(sx - 34 * b.size, beamY - 5, 68 * b.size, 2);
+
+      // Pivot at beam: draw two chains and swinging bell
+      ctx.save();
+      ctx.translate(sx, beamY);
+      ctx.rotate(rot);
+      ctx.drawImage(chainSpr, -12, 0, 8, 42);
+      ctx.drawImage(chainSpr, 4, 0, 8, 42);
+      ctx.drawImage(bellSpr, -bw * 0.5, 32, bw, bh);
+      if (b.glow > 0.01) {
+        ctx.globalAlpha = b.glow;
+        ctx.drawImage(crackGlowSpr, -bw * 0.5, 32, bw, bh);
+      }
+      ctx.restore();
+    }
+
+    // Falling beam dust
+    for (var d = 0; d < MAX_DUST; d++) {
+      var p = dust[d];
+      if (!p.active) continue;
+      p.t += st;
+      if (p.t >= p.dur) { p.active = false; continue; }
+      p.x += p.vx * st;
+      p.y += p.vy * st;
+      p.z = Math.max(0, p.z + p.vz * st);
+      var dsx = o.x + (p.x - p.y) * S;
+      var dsy = o.y + (p.x + p.y) * S * SQUASH - p.z * S;
+      ctx.globalAlpha = 1 - p.t / p.dur;
+      ctx.drawImage(dustSpr, dsx - p.s * 0.5, dsy - p.s * 0.5, p.s, p.s);
+    }
+    ctx.restore();
+  }
+
+  return { set: set, strike: strike, draw: draw };
+})();
+
+// =========================================================================
+// 2. RING — sound waves (bronze, heat 0–3, not red danger), bell-stun, throw
+// =========================================================================
+window.RING = (function () {
+  var SQUASH = 0.56;
+  var MAX_RINGS = 12;
+  var MAX_STUNS = 24;
+  var MAX_THROWS = 16;
+
+  // Heat colors tuned to bronze/amber/warm-copper/white so they never read as flat red danger
+  var HEAT_COL = [
+    "178,164,132", // 0 cold tarnished bronze
+    "206,132,78",  // 1 red-bronze (warm copper, distinct from danger red)
+    "238,162,56",  // 2 orange forge-bronze
+    "255,244,200"  // 3 white-gold heat
+  ];
+
+  var rings = new Array(MAX_RINGS);
+  var rCur = 0;
+  for (var i = 0; i < MAX_RINGS; i++) {
+    rings[i] = { active: false, x: 0, y: 0, r: 0.8, heat: 0, t: 0, dur: 0.35 };
+  }
+
+  var stuns = new Array(MAX_STUNS);
+  var sCur = 0;
+  for (var j = 0; j < MAX_STUNS; j++) {
+    stuns[j] = { active: false, x: 0, y: 0, t: 0, dur: 1.2 };
+  }
+
+  var throwsArr = new Array(MAX_THROWS);
+  var tCur = 0;
+  for (var k = 0; k < MAX_THROWS; k++) {
+    throwsArr[k] = { active: false, x: 0, y: 0, angle: 0, t: 0, dur: 0.28 };
+  }
+
+  var stunBellSpr = null;
+  var dustSpr = null;
+  function bake() {
+    if (stunBellSpr) return;
+    // Small bell-themed stun icon (mini bronze bell swinging, NOT stars)
+    var c = document.createElement("canvas");
+    c.width = 24; c.height = 24;
+    var x = c.getContext("2d");
+    x.fillStyle = "#e2b254";
+    x.strokeStyle = "#2b1d0c";
+    x.lineWidth = 1.5;
+    x.beginPath();
+    x.moveTo(8, 6); x.quadraticCurveTo(12, 2, 16, 6);
+    x.lineTo(18, 16); x.lineTo(6, 16); x.closePath();
+    x.fill(); x.stroke();
+    x.strokeStyle = "#fff2cc";
+    x.lineWidth = 1.4;
+    x.beginPath(); x.arc(12, 12, 9, -0.5, 0.5); x.stroke();
+    x.beginPath(); x.arc(12, 12, 9, Math.PI - 0.5, Math.PI + 0.5); x.stroke();
+    stunBellSpr = c;
+
+    var dc = document.createElement("canvas");
+    dc.width = 14; dc.height = 14;
+    var dx = dc.getContext("2d");
+    var dg = dx.createRadialGradient(7, 7, 1, 7, 7, 6.5);
+    dg.addColorStop(0.0, "rgba(230,210,175,0.75)");
+    dg.addColorStop(1.0, "rgba(230,210,175,0)");
+    dx.fillStyle = dg;
+    dx.fillRect(0, 0, 14, 14);
+    dustSpr = dc;
+  }
+
+  function start(x, y, radius, heat) {
+    bake();
+    var r = rings[rCur];
+    rCur = (rCur + 1) % MAX_RINGS;
+    r.active = true;
+    r.x = x; r.y = y;
+    r.r = radius || 0.8;
+    r.heat = heat < 0 ? 0 : (heat > 3 ? 3 : heat | 0);
+    r.t = 0; r.dur = 0.35;
+  }
+
+  function stunned(x, y) {
+    bake();
+    var s = stuns[sCur];
+    sCur = (sCur + 1) % MAX_STUNS;
+    s.active = true;
+    s.x = x; s.y = y;
+    s.t = 0; s.dur = 1.2;
+  }
+
+  function thrown(x, y, angle) {
+    bake();
+    var th = throwsArr[tCur];
+    tCur = (tCur + 1) % MAX_THROWS;
+    th.active = true;
+    th.x = x; th.y = y;
+    th.angle = angle || 0;
+    th.t = 0; th.dur = 0.28;
+  }
+
+  function draw(ctx, dt) {
+    bake();
+    var o = origin();
+    var S = o.s;
+    var st = dt > 0.05 ? 0.05 : (dt < 0 ? 0 : dt);
+
+    ctx.save();
+    // 1. Two thin concentric sound wave rings + jumping floor dust
+    for (var i = 0; i < MAX_RINGS; i++) {
+      var r = rings[i];
+      if (!r.active) continue;
+      r.t += st;
+      if (r.t >= r.dur) { r.active = false; continue; }
+      var u = r.t / r.dur;
+      var sx = o.x + (r.x - r.y) * S;
+      var sy = o.y + (r.x + r.y) * S * SQUASH;
+      var rad = r.r * S * u;
+      var col = HEAT_COL[r.heat];
+
+      ctx.strokeStyle = "rgba(" + col + "," + ((1 - u) * 0.92).toFixed(2) + ")";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, rad, rad * SQUASH, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      var rad2 = Math.max(2, rad - 10);
+      ctx.strokeStyle = "rgba(" + col + "," + ((1 - u) * 0.58).toFixed(2) + ")";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, rad2, rad2 * SQUASH, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Dust jumping up where the sound rings pass
+      ctx.globalAlpha = (1 - u) * 0.72;
+      for (var p = 0; p < 8; p++) {
+        var a = (p / 8) * Math.PI * 2 + r.heat * 0.5;
+        var px = sx + Math.cos(a) * rad;
+        var py = sy + Math.sin(a) * rad * SQUASH - Math.sin(u * Math.PI) * 14;
+        ctx.drawImage(dustSpr, px - 6, py - 6, 12, 12);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // 2. Bell-themed stun marks over stunned enemies (1.2 s)
+    for (var j = 0; j < MAX_STUNS; j++) {
+      var s = stuns[j];
+      if (!s.active) continue;
+      s.t += st;
+      if (s.t >= s.dur) { s.active = false; continue; }
+      var su = s.t / s.dur;
+      var ssx = o.x + (s.x - s.y) * S;
+      var ssy = o.y + (s.x + s.y) * S * SQUASH - 44;
+
+      ctx.save();
+      ctx.translate(ssx, ssy);
+      ctx.rotate(Math.sin(s.t * 16) * 0.32 * (1 - su));
+      ctx.globalAlpha = Math.min(1, (1 - su) * 2.2);
+      ctx.drawImage(stunBellSpr, -12, -12, 24, 24);
+      ctx.restore();
+    }
+
+    // 3. Thrown-back shot (short bright bend in the air)
+    for (var k = 0; k < MAX_THROWS; k++) {
+      var th = throwsArr[k];
+      if (!th.active) continue;
+      th.t += st;
+      if (th.t >= th.dur) { th.active = false; continue; }
+      var tu = th.t / th.dur;
+      var tsx = o.x + (th.x - th.y) * S;
+      var tsy = o.y + (th.x + th.y) * S * SQUASH - 20;
+
+      ctx.save();
+      ctx.translate(tsx, tsy);
+      ctx.rotate(th.angle);
+      ctx.strokeStyle = "rgba(255,244,200," + (1 - tu).toFixed(2) + ")";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14 + tu * 28, -0.7, 0.7);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  return { start: start, stunned: stunned, thrown: thrown, draw: draw };
+})();
+
+// =========================================================================
+// 3. CALL — faint edge-of-screen directional pulse for incoming wave (1.5s)
+// =========================================================================
+window.CALL = (function () {
+  var SQUASH = 0.56;
+  var calls = [];
+  var pulseSpr = null;
+
+  function bake() {
+    if (pulseSpr) return;
+    var c = document.createElement("canvas");
+    c.width = 64; c.height = 64;
+    var x = c.getContext("2d");
+    var g = x.createRadialGradient(32, 32, 4, 32, 32, 30);
+    g.addColorStop(0.0, "rgba(232,168,78,0.72)");
+    g.addColorStop(0.55, "rgba(182,118,52,0.28)");
+    g.addColorStop(1.0, "rgba(182,118,52,0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 64, 64);
+    pulseSpr = c;
+  }
+
+  function start(x, y) {
+    bake();
+    calls.push({ x: x, y: y, t: 0, dur: 1.5 });
+  }
+
+  function draw(ctx, dt) {
+    bake();
+    var o = origin();
+    var S = o.s;
+    var W = ctx.canvas.width;
+    var H = ctx.canvas.height;
+    var st = dt > 0.05 ? 0.05 : (dt < 0 ? 0 : dt);
+
+    ctx.save();
+    for (var i = calls.length - 1; i >= 0; i--) {
+      var cl = calls[i];
+      cl.t += st;
+      if (cl.t >= cl.dur) { calls.splice(i, 1); continue; }
+      var u = cl.t / cl.dur;
+      var pulse = 0.5 + 0.5 * Math.sin(cl.t * 9);
+
+      var tx = o.x + (cl.x - cl.y) * S;
+      var ty = o.y + (cl.x + cl.y) * S * SQUASH;
+      var dx = tx - W * 0.5;
+      var dy = ty - H * 0.5;
+      var len = Math.hypot(dx, dy) || 1;
+      var ex = Math.max(24, Math.min(W - 24, W * 0.5 + (dx / len) * (W * 0.46)));
+      var ey = Math.max(24, Math.min(H - 130, H * 0.5 + (dy / len) * (H * 0.42)));
+
+      var r = 24 + pulse * 18;
+      ctx.globalAlpha = (1 - u) * (0.45 + pulse * 0.4);
+      ctx.drawImage(pulseSpr, ex - r, ey - r, r * 2, r * 2);
+    }
+    ctx.restore();
+  }
+
+  return { start: start, draw: draw };
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var canvas = document.getElementById("c");
+  var ctx = canvas.getContext("2d");
+  var msEl = document.getElementById("ms");
+  var posEl = document.getElementById("pos");
+  var W = 390, H = 780, S = 168, SQUASH = 0.56;
+
+  // 4 hanging bronze bells
+  var bellData = [
+    { x: -0.55, y: -0.35, size: 1.0 },
+    { x:  0.58, y: -0.42, size: 1.25 },
+    { x: -0.45, y:  0.55, size: 0.85 },
+    { x:  0.52, y:  0.48, size: 1.1 }
+  ];
+  BELL.set(bellData);
+
+  var heroX = 0, heroY = 0;
+  var walkingFar = false;
+  var walkT = 0;
+
+  function strikeAll(heat) {
+    for (var i = 0; i < bellData.length; i++) {
+      BELL.strike(i, i * 1.4, 1.0 + heat * 0.15);
+      RING.start(bellData[i].x, bellData[i].y, 0.8, heat);
+    }
+  }
+
+  var hBtns = document.querySelectorAll("button[data-h]");
+  for (var hb = 0; hb < hBtns.length; hb++) {
+    hBtns[hb].addEventListener("click", function (ev) {
+      var h = parseInt(ev.currentTarget.getAttribute("data-h"), 10);
+      BELL.strike(0, 0.2, 1.1);
+      RING.start(bellData[0].x, bellData[0].y, 0.8, h);
+    });
+  }
+
+  document.getElementById("btnStrike").addEventListener("click", function () { strikeAll(2); });
+  document.getElementById("btnStun").addEventListener("click", function () {
+    for (var k = 0; k < 12; k++) {
+      var a = (k / 12) * Math.PI * 2;
+      RING.stunned(heroX + Math.cos(a) * 0.65, heroY + Math.sin(a) * 0.65);
+    }
+  });
+  document.getElementById("btnThrow").addEventListener("click", function () {
+    RING.thrown(heroX + 0.35, heroY - 0.1, -0.4);
+    RING.thrown(heroX - 0.3, heroY + 0.25, 2.2);
+  });
+  document.getElementById("btnCall").addEventListener("click", function () {
+    CALL.start(heroX + 3.5, heroY - 2.0);
+    CALL.start(heroX - 3.2, heroY + 2.4);
+  });
+  document.getElementById("btnWalk").addEventListener("click", function () {
+    walkingFar = !walkingFar;
+    if (walkingFar) walkT = 0;
+  });
+
+  var last = performance.now();
+  var t = 0, acc = 0, frames = 0;
+
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) * 0.001);
+    last = now;
+    t += dt;
+
+    if (walkingFar) {
+      walkT += dt;
+      heroX = Math.sin(walkT * 0.22) * 10 + 10;
+      heroY = Math.cos(walkT * 0.18) * 4;
+    } else {
+      heroX += (0 - heroX) * Math.min(1, dt * 2.5);
+      heroY += (0 - heroY) * Math.min(1, dt * 2.5);
+    }
+
+    window.__CAM = {
+      x: W * 0.5 - (heroX - heroY) * S,
+      y: 370 - (heroX + heroY) * S * SQUASH,
+      s: S
+    };
+    var o = origin();
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#1b1714";
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle foundry stone floor grid
+    ctx.save();
+    ctx.setTransform(S, S * SQUASH, -S, S * SQUASH, o.x, o.y);
+    ctx.strokeStyle = "rgba(201,151,70,0.07)";
+    ctx.lineWidth = 0.01;
+    var gx0 = Math.floor(heroX) - 3;
+    var gy0 = Math.floor(heroY) - 3;
+    for (var g = 0; g <= 6; g++) {
+      ctx.beginPath(); ctx.moveTo(gx0 + g, gy0); ctx.lineTo(gx0 + g, gy0 + 6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(gx0, gy0 + g); ctx.lineTo(gx0 + 6, gy0 + g); ctx.stroke();
+    }
+    ctx.restore();
+
+    var t0 = performance.now();
+    RING.draw(ctx, dt);
+    BELL.draw(ctx, dt, t);
+    CALL.draw(ctx, dt);
+    var cost = performance.now() - t0;
+
+    // Hero silhouette
+    var hx = o.x + (heroX - heroY) * S;
+    var hy = o.y + (heroX + heroY) * S * SQUASH;
+    ctx.fillStyle = "rgba(0,0,0,0.42)";
+    ctx.beginPath(); ctx.ellipse(hx, hy, 12, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#d9d0be";
+    ctx.fillRect(hx - 7, hy - 34, 14, 30);
+
+    acc += cost; frames++;
+    if (frames >= 20) {
+      msEl.textContent = "FX: " + (acc / frames).toFixed(2) + " ms";
+      posEl.textContent = heroX.toFixed(1) + ", " + heroY.toFixed(1);
+      acc = 0; frames = 0;
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

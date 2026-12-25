@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Emberforge — The Empty Sluice</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #0a0d10; color: #dce3e6;
+    font-family: Georgia, serif;
+    overflow: hidden; display: flex; justify-content: center; align-items: center;
+  }
+  #wrap {
+    position: relative; width: 100%; max-width: 390px; height: 100%; max-height: 780px;
+    background: #14191d; overflow: hidden;
+    box-shadow: 0 0 40px rgba(0,0,0,0.92); border: 1px solid #2b353c;
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #top {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none; font-size: 12px; text-shadow: 0 1px 2px #000;
+  }
+  .badge {
+    background: rgba(14,19,23,0.88); padding: 5px 9px; border-radius: 4px;
+    border: 1px solid rgba(130,175,190,0.28); color: #dce6ea;
+    font-variant-numeric: tabular-nums;
+  }
+  #hud {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 8px 8px 12px;
+    background: linear-gradient(to top, rgba(10,14,17,0.97) 72%, rgba(10,14,17,0));
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .row { display: flex; gap: 5px; }
+  button {
+    flex: 1; min-height: 40px; padding: 4px 2px;
+    font-family: Georgia, serif; font-size: 11px; font-weight: bold;
+    border-radius: 4px; border: 1px solid #445660;
+    background: #1c242a; color: #e2eaee; cursor: pointer;
+    text-shadow: 0 1px 2px #000;
+  }
+  button:active { transform: scale(0.95); }
+  button.active { border-color: #6bc4d6; background: #1e3740; color: #e8fcff; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="390" height="780"></canvas>
+  <div id="top">
+    <span class="badge" id="ms">FX: 0.00 ms</span>
+    <span class="badge" id="pos">0.0, 0.0</span>
+  </div>
+  <div id="hud">
+    <div class="row">
+      <button id="btnFill">Fill</button>
+      <button id="btnDrain">Drain</button>
+      <button id="btnWheel">Turn Wheel</button>
+    </div>
+    <div class="row">
+      <button id="btnJet">Start Jet</button>
+      <button id="btnWalk">Walk (Far)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Camera hook — replace with your own camera returning {x, y, s}
+// Floor to screen: sx = o.x + (x - y) * o.s, sy = o.y + (x + y) * o.s * 0.56
+function origin() {
+  return window.__CAM || { x: 195, y: 370, s: 168 };
+}
+
+// =========================================================================
+// 1. FLOOD — rooms fill from edges/low corners, foam line, caustic light
+//    Translucent so floor warnings remain clearly visible underneath.
+// =========================================================================
+window.FLOOD = (function () {
+  var SQUASH = 0.56;
+  var rooms = [];
+  var levels = [];
+  var causticSpr = null;
+  var foamSpr = null;
+
+  function bake() {
+    if (causticSpr) return;
+    // Offscreen moving caustic light pattern
+    var cc = document.createElement("canvas");
+    cc.width = 96; cc.height = 96;
+    var cx = cc.getContext("2d");
+    cx.strokeStyle = "rgba(175,232,240,0.36)";
+    cx.lineWidth = 2;
+    cx.beginPath(); cx.arc(28, 30, 18, 0.2, 2.2); cx.stroke();
+    cx.beginPath(); cx.arc(64, 62, 22, 2.6, 4.9); cx.stroke();
+    cx.beginPath(); cx.arc(58, 22, 14, 0.8, 3.1); cx.stroke();
+    causticSpr = cc;
+
+    // Offscreen foam puff dot
+    var fc = document.createElement("canvas");
+    fc.width = 24; fc.height = 24;
+    var fx = fc.getContext("2d");
+    var fg = fx.createRadialGradient(12, 12, 1, 12, 12, 11);
+    fg.addColorStop(0.0, "rgba(230,248,250,0.85)");
+    fg.addColorStop(0.55, "rgba(180,224,232,0.35)");
+    fg.addColorStop(1.0, "rgba(180,224,232,0)");
+    fx.fillStyle = fg;
+    fx.fillRect(0, 0, 24, 24);
+    foamSpr = fc;
+  }
+
+  function set(list) {
+    bake();
+    rooms = list || [];
+    levels.length = rooms.length;
+    for (var i = 0; i < rooms.length; i++) {
+      if (levels[i] === undefined) levels[i] = 0;
+    }
+  }
+
+  function level(i, share) {
+    if (i < 0 || i >= rooms.length) return;
+    levels[i] = share < 0 ? 0 : (share > 1 ? 1 : share);
+  }
+
+  function drawIsoRect(ctx, o, x0, y0, x1, y1) {
+    var S = o.s;
+    ctx.beginPath();
+    ctx.moveTo(o.x + (x0 - y0) * S, o.y + (x0 + y0) * S * SQUASH);
+    ctx.lineTo(o.x + (x1 - y0) * S, o.y + (x1 + y0) * S * SQUASH);
+    ctx.lineTo(o.x + (x1 - y1) * S, o.y + (x1 + y1) * S * SQUASH);
+    ctx.lineTo(o.x + (x0 - y1) * S, o.y + (x0 + y1) * S * SQUASH);
+    ctx.closePath();
+  }
+
+  function draw(ctx, dt, time) {
+    bake();
+    var o = origin();
+    var S = o.s;
+    var tNow = time || 0;
+
+    ctx.save();
+    for (var i = 0; i < rooms.length; i++) {
+      var lv = levels[i];
+      if (lv <= 0.005) continue;
+      var r = rooms[i];
+      var rw = r.x1 - r.x0;
+      var rh = r.y1 - r.y0;
+
+      // Water creeps in from edges and low corners (not a flat fade-in)
+      var creep = Math.min(1, lv * 1.15);
+      var edgeW = Math.max(0.08, rw * 0.5 * creep);
+      var edgeH = Math.max(0.08, rh * 0.5 * creep);
+
+      // Keep translucent so floor warnings remain readable underneath
+      var depthAlpha = 0.28 + lv * 0.34;
+      var rCol = (28 - lv * 10) | 0;
+      var gCol = (92 - lv * 22) | 0;
+      var bCol = (108 - lv * 18) | 0;
+      ctx.fillStyle = "rgba(" + rCol + "," + gCol + "," + bCol + "," + depthAlpha.toFixed(2) + ")";
+
+      if (lv >= 0.92) {
+        drawIsoRect(ctx, o, r.x0, r.y0, r.x1, r.y1);
+        ctx.fill();
+      } else {
+        // Fill 4 creeping border bands meeting at the center
+        drawIsoRect(ctx, o, r.x0, r.y0, r.x1, r.y0 + edgeH); ctx.fill();
+        drawIsoRect(ctx, o, r.x0, r.y1 - edgeH, r.x1, r.y1); ctx.fill();
+        drawIsoRect(ctx, o, r.x0, r.y0 + edgeH, r.x0 + edgeW, r.y1 - edgeH); ctx.fill();
+        drawIsoRect(ctx, o, r.x1 - edgeW, r.y0 + edgeH, r.x1, r.y1 - edgeH); ctx.fill();
+      }
+
+      // Moving caustic light on the bottom (visible through shallow & knee-deep water)
+      var cx = o.x + ((r.x0 + rw * 0.5) - (r.y0 + rh * 0.5)) * S;
+      var cy = o.y + ((r.x0 + rw * 0.5) + (r.y0 + rh * 0.5)) * S * SQUASH;
+      var ox = Math.sin(tNow * 0.65 + i) * 18;
+      var oy = Math.cos(tNow * 0.52 + i * 1.4) * 10;
+      ctx.globalAlpha = 0.25 + lv * 0.3;
+      ctx.drawImage(causticSpr, cx - 64 + ox, cy - 36 + oy, 128, 72);
+      ctx.globalAlpha = 1;
+
+      // Foam line along inner water edge
+      if (lv < 0.95) {
+        var ix0 = r.x0 + edgeW, iy0 = r.y0 + edgeH;
+        var ix1 = r.x1 - edgeW, iy1 = r.y1 - edgeH;
+        if (ix1 > ix0 && iy1 > iy0) {
+          ctx.strokeStyle = "rgba(215,244,248,0.72)";
+          ctx.lineWidth = 2.2;
+          drawIsoRect(ctx, o, ix0, iy0, ix1, iy1);
+          ctx.stroke();
+
+          // Foam puffs at corners
+          var fx = o.x + (ix0 - iy0) * S, fy = o.y + (ix0 + iy0) * S * SQUASH;
+          ctx.drawImage(foamSpr, fx - 12, fy - 7, 24, 14);
+        }
+      } else {
+        // Slow surface wave lines when knee-deep
+        ctx.strokeStyle = "rgba(180,234,242,0.28)";
+        ctx.lineWidth = 1.6;
+        var wy = r.y0 + ((tNow * 0.22 + i * 0.3) % 1) * rh;
+        ctx.beginPath();
+        ctx.moveTo(o.x + (r.x0 - wy) * S, o.y + (r.x0 + wy) * S * SQUASH);
+        ctx.lineTo(o.x + (r.x1 - wy) * S, o.y + (r.x1 + wy) * S * SQUASH);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  return { set: set, level: level, draw: draw };
+})();
+
+// =========================================================================
+// 2. WAKE — rings and V-shaped wake for anyone walking in water
+// =========================================================================
+window.WAKE = (function () {
+  var SQUASH = 0.56;
+  var MAX = 64;
+  var pool = new Array(MAX);
+  var cur = 0;
+  for (var i = 0; i < MAX; i++) {
+    pool[i] = { active: false, x: 0, y: 0, t: 0, dur: 0.75, speed: 1, vx: 0, vy: 1 };
+  }
+
+  var ringSpr = null;
+  function bake() {
+    if (ringSpr) return;
+    var c = document.createElement("canvas");
+    c.width = 48; c.height = 48;
+    var x = c.getContext("2d");
+    x.strokeStyle = "rgba(218,246,250,0.8)";
+    x.lineWidth = 2.2;
+    x.beginPath(); x.arc(24, 24, 20, 0, Math.PI * 2); x.stroke();
+    ringSpr = c;
+  }
+
+  function step(x, y, speed) {
+    bake();
+    var p = pool[cur];
+    cur = (cur + 1) % MAX;
+    p.active = true;
+    p.x = x; p.y = y;
+    p.t = 0; p.dur = 0.72;
+    p.speed = speed > 0.2 ? speed : 0.6;
+  }
+
+  function draw(ctx, dt) {
+    bake();
+    var o = origin();
+    var S = o.s;
+    var st = dt > 0.05 ? 0.05 : (dt < 0 ? 0 : dt);
+
+    ctx.save();
+    for (var i = 0; i < MAX; i++) {
+      var p = pool[i];
+      if (!p.active) continue;
+      p.t += st;
+      if (p.t >= p.dur) { p.active = false; continue; }
+
+      var u = p.t / p.dur;
+      var sx = o.x + (p.x - p.y) * S;
+      var sy = o.y + (p.x + p.y) * S * SQUASH;
+      var rad = (0.06 + u * 0.22 * p.speed) * S;
+
+      ctx.globalAlpha = (1 - u) * 0.72;
+      ctx.drawImage(ringSpr, sx - rad, sy - rad * SQUASH, rad * 2, rad * 2 * SQUASH);
+
+      // V-shaped wake chevron
+      var vw = rad * 0.85;
+      ctx.strokeStyle = "rgba(220,248,252," + ((1 - u) * 0.55).toFixed(2) + ")";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(sx - vw, sy + vw * 0.35);
+      ctx.lineTo(sx, sy - vw * 0.25);
+      ctx.lineTo(sx + vw, sy + vw * 0.35);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  return { step: step, draw: draw };
+})();
+
+// =========================================================================
+// 3. WHEEL — iron drain wheels, sweeping progress ring, 1s drain whirlpool
+// =========================================================================
+window.WHEEL = (function () {
+  var SQUASH = 0.56;
+  var wheels = [];
+  var turns = [];
+  var whirls = [];
+  var bubbleSpr = null;
+
+  function bake() {
+    if (bubbleSpr) return;
+    var c = document.createElement("canvas");
+    c.width = 16; c.height = 16;
+    var x = c.getContext("2d");
+    x.strokeStyle = "rgba(220,248,252,0.85)";
+    x.lineWidth = 1.6;
+    x.beginPath(); x.arc(8, 8, 5, 0, Math.PI * 2); x.stroke();
+    bubbleSpr = c;
+  }
+
+  function set(list) {
+    bake();
+    wheels = list || [];
+    turns.length = wheels.length;
+    whirls.length = wheels.length;
+    for (var i = 0; i < wheels.length; i++) {
+      turns[i] = 0;
+      whirls[i] = 0;
+    }
+  }
+
+  function turn(i, share) {
+    if (i < 0 || i >= wheels.length) return;
+    turns[i] = share < 0 ? 0 : (share > 1 ? 1 : share);
+  }
+
+  function open(i) {
+    if (i < 0 || i >= wheels.length) return;
+    whirls[i] = 1.0; // 1 second whirlpool
+  }
+
+  function draw(ctx, dt, time) {
+    bake();
+    var o = origin();
+    var S = o.s;
+    var st = dt > 0.05 ? 0.05 : (dt < 0 ? 0 : dt);
+    var tNow = time || 0;
+
+    ctx.save();
+    for (var i = 0; i < wheels.length; i++) {
+      var w = wheels[i];
+      var sx = o.x + (w.x - w.y) * S;
+      var sy = o.y + (w.x + w.y) * S * SQUASH;
+      var prog = turns[i];
+
+      // Floor sweeping ring showing turn progress (0 to 1)
+      var ringR = 0.24 * S;
+      ctx.strokeStyle = "rgba(95,120,130,0.4)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, ringR, ringR * SQUASH, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (prog > 0.01) {
+        ctx.strokeStyle = "rgba(110,218,236,0.9)";
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, ringR, ringR * SQUASH, 0, -Math.PI * 0.5, -Math.PI * 0.5 + prog * Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Iron drain wheel
+      ctx.save();
+      ctx.translate(sx, sy - 16);
+      ctx.rotate(prog * Math.PI * 4);
+      ctx.strokeStyle = "#8a98a0";
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 2.5;
+      for (var sp = 0; sp < 4; sp++) {
+        var a = (sp / 4) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * 14, Math.sin(a) * 14);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 1-second whirlpool drain pulling water & bubbles down
+      if (whirls[i] > 0) {
+        whirls[i] = Math.max(0, whirls[i] - st);
+        var wu = whirls[i];
+        var wr = (0.14 + wu * 0.26) * S;
+        ctx.strokeStyle = "rgba(210,248,252," + (wu * 0.85).toFixed(2) + ")";
+        ctx.lineWidth = 2.5;
+        for (var k = 0; k < 3; k++) {
+          var a0 = tNow * 10 + k * 2.1;
+          ctx.beginPath();
+          ctx.ellipse(sx, sy, wr * (0.4 + k * 0.26), wr * (0.4 + k * 0.26) * SQUASH, 0, a0, a0 + 2.4);
+          ctx.stroke();
+        }
+        // Pulled bubbles
+        for (var b = 0; b < 5; b++) {
+          var ba = tNow * 8 + b * 1.25;
+          var br = wr * (wu * 0.9);
+          ctx.drawImage(bubbleSpr, sx + Math.cos(ba) * br - 6, sy + Math.sin(ba) * br * SQUASH - 6, 12, 12);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  return { set: set, turn: turn, open: open, draw: draw };
+})();
+
+// =========================================================================
+// 4. SPOUT — 0.8s pale telegraph line, then 0.9 x 0.2 hard water jet
+// =========================================================================
+window.SPOUT = (function () {
+  var SQUASH = 0.56;
+  var MAX = 8;
+  var pool = new Array(MAX);
+  var cur = 0;
+  for (var i = 0; i < MAX; i++) {
+    pool[i] = { active: false, x: 0, y: 0, angle: 0, t: 0, dur: 1.5, tele: 0.8 };
+  }
+
+  var foamSpr = null;
+  function bake() {
+    if (foamSpr) return;
+    var c = document.createElement("canvas");
+    c.width = 32; c.height = 32;
+    var x = c.getContext("2d");
+    var g = x.createRadialGradient(16, 16, 2, 16, 16, 15);
+    g.addColorStop(0.0, "rgba(232,250,255,0.9)");
+    g.addColorStop(0.6, "rgba(130,218,236,0.45)");
+    g.addColorStop(1.0, "rgba(130,218,236,0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 32, 32);
+    foamSpr = c;
+  }
+
+  function start(x, y, angle, seconds) {
+    bake();
+    var p = pool[cur];
+    cur = (cur + 1) % MAX;
+    p.active = true;
+    p.x = x; p.y = y;
+    p.angle = angle;
+    p.t = 0;
+    p.tele = 0.8;
+    p.dur = (seconds || 1.2) + p.tele;
+  }
+
+  function draw(ctx, dt, time) {
+    bake();
+    var o = origin();
+    var S = o.s;
+    var st = dt > 0.05 ? 0.05 : (dt < 0 ? 0 : dt);
+    var tNow = time || 0;
+
+    ctx.save();
+    for (var i = 0; i < MAX; i++) {
+      var p = pool[i];
+      if (!p.active) continue;
+      p.t += st;
+      if (p.t >= p.dur) { p.active = false; continue; }
+
+      ctx.save();
+      ctx.setTransform(S, S * SQUASH, -S, S * SQUASH, o.x, o.y);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+
+      if (p.t < p.tele) {
+        // Thin pale telegraph line for 0.8 s (no red)
+        var tu = p.t / p.tele;
+        ctx.strokeStyle = "rgba(215,244,250," + (0.35 + tu * 0.55).toFixed(2) + ")";
+        ctx.lineWidth = 0.018 + tu * 0.016;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0.9, 0);
+        ctx.stroke();
+      } else {
+        // Hard water jet: 0.9 long, 0.2 wide
+        ctx.fillStyle = "rgba(86,196,220,0.78)";
+        ctx.fillRect(0, -0.1, 0.9, 0.2);
+        ctx.fillStyle = "rgba(232,250,255,0.68)";
+        var shift = (tNow * 2.8) % 0.3;
+        for (var s = 0; s < 3; s++) {
+          ctx.fillRect(shift + s * 0.28, -0.04, 0.16, 0.08);
+        }
+      }
+      ctx.restore();
+
+      // Splash burst at end of active jet
+      if (p.t >= p.tele) {
+        var ex = p.x + Math.cos(p.angle) * 0.9;
+        var ey = p.y + Math.sin(p.angle) * 0.9;
+        var esx = o.x + (ex - ey) * S;
+        var esy = o.y + (ex + ey) * S * SQUASH;
+        ctx.drawImage(foamSpr, esx - 22, esy - 14, 44, 28);
+      }
+    }
+    ctx.restore();
+  }
+
+  return { start: start, draw: draw };
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var canvas = document.getElementById("c");
+  var ctx = canvas.getContext("2d");
+  var msEl = document.getElementById("ms");
+  var posEl = document.getElementById("pos");
+  var W = 390, H = 780, S = 168, SQUASH = 0.56;
+
+  // 3 stone rooms
+  FLOOD.set([
+    { x0: -0.9, y0: -0.9, x1: 0.9, y1: 0.9 },
+    { x0:  1.1, y0: -0.9, x1: 2.7, y1: 0.9 },
+    { x0: -0.9, y0:  1.1, x1: 0.9, y1: 2.7 }
+  ]);
+  FLOOD.level(0, 0.35);
+  FLOOD.level(1, 0.6);
+  FLOOD.level(2, 0.2);
+
+  // 3 iron wheels
+  WHEEL.set([
+    { x: -0.55, y: -0.55 },
+    { x:  0.55, y: -0.55 },
+    { x:  0.00, y:  0.55 }
+  ]);
+
+  var heroX = 0, heroY = 0;
+  var targetFlood = 0.35;
+  var curFlood = 0.35;
+  var wheelProg = 0;
+  var walkingFar = false;
+  var walkTimer = 0;
+  var wakeAcc = 0;
+
+  document.getElementById("btnFill").addEventListener("click", function () { targetFlood = 1.0; });
+  document.getElementById("btnDrain").addEventListener("click", function () { targetFlood = 0.0; });
+  document.getElementById("btnWheel").addEventListener("click", function () {
+    wheelProg += 0.34;
+    if (wheelProg >= 1) {
+      wheelProg = 0;
+      WHEEL.open(0);
+      targetFlood = 0.0;
+    }
+    WHEEL.turn(0, wheelProg);
+    WHEEL.turn(1, wheelProg * 0.8);
+    WHEEL.turn(2, wheelProg * 0.5);
+  });
+  document.getElementById("btnJet").addEventListener("click", function () {
+    SPOUT.start(-0.85, 0.0, 0.0, 1.4);
+    SPOUT.start(0.0, -0.85, Math.PI * 0.5, 1.4);
+  });
+  document.getElementById("btnWalk").addEventListener("click", function () {
+    walkingFar = !walkingFar;
+    if (walkingFar) walkTimer = 0;
+  });
+
+  var last = performance.now();
+  var t = 0, acc = 0, frames = 0;
+
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) * 0.001);
+    last = now;
+    t += dt;
+
+    // Smooth flood level
+    curFlood += (targetFlood - curFlood) * Math.min(1, dt * 1.4);
+    FLOOD.level(0, curFlood);
+    FLOOD.level(1, Math.min(1, curFlood * 1.1));
+    FLOOD.level(2, Math.max(0, curFlood * 0.8));
+
+    // Walk up to 20 floor units away to test camera-relative origin()
+    if (walkingFar) {
+      walkTimer += dt;
+      heroX = Math.sin(walkTimer * 0.25) * 10 + 10;
+      heroY = Math.cos(walkTimer * 0.2) * 4;
+    } else {
+      heroX += (0 - heroX) * Math.min(1, dt * 2);
+      heroY += (0 - heroY) * Math.min(1, dt * 2);
+    }
+
+    // Camera follows hero
+    window.__CAM = {
+      x: W * 0.5 - (heroX - heroY) * S,
+      y: 370 - (heroX + heroY) * S * SQUASH,
+      s: S
+    };
+
+    var o = origin();
+    wakeAcc += dt;
+    if (curFlood > 0.08 && wakeAcc > 0.14) {
+      wakeAcc = 0;
+      WAKE.step(heroX, heroY, walkingFar ? 1.2 : 0.7);
+    }
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#1d2429";
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle stone grid following camera
+    ctx.save();
+    ctx.setTransform(S, S * SQUASH, -S, S * SQUASH, o.x, o.y);
+    ctx.strokeStyle = "rgba(180,210,220,0.08)";
+    ctx.lineWidth = 0.01;
+    var gx0 = Math.floor(heroX) - 3;
+    var gy0 = Math.floor(heroY) - 3;
+    for (var g = 0; g <= 6; g++) {
+      ctx.beginPath(); ctx.moveTo(gx0 + g, gy0); ctx.lineTo(gx0 + g, gy0 + 6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(gx0, gy0 + g); ctx.lineTo(gx0 + 6, gy0 + g); ctx.stroke();
+    }
+    ctx.restore();
+
+    var t0 = performance.now();
+    FLOOD.draw(ctx, dt, t);
+    WAKE.draw(ctx, dt);
+    WHEEL.draw(ctx, dt, t);
+    SPOUT.draw(ctx, dt, t);
+    var cost = performance.now() - t0;
+
+    // Hero marker centered in camera
+    var hx = o.x + (heroX - heroY) * S;
+    var hy = o.y + (heroX + heroY) * S * SQUASH;
+    ctx.fillStyle = "rgba(0,0,0,0.4)";
+    ctx.beginPath(); ctx.ellipse(hx, hy, 12, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#d8e0e2";
+    ctx.fillRect(hx - 7, hy - 34, 14, 30);
+
+    acc += cost; frames++;
+    if (frames >= 20) {
+      msEl.textContent = "FX: " + (acc / frames).toFixed(2) + " ms";
+      posEl.textContent = heroX.toFixed(1) + ", " + heroY.toFixed(1);
+      acc = 0; frames = 0;
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

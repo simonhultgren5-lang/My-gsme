@@ -99,6 +99,8 @@ data class ArenaPlayer(
     // White Heat
     val heat: Float = 0f,
     val heatIdle: Float = 0f,
+    /** How deep the mire has him, 0 to 1. */
+    val sunk: Float = 0f,
     val whiteTimer: Float = 0f,
     val folds: Int = 0,
     val lastFolds: Int = 0,
@@ -376,6 +378,8 @@ data class ArenaState(
     /** The Salt Stair: lumps that hide something, and water that a quench sets off. */
     val crusts: List<SaltCrust> = emptyList(),
     val hotPools: List<HotPool> = emptyList(),
+    val mires: List<Mire> = emptyList(),
+    val poles: List<WayPole> = emptyList(),
     /** Danger on the floor and lines between enemies (MobBrain). */
     val hazards: List<MobHazard> = emptyList(),
     val links: List<MobLink> = emptyList(),

@@ -44,6 +44,7 @@ object SaltRules {
     private fun count(zone: ActOneZone): Int = when (zone) {
         ActOneZone.WHITE_FORD -> 10
         ActOneZone.MIRROR_PANS -> 5
+        ActOneZone.ROPE_MILE -> 4
         else -> 0
     }
 
@@ -91,7 +92,7 @@ object SaltRules {
         return null
     }
 
-    private fun inner(map: ActMap, room: Int, dice: Random, free: (Float, Float) -> Boolean): Pair<Float, Float>? {
+    internal fun inner(map: ActMap, room: Int, dice: Random, free: (Float, Float) -> Boolean): Pair<Float, Float>? {
         val r = map.rooms[room].rect
         repeat(30) {
             val x = r.cx + (dice.nextFloat() - 0.5f) * (r.x1 - r.x0 - 0.62f)
@@ -117,7 +118,8 @@ object SaltRules {
     }
 
     /** Cracks every crust that [hit] says was struck. What breaks gives up what it held. */
-    fun struck(s: ArenaState, force: Int, dice: Random = Random, hit: (SaltCrust) -> Boolean): ArenaState {
+    fun struck(at: ArenaState, force: Int, dice: Random = Random, hit: (SaltCrust) -> Boolean): ArenaState {
+        val s = if (at.poles.isEmpty()) at else MireRules.struck(at, dice) { x, y -> hit(SaltCrust(-1, x, y, 0, CrustHolds.SHARDS)) }
         if (s.crusts.none { !it.broken && hit(it) }) return s
         var out = s
         val crusts = s.crusts.map { c ->

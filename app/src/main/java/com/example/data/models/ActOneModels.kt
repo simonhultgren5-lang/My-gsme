@@ -154,6 +154,21 @@ enum class ActOneZone(
             salt(9, needles = 1, rays = 3, kind = PackKind.HORDE), salt(8, panbacks = 1, needles = 2, mussels = 1, rays = 3)
         ),
         firstClearReward = ActReward(shards = 100)
+    ),
+    ROPE_MILE(
+        title = "The Rope Mile",
+        levels = 13..16,
+        theme = ArenaDungeon.FROSTSPIRE_SANCTUM,
+        goalType = ActGoalType.CLEAR,
+        goalText = "Follow the yellow cloth. Not all of it.",
+        waves = listOf(
+            salt(9), salt(7, mussels = 2), salt(13, needles = 1, kind = PackKind.SWARM),
+            salt(8, needles = 2, mussels = 1), salt(10, panbacks = 2, kind = PackKind.HORDE), salt(8, mussels = 3, kind = PackKind.AMBUSH),
+            salt(13, needles = 2, kind = PackKind.SWARM), salt(9, panbacks = 1, needles = 1, mussels = 2), salt(8, needles = 3, mussels = 2),
+            salt(15, mussels = 1, kind = PackKind.SWARM), salt(9, panbacks = 2, mussels = 2), salt(12, panbacks = 1, needles = 2, kind = PackKind.HORDE),
+            salt(8, needles = 2, mussels = 4, kind = PackKind.AMBUSH), salt(11, panbacks = 2, needles = 3, mussels = 3)
+        ),
+        firstClearReward = ActReward(shards = 110)
     );
 
     /** Which act the zone belongs to. */
@@ -221,6 +236,13 @@ enum class ActOneQuest(
         text = "Above the ford the pans lie so still that you walk between two skies. Count the birds in both. If there is one more under your boots, step aside. And bring your blade hot. The water up there is waiting to boil.",
         zone = ActOneZone.MIRROR_PANS,
         reward = ActReward(shards = 120, xp = 460)
+    ),
+    YELLOW_CLOTH(
+        title = "Yellow Cloth",
+        giver = "Hilda the Smith",
+        text = "Salt cutters marked the way over the Rope Mile with yellow cloth, and for sixty years nobody sank. This spring four did. Somebody moves the poles. A true cloth dances in the wind. If one hangs still, hit it before you trust it.",
+        zone = ActOneZone.ROPE_MILE,
+        reward = ActReward(shards = 130, xp = 520)
     );
 
     companion object {
