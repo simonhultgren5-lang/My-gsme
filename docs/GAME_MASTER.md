@@ -787,3 +787,11 @@ View your app in AI Studio: https://ai.studio/apps/2a07e987-310e-45d3-b220-9896e
 - Measured on the live rules at 35 points, all places filled, moving: Last Nail +11, Wheel +22, Five Hot Nails -28, Long Bake -11, Dips -16, Shell Yard +7, Kiln +14, Fifth Body -7. Five of eight within 15 %.
 - 267 tests, touch test, two bots through all seven zones (8 and 2 deaths).
 - Pictures now come from Gemini and Grok; ChatGPT is on pause. New: `docs/from_chatgpt/act2/{nell_portrait,old_hinge_bare,props_3}.webp`, `docs/from_chatgpt/act3/*.webp`, `docs/from_gemini/villagers/*.webp`, `docs/from_gemini/old_hinge.html` (two faults repaired by me: a hidden variable in bake, a clock that did not exist).
+
+## 25 December, 04:40: villagers, light, fight screen and the workshop (live `1798169581-b81c`)
+- **Eight villagers built after their own turnaround sheets** (`tools/sprites/people.py`, sheets in `docs/from_gemini/villagers`, made ready with `people_prep.py`). Hilda, Bram, Edric from Gemini, the others from Grok. All share one scale (`TALLNESS` 82), so Toby is small by himself. Britta's sheet is saved, but she is still the old model.
+- **Light after his five pictures** (`docs/from_grok/light`): `Zn.sky` in `world.js` gives each zone cold moonlight that falls in as a pool and a beam with dust; Act 1 has a deeper dark; fires glow more.
+- **Fight screen after his own description** (`hud.js`, `heatCurve` in `figures.js`): blackened iron with cold edges, heat as a curve round Cleave, square pause and bag, a faint stick, no names on the buttons from level 5, an ember flare when an ability is ready.
+- Saved for later: rings, helmets, boots (`docs/from_grok/gear`), Bell Foundry picture and Bellows Brute (`docs/from_chatgpt/act3`).
+- **Workshop** (`tools/workshop/PROMPT.md`): the prompt for Grok to build an editor and test bench. `worker.js` runs the real rules (`game.js` of the build) without the page; the same seed gives the same run. Give him a new engine file when rules change.
+- Checked: 267 rule tests, touch test, photos of the village and four zones. Not checked: his phone, speed there.
