@@ -23,6 +23,8 @@ import com.example.data.models.LeechRules
 import com.example.data.models.FloodRules
 import com.example.data.models.Hinge
 import com.example.data.models.MireRules
+import com.example.data.models.SmithRules
+import com.example.data.models.MarkOffer
 import com.example.data.models.PassiveTree
 import com.example.data.models.TreeRules
 import com.example.data.models.MobRank
@@ -1081,6 +1083,7 @@ object ArenaEngine {
         val state = LootRules.pickUp(at, at.groundLoot.filter { !it.beam } + missed)
         val run = state.actRun?.let { it.copy(waveIndex = it.zone.waves.size, killed = emptyMap()) }
         val firing = run?.firing
+        val firstClear = run != null && firing == null && run.zone !in state.act.clearedZones
         val result = run?.let { if (firing != null) ActOneResult(state.act, ActReward(shards = FiringRules.shards(firing))) else ActOneRules.recordZoneClear(state.act, it) }
         val act = FavourRules.arrived(state, result?.progress ?: state.act)
         val far = LootRules.act(run)
@@ -1097,6 +1100,8 @@ object ArenaEngine {
             actRun = run,
             actReward = result?.reward,
             shards = state.shards + (result?.reward?.shards ?: 0),
+            whetstones = state.whetstones + if (firstClear && run?.zone == ActOneZone.OLD_MINE) 1 else 0,
+            marks = state.marks + if (firstClear && run?.zone == ActOneZone.BURNED_VILLAGE) 1 else 0,
             soundEvent = ArenaSoundEvent(state.nextId, RarityTier.MYTHIC, CombatSfx.VICTORY),
             nextId = state.nextId + 1
         )
@@ -1744,7 +1749,13 @@ object ArenaEngine {
     /** Only from the bag, and never a locked item. */
     fun meltItem(state: ArenaState, itemId: String): ArenaState {
         val item = state.backpack.firstOrNull { it.id == itemId && !it.locked } ?: return state
-        return state.copy(backpack = state.backpack - item, shards = state.shards + item.kind.melt)
+        return melted(state.copy(backpack = state.backpack - item, shards = state.shards + item.kind.melt, markOffer = state.markOffer?.takeIf { it.itemId != itemId }), 1)
+    }
+
+    /** Melted items can leave a whetstone, and later a mark. The shards stay what they were. */
+    private fun melted(state: ArenaState, n: Int): ArenaState {
+        val (stones, marks) = SmithRules.fromMelts(SmithRules.whetstoneOpen(state.act), SmithRules.markOpen(state.act), n, MobBrain.dice)
+        return state.copy(whetstones = state.whetstones + stones, marks = state.marks + marks)
     }
 
     fun meltSpareCopies(state: ArenaState): ArenaState =
@@ -1780,6 +1791,34 @@ object ArenaEngine {
         ShopRules.stepPrice(item)?.takeIf { toStep == item.quality + 1 }?.let { ShopRules.stronger(item) to it }
     }
 
+    /** A common item takes one more stat. The line it already has stays. */
+    fun useWhetstone(state: ArenaState, itemId: String): ArenaState {
+        if (state.actRun != null || !SmithRules.whetstoneOpen(state.act) || state.whetstones <= 0 || state.markOffer != null) return state
+        val item = (state.equipped.values + state.backpack).firstOrNull { it.id == itemId } ?: return state
+        val made = SmithRules.whetted(item, MobBrain.dice) ?: return state
+        fun swap(i: Item) = if (i.id == itemId) made else i
+        return state.copy(whetstones = state.whetstones - 1, backpack = state.backpack.map(::swap), equipped = state.equipped.mapValues { swap(it.value) }).regeared()
+    }
+
+    /** Rolls one line again. The item does not change until the hero chooses. */
+    fun offerMark(state: ArenaState, itemId: String, line: Int): ArenaState {
+        if (state.actRun != null || !SmithRules.markOpen(state.act) || state.marks <= 0 || state.markOffer != null) return state
+        val item = (state.equipped.values + state.backpack).firstOrNull { it.id == itemId } ?: return state
+        val old = item.lines.getOrNull(line) ?: return state
+        return state.copy(marks = state.marks - 1, markOffer = MarkOffer(itemId, line, SmithRules.rolled(old, MobBrain.dice).roll))
+    }
+
+    /** Keeps the old line or takes the new one. The item is never left worse against its will. */
+    fun chooseMark(state: ArenaState, takeNew: Boolean): ArenaState {
+        val offer = state.markOffer ?: return state
+        if (!takeNew) return state.copy(markOffer = null)
+        val item = (state.equipped.values + state.backpack).firstOrNull { it.id == offer.itemId } ?: return state.copy(markOffer = null)
+        val old = item.lines.getOrNull(offer.line) ?: return state.copy(markOffer = null)
+        val made = item.copy(lines = item.lines.mapIndexed { i, l -> if (i == offer.line) old.copy(roll = offer.roll) else l })
+        fun swap(i: Item) = if (i.id == offer.itemId) made else i
+        return state.copy(markOffer = null, backpack = state.backpack.map(::swap), equipped = state.equipped.mapValues { swap(it.value) }).regeared()
+    }
+
     /** Hilda can only make what the hero has shown her: a trait that has not been found yet is still something to look for. */
     fun changeTrait(state: ArenaState, itemId: String, trait: TraitId): ArenaState = atForge(state, itemId) { item ->
         if (trait in ShopRules.otherTraits(item) && trait in state.foundTraits) ShopRules.withTrait(item, trait) to ShopRules.TRAIT_PRICE else null
@@ -1808,17 +1847,19 @@ object ArenaEngine {
             // Standing at either beam is enough to compare and take
             if (LootRules.beamInReach(state)?.pair != floor.pair) return state
             item = floor.item
-            left = state.copy(
+            val leftBehind = state.groundLoot.count { it.pair == floor.pair && it.id != floor.id && it.item != null }
+            left = melted(state.copy(
                 groundLoot = state.groundLoot.filter { it.pair != floor.pair },
                 shards = state.shards + state.groundLoot.filter { it.pair == floor.pair && it.id != floor.id }.sumOf { it.item?.kind?.melt ?: 0 }
-            )
+            ), leftBehind)
         } else {
             val chosen = state.choice.firstOrNull { it.item.id == itemId } ?: return state
             item = chosen.item
-            left = state.copy(
+            val leftBehind = state.choice.count { it.pair == chosen.pair && it.item.id != itemId }
+            left = melted(state.copy(
                 choice = state.choice.filter { it.pair != chosen.pair },
                 shards = state.shards + state.choice.filter { it.pair == chosen.pair && it.item.id != itemId }.sumOf { it.item.kind.melt }
-            )
+            ), leftBehind)
         }
         return left.copy(
             backpack = listOf(item) + left.backpack,
@@ -1902,7 +1943,7 @@ object ArenaEngine {
         val level = if (firing != null) FiringRules.LEVEL else zone.enemyLevel(state.player.level)
         val base = ArenaState.initial(state.toLoadout(), zone.theme).let {
             // Whoever leaves the beams behind gets the shards for them
-            it.copy(choice = emptyList(), shards = it.shards + it.choice.sumOf { c -> c.item.kind.melt }, enemyLevel = level, levelUps = state.levelUps, pickups = state.pickups)
+            melted(it.copy(choice = emptyList(), shards = it.shards + it.choice.sumOf { c -> c.item.kind.melt }, enemyLevel = level, levelUps = state.levelUps, pickups = state.pickups), it.choice.size)
         }
         val (soft, poles) = MireRules.make(zone, map, MobBrain.dice)
         val crusts = SaltRules.crusts(zone, map, base.gems.owned, MobBrain.dice)

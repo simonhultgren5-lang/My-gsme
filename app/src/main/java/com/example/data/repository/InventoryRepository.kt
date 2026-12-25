@@ -57,6 +57,9 @@ data class HeroLoadout(
     val choice: List<PendingChoice> = emptyList(),
     val stock: List<StockItem> = emptyList(),
     val firing: FiringProgress = FiringProgress(),
+    val whetstones: Int = 0,
+    val marks: Int = 0,
+    val markOffer: com.example.data.models.MarkOffer? = null,
     /** Set only right after an old save was read, so the game can tell the player. It is never saved. */
     val converted: Converted? = null
 )
@@ -111,6 +114,9 @@ class InventoryRepository(context: Context? = null) {
             root.put("v", VERSION)
             root.put("characterLevel", loadout.heroLevel)
             root.put("shards", loadout.shards)
+            root.put("whetstones", loadout.whetstones)
+            root.put("marks", loadout.marks)
+            loadout.markOffer?.let { root.put("markOffer", JSONObject().put("item", it.itemId).put("line", it.line).put("roll", it.roll)) }
             root.put("bestScore", loadout.bestScore)
 
             val bagArr = JSONArray()
@@ -221,7 +227,14 @@ class InventoryRepository(context: Context? = null) {
                 livingGiven = root.optBoolean("livingGiven", false),
                 hingeGiven = root.optBoolean("hingeGiven", false),
                 dry = root.optInt("dry", com.example.data.models.LootRules.FIRST_GREAT),
-                choice = choice
+                choice = choice,
+                whetstones = root.optInt("whetstones", 0).coerceAtLeast(0),
+                marks = root.optInt("marks", 0).coerceAtLeast(0),
+                markOffer = root.optJSONObject("markOffer")?.let { o ->
+                    val id = o.optString("item")
+                    val line = o.optInt("line", -1)
+                    if (id.isNotEmpty() && line >= 0) com.example.data.models.MarkOffer(id, line, o.optInt("roll", 0)) else null
+                }
             )
         }
 

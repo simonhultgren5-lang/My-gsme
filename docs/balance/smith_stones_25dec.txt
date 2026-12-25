@@ -1,0 +1,11 @@
+Whetstone and Hilda's Mark, measured 25 December 2026. Not kept until Simon says yes.
+
+A whetstone opens when Hilda is home. A mark opens when the Burned Village is cleared. Both lie in their own pocket. The first clear of the Old Mine gives one whetstone. The first clear of the Burned Village gives one mark. An old save that already cleared those zones gets none of those gifts, and can still find them by melting.
+
+Each melted item: 8% chance of a whetstone, and 4% chance of a mark once marks are open. 1000 melts: 71 whetstones and 34 marks. Shards from melting stay the same.
+
+A mark rolls the same stat again, never the highest number. Strength 5, tier 1, 400 rolls: 148 better, 166 worse, 86 the same. The hero keeps the old line or takes the new one.
+
+Four common items on a level 6 hero, each given one more stat: life 323 to 334, Strength 15 to 18, Focus 10 to 16. The old lines stayed.
+
+No person has used either stone.

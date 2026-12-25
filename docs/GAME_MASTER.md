@@ -27,7 +27,7 @@ A new thing belongs in the game when it touches at least two of these: heat, Que
 | **Gear** | Weapon, gloves, chest, amulet, boots (from Act 2). Common, uncommon, rare, epic, legendary, unique. 15 traits, 10 uniques |
 | **Stats** | Strength, Focus, Stamina, Resistance, Life leech, Crit chance, Heat gain. Never more than these seven |
 | **Tree** | Five arms, 8 keystones (one at a time), one point a level, at most 35. Ten ready ways to play |
-| **Ashford** | Bram buys and sells, Hilda makes items stronger, vault, 10 side quests from the neighbours |
+| **Ashford** | Bram buys and sells, Hilda makes items stronger, whetstone and her mark, vault, 10 side quests from the neighbours |
 
 ## 4. Rules that are never broken
 **Simon decides.** He plays on a Samsung phone. Answer in his language, short and plain.
@@ -45,8 +45,8 @@ A new thing belongs in the game when it touches at least two of these: heat, Que
 ## 5. What comes next
 1. **Drops:** Old Hinge gives one epic the first time he falls. Best stat lines on great-forge steps 9 to 12, and Bram's lines from the act he is in, are built and wait for yes (`balance/stat_lines_25dec.txt`).
 2. **Two unique boots:** Backdraft Sabatons and Anvil-Heel Greaves are built and wait for yes on the numbers (`from_grok/uniques`).
-3. **Great forge** with the zones of Act 2 is built and waits for yes on the strength (`balance/forge_act2_25dec.txt`). Drops still follow the step.
-4. **Two currencies:** Whetstone (one stat more) and Hilda's Mark (rolls one again).
+3. **Great forge** with the zones of Act 2. Kept when the work went on. Drops still follow the step.
+4. **Two currencies:** Whetstone and Hilda's Mark are built and wait for yes (`balance/smith_stones_25dec.txt`).
 5. **New look for the menus** when Gemini's picture comes. A better small map, vault and road.
 6. **Act 3, The Bell Foundry**, boss The Bellmother: much is drawn (`from_grok/act3`, `from_chatgpt/act3`).
 7. Helmet after Act 2, ring in Act 3. Endgame: maps, sets, legendary gems, lava wings.

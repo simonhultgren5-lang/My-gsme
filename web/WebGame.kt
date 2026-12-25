@@ -47,7 +47,7 @@ object Game {
     /** Every picture the rules can ask for. tools/check/page_audit.js looks for them on the built page. */
     fun pictures(): Array<String> = (TraitId.entries.map { it.name } + SupportGemId.entries.map { it.name } + SkillGemId.entries.map { it.name } + PassiveId.entries.map { "pg_" + it.name } +
         QuenchForm.entries.map { "quench_" + it.name } + StatId.entries.map { "stat_" + it.name } + ActOneZone.entries.map { "scene_" + it.name } + PassiveTree.nodes.filter { it.size != NodeSize.SMALL && it.id != PassiveTree.START }.map { it.id } +
-        ItemRules.looks.flatMap { (s, l) -> l.indices.map { "${s.name}_${it + 1}" } }).map { it.lowercase() }.toTypedArray()
+        ItemRules.looks.flatMap { (s, l) -> l.indices.map { "${s.name}_${it + 1}" } } + listOf("whetstone", "hildas_mark")).map { it.lowercase() }.toTypedArray()
     fun abilities(): Array<String> = SkillGemId.entries.map { it.name }.toTypedArray()
     fun slots(): Array<String> = EquipmentSlot.entries.map { it.label }.toTypedArray()
     fun favour(id: String) { s = ArenaEngine.acceptFavour(s, Favour.valueOf(id)) }
@@ -87,6 +87,9 @@ object Game {
     fun sell(id: String): Int = paid { ArenaEngine.sellItem(s, id) }
     fun strengthen(id: String, toStep: Int): Boolean = changed { ArenaEngine.strengthenItem(s, id, toStep) }
     fun changeTrait(id: String, trait: String): Boolean = changed { TraitId.fromId(trait)?.let { ArenaEngine.changeTrait(s, id, it) } ?: s }
+    fun whetstone(id: String): Boolean = changed { ArenaEngine.useWhetstone(s, id) }
+    fun mark(id: String, line: Int): Boolean = changed { ArenaEngine.offerMark(s, id, line) }
+    fun keepMark(takeNew: Boolean): Boolean = changed { ArenaEngine.chooseMark(s, takeNew) }
     private fun card(f: Firing): dynamic = obj(
         "step" to f.step, "id" to f.zone.name, "title" to f.zone.title, "goal" to f.zone.goalText, "shards" to FiringRules.shards(f),
         "flaws" to f.flaws.toList().js { obj("title" to it.title, "text" to it.text) }, "prize" to obj("title" to f.prize.title, "text" to f.prize.text, "id" to f.prize.name)
@@ -100,7 +103,9 @@ object Game {
         return obj(
             "step" to i.quality, "maxStep" to ShopRules.MAX_STEP, "label" to ItemRules.label(i.slot), "now" to ItemRules.text(i, lv),
             "next" to ShopRules.stepPrice(i)?.let { obj("step" to i.quality + 1, "value" to ItemRules.text(ShopRules.stronger(i), lv), "price" to it) },
-            "traits" to ShopRules.otherTraits(i).filter { it in s.foundTraits || it.act <= LootRules.act(s.firing.done) }.js { t -> val o: dynamic = trait(t, i.living); o.name = ShopRules.withTrait(i, t).name; o.price = ShopRules.TRAIT_PRICE; o.found = t in s.foundTraits; o }
+            "traits" to ShopRules.otherTraits(i).filter { it in s.foundTraits || it.act <= LootRules.act(s.firing.done) }.js { t -> val o: dynamic = trait(t, i.living); o.name = ShopRules.withTrait(i, t).name; o.price = ShopRules.TRAIT_PRICE; o.found = t in s.foundTraits; o },
+            "whet" to (SmithRules.whetstoneOpen(s.act) && s.whetstones > 0 && s.markOffer == null && SmithRules.whetted(i) != null),
+            "mark" to (SmithRules.markOpen(s.act) && s.marks > 0 && s.markOffer == null && i.lines.isNotEmpty())
         )
     }
     /** What changes on the hero if he wears this: what it means, not only what it says. */
@@ -367,6 +372,12 @@ object Game {
             "firing" to obj("open" to FiringRules.isOpen(s.act), "done" to s.firing.done, "steps" to FiringRules.STEPS,
                 "now" to s.actRun?.firing?.let { card(it) }, "cards" to s.firing.cards.js { card(it) }),
             "merchant" to ShopRules.merchantOpen(s.act), "smith" to ShopRules.forgeOpen(s.act),
+            "whetstones" to s.whetstones, "marks" to s.marks, "markOpen" to SmithRules.markOpen(s.act),
+            "markOffer" to s.markOffer?.let { o ->
+                val item = (s.equipped.values + s.backpack).firstOrNull { it.id == o.itemId }
+                val line = item?.lines?.getOrNull(o.line)
+                if (item == null || line == null) null else obj("item" to o.itemId, "line" to o.line, "title" to line.stat.title, "old" to line.stat.show(line.value), "now" to line.stat.show(line.stat.value(o.roll)))
+            },
             "stock" to s.stock.js { g -> val o: dynamic = item(g.item); o.price = g.price; o.special = g.special; o },
             "chest" to s.actReward?.shards,
             "worn" to EquipmentSlot.entries.toList().js { sl -> obj("slot" to sl.label, "item" to s.equipped[sl]?.let { item(it) }) },

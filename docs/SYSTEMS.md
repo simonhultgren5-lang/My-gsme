@@ -17,7 +17,7 @@ White Heat is the heart: strike, heat, choose when to let go. A new thing belong
 | Ways to play | eight ready ways | no: none names Shockwave, Brinehook, Bladestorm, boots, passive gems or a unique |
 | Favours | six, each changes how one zone is played, each gives a tree point | only Act 1 |
 | Great forge | twelve hotter visits | Act 1, and each Act 2 zone once it is cleared. Loot follows the step |
-| Shards | Hilda's five steps, change of trait, Bram | one kind of money, nothing to save for later |
+| Shards | Hilda's five steps, change of trait, Bram | whetstone and mark are built and wait for yes |
 
 ## Loose ends, worst first
 **25 December, 1, 2 and the wrong text in 7 are live since 09:45** (`docs/balance/dash_25dec.txt`).
@@ -26,16 +26,16 @@ White Heat is the heart: strike, heat, choose when to let go. A new thing belong
 3. **The great forge still pays by the step.** A cleared Act 2 zone can be a card, with its waters and, in the Empty Sluice, Old Hinge. Items of act 3 still come from step 5, and of the endgame from step 9.
 4. **Fire is two different things.** Fed Flame in the tree makes burning stronger, but not the fire that lies on the floor: Slag Edge and Coal Walker (`HeroPool.perSecond`).
 5. **Nobody in Ashford asks for anything in Act 2**, although every zone there has something of its own to play with.
-6. **Shards end.** 700 brings one item to the top. The planned Whetstone, Hilda's Mark and the others are not built.
+6. **Shards end.** 700 brings one item to the top. Whetstone and Hilda's Mark are built and wait for yes. Trait Brand and the later stones are not built.
 7. **A text is wrong:** Bell Runner says Cleave and Flame Wave, but the rule also gives Shockwave and Brinehook the longer reach.
 8. Coal Walker and Last Step sleep while Bladestorm runs, because he cannot Dash then. Wet Soles still works. Fine as a choice, but the cards should say so.
 
 **Live since 25 December 10:19:** 4 (fire on the floor follows the tree: The Long Bake with Slag Edge and Coal Walker needs 28 s for the Warden and 43 s for Old Hinge both before and after) and 5 (four side quests for Act 2, words by Grok, pay with a rare passive gem).
 
 ## Found by the check of all items, not decided
-- Best stat lines on steps 9 to 12, and Bram's lines from the current act, are built and wait for yes. Unique boots are built and wait for yes on the numbers. The great forge with Act 2 zones is built and waits for yes on the strength.
+- Best stat lines on steps 9 to 12, and Bram's lines from the current act, are built and wait for yes. Unique boots are built and wait for yes on the numbers. Whetstone and Hilda's Mark are built and wait for yes.
 Mended: Bram said 10 shards for everything but paid 3 to 60. A buy with a full bag went over 40. The second trait of a legendary was not counted as found, so Hilda could not make it. Texts said that Strength only helps Cleave.
 
 ## Proposed order (waits for the owner)
-A. Dash moves into the boots, with its own gem places that never close. B. Ways to play rewritten for everything there is, with one for Dash and one for Bladestorm. C. Fire counts as fire everywhere, and the wrong text. D. One favour for each zone of Act 2. E. The great forge takes in the zones of Act 2: built, numbers shown, waits for yes. Its loot follows the step. F. Two kinds of currency: Whetstone and Hilda's Mark. Then Act 3.
+A. Dash moves into the boots, with its own gem places that never close. B. Ways to play rewritten for everything there is, with one for Dash and one for Bladestorm. C. Fire counts as fire everywhere, and the wrong text. D. One favour for each zone of Act 2. E. The great forge takes in the zones of Act 2: kept. Its loot follows the step. F. Two kinds of currency: Whetstone and Hilda's Mark: built, numbers shown, waits for yes. Then Act 3.
 A and C change strength: measure before and after, show him.
