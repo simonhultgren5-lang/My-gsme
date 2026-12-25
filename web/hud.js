@@ -219,7 +219,7 @@ const HUD = (function(){
 
     // Slanted Life Bar
     var bx = px + pr + 8;
-    var bw = Math.min(190, sw - bx - 122);
+    var bw = Math.min(WD ? 170 : 190, sw - bx - 122);
     var by = 16, bh = 20, ix = bx + 5, iw = bw - 10;
     box(bx, by, bw, bh, 3.5, 4);
     lag = hpFrac < lag ? Math.max(hpFrac, lag - DT * 0.35) : hpFrac; // what was just lost stays pale for a moment
@@ -296,10 +296,11 @@ const HUD = (function(){
   function drawBossBar(name, hp, rage) {
     var dpr = ensureDpr();
     var frac = Math.max(0, Math.min(1, hp || 0));
-    var bw = Math.min(280, sw - 48);
+    var bw = WD ? Math.max(150, Math.min(280, sw - 470)) : Math.min(280, sw - 48);
     var bh = 16;
-    var bx = (sw - bw) * 0.5;
-    var by = 226;
+    var mid = WD ? (sw + 60) * 0.5 : sw * 0.5; // between his own life and the buttons
+    var bx = mid - bw * 0.5;
+    var by = WD ? 32 : 226;
 
     g.save();
 
@@ -308,9 +309,9 @@ const HUD = (function(){
     g.textAlign = "center";
     g.textBaseline = "bottom";
     g.fillStyle = "rgba(0,0,0,0.75)";
-    g.fillText(name || "BOSS", sw * 0.5 + 1, by - 5);
+    g.fillText(name || "BOSS", mid + 1, by - 5);
     g.fillStyle = rage ? "#ff9d66" : "#f0dfc4";
-    g.fillText(name || "BOSS", sw * 0.5, by - 6);
+    g.fillText(name || "BOSS", mid, by - 6);
 
     // Bar background
     box(bx - 5, by - 4, bw + 10, bh + 8, 4, 4);
