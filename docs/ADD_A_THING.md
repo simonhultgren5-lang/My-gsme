@@ -24,4 +24,4 @@ Rule of the owner: nothing new may stand alone. **Whatever you add, change the o
 ## Always, last
 1. Numbers that change strength or drops: measure, show the owner, wait for his yes.
 2. Old saves keep everything.
-3. Write what you did in `GAME_MASTER.md` and take the loose end out of `SYSTEMS.md`.
+3. Write what you did in `DIARY.md`, change `GAME_MASTER.md` where it is no longer true, and take the loose end out of `SYSTEMS.md`.

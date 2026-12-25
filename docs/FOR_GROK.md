@@ -3,7 +3,7 @@
 You work on Emberforge, a dark fantasy 2.5D action RPG in the phone browser, held sideways (about 800x350). It must still work upright (360x740). Simon owns it and has the last word. Claude leads the building, tests what you make and puts it in the game. You make effects, pictures and tools.
 
 ## Before you start
-1. Read this file and the job. For the story and the rules, read `docs/GAME_MASTER.md` (the newest dates are right).
+1. Read this file and the job. For the story and the rules, read `docs/GAME_MASTER.md` (two pages).
 2. Look at the approved work in `docs/from_grok/act3/bell_foundry_fx.html`. That is the level to reach.
 3. Do not ask questions. Choose well and write the choice in your notes.
 

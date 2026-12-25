@@ -2,7 +2,7 @@
 
 # Handover: how to lead Emberforge without Claude
 
-Written 25 December 2026 for whoever leads next (Grok, Gemini or a person). Read this first, then `docs/GAME_MASTER.md` (the newest dates are right) and `docs/GAME_PLAN.md`.
+Written 25 December 2026 for whoever leads next (Grok, Gemini or a person). Read this first, then `docs/GAME_MASTER.md` (two pages, always true) and `docs/GAME_PLAN.md`.
 
 ## Who decides
 Simon owns the game and has the last word. He plays on a Samsung phone in the browser, held sideways. He writes short messages in Swedish or English: answer in his language, short and plain. Never ask for his password or a token. Never change balance numbers before he has seen them and said yes. Say honestly what has not been tested.
@@ -25,7 +25,7 @@ Result: `out/index.html` and `out/pics/`. Both are needed. Open through a web se
 **Without the Kotlin compiler** you can still change how things look: the rules are already compiled inside the page. Change the files in `web/`, and make the same change in the built `index.html` on the branch `claude/play`. Anything in the rules needs the compiler.
 
 ## Test before Simon gets it
-- Rules: `KOTLINC=<folder> JUNIT=<junit4.jar> HAMCREST=<hamcrest-core.jar> tools/check/rules.sh` (290 tests, about 90 seconds).
+- Rules: `KOTLINC=<folder> JUNIT=<junit4.jar> HAMCREST=<hamcrest-core.jar> tools/check/rules.sh` (over 300 tests, about 90 seconds).
 - Touch: `npm install playwright`, start the server, then `node tools/check/touch_sideways.js` and `node tools/check/touch_upright.js`. Every line must say ok, and `errors []`. Pictures land in `/tmp` or `$SHOTS`: look at them.
 - Who survives a fight: `tools/check/survive.sh 13 -Dsurvival.zones=EMPTY_SLUICE -Dsurvival.runs=12`.
 - A bot that wins says nothing about fun. Only Simon can say that.
@@ -44,13 +44,10 @@ The link he plays on now belongs to Claude, and only Claude can change what is t
 - When something new comes in, old things are changed so that everything fits.
 
 ## Next, in order
-1. **Boots**: done 25 December. Rings and helmets can be made the same way (pictures in `docs/from_grok/items/cut`); look at the commit "Boots: the fifth place" for every file that must change.
-2. **New look for the UI.** Gemini draws the style first; the prompt asks for the fight, then gear, then abilities. `docs/from_gemini/icons_84.jpg` shows the item style, Grok remakes the items big.
-3. **Act 3, The Bell Foundry**, boss The Bellmother: floor, walls, pieces, effects, loading picture and four enemies are ready in `docs/from_grok/act3` and `docs/from_chatgpt/act3`. Missing: her final pictures, rules, zone.
-4. Later: helmet, ring, sets, more kinds of currency, real maps, lava wings, legendary gems.
+See section 5 of `docs/GAME_MASTER.md`. Only that list counts. New places on the body are made like the boots: look at the commit "Boots: the fifth place".
 
 ## How to work well
-One small thing at a time, finished and tested, then to Simon. Commit after every step with a plain sentence. Write what is done, what was measured and what is untested at the end of `docs/GAME_MASTER.md`. The helpers remember nothing between chats, so each prompt must hold everything.
+One small thing at a time, finished and tested, then to Simon. Commit after every step with a plain sentence. Write what is done, what was measured and what is untested at the top of `docs/DIARY.md`, and change `docs/GAME_MASTER.md` where it is no longer true. The helpers remember nothing between chats, so each prompt must hold everything.
 
 ## A prompt that works
 The helpers do better work when every job has these parts. (The order comes from the open collection aj-geddes/useful-ai-prompts, the content is ours.)

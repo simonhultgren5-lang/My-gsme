@@ -30,7 +30,7 @@ White Heat is the heart: strike, heat, choose when to let go. A new thing belong
 7. **A text is wrong:** Bell Runner says Cleave and Flame Wave, but the rule also gives Shockwave and Brinehook the longer reach.
 8. Coal Walker and Last Step sleep while Bladestorm runs, because he cannot Dash then. Wet Soles still works. Fine as a choice, but the cards should say so.
 
-**25 December 10:30, built, waits for the owner:** 4 (fire on the floor follows the tree: The Long Bake with Slag Edge and Coal Walker needs 28 s for the Warden and 43 s for Old Hinge both before and after) and 5 (four side quests for Act 2, words by Grok, pay with a rare passive gem).
+**Live since 25 December 10:19:** 4 (fire on the floor follows the tree: The Long Bake with Slag Edge and Coal Walker needs 28 s for the Warden and 43 s for Old Hinge both before and after) and 5 (four side quests for Act 2, words by Grok, pay with a rare passive gem).
 
 ## Found by the check of all items, not decided
 - Old Hinge gives nothing of his own, the Warden gives a sure epic. - The best stat lines (`StatRules.TOP_TIER`) never drop, not even on step 12. - Bram's stat lines stay at Act 1. - No unique boots.
