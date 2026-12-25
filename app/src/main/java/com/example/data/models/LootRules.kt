@@ -189,7 +189,7 @@ object LootRules {
             backpack = bag,
             vault = vault,
             collectedLoot = s.collectedLoot + items,
-            foundTraits = s.foundTraits + items.mapNotNull { it.trait },
+            foundTraits = s.foundTraits + items.flatMap { listOfNotNull(it.trait, it.also) },
             gems = learnt,
             shards = s.shards + drops.sumOf { it.shards } + melted,
             pickups = s.pickups + drops.size

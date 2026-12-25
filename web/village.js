@@ -33,8 +33,8 @@ let hubMenu=null,bubble=null,nearest=null,hubAt=0;
 const chapter=m=>m.firing.done?3:m.actDone?2:(m.zones.find(z=>z.id==='OLD_MINE')||{}).done?1:0;
 const lives=f=>!f.who||here(hubMenu).some(q=>q.id===f.who);
 /** What a neighbour asks for, if anything. */
-const favourOf=(f,m=hubMenu)=>(m.favours||[]).find(q=>q.giver===f.name);
-const wants=f=>f.who?(!met.has(f.who)||hubMenu.quests.some(k=>k.giver.includes(f.name)&&(k.ready||!k.taken))):(q=>!!q&&(q.state==='OPEN'||q.state==='MET'))(favourOf(f));
+const favourOf=(f,m=hubMenu)=>{const l=(m.favours||[]).filter(q=>q.giver===f.name);return l.find(q=>q.state!=="DONE")||l[l.length-1]};
+const asksNow=f=>(q=>!!q&&(q.state==='OPEN'||q.state==='MET'))(favourOf(f)),wants=f=>f.who?(f.who==='nell'&&asksNow(f)||!met.has(f.who)||hubMenu.quests.some(k=>k.giver.includes(f.name)&&(k.ready||!k.taken))):(q=>!!q&&(q.state==='OPEN'||q.state==='MET'))(favourOf(f));
 /** Home. The first time the pictures are fetched behind the painting of the village. */
 function goHome(after){G.rest();runNo++;fresh();save();hubMenu=G.menu();bubble=null;nearest=null;FX.clear();for(const f of FOLK){f.px=f.x;f.py=f.y;f.leg=0;f.dir=null;f.wait=0}travel({id:'ASHFORD',title:'Ashford',goal:hubMenu.actDone&&!hubMenu.quests.length?forgeWords(hubMenu.firing):hubMenu.hint},after)}
 function hubSheets(){return FOLK.filter(f=>!f.chest).map(f=>fetchSheet(f.id)).every(s=>!s||s.img)}
@@ -46,7 +46,7 @@ if(bubble&&(T>bubble.t||Math.hypot(bubble.f.px-p.x,bubble.f.py-p.y)>.75))bubble=
 if(p.y<-1.86&&Math.abs(p.x)<.42&&!kind)hubExit()}
 /** Out through the gate: the next zone, or the choice of all of them. One step back, so that closing does not open it again. */
 function hubExit(){open('road')}
-function hubAct(){const f=nearest;if(!f)return;if(f.chest){sfx('LOOT_COMMON');open('vault');return}if(f.who){who=f.who;atCounter=false;sfx('LOOT_COMMON');open('talk');return}const q=favourOf(f);if(q&&(q.state==='OPEN'||q.state==='MET')){who=f.id;thanked=null;sfx('LOOT_COMMON');open('favour');return}bubble={f,s:q&&q.state==='TAKEN'?`${q.goal}. In ${q.zone}.`:TALK[f.id][chapter(hubMenu)],t:T+5};sfx('STEP')}
+function hubAct(){const f=nearest;if(!f)return;if(f.chest){sfx('LOOT_COMMON');open('vault');return}if(f.who&&!(f.who==='nell'&&met.has('nell')&&asksNow(f))){who=f.who;atCounter=false;sfx('LOOT_COMMON');open('talk');return}const q=favourOf(f);if(q&&(q.state==='OPEN'||q.state==='MET')){who=f.id;thanked=null;sfx('LOOT_COMMON');open('favour');return}bubble={f,s:q&&q.state==='TAKEN'?`${q.goal}. In ${q.zone}.`:TALK[f.id][chapter(hubMenu)],t:T+5};sfx('STEP')}
 function folkItems(){return FOLK.filter(lives).map(f=>[f.px+f.py,()=>{if(f.chest)return WORLD.chest(f.px,f.py,kind==='vault');const X=sx(f.px,f.py),Y=sy(f.px,f.py),l=f.look||f.face||[0,1];let a=Math.atan2(l[0]-l[1],l[0]+l[1])/(TAU/8);if(f.dir==null)f.dir=a;let q=a-f.dir;q-=Math.round(q/8)*8;f.dir+=q*(1-Math.exp(-7*DT));
 blob(X,Y,(f.dog?20:17)*Z*(f.size||1),.95);figure(f.id,f.moving?'run':'idle',f.dir,f.moving?f.gait/((f.dog?.42:.40)*(f.size||1)):T*.42+f.x*3,X,Y,{loop:1,mix:f.moving?0:1,shade:1,size:f.size||1})}])}
 /** Names, marks and what they say. Drawn over everything. */
@@ -66,6 +66,6 @@ let thanked=null;
 /** Until a neighbour has a portrait (web/art/people/<id>.webp), the painting of the village stands behind the name. */
 const faceOf=f=>pic(ICON[f.id]?f.id:'village',f.name);
 /** A neighbour asks for a favour, or gives thanks for one. */
-function favourScreen(m){const f=FOLK.find(f=>f.id===who),q=thanked||favourOf(f,m),job={maren:'Weaver',toby:'Edric’s grandson',orvar:'Cooper',signe:'Healer',knut:'Mason',britta:'Dog'}[f.id],done=q.state==='MET',leave=()=>{thanked=null;hubMenu=null;close()};
-return h('div',{cls:'screen talk'},h('div',{cls:'face'},faceOf(f),h('div',{},h('h1',{},f.name),txt(job,'kind'))),h('div',{cls:'body'},h('p',{cls:'said'},f.dog?(thanked||done?q.thanks:q.ask):'“'+(thanked||done?q.thanks:q.ask)+'”'),thanked?h('div',{cls:'card on'},h('h2',{},'1 point for the tree'),h('p',{},'Spend it whenever you like.')):h('div',{cls:'card on'},h('h2',{},q.title),h('p',{style:'color:var(--ink)'},done?'Done.':`${q.goal}, in one visit to ${q.zone}.`),h('p',{},'Reward: '+q.reward))),
-h('div',{cls:'foot'},h('button',{cls:thanked?'main':'',on:leave},thanked||done?'Leave':'Not now'),thanked?h('button',{on:()=>{thanked=null;hubMenu=null;open('tree')}},'Open the tree'):h('button',{cls:'main',on:()=>{if(done){thanked=q;G.favourDone(q.id);sfx('LEVEL_UP');save();render()}else{G.favour(q.id);sfx('FORGE');save();leave()}}},done?'Take the reward':'I will')))}
+function favourScreen(m){const f=FOLK.find(f=>f.id===who),q=thanked||favourOf(f,m),job={maren:'Weaver',toby:'Edric’s grandson',orvar:'Cooper',signe:'Healer',knut:'Mason',britta:'Dog',nell:'Sluice keeper'}[f.id],done=q.state==='MET',leave=()=>{thanked=null;hubMenu=null;close()};
+return h('div',{cls:'screen talk'},h('div',{cls:'face'},faceOf(f),h('div',{},h('h1',{},f.name),txt(job,'kind'))),h('div',{cls:'body'},h('p',{cls:'said'},f.dog?(thanked||done?q.thanks:q.ask):'“'+(thanked||done?q.thanks:q.ask)+'”'),thanked?h('div',{cls:'card on'},h('h2',{},q.gem?'A rare '+q.gem.title+' gem':'1 point for the tree'),h('p',{},q.gem?'Put it in any socket that takes passive gems.':'Spend it whenever you like.')):h('div',{cls:'card on'},h('h2',{},q.title),h('p',{style:'color:var(--ink)'},done?'Done.':`${q.goal}, in one visit to ${q.zone}.`),h('p',{},'Reward: '+q.reward))),
+h('div',{cls:'foot'},h('button',{cls:thanked?'main':'',on:leave},thanked||done?'Leave':'Not now'),thanked?h('button',{on:()=>{thanked=null;hubMenu=null;open(q.gem?'gems':'tree')}},q.gem?'Open abilities':'Open the tree'):h('button',{cls:'main',on:()=>{if(done){thanked=q;G.favourDone(q.id);sfx('LEVEL_UP');save();render()}else{G.favour(q.id);sfx('FORGE');save();leave()}}},done?'Take the reward':'I will')))}

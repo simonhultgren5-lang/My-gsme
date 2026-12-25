@@ -76,4 +76,45 @@ class FavourTest {
         assertEquals("Was hurt there", 1, second.count(f))
         assertEquals("And starts afresh", 2, FavourRules.watch(second, second.copy(clearedRooms = setOf(1, 2, 3))).count(f))
     }
+    @Test fun actTwoPaysWithARareGemAndNotWithAPoint() {
+        for (f in Favour.entries.filter { it.zone.act == 2 }) {
+            val s = asked(f, 0f).let { it.copy(actRun = null, act = it.act.copy(favours = mapOf(f to FavourState.MET))) }
+            val paid = ArenaEngine.handInFavour(s, f)
+            assertEquals(0, FavourRules.points(paid.act))
+            assertEquals(listOf(f.gem to ItemKind.MARKED), paid.gems.passives.filter { it !in s.gems.passives }.map { it.type to it.kind })
+        }
+        assertEquals("One for each zone", ActOneZone.entries.filter { it.act == 2 }.toSet(), Favour.entries.filter { it.gem != null }.map { it.zone }.toSet())
+    }
+    @Test fun onlyAQuenchSnapsTobysRope() {
+        val f = Favour.KEEP_YOUR_FEET
+        val s = asked(f, 40f, foe(1, ArenaEnemyType.TUGMUSSEL, .5f, 9e6f))
+        val held = s.copy(player = s.player.copy(pull = Pull(1L, .5f, 0f, .5f)))
+        assertEquals(1, ArenaEngine.triggerQuench(held).count(f))
+        assertEquals("No rope", 0, ArenaEngine.triggerQuench(s).count(f))
+        assertEquals("A dash does not count", 0, ArenaEngine.step(ArenaEngine.triggerDash(held, -1f, 0f), .02f, 0f, 0f).count(f))
+    }
+    @Test fun onlyWhiteHeatBoilsMarensPools() {
+        val f = Favour.PROPER_BOIL
+        fun at(heat: Float) = asked(f, heat).copy(hotPools = listOf(HotPool(1, .1f, 0f, .15f), HotPool(2, 3f, 0f, .15f)))
+        assertEquals(1, ArenaEngine.triggerQuench(at(95f)).count(f))
+        assertEquals(0, ArenaEngine.triggerQuench(at(70f)).count(f))
+    }
+    @Test fun theMileInThreeDashes() {
+        val f = Favour.CART_PACE
+        fun after(n: Int): ArenaState { var s = asked(f, 0f, foe(1, ArenaEnemyType.IMP, 3f, 9e6f)); repeat(n) { s = ArenaEngine.triggerDash(s.copy(player = s.player.copy(dashCd = 0f)), 1f, 0f); repeat(20) { s = ArenaEngine.step(s, .02f, 0f, 0f) } }; return s }
+        assertEquals("Each dash once", 3, after(3).count(f))
+        assertEquals("Not before he is across", FavourState.TAKEN, after(3).act.favours[f])
+        assertEquals(FavourState.MET, FavourRules.arrived(after(3), after(3).act).favours[f])
+        assertEquals(FavourState.TAKEN, FavourRules.arrived(after(4), after(4).act).favours[f])
+        assertEquals("Cart Pace: too many dashes", FavourRules.title(after(5), f))
+    }
+    @Test fun oldHingeIsStruckInDeepWater() {
+        val f = Favour.HIGH_WATER_STRIKE
+        val z = ArenaEngine.startZone(ArenaState.initial(HeroLoadout(heroLevel = 14, act = ActOneProgress(clearedZones = ActOneZone.entries.toSet(), favours = mapOf(f to FavourState.TAKEN)))), ActOneZone.EMPTY_SLUICE)
+        val room = z.map!!.finalRoom; val r = z.map!!.rooms[room].rect
+        val boss = z.enemies.first { it.type == ArenaEnemyType.BOSS }.copy(x = r.cx + .1f, y = r.cy, awake = true)
+        fun at(deep: Float) = z.copy(enemies = listOf(boss), water = mapOf(room to deep), player = z.player.copy(x = r.cx, y = r.cy, heat = 70f))
+        assertEquals(1, ArenaEngine.triggerQuench(at(1f)).count(f))
+        assertEquals(0, ArenaEngine.triggerQuench(at(.1f)).count(f))
+    }
 }

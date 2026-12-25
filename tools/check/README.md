@@ -1,0 +1,5 @@
+# Checks before anything goes live
+1. `rules.sh <repo>`: all rule tests, with `WholeGameTest` (nothing stands alone) and `ItemAuditTest` (every item, gem and drop).
+2. `page_audit.js <address>`: every picture and help text on the built page.
+3. `touch_sideways.js`, `touch_upright.js`: the buttons.
+4. `survive.sh`: strength. Needed when a number changes. Show the owner before it goes live.

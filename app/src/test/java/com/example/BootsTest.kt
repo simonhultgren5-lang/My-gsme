@@ -52,6 +52,16 @@ class BootsTest {
         assertEquals(1f / 0.7f, striking(wet) / striking(plain), 0.02f)
     }
 
+    @Test fun what_makes_fire_stronger_works_on_the_floor_too() {
+        fun lost(more: Float): Float {
+            var s = hero(enemies = listOf(foe(0.3f, 0f))).copy(pools = listOf(HeroPool(0.3f, 0f, 0.1f, 9f, 100f)))
+            s = s.copy(player = s.player.copy(tree = s.player.tree.copy(burn = more)))
+            return 1e6f - ArenaEngine.step(s, 0.5f, 0f, 0f).enemies.first().hp
+        }
+        assertTrue(lost(0f) > 0f)
+        assertEquals(1.28f, lost(0.28f) / lost(0f), 0.03f)
+    }
+
     @Test fun coal_walker_burns_whom_he_leaves_behind_and_not_himself() {
         var s = ArenaEngine.triggerDash(hero(boots(TraitId.COAL_WALKER), enemies = listOf(foe(0.1f, 0.05f))), 1f, 0f)
         repeat(20) { s = ArenaEngine.step(s, 1 / 60f, 0f, 0f) }

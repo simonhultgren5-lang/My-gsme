@@ -44,6 +44,12 @@ object Game {
     fun step(dt: Double, mx: Double, my: Double) { s = ArenaEngine.step(s, dt.toFloat(), mx.toFloat(), my.toFloat()) }
     fun cast(name: String) { SkillGemId.entries.firstOrNull { it.name == name }?.let { s = ArenaEngine.castSkill(s, it) } }
     fun dash(mx: Double, my: Double) { s = ArenaEngine.triggerDash(s, mx.toFloat(), my.toFloat()) }
+    /** Every picture the rules can ask for. tools/check/page_audit.js looks for them on the built page. */
+    fun pictures(): Array<String> = (TraitId.entries.map { it.name } + SupportGemId.entries.map { it.name } + SkillGemId.entries.map { it.name } + PassiveId.entries.map { "pg_" + it.name } +
+        QuenchForm.entries.map { "quench_" + it.name } + StatId.entries.map { "stat_" + it.name } + ActOneZone.entries.map { "scene_" + it.name } + PassiveTree.nodes.filter { it.size != NodeSize.SMALL && it.id != PassiveTree.START }.map { it.id } +
+        ItemRules.looks.flatMap { (s, l) -> l.indices.map { "${s.name}_${it + 1}" } }).map { it.lowercase() }.toTypedArray()
+    fun abilities(): Array<String> = SkillGemId.entries.map { it.name }.toTypedArray()
+    fun slots(): Array<String> = EquipmentSlot.entries.map { it.label }.toTypedArray()
     fun favour(id: String) { s = ArenaEngine.acceptFavour(s, Favour.valueOf(id)) }
     fun favourDone(id: String) { s = ArenaEngine.handInFavour(s, Favour.valueOf(id)) }
     fun treeTake(id: String) { s = ArenaEngine.takePassive(s, id) }
@@ -168,7 +174,7 @@ object Game {
                 val cut = if (GemTag.SPELL !in k.tags) 1f else 1f - StatRules.cooldownCut(p.stats, s.gems.modsFor(k).cooled)
                 obj("id" to k.name, "cd" to left, "max" to max * s.gems.modsFor(k).cooldownMult * cut / p.attackSpeedMult)
             },
-            "favours" to FavourRules.here(s).js { f -> obj("title" to f.title, "goal" to f.goal, "n" to (s.favour.counts[f] ?: 0), "need" to f.need) },
+            "favours" to FavourRules.here(s).js { f -> obj("title" to FavourRules.title(s, f), "goal" to f.goal, "n" to (s.favour.counts[f] ?: 0), "need" to f.need) },
             "treeDot" to (PassiveTree.points(p.level, s.passives, FavourRules.points(s.act)) > 0), "maxFolds" to HeatRules.maxFolds(p),
             "gemDot" to GemRules.hasSomethingToPlace(s.gems, p.level, GemRules.formSockets(s.act)),
             "enemies" to s.enemies.filter { s.map == null || kotlin.math.abs(it.x - p.x) + kotlin.math.abs(it.y - p.y) < 3.2f }.js { e ->
@@ -350,7 +356,8 @@ object Game {
             },
             "favours" to Favour.entries.filter { (it in s.act.favours || it in FavourRules.open(s.act)) }.js { f ->
                 obj("id" to f.name, "title" to f.title, "giver" to f.giver, "zone" to f.zone.title, "zoneId" to f.zone.name, "ask" to f.ask, "goal" to f.goal, "thanks" to f.thanks, "state" to (s.act.favours[f]?.name ?: "OPEN"),
-                    "reward" to "1 point for the tree, ${f.reward.shards} shards, ${f.reward.xp} experience")
+                    "gem" to f.gem?.let { obj("title" to it.title, "icon" to "pg_" + it.name.lowercase()) },
+                    "reward" to "${f.gem?.let { "a rare ${it.title} gem" } ?: "1 point for the tree"}, ${f.reward.shards} shards, ${f.reward.xp} experience")
             },
             "quests" to ActOneQuest.entries.filter { it in ActOneRules.availableQuests(s.act) || it in s.act.acceptedQuests }.js { q ->
                 obj("id" to q.name, "title" to q.title, "giver" to q.giver, "text" to q.text, "taken" to (q in s.act.acceptedQuests), "ready" to ActOneRules.canHandIn(s.act, q),
@@ -359,7 +366,7 @@ object Game {
             "actDone" to s.act.isComplete,
             "firing" to obj("open" to FiringRules.isOpen(s.act), "done" to s.firing.done, "steps" to FiringRules.STEPS,
                 "now" to s.actRun?.firing?.let { card(it) }, "cards" to s.firing.cards.js { card(it) }),
-            "merchant" to ShopRules.merchantOpen(s.act), "smith" to ShopRules.forgeOpen(s.act), "sellFor" to ItemRules.MELT_SHARDS,
+            "merchant" to ShopRules.merchantOpen(s.act), "smith" to ShopRules.forgeOpen(s.act),
             "stock" to s.stock.js { g -> val o: dynamic = item(g.item); o.price = g.price; o.special = g.special; o },
             "chest" to s.actReward?.shards,
             "worn" to EquipmentSlot.entries.toList().js { sl -> obj("slot" to sl.label, "item" to s.equipped[sl]?.let { item(it) }) },

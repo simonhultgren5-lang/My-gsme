@@ -1,13 +1,14 @@
 package com.example.data.models
 
 /** What a favour counts. All of them are counted within one visit to the zone. */
-enum class FavourKind { ROW, UNHURT, CRACK, BIG_QUENCH, MENDER_FIRST, DASH_THROUGH }
+enum class FavourKind { ROW, UNHURT, CRACK, BIG_QUENCH, MENDER_FIRST, DASH_THROUGH, ROPE_SNAP, POOL_WHITE, FEW_DASHES, DEEP_BOSS }
 
 /**
- * Small things the neighbours in Ashford ask for. Each one makes the next visit to a zone play differently, and pays with a point for the tree.
+ * Small things the neighbours in Ashford ask for. Each one makes the next visit to a zone play differently, and pays with a point for the tree in Act 1,
+ * and with a rare passive gem after that, so that the tree does not run ahead of the levels.
  * The name is the id in the save file, so do not rename.
  */
-enum class Favour(val title: String, val giver: String, val zone: ActOneZone, val kind: FavourKind, val need: Int, val ask: String, val goal: String, val thanks: String) {
+enum class Favour(val title: String, val giver: String, val zone: ActOneZone, val kind: FavourKind, val need: Int, val ask: String, val goal: String, val thanks: String, val gem: PassiveId? = null) {
     TOBYS_BET("Toby's Bet", "Toby", ActOneZone.ASHFORD_FIELDS, FavourKind.ROW, 40,
         "I bet Edric my supper that you can drop forty imps without stopping to breathe. Please breathe later.",
         "Get 40 kills in a row", "I win two suppers! Edric says I cheated. I only believed."),
@@ -25,7 +26,21 @@ enum class Favour(val title: String, val giver: String, val zone: ActOneZone, va
         "Fell 2 menders while 4 others stand", "I do not like it. But I sleep better, and so will you."),
     BRITTAS_GAME("Britta's Game", "Britta", ActOneZone.BURNED_VILLAGE, FavourKind.DASH_THROUGH, 6,
         "She drops a burnt stick at your feet, bows low, and jumps straight through the smoke. Your turn.",
-        "Dash through 6 attacks", "Britta spins twice and sits on your foot. High praise.");
+        "Dash through 6 attacks", "Britta spins twice and sits on your foot. High praise."),
+
+    // Act 2, written by Grok
+    KEEP_YOUR_FEET("Keep Your Feet", "Toby", ActOneZone.WHITE_FORD, FavourKind.ROPE_SNAP, 4,
+        "Anyone can run from a mussel. Bet you can't burn four ropes off with that hot steel, instead of hopping away like a wet cat.",
+        "Snap 4 Tugmussel ropes with a quench", "Well. Didn't think you'd hold your ground. Keep the stone. My boots stay dry either way.", PassiveId.HEAT),
+    PROPER_BOIL("Proper Boil", "Maren", ActOneZone.MIRROR_PANS, FavourKind.POOL_WHITE, 3,
+        "Half-warm steam only makes the salt stick worse. Get your iron white-hot before you blow three pools, or don't come back smelling of pond weed.",
+        "Boil 3 hot pools with a white quench", "Now that's a wash day. You can almost see the cloth under the grime.", PassiveId.STAMINA),
+    CART_PACE("Cart Pace", "Orvar", ActOneZone.ROPE_MILE, FavourKind.FEW_DASHES, 3,
+        "My barrel carts can't leap over mud, so neither should you. Read the real ropes, dodge the fake stakes, and cross the mile in three dashes at most.",
+        "Clear the mile with 3 dashes at most", "See? The road's fine if you use your eyes instead of your ankles.", PassiveId.RESISTANCE),
+    HIGH_WATER_STRIKE("High-Water Strike", "Nell", ActOneZone.EMPTY_SLUICE, FavourKind.DEEP_BOSS, 3,
+        "Old Hinge stiffens up when the sluice fills. Save your big burst for the deep water, and crack him three times while his joints are wet.",
+        "Hit Old Hinge with 3 quenches in deep water", "Heard that ring from the gatehouse. Maybe the old bolt will stay shut this week.", PassiveId.STRENGTH);
 
     val reward: ActReward get() = ActReward(shards = 25, xp = 40 + 60 * zone.ordinal)
     companion object { fun fromId(raw: String?): Favour? = entries.firstOrNull { it.name == raw } }
@@ -34,14 +49,14 @@ enum class Favour(val title: String, val giver: String, val zone: ActOneZone, va
 enum class FavourState { TAKEN, MET, DONE }
 
 /** What has been counted on this visit. [hurt] is since the last cleared place, [dashed] is the dash that already counted. */
-data class FavourCount(val counts: Map<Favour, Int> = emptyMap(), val hurt: Boolean = false, val dashed: Boolean = false)
+data class FavourCount(val counts: Map<Favour, Int> = emptyMap(), val hurt: Boolean = false, val dashed: Boolean = false, /** He was in the middle of a dash. */ val dashing: Boolean = false)
 
 object FavourRules {
     const val MENDER_OTHERS = 4
     /** Points for the tree. */
     const val POINTS = 1
 
-    fun points(act: ActOneProgress): Int = act.favours.values.count { it == FavourState.DONE } * POINTS
+    fun points(act: ActOneProgress): Int = act.favours.count { (f, st) -> st == FavourState.DONE && f.gem == null } * POINTS
     fun open(act: ActOneProgress): List<Favour> = Favour.entries.filter { it !in act.favours && ActOneRules.isOpen(act.clearedZones, it.zone) }
     fun accept(act: ActOneProgress, f: Favour): ActOneProgress = if (f in open(act)) act.copy(favours = act.favours + (f to FavourState.TAKEN)) else act
 
@@ -50,6 +65,17 @@ object FavourRules {
 
     /** The favour that can be done here and now. */
     fun here(s: ArenaState): List<Favour> = s.actRun?.let { run -> Favour.entries.filter { it.zone == run.zone && s.act.favours[it] == FavourState.TAKEN } }.orEmpty()
+
+    /** What can only be judged when the zone is behind him: that he did not do something too often. */
+    fun arrived(s: ArenaState, act: ActOneProgress): ActOneProgress =
+        here(s).filter { it.kind == FavourKind.FEW_DASHES && (s.favour.counts[it] ?: 0) <= it.need }.fold(act) { a, f -> a.copy(favours = a.favours + (f to FavourState.MET)) }
+
+    /** What the fight shows: the name, and for a limit how much is left of it. */
+    fun title(s: ArenaState, f: Favour): String {
+        if (f.kind != FavourKind.FEW_DASHES) return f.title
+        val left = f.need - (s.favour.counts[f] ?: 0)
+        return if (left < 0) "${f.title}: too many dashes" else "${f.title}: $left ${if (left == 1) "dash" else "dashes"} left"
+    }
 
     /** Compares the fight before and after one step or one release, and counts what the neighbours asked for. */
     fun watch(was: ArenaState, now: ArenaState): ArenaState {
@@ -74,11 +100,16 @@ object FavourRules {
                 FavourKind.CRACK -> if ((released || storm != null) && now.player.lastQuench == HeatStage.ORANGE) before + was.enemies.count { it.shell && left[it.id]?.shell != true } else before
                 FavourKind.BIG_QUENCH -> if (storm != null) maxOf(before, storm.felled) else if (released) maxOf(before, was.enemies.count(::fell)) else before
                 FavourKind.MENDER_FIRST -> before + was.enemies.count { m -> m.type == ArenaEnemyType.MENDER && m.awake && fell(m) && now.enemies.count { it.awake && it.hp > 0f && it.room == m.room } >= MENDER_OTHERS }
+                // One rope at a time holds him, and any quench snaps it
+                FavourKind.ROPE_SNAP -> if (released && was.player.pull != null) before + 1 else before
+                FavourKind.POOL_WHITE -> if ((released || storm != null) && now.player.lastQuench == HeatStage.WHITE) before + was.hotPools.count { q -> q.dry <= 0f && now.hotPools.any { it.id == q.id && it.dry > 0f } } else before
+                FavourKind.FEW_DASHES -> if (dashing && !old.dashing) before + 1 else before
+                FavourKind.DEEP_BOSS -> if (released && FloodRules.deep(was) && was.enemies.any { it.type == ArenaEnemyType.BOSS && it.awake && (left[it.id]?.hp ?: 0f) < it.hp }) before + 1 else before
                 FavourKind.DASH_THROUGH -> if (through) before + 1 else before
-            }.coerceAtMost(f.need)
+            }.coerceAtMost(if (f.kind == FavourKind.FEW_DASHES) f.need + 1 else f.need)
         }
-        val met = asked.filter { (counts[it] ?: 0) >= it.need }
-        val next = now.copy(favour = FavourCount(counts, if (cleared > 0) false else hurt, dashing && (old.dashed || through)))
+        val met = asked.filter { it.kind != FavourKind.FEW_DASHES && (counts[it] ?: 0) >= it.need }
+        val next = now.copy(favour = FavourCount(counts, if (cleared > 0) false else hurt, dashing && (old.dashed || through), dashing))
         return if (met.isEmpty()) next else next.copy(
             act = next.act.copy(favours = next.act.favours + met.associateWith { FavourState.MET }),
             activeBannerText = met.first().title.uppercase() + ": DONE", activeBannerTimer = 2f

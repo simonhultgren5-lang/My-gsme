@@ -1,3 +1,5 @@
+**First rule: read `docs/ADD_A_THING.md` before you add anything. The build stops when something new is not joined to the rest.**
+
 # Handover: how to lead Emberforge without Claude
 
 Written 25 December 2026 for whoever leads next (Grok, Gemini or a person). Read this first, then `docs/GAME_MASTER.md` (the newest dates are right) and `docs/GAME_PLAN.md`.

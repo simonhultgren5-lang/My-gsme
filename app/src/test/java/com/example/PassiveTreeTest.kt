@@ -45,7 +45,7 @@ class PassiveTreeTest {
     @Test fun onePointForEachLevelUntilTheyRunOut() {
         assertEquals(0, PassiveTree.points(1, emptySet()))
         assertEquals(1, PassiveTree.points(2, emptySet()))
-        assertEquals("Act 1 ends with less than half the tree", 15, PassiveTree.points(10, emptySet(), Favour.entries.size))
+        assertEquals("Act 1 ends with less than half the tree", 15, PassiveTree.points(10, emptySet(), Favour.entries.count { it.gem == null }))
         assertEquals(PassiveTree.MAX_POINTS, PassiveTree.points(60, emptySet()))
         assertFalse(PassiveTree.canTake(1, emptySet(), "b_s1"))
         assertFalse("Not next to anything taken", PassiveTree.canTake(20, emptySet(), "b_s9"))

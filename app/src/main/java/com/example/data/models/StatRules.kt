@@ -8,7 +8,7 @@ import kotlin.random.Random
  * A roll is a whole number of [step]s. [ranges] holds the lowest and highest roll for each tier.
  */
 enum class StatId(val title: String, val text: String, val percent: Boolean, val step: Float, val ranges: List<IntRange>) {
-    STRENGTH("Strength", "Cleave deals 0.5% more for each point. Quench uses this or Focus, whichever is higher.", false, 1f, listOf(3..8, 5..12, 9..20)),
+    STRENGTH("Strength", "Cleave, Shockwave and Brinehook deal 0.5% more for each point. Quench uses this or Focus, whichever is higher.", false, 1f, listOf(3..8, 5..12, 9..20)),
     FOCUS("Focus", "Bolt and Flame Wave deal 0.4% more for each point, and are ready sooner. Quench uses this or Strength, whichever is higher.", false, 1f, listOf(3..8, 5..12, 9..20)),
     STAMINA("Stamina", "0.5% more life for each point.", false, 1f, listOf(3..8, 5..12, 9..20)),
     RESISTANCE("Resistance", "Blows hurt less. Dangerous places take some of it away.", true, 0.001f, listOf(20..60, 40..90, 80..160)),

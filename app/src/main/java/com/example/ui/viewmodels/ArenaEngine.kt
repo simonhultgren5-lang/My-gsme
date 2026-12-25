@@ -13,6 +13,8 @@ import com.example.data.models.HordeRules
 import com.example.data.models.Favour
 import com.example.data.models.FavourRules
 import com.example.data.models.PassiveGems
+import com.example.data.models.VaultRules
+import com.example.data.models.ItemKind
 import com.example.data.models.GemLoadout
 import com.example.data.models.AbilityRules
 import com.example.data.models.Hook
@@ -562,7 +564,7 @@ object ArenaEngine {
         val dragged = if (!TraitRules.drags(player)) emptySet() else state.dragged + enemies.filter { it.staggerTimer > 0.4f && hypot(it.x - heroX, it.y - heroY) < 0.4f }.map { it.id }
         val pools = state.pools.mapNotNull { q -> (q.life - dt).takeIf { it > 0f }?.let { q.copy(life = it) } }.let { l -> l + listOfNotNull(TraitRules.coal(player, l)) }
         for (q in state.pools) for (i in enemies.indices) enemies[i].let { e ->
-            if (e.awake && !e.under && hypot(e.x - q.x, e.y - q.y) <= q.r + if (q.trail) e.type.radius else 0f) enemies[i] = e.copy(hp = e.hp - q.perSecond * dt * e.shellMult(), burnTimer = maxOf(e.burnTimer, 0.3f), burnTickCd = maxOf(e.burnTickCd, 0.35f))
+            if (e.awake && !e.under && hypot(e.x - q.x, e.y - q.y) <= q.r + if (q.trail) e.type.radius else 0f) enemies[i] = e.copy(hp = e.hp - q.perSecond * (1f + state.player.tree.burn) * dt * e.shellMult(), burnTimer = maxOf(e.burnTimer, 0.3f), burnTickCd = maxOf(e.burnTickCd, 0.35f))
         }
         val projectiles = state.projectiles.toMutableList()
         val arcs = state.slashArcs.mapNotNull {
@@ -1070,7 +1072,7 @@ object ArenaEngine {
         val run = state.actRun?.let { it.copy(waveIndex = it.zone.waves.size, killed = emptyMap()) }
         val firing = run?.firing
         val result = run?.let { if (firing != null) ActOneResult(state.act, ActReward(shards = FiringRules.shards(firing))) else ActOneRules.recordZoneClear(state.act, it) }
-        val act = result?.progress ?: state.act
+        val act = FavourRules.arrived(state, result?.progress ?: state.act)
         val far = LootRules.act(run)
         val dry = if (far > 1) state.dry + 1 else state.dry
         val great = dry >= LootRules.GREAT_EVERY
@@ -1683,10 +1685,11 @@ object ArenaEngine {
     fun buyItem(state: ArenaState, itemId: String): ArenaState {
         val goods = state.stock.firstOrNull { it.item.id == itemId } ?: return state
         if (!ShopRules.merchantOpen(state.act) || !state.canPay(goods.price)) return state
+        val (bag, vault) = VaultRules.settle(listOf(goods.item) + state.backpack, state.vault)
         return state.copy(
             shards = state.shards - goods.price,
             stock = state.stock - goods,
-            backpack = listOf(goods.item) + state.backpack,
+            backpack = bag, vault = vault,
             foundTraits = state.foundTraits + setOfNotNull(goods.item.trait)
         )
     }
@@ -1853,7 +1856,11 @@ object ArenaEngine {
     fun acceptFavour(state: ArenaState, favour: Favour): ArenaState = state.copy(act = FavourRules.accept(state.act, favour))
 
     fun handInFavour(state: ArenaState, favour: Favour): ArenaState =
-        FavourRules.handIn(state.act, favour)?.let { giveReward(state.copy(act = it), favour.reward) } ?: state
+        FavourRules.handIn(state.act, favour)?.let { act ->
+            val gem = favour.gem?.let { listOf(PassiveGems.roll(it, ItemKind.MARKED)) }.orEmpty()
+            val (gems, melted) = PassiveGems.add(state.gems, gem)
+            giveReward(state.copy(act = act, gems = gems, shards = state.shards + melted), favour.reward)
+        } ?: state
 
     fun handInQuest(state: ArenaState, quest: ActOneQuest): ArenaState {
         val result = ActOneRules.handInQuest(state.act, quest)

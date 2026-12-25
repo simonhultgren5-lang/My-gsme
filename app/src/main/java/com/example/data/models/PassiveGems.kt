@@ -7,7 +7,7 @@ import kotlin.random.Random
  * [ranges] holds the lowest and highest roll for common, uncommon, rare and epic, in steps of the stat.
  */
 enum class PassiveId(val title: String, val stat: StatId?, val text: String, val ranges: List<IntRange>) {
-    STRENGTH("Strength", StatId.STRENGTH, "Cleave and Quench hit harder.", listOf(2..4, 4..7, 6..10, 9..14)),
+    STRENGTH("Strength", StatId.STRENGTH, "Cleave, Shockwave, Brinehook and Quench hit harder.", listOf(2..4, 4..7, 6..10, 9..14)),
     FOCUS("Focus", StatId.FOCUS, "Spells hit harder and are ready sooner.", listOf(2..4, 4..7, 6..10, 9..14)),
     STAMINA("Stamina", StatId.STAMINA, "More life.", listOf(2..4, 4..7, 6..10, 9..14)),
     CRIT("Crit chance", StatId.CRIT, "More blows deal 80% more.", listOf(5..10, 10..15, 15..25, 20..35)),
