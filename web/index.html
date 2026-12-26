@@ -49,7 +49,7 @@ for(const[x,y,c]of[[-1,0,look[3][2]],[0,-1,look[4][2]]]){const q=f.createRadialG
 let QUAL=(()=>{try{return +localStorage.getItem('emberforge_light')||(matchMedia('(pointer:coarse)').matches&&!(navigator.deviceMemory>=8)?1.5:2)}catch{return 2}})(),WD=false,MID=.47;
 /** The floors are painted for one size, so a turned phone needs new ones. */
 function turned(){const was=S,w=WD;size();if(S!==was&&LV){for(const r of LV.rooms.concat(LV.halls))r.c=null;while(WORLD.prepare()>0);camX=(V.p.x-V.p.y)*S;camY=(V.p.x+V.p.y)*S*K}if(w!==WD&&kind&&kind!=='load'&&kind!=='boss')render()}
-function size(){dpr=Math.min(QUAL,devicePixelRatio||1);sw=innerWidth;sh=innerHeight;WD=sw>sh*1.2;/* sideways he stands lower, so what comes from above is seen under the bars */MID=WD?.55:.47;cv.width=sw*dpr;cv.height=sh*dpr;dk.width=sw/2;dk.height=sh/2;S=clamp(Math.min(sw*.43,sh*.27),130,250);Z=S/150;paintFloor()}
+function size(){dpr=Math.min(QUAL,devicePixelRatio||1);sw=innerWidth;sh=innerHeight;WD=sw>sh*1.2;/* sideways he stands lower, so what comes from above is seen under the bars */MID=WD?.55:.47;cv.width=sw*dpr;cv.height=sh*dpr;dk.width=sw/2;dk.height=sh/2;/* how much of the room he sees: he asked for less cramped maps */S=clamp(Math.min(sw*.36,sh*.23),110,215);Z=S/150;paintFloor()}
 let shown,LV=null,started=0;
 function fresh(){V=G.view();const key=V.zone+'|'+runNo;if(key!==shown){shown=key;LV=G.level();deaths.length=0;for(const k in mem)delete mem[k];LV?plan():paintFloor();camX=(V.p.x-V.p.y)*S;camY=(V.p.x+V.p.y)*S*K}}
 let runNo=0;const deaths=[],drops=[];

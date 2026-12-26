@@ -1,4 +1,12 @@
 # Diary, newest first
+## 26 December, 06:40: a wider view and filters in the bag
+From Grok's list (his handoff of 05:00), only what does not change strength.
+- **View:** everything is drawn 15 to 16 % smaller (`S` in `size()`: 115 instead of 138 upright, 110 instead of 130 sideways), so more of the room is seen. The dark edge starts further out.
+- **Bag, upright:** All, Items, Better, Unique (with legendary), Gems. The Melt button stands at the end of Items. Sideways has no such filters yet.
+- Already there before: the ring of heat round the blade button, green arrows, Melt spare.
+- `pages_upright.js` opens every filter. It was needed: Better broke the page at first.
+- **Measured** without a graphics card, one crowd: upright 38 to 52 ms a picture, sideways 41 to 38. **Not checked:** a phone. If it stutters, the view is the first suspect. To go back: 1798258356-2105.
+
 ## 26 December, 05:15: the boots stand on the board
 - Upright, the gear page had places for four items. With four abilities Dash lost its seat, and the boots he wore lay loose in the bag. Now the boots stand below the others, with Dash and its two gem places (`MOULDS`, `FEET` in `web/cast.js`). Dash always lies there, and the cuirass keeps the fourth ability.
 - On a short phone the frame of the page is lower, so that the bag still shows more than a row.
