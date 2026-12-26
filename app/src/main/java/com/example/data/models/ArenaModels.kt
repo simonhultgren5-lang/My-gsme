@@ -408,6 +408,8 @@ data class ArenaState(
     val water: Map<Int, Float> = emptyMap(),
     /** Old Hinge has let the water loose. */
     val walls: BrineWalls? = null,
+    /** The Bellmother has struck her own bell. */
+    val bellRings: BellRings? = null,
     /** Danger on the floor and lines between enemies (MobBrain). */
     val hazards: List<MobHazard> = emptyList(),
     val links: List<MobLink> = emptyList(),
@@ -428,6 +430,8 @@ data class ArenaState(
     val livingGiven: Boolean = false,
     /** Old Hinge has given his one epic. */
     val hingeGiven: Boolean = false,
+    /** And the Bellmother hers. */
+    val bellGiven: Boolean = false,
     /** Zones cleared since the last sure pair of great finds. */
     val dry: Int = LootRules.FIRST_GREAT,
     val choice: List<PendingChoice> = emptyList(),
@@ -486,6 +490,7 @@ data class ArenaState(
         foundTraits = foundTraits,
         livingGiven = livingGiven,
         hingeGiven = hingeGiven,
+        bellGiven = bellGiven,
         dry = dry,
         choice = choice + LootRules.beams(groundLoot),
         gems = gems,
@@ -522,6 +527,7 @@ data class ArenaState(
                 foundTraits = loadout.foundTraits,
                 livingGiven = loadout.livingGiven,
                 hingeGiven = loadout.hingeGiven,
+                bellGiven = loadout.bellGiven,
                 dry = loadout.dry,
                 choice = loadout.choice,
                 stock = loadout.stock,

@@ -55,13 +55,15 @@ object FoundryRules {
     const val BELL_EVERY = 6f
 
     fun make(zone: ActOneZone, map: ActMap, taken: List<Pair<Float, Float>>, dice: Random = Random): List<BronzePour> {
-        if (zone != ActOneZone.BELL_FOUNDRY) return emptyList()
+        val belfry = zone == ActOneZone.BLACK_BELFRY
+        if (zone != ActOneZone.BELL_FOUNDRY && !belfry) return emptyList()
         val made = mutableListOf<BronzePour>()
         for ((n, room) in map.fightRooms.withIndex()) {
             val r = map.rooms[room].rect
             val last = map.rooms[room].kind == RoomKind.FINAL
             // The first room is quiet, the second shows one channel
-            val many = if (n == 0) 0 else if (last) 3 else if (n < 3) 1 else 1 + dice.nextInt(2)
+            // In the Belfry every other room has cranes instead, and she has both
+            val many = if (n == 0) 0 else if (belfry) (if (last) 2 else if (ChainRules.cranes(zone, map, n)) 0 else 1) else if (last) 3 else if (n < 3) 1 else 1 + dice.nextInt(2)
             repeat(many) { i ->
                 val alongX = (n + i) % 2 == 0
                 for (attempt in 0 until 40) {
@@ -128,7 +130,7 @@ object FoundryRules {
         val next = s.pours.filter { it.room == room && it.t < REST }.minByOrNull { val dx = s.player.x - it.x; val dy = s.player.y - it.y; abs(-dx * sin(it.a) + dy * cos(it.a)) }
         return s.copy(
             pours = if (next == null) s.pours else s.pours.map { if (it.id == next.id) it.copy(t = REST) else it },
-            enemies = s.enemies.map { e -> if (e.awake && e.hp > 0f && e.type != ArenaEnemyType.BELL_RINGER && bells.any { hypot(it.first - e.x, it.second - e.y) <= HEARD }) e.copy(mind = e.mind.copy(rage = maxOf(e.mind.rage, WILD))) else e }
+            enemies = s.enemies.map { e -> if (e.awake && e.hp > 0f && e.type != ArenaEnemyType.BELL_RINGER && e.type != ArenaEnemyType.BOSS && bells.any { hypot(it.first - e.x, it.second - e.y) <= HEARD }) e.copy(mind = e.mind.copy(rage = maxOf(e.mind.rage, WILD))) else e }
         )
     }
 

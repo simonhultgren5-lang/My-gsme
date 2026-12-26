@@ -50,6 +50,7 @@ object SaltRules {
         // In the foundry they are clay moulds with something cast inside
         ActOneZone.BELL_FOUNDRY -> 6
         ActOneZone.CHAIN_WALK -> 6
+        ActOneZone.BLACK_BELFRY -> 6
         else -> 0
     }
 

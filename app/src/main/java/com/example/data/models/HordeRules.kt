@@ -10,7 +10,7 @@ import kotlin.random.Random
  */
 object HordeRules {
     /** Extra imps in each zone, as a share of those in the plan. The first zone stays calm while the player learns. */
-    val EXTRA_BY_ZONE = listOf(0.25f, 0.45f, 0.6f, 0.6f, 0.65f, 0.55f, 0.6f, 0.6f, 0.6f, 0.6f)
+    val EXTRA_BY_ZONE = listOf(0.25f, 0.45f, 0.6f, 0.6f, 0.65f, 0.55f, 0.6f, 0.6f, 0.6f, 0.6f, 0.55f)
     /** The great forge fills up with every step. */
     const val FIRING_EXTRA = 0.7f
     const val FIRING_EXTRA_PER_STEP = 0.07f

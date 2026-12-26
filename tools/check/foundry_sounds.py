@@ -26,3 +26,14 @@ t = T(1.0); save('bellows_breath', band(noise(len(t)), 100, 800) * np.sin(np.pi 
 t = T(1.3); save('ringer_death', room(bell(146, 1.3, 1.2) * .8 + np.where(t > .28, bell(155, 1.3, .8)[np.maximum(0, np.arange(len(t)) - int(.28 * R))] * .5, 0) + band(noise(len(t)), 120, 700) * np.exp(-t * 9), .6, .25))
 t = T(.95); u = t / .95; save('mould_fall', sum(np.where(t > d, bell(f, .95, .2)[np.maximum(0, np.arange(len(t)) - int(d * R))] * np.exp(-np.maximum(0, t - d) * 26) * .5, 0) for d, f in zip(np.arange(0, .7, .055), r.uniform(900, 1700, 13))) + band(noise(len(t)), 150, 1200) * u ** 3 * 1.6, .6)
 t = T(1.2); save('mould_land', room(np.sin(2 * np.pi * (48 * t + 34 * (1 - np.exp(-t * 22)) / 22)) * np.exp(-t * 9) * 1.6 + band(noise(len(t)), 80, 900) * np.exp(-t * 16) * 2.2 + bell(118, 1.2, .8) * .35, .8, .25), .9)
+# The Bellmother: a bell as large as a room, and the woman inside it
+def at(d, x, n): y = np.zeros(n); i = int(d * R); m = min(len(x), n - i); y[i:i + m] = x[:m]; return y
+W = ((560, 1), (1020, .55), (2500, .18)); t = T(2.2); x = sum(voice(f * (1 + .10 * np.sin(np.pi * np.minimum(t / 1.5, 1)) - .18 * np.maximum(0, t - 1.3)), 2.2, W) for f in (247, 261.6, 370)); e = np.minimum(t / .35, 1) * np.exp(-np.maximum(0, t - 1.2) * 3)
+save('mother_wake', room(.9 * x / np.abs(x).max() * e + at(.0, bell(82, 2.2, .8), len(t)) * .35, 1.5, .5), .85)
+save('mother_ring', room(bell(82, 3.0, 1.5) + .5 * bell(123.5, 3.0, .8) + 1.5 * band(noise(int(R * 3)), 60, 600) * np.exp(-T(3.0) * 14), 1.4, .35), .95)
+t = T(.8); save('mother_swing', band(noise(len(t)), 120, 900) * np.sin(np.pi * t / .8) ** 2 * (1 + .4 * np.sin(2 * np.pi * 7 * t)) + .25 * bell(220, .8, .1) * t, .5)
+t = T(1.4); save('mother_slam', room(np.sin(2 * np.pi * (44 * t + 40 * (1 - np.exp(-t * 20)) / 20)) * np.exp(-t * 7) * 1.8 + band(noise(len(t)), 70, 1100) * np.exp(-t * 13) * 2.4 + bell(98, 1.4, 1.2) * .5, .9, .28), .92)
+t = T(1.5); save('mother_crack', room(at(0, bell(82, 1.5, 1.6), len(t)) * np.exp(-t * 3) + .7 * at(.02, bell(87.5, 1.4, 1.4), len(t)) * np.exp(-t * 3) + 2.2 * band(noise(len(t)), 900, 7000) * sum(np.where(t > d, np.exp(-(t - d) * 55) * a, 0) for d, a in ((0, 1), (.05, .7), (.12, .8), (.21, .4))), .9, .3), .9)
+t = T(2.6); x = voice(262 * (1 + .25 * np.exp(-t * 2)), 2.6, W) + voice(277 * (1 + .25 * np.exp(-t * 2)), 2.6, W)
+save('mother_break', room(sum(at(d, bell(f, 1.8, 1.4), len(t)) * a for d, f, a in ((0, 82, 1), (.06, 87, .8), (.22, 131, .5), (.41, 196, .4), (.62, 311, .3), (.85, 466, .22))) + 2.5 * band(noise(len(t)), 300, 6500) * np.exp(-t * 6) + 1.1 * x / np.abs(x).max() * np.exp(-np.maximum(0, t - .5) * 2) * np.minimum(t / .1, 1), 1.2, .35), .95)
+t = T(3.2); x = sum(voice(f * np.exp(-t * .28), 3.2, W) for f in (311, 330)); save('mother_death', room(x / np.abs(x).max() * np.minimum(t / .05, 1) * np.exp(-t * 1.5) + sum(at(d, bell(82 - 4 * i, 1.8, 1.0), len(t)) * (.8 - .15 * i) for i, d in enumerate((.15, .75, 1.5, 2.3))), 1.5, .45), .9)

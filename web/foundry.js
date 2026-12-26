@@ -1923,7 +1923,7 @@ const FOUNDRY_FX = (function () {
 })();
 /* The Bell Foundry: channels that bronze runs through, crucibles at their heads, bells that call it, and clay moulds (those are drawn by SALT).
    The bronze and the shards are Grok's (docs/from_grok/act3/bell_foundry_fx.html). Everything only draws and listens; the rules are in FoundryRules.kt. */
-const FOUNDRY=(()=>{let key='',lane={},arm={},cast={},rings=[],bursts=[];const here=()=>V&&(V.zone==='BELL_FOUNDRY'||V.zone==='CHAIN_WALK'),say=(...a)=>VOICES.say(...a),ts=(x,y)=>[sx(x,y),sy(x,y)],learn=()=>SALT.learn;
+const FOUNDRY=(()=>{let key='',lane={},arm={},cast={},rings=[],bursts=[];const here=()=>V&&(V.zone==='BELL_FOUNDRY'||V.zone==='CHAIN_WALK'||V.zone==='BLACK_BELFRY'),say=(...a)=>VOICES.say(...a),ts=(x,y)=>[sx(x,y),sy(x,y)],learn=()=>SALT.learn;
 const P=(m,d,q)=>[m.x+Math.cos(m.a)*d-Math.sin(m.a)*q,m.y+Math.sin(m.a)*d+Math.cos(m.a)*q],pt=(m,d,q)=>ts(...P(m,d,q)),strip=(m,q,a=0,b=m.len)=>{g.beginPath();[pt(m,a,-q),pt(m,b,-q),pt(m,b,q),pt(m,a,q)].forEach((c,i)=>g[i?'lineTo':'moveTo'](...c));g.closePath()};
 const beside=(m,p,w)=>{const dx=p.x-m.x,dy=p.y-m.y,u=dx*Math.cos(m.a)+dy*Math.sin(m.a);return u>-.05&&u<m.len+.05&&Math.abs(-dx*Math.sin(m.a)+dy*Math.cos(m.a))<w};
 const inRoom=m=>onScreen(LV.rooms[m.room]);

@@ -5,22 +5,26 @@ from mathutils import Vector, Matrix, noise
 from PIL import Image
 sin, cos, pi, tau = math.sin, math.cos, math.pi, math.tau
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../docs/from_chatgpt/act2/')
-name, out, size = sys.argv[1], sys.argv[2], int(sys.argv[3]); FOUNDRY = name in ('slag_hound', 'bell_ringer', 'ash_choir', 'bellows_brute')
+name, out, size = sys.argv[1], sys.argv[2], int(sys.argv[3]); FOUNDRY = name in ('slag_hound', 'bell_ringer', 'ash_choir', 'bellows_brute', 'bellmother', 'bellmother_bare')
 if FOUNDRY: ART = ART.replace('act2', 'act3')  # the ones of the Bell Foundry are built in bells.py
+MOTHER = name.startswith('bellmother')
+if MOTHER: ART = ART.replace('from_chatgpt', 'from_gemini')  # drawn by Gemini; the chest is painted over
 os.makedirs(out, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 PX = 1 / 1000
-FIG = {'slag_hound': dict(f=225, s=780, z=760, h=.66, b=1316, zoom=2.2), 'bell_ringer': dict(f=285, s=752, z=990, h=.97, b=1262, zoom=2.0),
+FIG = {'bellmother': dict(f=285, s=780, z=915, h=.84, b=1255, zoom=2.1), 'bellmother_bare': dict(f=285, s=780, z=915, h=.84, b=1255, zoom=2.1), 'slag_hound': dict(f=225, s=780, z=760, h=.66, b=1316, zoom=2.2), 'bell_ringer': dict(f=285, s=752, z=990, h=.97, b=1262, zoom=2.0),
  'ash_choir': dict(f=297, s=790, z=930, h=.80, b=1246, zoom=2.1), 'bellows_brute': dict(f=294, s=790, z=880, h=.80, b=1242, zoom=2.1),
  # middle of the front view, of the side view, the floor line, how high, middle of the back view
  'tugmussel': dict(f=240, s=760, z=1000, h=.98, b=1282, zoom=2.0), 'panback': dict(f=184, s=790, z=770, h=.66, b=1348, zoom=2.2),
  'old_hinge': dict(f=274, s=800, z=900, h=.92, b=1262, zoom=2.05), 'old_hinge_bare': dict(f=280, s=800, z=798, h=.92, b=1262, zoom=2.05),
  'needlewife': dict(f=224, s=785, z=985, h=.97, b=1302, zoom=2.0), 'underwing': dict(f=374, s=0, z=330, h=.62, b=1156, zoom=2.3)}[name]
-tmp = os.path.join(out, 'paint.png'); 
+tmp = os.path.join(out, 'paint.png'); FILE = 'bellmother' if MOTHER else name
 # the grey round the figure is painted over with the nearest colour of the figure, so that no side of a leg turns grey
 import numpy as np; from scipy import ndimage as nd
-_a = np.asarray(Image.open(ART + name + '.webp').convert('RGB').resize((1536, 1024), Image.LANCZOS) if FOUNDRY else Image.open(ART + name + '.webp').convert('RGB')).astype(float); _m = np.abs(_a - np.median(_a[:12].reshape(-1, 3), 0)).max(2) > 16; _m = nd.binary_erosion(nd.binary_opening(_m, iterations=1), iterations=2)
-_i = nd.distance_transform_edt(~_m, return_distances=False, return_indices=True); _b = nd.binary_dilation(_m, iterations=5); _f = _a[_i[0], _i[1]]; _hole = nd.binary_fill_holes(_m) & ~_m; _f[_hole] = _a[_hole]; Image.fromarray(_f.astype(np.uint8)).save(tmp); IMG = bpy.data.images.load(os.path.abspath(tmp)); IMG.pack()
+def picture(file):
+    im = Image.open(ART + file + '.webp').convert('RGB'); _a = np.asarray(im.resize((1536, 1024), Image.LANCZOS) if FOUNDRY and im.size != (1536, 1024) else im).astype(float); _m = np.abs(_a - np.median(_a[:12].reshape(-1, 3), 0)).max(2) > 16; _m = nd.binary_erosion(nd.binary_opening(_m, iterations=1), iterations=2)
+    _i = nd.distance_transform_edt(~_m, return_distances=False, return_indices=True); _f = _a[_i[0], _i[1]]; _hole = nd.binary_fill_holes(_m) & ~_m; _f[_hole] = _a[_hole]; Image.fromarray(_f.astype(np.uint8)).save(tmp); q = bpy.data.images.load(os.path.abspath(tmp)); q.name = file; q.pack(); return q
+IMG = picture(FILE)
 def front(px, py, d=0): return Vector(((px - FIG['f']) * PX, d, (FIG['z'] - py) * PX))
 def side(px): return (px - FIG['s']) * PX
 def paint(rough=.6, spec=.4, bump=.4, light=1.15):

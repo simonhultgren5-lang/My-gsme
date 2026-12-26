@@ -19,7 +19,7 @@ A new thing belongs in the game when it touches at least two of these: heat, Que
 |---|---|
 | **Act 1, level 1 to 10** | Ashford Fields, Old Mine, Burned Village, Forge Depths. Boss: the Forge Warden |
 | **Act 2, level 10 to 17** | The White Ford, The Mirror Pans, The Rope Mile, The Empty Sluice. Boss: Old Hinge |
-| **Act 3, level 14 to 19** (two zones so far) | The Bell Foundry, first zone of The Hanging Furnace: bronze runs through channels in the floor. Beside it the blade grows warm, a quench bursts the whole channel, and a Bell Ringer calls it unless a blow stops him. The Chain Walk: iron walks in chains, where cranes drop moulds on him and on his enemies, and a blow bursts the ones that have landed |
+| **Act 3, level 14 to 20** | The Bell Foundry, first zone of The Hanging Furnace: bronze runs through channels in the floor. Beside it the blade grows warm, a quench bursts the whole channel, and a Bell Ringer calls it unless a blow stops him. The Chain Walk: iron walks in chains, where cranes drop moulds on him and on his enemies, and a blow bursts the ones that have landed. The Black Belfry: every other room has bronze, every other has cranes, and she has both. Boss: The Bellmother, whose bell is cracked by a quench or by a mould that falls on her |
 | **After Act 1** | The great forge: 12 hotter steps through the zones of Act 1, and through each zone of Act 2 once it is cleared |
 | **Abilities** | Cleave, Arcane Bolt, Flame Wave; found in Act 2: Shockwave, Brinehook. Four at a time |
 | **Quench** | Two forms: Burst and Bladestorm (after the Warden) |
@@ -46,7 +46,7 @@ A new thing belongs in the game when it touches at least two of these: heat, Que
 ## 5. What comes next
 1. **Drops in the great forge** that follow how far he has come. They still follow only the step.
 2. **New look for the menus** when Gemini's picture comes. A better small map, vault and road.
-3. **Act 3, The Hanging Furnace.** The Bell Foundry and The Chain Walk are live. No person has judged their numbers yet. Next: one or two more zones and the boss, The Bellmother (picture in `from_gemini/act3`, chest must be covered).
+3. **Act 3, The Hanging Furnace.** Three zones and the boss, The Bellmother. No person has judged the numbers yet. Could still be added: one zone more between the Chain Walk and her.
 4. Helmet after Act 2, ring in Act 3. Endgame: maps, sets, legendary gems, lava wings.
 
 5. **Before it can be sold** (he asked on 26 December; idea: Act 1 free, the rest 2 to 3 dollars on Google Play): a new name, because a smithing game called Emberforge is on itch.io and a developer of that name is on Steam; the repository made private; twelve testers for fourteen days; the page wrapped as a real app; Grok named as source of its pictures.

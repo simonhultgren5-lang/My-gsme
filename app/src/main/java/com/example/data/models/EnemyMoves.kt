@@ -39,10 +39,14 @@ enum class MobMove(
     // Old Hinge
     PINCH(TelShape.CONE, 0.80f, 0.46f, 0.75f, 1.0f, 0.80f),
     PRESS(TelShape.CONE, 1.10f, 0.90f, 0.90f, 1.35f, 1.70f),
-    WALLS(null, 1.60f, 0f, 0f, 0.8f, 1.60f);
+    WALLS(null, 1.60f, 0f, 0f, 0.8f, 1.60f),
+    // The Bellmother
+    SWEEP(TelShape.CONE, 0.75f, 0.46f, 0.95f, 0.95f, 0.75f),
+    CLAPPER(TelShape.CONE, 1.15f, 0.64f, 0.55f, 1.40f, 1.70f),
+    RINGS(null, 1.50f, 0f, 0f, 0.75f, 1.50f);
 
     /** A heavy blow shakes every fold out of the blade. Any other blow takes one. */
-    val heavy: Boolean get() = this == SLAM || this == PRESS || this == RUSH || this == CHARGE
+    val heavy: Boolean get() = this == SLAM || this == PRESS || this == CLAPPER || this == RUSH || this == CHARGE
 
     /** Moves that carry the enemy along its lane. */
     val travels: Boolean get() = this == LEAP || this == CHARGE || this == RUSH

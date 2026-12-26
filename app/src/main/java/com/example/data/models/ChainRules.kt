@@ -36,7 +36,11 @@ object ChainRules {
     const val LEADER_FEELS = 0.1f
     const val WARMS = 8f
 
-    fun here(s: ArenaState): Boolean = s.actRun?.zone == ActOneZone.CHAIN_WALK
+    fun here(s: ArenaState): Boolean = s.actRun?.zone.let { it == ActOneZone.CHAIN_WALK || it == ActOneZone.BLACK_BELFRY }
+
+    /** Are there cranes over fight room [n]? The first room is always quiet. */
+    fun cranes(zone: ActOneZone?, map: ActMap, n: Int): Boolean =
+        n > 0 && (zone == ActOneZone.CHAIN_WALK || zone == ActOneZone.BLACK_BELFRY && (n % 2 == 0 || n == map.fightRooms.size - 1))
 
     private fun drop(s: ArenaState, room: Int, spots: List<Pair<Float, Float>>): ArenaState {
         val r = s.map?.rooms?.getOrNull(room)?.rect ?: return s
@@ -50,8 +54,9 @@ object ChainRules {
         val map = s.map ?: return s
         val room = map.roomAt(s.player.x, s.player.y)
         val n = map.fightRooms.indexOf(room)
-        // The first room is quiet
-        if (n > 0 && s.enemies.any { it.awake && it.hp > 0f && it.room == room }) {
+        val mother = s.enemies.firstOrNull { Mother.isIt(it) && it.room == room }
+        // Over the Bellmother they only wake when she calls them
+        if (cranes(s.actRun?.zone, map, n) && (mother == null || mother.mind.phase > 0) && s.enemies.any { it.awake && it.hp > 0f && it.room == room }) {
             s = s.copy(mouldIn = s.mouldIn - dt)
             if (s.mouldIn <= 0f) s = drop(s, room, listOf(s.player.x to s.player.y)).copy(mouldIn = if (map.rooms[room].kind == RoomKind.FINAL) EVERY_LAST else EVERY)
         } else if (s.mouldIn < FIRST) s = s.copy(mouldIn = FIRST)
@@ -72,9 +77,10 @@ object ChainRules {
             }
             foes = foes.map { e ->
                 if (e.hp <= 0f || !e.awake || hypot(e.x - m.x, e.y - m.y) > R + e.type.radius * 0.4f) return@map e
-                val harm = e.maxHp * if (leads(e)) CRUSHES_LEADER else CRUSHES
+                val mum = Mother.isIt(e)
+                val harm = e.maxHp * if (mum) Mother.MOULD else if (leads(e)) CRUSHES_LEADER else CRUSHES
                 texts.add(ArenaFloatingText(id++, e.x, e.y - 0.16f, "${harm.roundToInt()}", isCrit = true, style = 5))
-                e.copy(hp = e.hp - harm, hitFlash = 0.2f).let { if (MobRules.standsFirm(it)) it else it.copy(staggerTimer = maxOf(it.staggerTimer, STUNS), telegraphTimer = 0f) }
+                if (mum) Mother.cracked(e.copy(hp = e.hp - harm, hitFlash = 0.2f)) else e.copy(hp = e.hp - harm, hitFlash = 0.2f).let { if (MobRules.standsFirm(it)) it else it.copy(staggerTimer = maxOf(it.staggerTimer, STUNS), telegraphTimer = 0f) }
             }
         }
         return s.copy(moulds = moulds.filter { it.t < WARN + STANDS }, player = p, enemies = foes, floatingTexts = texts, nextId = id, shakeMagnitude = shake)
@@ -106,7 +112,9 @@ object ChainRules {
         if (bells.isEmpty() || !here(s)) return s
         val p = s.player
         val room = s.map?.roomAt(p.x, p.y) ?: return s
-        if (room < 0) return s
+        if (room < 0 || !cranes(s.actRun?.zone, s.map, s.map.fightRooms.indexOf(room))) return s
+        // Her own bell shakes one loose: the rings are enough to think about
+        if (s.enemies.any { Mother.isIt(it) && it.room == room }) return drop(s, room, listOf(p.x to p.y))
         val (bx, by) = bells.first()
         val a = kotlin.math.atan2(by - p.y, bx - p.x) + 1.5708f
         return drop(s, room, listOf(0f, 0.5f, -0.5f).map { p.x + cos(a) * it to p.y + sin(a) * it })

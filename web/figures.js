@@ -1,10 +1,10 @@
 // Figures drawn from 3D models (tools/sprites). Eight directions: 0 faces the viewer, then turning towards screen right.
 const SHEETS={/*SHEETS*/},FOOT=.42*Math.cos(34.06*Math.PI/180),UP=Math.cos(34.06*Math.PI/180);
 // how tall each figure stands on the screen, and how much room it has in its cell
-const TALLNESS={hero:[84,2],imp:[55,2.3],brute:[80,2],warlock:[62,2.3],warden:[124,2.5],shield:[58,2.9],mender:[58,2.9],hilda:[82,2],nell:[82,2],bram:[82,2],edric:[82,2],maren:[82,2],signe:[82,2],orvar:[82,2],knut:[82,2],toby:[82,2],britta:[62,3],mussel:[70,2],panback:[50,2.2],shoat:[50,2.2],needle:[84,2],ray:[52,2.3],leech:[29,2.3],hinge:[152,2.05],hinge_bare:[152,2.05],hound:[52,2.2],ringer:[88,2],choir:[74,2.1],bellows:[90,2.1]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden',SHIELDBEARER:'shield',MENDER:'mender'},
+const TALLNESS={hero:[84,2],imp:[55,2.3],brute:[80,2],warlock:[62,2.3],warden:[124,2.5],shield:[58,2.9],mender:[58,2.9],hilda:[82,2],nell:[82,2],bram:[82,2],edric:[82,2],maren:[82,2],signe:[82,2],orvar:[82,2],knut:[82,2],toby:[82,2],britta:[62,3],mussel:[70,2],panback:[50,2.2],shoat:[50,2.2],needle:[84,2],ray:[52,2.3],leech:[29,2.3],hinge:[152,2.05],hinge_bare:[152,2.05],hound:[52,2.2],ringer:[88,2],choir:[74,2.1],bellows:[90,2.1],mother:[150,2.1],mother_bare:[150,2.1]},FIG={IMP:'imp',BRUTE:'brute',WARLOCK:'warlock',BOSS:'warden',SHIELDBEARER:'shield',MENDER:'mender'},
 // The Salt Stair wears its own creatures over the same minds. The number is the size.
 SALTFIG={IMP:['shoat',.62],BRUTE:['panback',1.5],WARLOCK:['needle',1],TUGMUSSEL:['mussel',1.1],UNDERWING:['ray',1.35],LEECH:['leech',1.0],BOSS:['hinge',1]},// and the Bell Foundry its own
-BELLFIG={IMP:['hound',.95],BRUTE:['bellows',1.12],WARLOCK:['choir',1],BELL_RINGER:['ringer',1.02]},skin=(t,bare)=>{if(FOUNDRY.here()&&BELLFIG[t])return BELLFIG[t];if(bare&&t==='BOSS'&&SALT.wet())return['hinge_bare',1];const q=SALT.wet()&&SALTFIG[t];return q||[FIG[t],1]};
+BELLFIG={IMP:['hound',.95],BRUTE:['bellows',1.12],WARLOCK:['choir',1],BELL_RINGER:['ringer',1.02],BOSS:['mother',1]},skin=(t,bare)=>{if(bare&&t==='BOSS'&&FOUNDRY.here())return['mother_bare',1];if(FOUNDRY.here()&&BELLFIG[t])return BELLFIG[t];if(bare&&t==='BOSS'&&SALT.wet())return['hinge_bare',1];const q=SALT.wet()&&SALTFIG[t];return q||[FIG[t],1]};
 const HEATCOL=['#c9d2e0','#ff5a24','#ff9a2e','#fff1cf'];
 /** Pictures are fetched when they are first needed, and let go when the hero travels to a place that has no use for them. A phone shuts a page that keeps them all. */
 function fetchSheet(n){const s=SHEETS[n];if(!s||s.asked)return s;const mine=s.asked={},i=new Image();i.onerror=()=>{if(s.asked===mine)s.asked=0};i.onload=async()=>{let im=i;try{im=await createImageBitmap(i)}catch{}if(s.asked!==mine){im.close&&im.close();return}s.img=im;s.from=i;/* kept beside the bitmap: without it the browser unpacks the picture again for every frame */const W=im.width,H=im.height,paint=(c,a)=>{const k=document.createElement('canvas');k.width=W;k.height=H;const q=k.getContext('2d');q.drawImage(im,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=c;q.fillRect(0,0,W,H);return k};
@@ -13,12 +13,12 @@ s.paint=paint;if(n.endsWith('_hot')){s.heat=HEATCOL.map((c,j)=>j?paint(c,1):null
 function dropSheet(n){const s=SHEETS[n];if(!s||!s.asked)return;s.asked=0;for(const c of[...(s.heat||[]),s.open,s.deep,s.rim,s.img])if(c){if(c.close)c.close();else if(c.getContext)c.width=c.height=0}if(s.from){s.from.onload=null;s.from.src=''}s.from=s.img=s.heat=s.open=s.deep=s.rim=s.paint=null;for(const[k,c]of SHAPES)if(k.startsWith(n)){c.width=0;SHAPES.delete(k)}}
 /** What the place he stands in needs. Called while the picture of the road covers the screen. */
 function tidySheets(){const keep=new Set([...suit(),suit()[1]+'_hot',...(V.zone==='ASHFORD'?FOLK.filter(f=>!f.chest).map(f=>f.id):foes())]);for(const n in SHEETS)if(!keep.has(n))dropSheet(n)}
-const foes=()=>FOUNDRY.here()?Object.values(BELLFIG).map(q=>q[0]).concat(V.zone==='CHAIN_WALK'?skin('SHIELDBEARER')[0]:[]):SALT.wet()?Object.values(SALTFIG).map(q=>q[0]).filter(n=>n!=='hinge'||V.zone==='EMPTY_SLUICE').concat(V.zone==='EMPTY_SLUICE'?['hinge_bare']:[]):Object.values(FIG);
+const foes=()=>FOUNDRY.here()?Object.values(BELLFIG).map(q=>q[0]).filter(n=>n!=='mother'||V.zone==='BLACK_BELFRY').concat(V.zone==='CHAIN_WALK'?skin('SHIELDBEARER')[0]:V.zone==='BLACK_BELFRY'?[skin('SHIELDBEARER')[0],'mother_bare']:[]):SALT.wet()?Object.values(SALTFIG).map(q=>q[0]).filter(n=>n!=='hinge'||V.zone==='EMPTY_SLUICE').concat(V.zone==='EMPTY_SLUICE'?['hinge_bare']:[]):Object.values(FIG);
 const suit=()=>['hero_'+(V.p.body||1),'weapon_'+(V.p.arms||1)];// weapon_n_hot: the same pictures, but only the part of the steel that glows
 /** Asks for the hero's own sheets first, then the enemies. True when a fight can be drawn. */
 function sheetsReady(){const own=[...suit(),suit()[1]+'_hot'].map(fetchSheet),all=(V?foes():Object.values(FIG)).map(fetchSheet);return[...own,...all].every(s=>!s||s.img)}
 /** How far one full turn of the legs carries each figure, in world units. Measured on the models, so that a foot on the floor stays on its spot. */
-const STRIDE={hero:.51,imp:.35,brute:.24,warden:.53,shield:.21,mender:.28,mussel:.28,panback:.25,shoat:.25,needle:.46,ray:.4,leech:.17,hinge:.36,hinge_bare:.36,hound:.40,ringer:.38,choir:.4,bellows:.42};
+const STRIDE={hero:.51,imp:.35,brute:.24,warden:.53,shield:.21,mender:.28,mussel:.28,panback:.25,shoat:.25,needle:.46,ray:.4,leech:.17,hinge:.36,hinge_bare:.36,hound:.40,ringer:.38,choir:.4,bellows:.42,mother:.40,mother_bare:.40};
 /** The shape of one frame in black, kept, so that a figure throws its own shadow. */
 const SHAPES=new Map();
 function shapeOf(n,f){const key=n+f[0]+'.'+f[1];let k=SHAPES.get(key);if(k)return k;if(SHAPES.size>500)SHAPES.delete(SHAPES.keys().next().value);k=document.createElement('canvas');k.width=Math.max(1,f[2]>>2);k.height=Math.max(1,f[3]>>2);const q=k.getContext('2d');q.drawImage(SHEETS[n].img,f[0],f[1],f[2],f[3],0,0,k.width,k.height);q.globalCompositeOperation='source-in';q.fillStyle='#050308';q.fillRect(0,0,k.width,k.height);SHAPES.set(key,k);return k}
@@ -50,14 +50,14 @@ function foe(e,m){const X=sx(e.x,e.y),Y=sy(e.x,e.y);if(e.flash>.1&&!(m.was>.1)){
 function foe0(e,m){const[n,fat]=skin(e.type,e.rage),X=sx(e.x,e.y);let Y=sy(e.x,e.y);const dx=X-(m.px??X),dy=Y-(m.py??Y);m.px=X;m.py=Y;
 const p=V.p,tx=sx(p.x,p.y)-X,ty=(sy(p.x,p.y)-Y)/K;if(m.d==null)m.d=Math.floor(R(0,8));if(!e.sleep&&!(e.stun>0)){const a=(e.face!==undefined?Math.atan2(Math.cos(e.face)-Math.sin(e.face),Math.cos(e.face)+Math.sin(e.face)):Math.atan2(tx,ty))/(TAU/8);let q=a-m.d;q-=Math.round(q/8)*8;if(Math.abs(q)>.62)m.d=dirOf(tx,ty)}
 {const k=Math.exp(-10*DT);m.go=(m.go||0)*k+(Math.hypot(e.x-(m.wx??e.x),e.y-(m.wy??e.y))>.06*DT?1-k:0)}m.wx=e.x;m.wy=e.y;
-const o={shade:1,flash:e.flash>.1,soft:e.type==='BOSS'?.3:0,size:fat*(e.size||1)*(e.type==='BOSS'&&e.rage?1.08:1),img:e.type==='BRUTE'&&!e.shell&&SHEETS[n]?SHEETS[n].open:null},loop={...o,loop:1};
+const o={shade:1,flash:e.flash>.1,soft:e.type==='BOSS'?(n.startsWith('mother')?.13:.3):0,size:fat*(e.size||1)*(e.type==='BOSS'&&e.rage?1.08:1),img:e.type==='BRUTE'&&!e.shell&&SHEETS[n]?SHEETS[n].open:null},loop={...o,loop:1};
 if(n==='warlock')Y-=6*Z+Math.sin(T*2.4+e.x*5)*2.5*Z;
 // a ray on the surface lies on its back until it can turn over
 if(n==='ray'&&!(m.slam>0))return figure(n,'death',m.d,.66+.07*Math.sin(T*(e.stun>0?16:9)+e.x*7),X,Y,o);
 if(e.stun>0){m.st=Math.min(.99,(m.st||0)+DT*5.4);return figure(n,'hit',m.d,e.stun>.35?.5+.3*Math.sin(T*18):m.st,X+(e.stun>.35?Math.sin(T*34)*1.2:0),Y,o)}m.st=0;
 // the Warden lifts his hammer high for everything but the sweep and the charge, and it stays in the floor after a slam
-if(e.tel>0)m.act=n==='warden'&&e.move!=='COMBO'&&e.move!=='RUSH'||e.move==='PRESS'||e.move==='WALLS'?'slam':'attack';const act=m.act||'attack';if(e.tel>0)return figure(n,act,m.d,(1-e.tel/e.telMax)*.5,X,Y,o);
-if(e.run)return figure(n,'attack',m.d,.55,X,Y,o);if(m.slam>0)return figure(n,act,m.d,.5+(1-m.slam/.3)*.49,X,Y,o);if(act==='slam'&&(e.move==='SLAM'||e.move==='PRESS')&&e.rest>.25)return figure(n,act,m.d,.99,X,Y,o);
+if(e.tel>0)m.act=n==='warden'&&e.move!=='COMBO'&&e.move!=='RUSH'||e.move==='PRESS'||e.move==='WALLS'||e.move==='RINGS'?'slam':'attack';const act=m.act||'attack';if(e.tel>0)return figure(n,act,m.d,(1-e.tel/e.telMax)*.5,X,Y,o);
+if(e.run)return figure(n,'attack',m.d,.55,X,Y,o);if(m.slam>0)return figure(n,act,m.d,.5+(1-m.slam/.3)*.49,X,Y,o);if(act==='slam'&&(e.move==='SLAM'||e.move==='PRESS')&&e.rest>.25||e.move==='CLAPPER'&&e.rest>.4)return figure(n,act,m.d,.99,X,Y,o);
 if(e.type==='WARLOCK'&&!e.sleep&&!e.move){if(e.cd<.45)return figure(n,'attack',m.d,(1-e.cd/.45)*.5,X,Y,o);if(e.cd>1.9)return figure(n,'attack',m.d,.5+(2.2-e.cd)/.3*.49,X,Y,o)}
 if(n==='leech'&&!e.sleep&&Math.hypot(e.x-p.x,e.y-p.y)<.19)return figure(n,'attack',m.d,.5+.14*Math.sin(T*11+e.x*20),X,Y,o);
 return m.go>.4?figure(n,'run',m.d,m.walk/(42*(STRIDE[n]||.25)*fat*(e.size||1)),X,Y,loop):figure(n,'idle',m.d,T*.8+m.d*.3,X,Y,loop)}

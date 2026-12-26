@@ -51,6 +51,7 @@ data class HeroLoadout(
     val foundTraits: Set<TraitId> = emptySet(),
     val livingGiven: Boolean = false,
     val hingeGiven: Boolean = false,
+    val bellGiven: Boolean = false,
     val dry: Int = com.example.data.models.LootRules.FIRST_GREAT,
     val passives: Set<String> = emptySet(),
     /** Beams that were not chosen when the hero left the zone. */
@@ -147,6 +148,7 @@ class InventoryRepository(context: Context? = null) {
             root.put("tree", nameArray(loadout.passives.toList()))
             root.put("livingGiven", loadout.livingGiven)
             root.put("hingeGiven", loadout.hingeGiven)
+            root.put("bellGiven", loadout.bellGiven)
             root.put("dry", loadout.dry)
             root.put("gems", encodeGems(loadout.gems))
             root.put("ownedSupports", nameArray(loadout.gems.owned.map { it.name }))
@@ -226,6 +228,7 @@ class InventoryRepository(context: Context? = null) {
                     (bag + worn.values + vault.flatten()).mapNotNull { it.trait },
                 livingGiven = root.optBoolean("livingGiven", false),
                 hingeGiven = root.optBoolean("hingeGiven", false),
+                bellGiven = root.optBoolean("bellGiven", false),
                 dry = root.optInt("dry", com.example.data.models.LootRules.FIRST_GREAT),
                 choice = choice,
                 // Who cleared these zones before the stones were made gets the same two gifts

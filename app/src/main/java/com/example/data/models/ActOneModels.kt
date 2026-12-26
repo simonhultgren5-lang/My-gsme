@@ -223,6 +223,22 @@ enum class ActOneZone(
             bronze(15, choirs = 2, ringers = 1, shields = 1, kind = PackKind.HORDE), bronze(11, brutes = 2, choirs = 2, ringers = 1, shields = 2)
         ),
         firstClearReward = ActReward(shards = 160)
+    ),
+    BLACK_BELFRY(
+        title = "The Black Belfry",
+        levels = 16..20,
+        theme = ArenaDungeon.MOLTEN_FOUNDRY,
+        goalType = ActGoalType.BOSS,
+        goalText = "Climb down to the last bell. Make her stop.",
+        // Everything the act has taught, one room of each, and then both at once with her
+        waves = listOf(
+            bronze(10), bronze(9, ringers = 1), bronze(14, choirs = 1, kind = PackKind.SWARM),
+            bronze(9, choirs = 1, shields = 1), bronze(13, ringers = 1, kind = PackKind.SWARM), bronze(8, brutes = 1, choirs = 1, shields = 1),
+            bronze(10, choirs = 2, ringers = 1, kind = PackKind.AMBUSH), bronze(14, brutes = 1, ringers = 1, kind = PackKind.HORDE), bronze(8, brutes = 1, choirs = 1, ringers = 1),
+            bronze(14, choirs = 1, shields = 2, kind = PackKind.SWARM), bronze(9, brutes = 1, choirs = 2, ringers = 1), bronze(9, brutes = 1, choirs = 1, shields = 2),
+            bronze(14, brutes = 1, choirs = 1, ringers = 1, kind = PackKind.HORDE), ActWave(mapOf(ArenaEnemyType.IMP to 5, ArenaEnemyType.BOSS to 1))
+        ),
+        firstClearReward = ActReward(shards = 180)
     );
 
     /** Which act the zone belongs to. */
@@ -318,6 +334,13 @@ enum class ActOneQuest(
         text = "Past the foundry there is no ground at all, only iron walks in chains as thick as you are. The cranes above still work, and nobody is holding the levers. When a shadow grows around your boots, move. Better yet, let something else stand there. And strike the moulds before they cool. Good bronze should not go to waste.",
         zone = ActOneZone.CHAIN_WALK,
         reward = ActReward(shards = 160, xp = 700)
+    ),
+    THE_LAST_BELL(
+        title = "The Last Bell",
+        giver = "Nell the Sluice Keeper",
+        text = "They cast bells for every town that burned, and when nobody was left to ring them, one of the smiths climbed into the last. She has worn it ever since. Quench it and it cracks. Or stand still until a crane takes aim, and then let her have the place. When she strikes herself, look for the gap in the sound.",
+        zone = ActOneZone.BLACK_BELFRY,
+        reward = ActReward(shards = 180, xp = 780)
     );
 
     companion object {
@@ -389,7 +412,7 @@ sealed interface ActOneStep {
     }
 
     data object ActComplete : ActOneStep {
-        override val hint get() = "The chains go deeper, but the way is not open yet"
+        override val hint get() = "The bells are silent. Something deeper down has noticed"
     }
 }
 
@@ -408,10 +431,10 @@ object ActOneRules {
      * The first zone teaches, the others ask for more each time: how hard enemies hit and how much they take.
      * Imps only hit harder, because a horde should still fall like grass.
      */
-    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f, 2.8f, 2.9f, 3.0f, 3.1f, 3.2f, 3.3f)
+    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f, 2.8f, 2.9f, 3.0f, 3.1f, 3.2f, 3.3f, 3.3f)
     /** Resistance that each zone takes away. */
-    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f, 0.20f, 0.22f, 0.25f, 0.27f, 0.29f, 0.31f)
-    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f, 2.3f, 2.4f, 2.5f, 2.6f, 2.75f, 2.9f)
+    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f, 0.20f, 0.22f, 0.25f, 0.27f, 0.29f, 0.31f, 0.32f)
+    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f, 2.3f, 2.4f, 2.5f, 2.6f, 2.75f, 2.9f, 2.9f)
     const val BOSS_HARDER = 1.2f
     const val BOSS_LONGER = 1.5f
     const val FORGE_HARDER = 2.2f

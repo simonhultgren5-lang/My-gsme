@@ -148,7 +148,7 @@ object MobRules {
         x = e.mind.homeX, y = e.mind.homeY,
         hp = if (e.rank == MobRank.ELITE || e.rank == MobRank.BOSS) e.maxHp - (e.maxHp - e.hp) * WOUNDS_KEPT else e.maxHp,
         awake = false, telegraphTimer = 0f, burnTimer = 0f, staggerTimer = 0f,
-        shell = hasShell(e.type, e.powers) || Hinge.isIt(e), knockVx = 0f, knockVy = 0f, move = MobMove.NONE, moveTimer = 0f, restTimer = 0f,
+        shell = hasShell(e.type, e.powers) || Hinge.isIt(e) || Mother.isIt(e), knockVx = 0f, knockVy = 0f, move = MobMove.NONE, moveTimer = 0f, restTimer = 0f,
         mood = MobMood.IDLE, takes = 1f, enraged = false, speed = e.type.speed * e.rank.speed,
         mind = MobMind(homeX = e.mind.homeX, homeY = e.mind.homeY, ambush = e.mind.ambush, side = e.mind.side)
     )

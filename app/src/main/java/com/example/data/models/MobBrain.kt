@@ -156,9 +156,10 @@ object MobBrain {
         if (!e.awake) return e
         val boss = e.type == ArenaEnemyType.BOSS
         if (e.mind.flee <= 0f) {
-            val attack = if (!boss) MobAttacks.start(t, e, pack) else if (e.mood != MobMood.IDLE) (if (Hinge.isIt(e)) Hinge.start(t, e) else Warden.start(t, e)) else null
+            val attack = if (!boss) MobAttacks.start(t, e, pack) else if (e.mood != MobMood.IDLE) (if (Hinge.isIt(e)) Hinge.start(t, e) else if (Mother.isIt(e)) Mother.start(t, e) else Warden.start(t, e)) else null
             if (attack != null) {
                 if (attack.move == MobMove.WALLS) Hinge.flood(t, attack)
+                if (attack.move == MobMove.RINGS) Mother.ringing(t, attack)
                 if (boss || attack.move == MobMove.MEND || attack.move == MobMove.TOLL) return guarded(t, attack, pack)
                 // Not yet: first everybody says what he wants, then one of them gets the turn
                 t.wishes += place to attack
@@ -206,6 +207,7 @@ object MobBrain {
         if (e.type == ArenaEnemyType.UNDERWING && !e.under) k *= MobMove.BELLY
         if (e.move == MobMove.SLAM && e.restTimer > 0f) k *= 1.25f
         if (Hinge.isIt(e)) k *= Hinge.takes(e)
+        if (Mother.isIt(e)) k *= Mother.takes(e)
         return if (k == e.takes) e else e.copy(takes = k)
     }
 

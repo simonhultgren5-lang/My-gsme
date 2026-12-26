@@ -16,9 +16,11 @@ if(!t){const q=way();if(q){const h=LV.rooms[V.room],c=h&&{x:(h.x0+h.x1)/2,y:(h.y
 if(t){x=t.x-V.p.x;y=t.y-V.p.y;const q=Math.hypot(x,y)||1;if(t===e&&q<.2)x=y=0;else{x/=q;y/=q}}
 const hot=aw.find(e=>e.tel>0&&e.tel<e.telMax-.3&&Math.hypot(V.p.x-(e.telShape?e.telX:e.x),V.p.y-(e.telShape?e.telY:e.y))<(e.telLen||e.telR)+.05);
 if(hot){const a=Math.atan2(V.p.y-hot.y,V.p.x-hot.x);x=Math.cos(a);y=Math.sin(a);if(V.p.dashCd<=0&&i%5===0)G.dash(x,y)}
+// rings of sound: he walks to the hole in the next one, and dashes when he will not get there
+const ri=!hot&&V.bellRings;if(ri){const u=V.p.x-ri.x,v=V.p.y-ri.y,D=Math.hypot(u,v),i=[0,1,2].find(i=>ri.at[i]!=null?ri.at[i]<D+.03:ri.t<ri.warn+i*ri.apart);if(i!==undefined&&D<ri.reach){let q=ri.gaps[i]-Math.atan2(v,u);q-=Math.round(q/TAU)*TAU;const w=ri.half-.1;if(D<.3){x=Math.cos(ri.gaps[i]);y=Math.sin(ri.gaps[i])}else if(Math.abs(q)>w){const s=Math.sign(q);x=-v/D*s;y=u/D*s;if(ri.at[i]!=null&&D-ri.at[i]<.16&&Math.abs(q)>ri.half&&V.p.dashCd<=0)G.dash(x,y)}else{x=y=0}}}
 // moulds that fall and channels that fill: he sees the mark like anybody else
-const mo=!hot&&(V.moulds||[]).find(m=>!m.landed&&m.t>.3&&d(m)<m.r+.06);if(mo){const a=d(mo)>.03?Math.atan2(V.p.y-mo.y,V.p.x-mo.x):Math.atan2(y,x);x=Math.cos(a);y=Math.sin(a);if(V.p.dashCd<=0&&mo.t>.95)G.dash(x,y)}
-const po=!hot&&!mo&&(V.pours||[]).find(m=>{if(!(m.age>.25)||m.room!==V.room)return 0;const u=-(V.p.x-m.x)*Math.sin(m.a)+(V.p.y-m.y)*Math.cos(m.a);return Math.abs(u)<m.half+.04});if(po){const u=-(V.p.x-po.x)*Math.sin(po.a)+(V.p.y-po.y)*Math.cos(po.a),s=u<0?-1:1;x=-Math.sin(po.a)*s;y=Math.cos(po.a)*s}
+const mo=!hot&&!ri&&(V.moulds||[]).find(m=>!m.landed&&m.t>.3&&d(m)<m.r+.06);if(mo){const a=d(mo)>.03?Math.atan2(V.p.y-mo.y,V.p.x-mo.x):Math.atan2(y,x);x=Math.cos(a);y=Math.sin(a);if(V.p.dashCd<=0&&mo.t>.95)G.dash(x,y)}
+const po=!hot&&!ri&&!mo&&(V.pours||[]).find(m=>{if(!(m.age>.25)||m.room!==V.room)return 0;const u=-(V.p.x-m.x)*Math.sin(m.a)+(V.p.y-m.y)*Math.cos(m.a);return Math.abs(u)<m.half+.04});if(po){const u=-(V.p.x-po.x)*Math.sin(po.a)+(V.p.y-po.y)*Math.cos(po.a),s=u<0?-1:1;x=-Math.sin(po.a)*s;y=Math.cos(po.a)*s}
 const near=aw.filter(e=>d(e)<V.p.quenchR);if(near.length&&(V.p.stage===3&&(V.p.folds>1||V.p.white<.4)||V.p.stage===2&&near.some(e=>e.shell)))G.quench();
 if(i%3===0&&e&&d(e)<.7)for(const s of V.skills)use(s.id);A.tick(x,y)}return (i/50).toFixed(1)+' seconds played'};
 A.state=()=>{V=G.view();const p=V.p,o={screen:kind||(inHub()?'ashford':'fight'),level:p.level};if(kind){o.words=menu.innerText.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,60);o.canTap=[...menu.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>(b.innerText||b.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,60)}

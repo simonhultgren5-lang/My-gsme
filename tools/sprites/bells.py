@@ -154,3 +154,62 @@ if name == 'bellows_brute':
             hp = M @ HP[s]; an = AN[s] + foot[s]
             if fall: an = AN[s].lerp(Vector((AN[s].x * 1.15, .30, .06)), fall)
             LEG[s](hp, an); PARTS['boot' + s].matrix_world = Matrix.Translation(an - AN[s]) @ about(AN[s], rx(.45 * min(1, foot[s].z / .08) + 1.1 * fall))
+
+if MOTHER:
+    BARE = name.endswith('bare'); iron = ember(paint(.34, .7, .8, 1.75), 4.5); cloth = paint(.95, .1, 1, 1.9); face = paint(.6, .3, .4, 1.6); hair = bpy.data.materials.new('hair'); hair.use_nodes = True; hair.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.012, .011, .013, 1); hair.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .45; own = IMG; IMG = picture('bellmother_bell'); bron = ember(paint(.30, .75, .7, 1.5), 4.2); IMG = own; ball_m = paint(.32, .75, .5, 1.6)
+    if not BARE:
+        loft('bell', [(203, 238, 332, 733, 827), (212, 214, 356, 708, 852), (238, 180, 390, 684, 876), (262, 166, 406, 668, 892), (330, 160, 411, 664, 896), (385, 154, 418, 658, 902), (430, 140, 432, 640, 922), (462, 124, 450, 616, 946), (474, 128, 446, 620, 942), (452, 160, 412, 660, 902)], bron, power=2, sub=4, seg=40)
+        for i, L in enumerate(([(238, 208), (228, 160), (258, 134), (285, 116)], [(332, 208), (344, 160), (314, 134), (285, 116)])): tube(f'crown{i}', curve([P3(x, y, 780) for x, y in L], 4), [.020, .022, .022, .022, .022, .022, .021, .021, .021, .020, .020, .020, .020][:len(curve([P3(x, y, 780) for x, y in L], 4))], bron, 9, only='F')
+        tube('crownS', curve([P3(285, 205, 732), P3(285, 150, 735), P3(285, 122, 780), P3(285, 150, 825), P3(285, 205, 828)], 4), [.020] * 17, bron, 9, only='S'); BELLS = ['bell', 'crown0', 'crown1', 'crownS']; HO = Vector((0, 0, 0))
+    else:  # what is left of the bell stands round her like a breastplate
+        loft('bell', [(372, 190, 384, 694, 868), (385, 172, 402, 676, 884), (430, 146, 426, 646, 914), (462, 130, 444, 622, 940), (474, 134, 440, 626, 936), (452, 166, 406, 666, 896)], bron, power=2, sub=4, seg=40)
+        random.seed(8)
+        for i in range(9): a = tau * i / 9 + .2; R_ = .098; x, y = sin(a) * R_, -cos(a) * R_ * .92; w = random.uniform(.030, .050); H_ = random.uniform(.05, .13); z = front(0, 385).z; tx, ty = cos(a), sin(a); make(f'shard{i}', [Vector((x - tx * w, y - ty * w, z)), Vector((x + tx * w, y + ty * w, z)), Vector((x * 1.12 + tx * w * .3, y * 1.12 + ty * w * .3, z + H_)), Vector((x * .86, y * .86, z + .01))], [(0, 1, 2), (1, 3, 2), (3, 0, 2)], bron, flat=True)
+        BELLS = ['bell'] + [f'shard{i}' for i in range(9)]; HO = Vector((0, .115, .045))
+    loft('head', [(257, 230, 272, 602, 650), (264, 218, 284, 590, 662), (280, 212, 290, 582, 666), (300, 210, 290, 580, 664), (325, 214, 286, 588, 656), (342, 226, 276, 596, 648), (352, 238, 264, 606, 640)], face, power=2.1, sub=4, seg=26); HR = P3(250, 330, 690); hv = PARTS['head'].data.vertices; hc = P3(250, 322, 640)
+    for v in hv: v.co = hc + (v.co - hc) * 1.28
+    for i, (x, s_, L) in enumerate(((214, 640, 44), (222, 655, 62), (284, 655, 58), (290, 640, 40), (250, 668, 66), (268, 664, 50), (236, 664, 48))): tube(f'lock{i}', [P3(x, 300, s_), P3(x, 330, s_ + 2), P3(x + 2, 340 + L * .6, s_ - 4), P3(x + 3, 340 + L, s_ - 6)], [.016, .015, .010, .001], face, 6, only='S')
+    ball('scalp', hc + Vector((0, .012, .036)), .060, hair, (.98, 1.05, 1.0)); [tube(f'hair{i}', [hc + Vector((x, y, .055)), hc + Vector((x * 1.45, y + .008, -.005)), hc + Vector((x * 1.4, y + .004, -.07 - L)), hc + Vector((x * 1.5, y - .004, -.11 - L))], [.012, .017, .013, .001], hair, 7) for i, (x, y, L) in enumerate(((-.034, -.010, .02), (.034, -.012, .0), (-.036, .02, .0), (.036, .02, .03), (.0, .046, .02), (-.02, .044, .04), (.022, .044, .0)))]
+    tube('neck', [P3(252, 330, 632), P3(262, 345, 690), P3(275, 370, 740)] if not BARE else [P3(252, 318, 636), P3(258, 372, 650), P3(275, 430, 690)], [.026, .030, .040], paint(.9, .1, .5, .5), 9); HEAD = ['head', 'neck'] + [f'lock{i}' for i in range(7)] + ['scalp'] + [f'hair{i}' for i in range(7)]; REST = (CB_ := P3(78, 832, 566)) - (SPEC_R := P3(110, 684, 646) + Vector((0, 0, -.02)))
+    loft('ribs', [(440, 226, 344, 700, 850), (480, 206, 364, 690, 850), (520, 212, 360, 692, 842), (560, 222, 350, 700, 836), (590, 236, 336, 726, 846), (620, 232, 340, 740, 862)], iron, power=2.2, seg=28)
+    loft('skirt', [(582, 214, 358, 738, 882), (610, 202, 372, 742, 892), (660, 194, 382, 748, 900), (700, 190, 388, 750, 902), (712, 204, 372, 764, 890)], cloth, power=2.2)
+    for i in range(10): a = tau * i / 10 + .15; x, q = 288 + 90 * cos(a), 824 + 70 * sin(a); L = (96, 44, 70, 110, 52)[i % 5]; tube(f'rag{i}', [P3(x, 676, q), P3(x, 720, q), P3(288 + (x - 288) * .92, 722 + L, 824 + (q - 824) * .92)], [.042, .032, .002], cloth, 6)
+    RAGS = [f'rag{i}' for i in range(10)]; M2 = (('R', 1), ('L', -1))
+    SPEC = {'R': (P3(194, 478, 716), P3(134, 575, 696), P3(110, 684, 646)), 'L': (P3(378, 478, 800), P3(436, 575, 808), P3(472, 678, 772)), 'r': (P3(212, 548, 836), P3(160, 640, 880), P3(152, 706, 892)), 'l': (P3(360, 548, 836), P3(414, 640, 880), P3(430, 706, 892))}
+    OUTER = {'R': (-.8, .5, 0), 'L': (.8, .5, 0), 'r': (-.5, .9, 0), 'l': (.5, .9, 0)}; ARM = {}
+    for s, (A, B, C) in SPEC.items():
+        big = s in 'RL'; ARM[s] = limb('arm' + s, A, B, C, [.034, .031, .024, .031, .023, .028, .020] if big else [.024, .021, .017, .022, .016, .019, .014], iron, OUTER[s], only='F'); ball('hand' + s, C + Vector((0, -.004, -.022)), .029 if big else .020, iron, (.85, 1, 1.2), only='F')
+        for j in range(4): d = (j - 1.5) * (.012 if big else .008); q = C + Vector((d, -.012, -.036 if big else -.026)); tube(f'fin{s}{j}', [q, q + Vector((d * .3, -.012, -.022)), q + Vector((d * .1, -.004, -.044 if big else -.034))], [.0075, .0065, .002] if big else [.005, .0045, .0015], iron, 5, only='F')
+    CP = SPEC['R'][2] + Vector((0, 0, -.02)); CB = P3(78, 832, 566); tube('rod', [CP + (CP - CB) * .16, CP, CP.lerp(CB, .5), CP.lerp(CB, .86)], [.015, .014, .014, .020], ball_m, 9, only='F'); ball('knob', CB, .050, ball_m, only='F'); tube('band', [CB + Vector((.052 * cos(q), .052 * sin(q), .012)) for q in [tau * j / 14 for j in range(15)]], [.008] * 15, ball_m, 6, only='F'); STICK = ['rod', 'knob', 'band']
+    CH = SPEC['L'][2] + Vector((0, 0, -.05)); LK = []
+    for j in range(5): c0 = CH + Vector((0, 0, -.026 * j)); e = Vector((1, 0, 0)) if j % 2 else Vector((0, 1, 0)); LK.append(f'link{j}'); tube(LK[-1], [c0 + e * .010 * cos(q) + Vector((0, 0, .019 * sin(q))) for q in [tau * i / 10 for i in range(11)]], [.0042] * 11, ball_m, 5, only='F')
+    LSP = {'R': (P3(238, 650, 776), P3(204, 768, 716), P3(196, 886, 742)), 'L': (P3(334, 650, 776), P3(364, 768, 716), P3(374, 886, 742)), 'r': (P3(236, 655, 842), P3(150, 770, 850), P3(122, 886, 898)), 'l': (P3(336, 655, 842), P3(422, 770, 850), P3(450, 886, 898))}; LEG = {}
+    for s, (A, B, C) in LSP.items():
+        LEG[s] = limb('leg' + s, A, B, C, [.044, .038, .029, .036, .030, .026, .019], iron, (0, -1, 0) if s in 'RL' else (-.9 if s == 'r' else .9, -.6, .2), only='F' if s in 'RL' else 'S'); tube('foot' + s, [C + Vector((0, .010, -.006)), C + Vector((0, -.024, -.014)), C + Vector((0, -.062, -.020)), C + Vector((0, -.080, -.023))], [.020, .025, .024, .008], iron, 9, only='S')
+        for j in range(3): d = (j - 1) * .016; q = C + Vector((d, -.066, -.018)); tube(f'toe{s}{j}', [q, q + Vector((d * .4, -.026, .004)), q + Vector((d * .6, -.050, -.010))], [.010, .009, .002], iron, 6, only='S')
+    if BARE: ball('fire', P3(280, 398, 780), .080, ember(paint(.5, .2, .1, 1), 0), (1.05, 1.0, .30)); fm = bpy.data.materials.new('fm'); fm.use_nodes = True; fb = fm.node_tree.nodes['Principled BSDF']; fb.inputs['Base Color'].default_value = (.9, .25, .04, 1); fb.inputs['Emission Color'].default_value = (1, .22, .03, 1); fb.inputs['Emission Strength'].default_value = 1.1; PARTS['fire'].data.materials[0] = fm; BELLS.append('fire')
+    ACTS = {'idle': 6, 'run': 12, 'attack': 10, 'slam': 10, 'hit': 3, 'death': 8}; W0 = (0, .02, .30); TOP = ['ribs'] + BELLS; PH = {'R': 0, 'l': .12, 'L': .5, 'r': .62}
+    def move(act, t):
+        w = sin(tau * t); M = Matrix(); foot = {s: Vector() for s in LSP}; hand = {s: Vector() for s in SPEC}; H = rx(.04 * w); sway = 0; turn = 0; fall = 0; swing = .02 * w
+        if act == 'idle': M = Matrix.Translation((0, 0, .005 * w)) @ about(W0, ry(.012 * w)); hand['r'].z = .012 * w; hand['l'].z = -.012 * w; turn = .05 * w
+        if act == 'run':  # four legs under a great weight: the bell sways after them
+            for s in LSP: foot[s] = step(t + PH[s], .17 if s in 'RL' else .15, .055)
+            M = Matrix.Translation((.012 * w, 0, .010 * abs(cos(tau * t)) - .010)) @ about(W0, rx(.10) @ ry(.055 * w)); hand['R'] = Vector((0, -.05 * w, .012)); hand['L'] = Vector((0, .06 * w, .012)); hand['r'] = Vector((0, .04 * w, .02)); hand['l'] = Vector((0, -.04 * w, .02)); swing = .10 * sin(tau * t - .8); H = rx(-.08 + .05 * w) @ rz(-.05 * w); turn = .12 * w
+        if act == 'attack':  # the clapper goes up behind the bell and comes down in front of her
+            up = key(t, (0, 0), (.42, 1), (.54, -.2), (.60, -1), (.82, -.92), (1, 0)); u, d = max(0, up), max(0, -up); M = Matrix.Translation((0, .02 * u - .05 * d, -.03 * d)) @ about(W0, rx(-.16 * u + .40 * d) @ rz(-.16 * u + .12 * d)); hand['R'] = Vector((-.05, .02, .36)) * u + Vector((.14, -.17, -.10)) * d; turn = -2.7 * u + .30 * d; hand['L'] = Vector((.03, -.10, .10)) * u + Vector((0, .08, .05)) * d; hand['r'] = Vector((-.05, 0, .08)) * u; hand['l'] = Vector((.05, 0, .08)) * u; H = rx(-.2 * u - .25 * d); swing = -.1 * u + .1 * d
+        if act == 'slam':  # she rings herself: the arm goes far out to the side and the clapper meets the bell
+            up = key(t, (0, 0), (.44, 1), (.56, 0), (1, 0)); hit_ = key(t, (0, 0), (.44, 0), (.55, 1), (.64, .78), (.74, .95), (1, 0)); shake = .06 * hit_ * sin(t * 60); M = about(W0, rz(.12 * up - .10 * hit_) @ ry(-.07 * up + .11 * hit_ + shake)); hand['R'] = Vector((-.15, .08, .17)) * up + Vector((-.105, .02, .20)) * hit_; aim = REST.normalized().lerp(Vector((-.6, -.1, .8)), up).lerp(Vector((.78, .25, .55)), hit_); hand['L'] = Vector((.10, -.04, .26)) * max(up, hit_); hand['r'] = Vector((-.09, -.05, .14)) * max(up, hit_); hand['l'] = Vector((.09, -.05, .14)) * max(up, hit_); H = rx(.35 * hit_ - .1 * up) @ rz(.2 * hit_)
+        if act == 'hit': q = hop(t); M = Matrix.Translation((0, .025 * q, -.01 * q)) @ about(W0, rx(-.10 * q) @ ry(.06 * q)); H = rx(-.25 * q); swing = -.1 * q
+        if act == 'death': fall = key(t, (0, 0), (.25, .18), (.45, .30), (.80, 1), (1, 1)); M = Matrix.Translation((0, -.05 * fall, -.17 * fall)) @ about(W0, rx(.92 * fall) @ ry(.20 * fall)); H = rx(-.35 * fall) @ rz(.3 * fall); turn = .7 * fall
+        put(TOP, M); put(HEAD, M @ Matrix.Translation(HO) @ about(HR, H)); put(['skirt'] + RAGS, M @ about(P3(288, 590, 810), rx(-.07 if act == 'run' else 0) @ ry(-.04 * w if act == 'run' else 0)) if not fall else M)
+        for s, (A, B, C) in SPEC.items():
+            sh = M @ A; h2 = M @ C + hand[s]
+            if fall: h2 = (M @ C).lerp(Vector((A.x * 1.9, sh.y - .16 if s in 'RL' else sh.y + .10, .035)), fall)
+            h2.z = max(.035, h2.z); ARM[s](sh, h2); T_ = Matrix.Translation(h2 - C) @ about(C, rx(turn if s == 'R' else 0)); put(['hand' + s] + [f'fin{s}{j}' for j in range(4)], T_)
+            if s == 'R': put(STICK, Matrix.Translation(h2 - C) @ about(C, REST.rotation_difference(aim).to_matrix().to_4x4() if act == 'slam' else rx(turn)))
+            if s == 'L':
+                for j, n in enumerate(LK): put([n], Matrix.Translation(h2 - C + Vector((0, .05 * swing * j, 0))) @ about(C, rx(swing * (1 + j * .3))))
+        for s, (A, B, C) in LSP.items():
+            hp = M @ A; an = C + foot[s]
+            if fall: an = C.lerp(Vector((C.x * 1.25, C.y + (.03 if s in 'RL' else .06), C.z)), fall)
+            LEG[s](hp, an); F_ = Matrix.Translation(an - C) @ about(C, rx(.8 * min(1, foot[s].z / .055))); put(['foot' + s] + [f'toe{s}{j}' for j in range(3)], F_)

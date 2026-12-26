@@ -24,6 +24,7 @@ import com.example.data.models.FloodRules
 import com.example.data.models.ChainRules
 import com.example.data.models.FoundryRules
 import com.example.data.models.Hinge
+import com.example.data.models.Mother
 import com.example.data.models.MireRules
 import com.example.data.models.SmithRules
 import com.example.data.models.MarkOffer
@@ -156,7 +157,7 @@ object ArenaEngine {
             ),
             nextId = nextId
         )
-        next = ChainRules.step(FoundryRules.step(Hinge.step(LeechRules.step(FloodRules.step(MireRules.step(stepHooks(stepShocks(dashThrough(next), dt), dt), dt), dt), dt), dt), dt), dt)
+        next = ChainRules.step(FoundryRules.step(Mother.step(Hinge.step(LeechRules.step(FloodRules.step(MireRules.step(stepHooks(stepShocks(dashThrough(next), dt), dt), dt), dt), dt), dt), dt), dt), dt)
         echoes.filter { it.timer <= 0f }.forEach { next = castSkill(next, it.skill, it) }
         return next
     }
@@ -599,6 +600,7 @@ object ArenaEngine {
         var shards = state.shards
         var livingGiven = state.livingGiven
         var hingeGiven = state.hingeGiven
+        var bellGiven = state.bellGiven
 
         var wave = state.wave
         var kills = state.kills
@@ -891,10 +893,11 @@ object ArenaEngine {
                     if (e.type == ArenaEnemyType.BOSS && state.actRun != null) WARDEN_PAIR else null
                 )
                 for (pair in pairs) {
-                    // Each boss gives his Living item once in a save. Old Hinge has his own gift.
+                    // Each boss gives his Living item once in a save, and none of them uses up another's.
                     val hinge = Hinge.isIt(e)
-                    val living = pair == WARDEN_PAIR && if (hinge) !hingeGiven else !livingGiven
-                    if (living) { if (hinge) hingeGiven = true else livingGiven = true }
+                    val mother = Mother.isIt(e)
+                    val living = pair == WARDEN_PAIR && if (hinge) !hingeGiven else if (mother) !bellGiven else !livingGiven
+                    if (living) { if (hinge) hingeGiven = true else if (mother) bellGiven = true else livingGiven = true }
                     val spots = LootRules.beamSpots(e.x, e.y) { x, y -> state.walk(e.x, e.y, x, y) }
                     val fine = state.actRun?.firing?.prize == FiringPrize.FINE_STEEL
                     LootRules.pair(state.foundTraits, living, act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun))).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
@@ -984,11 +987,13 @@ object ArenaEngine {
             particles = particles,
             livingGiven = livingGiven,
             hingeGiven = hingeGiven,
+            bellGiven = bellGiven,
             chests = chests,
             clearedRooms = clearedRooms,
             attackGap = mobs.attackGap,
             hazards = mobs.hazards,
             walls = mobs.walls,
+            bellRings = mobs.bellRings,
             links = mobs.links,
             floorBurnCd = mobs.floorBurnCd,
             heroTrack = mobs.track,
@@ -1946,6 +1951,7 @@ object ArenaEngine {
             mouldIn = ChainRules.FIRST,
             water = emptyMap(),
             walls = null,
+            bellRings = null,
             comboCount = 0
         )
     }
@@ -1964,7 +1970,7 @@ object ArenaEngine {
         val crusts = SaltRules.crusts(zone, map, base.gems.owned, MobBrain.dice)
         val (wheels, mouths) = FloodRules.make(zone, map, crusts.map { it.x to it.y }, MobBrain.dice)
         val enemies = MobRules.muster(zone, map, level, MobBrain.dice).let { if (firing != null) FiringRules.temper(it, map, firing, MobBrain.dice) else it }
-            .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }.map { Hinge.dressed(it, zone) }
+            .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }.map { Mother.dressed(Hinge.dressed(it, zone), zone) }
         return base.copy(
             player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f, flaws = firing?.flaws.orEmpty(), pressure = ActOneRules.pressure(zone, firing)),
             enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned, act = LootRules.act(run), grades = base.gems.grades, ability = AbilityRules.drop(base.gems.abilities, LootRules.act(run), MobBrain.dice)).let { if (firing != null) FiringRules.hide(it, firing, MobBrain.dice) else it },

@@ -34,6 +34,7 @@ class MobTurn(
     var hitStop = 0f
     var heavyHit = false
     var walls: BrineWalls? = state.walls
+    var bellRings: BellRings? = state.bellRings
     var banner: String? = null
     var sound: ArenaSoundEvent? = null
     /** Crusts of salt that somebody ran into. */
