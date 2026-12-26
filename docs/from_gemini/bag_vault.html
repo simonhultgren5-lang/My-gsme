@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bag & Vault — Emberforge</title>
+<style>
+  :root {
+    --bg: #0c0d10;
+    --panel: #14161b;
+    --panel-2: #1c1f26;
+    --bronze: #8c6a43;
+    --bronze-dim: #4d3b26;
+    --ember: #e87b2d;
+    --text: #eae6df;
+    --muted: #9e978b;
+    --up: #4ecb71;
+    --down: #e05252;
+
+    --r-common: #9a968e;
+    --r-uncommon: #59b36b;
+    --r-rare: #4d9be6;
+    --r-epic: #a663cc;
+    --r-legendary: #e89b2d;
+    --r-unique: #e0564d;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #060708;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.3;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 390px;
+    height: 100%;
+    max-height: 780px;
+    margin: 0 auto;
+    background: var(--bg);
+    border-left: 1px solid var(--bronze-dim);
+    border-right: 1px solid var(--bronze-dim);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Header & Tabs */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--bronze);
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  .mode-tabs {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--bronze-dim);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  .btn.active {
+    border-color: var(--ember);
+    background: #2a1d14;
+    color: var(--ember);
+  }
+
+  .btn.primary {
+    border-color: var(--ember);
+    background: var(--ember);
+    color: #0c0d10;
+  }
+
+  .btn.danger {
+    border-color: var(--down);
+    color: #ff9c9c;
+    background: #261414;
+  }
+
+  .mode-tabs .btn {
+    flex: 1;
+  }
+
+  .count-pill {
+    font-size: 14px;
+    color: var(--muted);
+    white-space: nowrap;
+    padding-right: 4px;
+  }
+
+  /* Worn Gear Strip */
+  .worn-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 8px 10px;
+    background: #101217;
+    border-bottom: 1px solid var(--bronze-dim);
+    flex-shrink: 0;
+  }
+
+  .worn-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .worn-label {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1;
+  }
+
+  /* Controls row */
+  .controls {
+    display: flex;
+    gap: 6px;
+    padding: 6px 10px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--bronze-dim);
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  .controls.scroll-x {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .controls.scroll-x::-webkit-scrollbar { display: none; }
+
+  .search-input {
+    flex: 1;
+    min-height: 44px;
+    background: var(--bg);
+    border: 1px solid var(--bronze-dim);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 14px;
+    padding: 0 10px;
+    outline: none;
+    min-width: 0;
+  }
+  .search-input:focus {
+    border-color: var(--ember);
+  }
+
+  /* Multi-select bar */
+  .multi-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: #231912;
+    border-bottom: 1px solid var(--ember);
+    flex-shrink: 0;
+    gap: 8px;
+  }
+  .multi-bar.open {
+    display: flex;
+  }
+
+  /* Main Scroll Areas */
+  .content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px 4px;
+    font-size: 14px;
+    color: var(--bronze);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .grid-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px 10px 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .vault-split .vault-pane {
+    flex: 1.25;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-bottom: 2px solid var(--bronze);
+  }
+
+  .vault-split .bag-pane {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  /* Vault tabs */
+  .vault-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 6px 10px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--bronze-dim);
+    flex-shrink: 0;
+  }
+
+  /* Item Slot & Color-Blind Shapes */
+  .slot {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    min-height: 58px;
+    width: 100%;
+    background: #171a21;
+    border: 2px solid var(--bronze-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 100ms ease-out;
+    padding: 4px;
+  }
+
+  .slot:active {
+    transform: scale(0.93);
+  }
+
+  .slot.empty {
+    background: #101216;
+    border: 1px dashed #332a20;
+    cursor: default;
+  }
+  .slot.empty:active { transform: none; }
+
+  .slot.selected {
+    box-shadow: 0 0 0 2px var(--ember) inset, 0 0 0 2px var(--ember);
+    background: #2b1d13;
+  }
+
+  /* Rarity colors + distinct frame shapes */
+  .r-common {
+    border-color: var(--r-common);
+    border-radius: 2px;
+    border-style: solid;
+  }
+  .r-uncommon {
+    border-color: var(--r-uncommon);
+    border-radius: 14px 2px 14px 2px;
+    border-style: solid;
+  }
+  .r-rare {
+    border-color: var(--r-rare);
+    border-radius: 10px;
+    border-style: solid;
+    border-width: 2.5px;
+  }
+  .r-epic {
+    border-color: var(--r-epic);
+    border-radius: 50%;
+    border-style: double;
+    border-width: 3px;
+  }
+  .r-legendary {
+    border-color: var(--r-legendary);
+    border-radius: 6px;
+    border-style: solid;
+    border-width: 3px;
+    clip-path: polygon(14% 0%, 86% 0%, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0% 86%, 0% 14%);
+  }
+  .r-unique {
+    border-color: var(--r-unique);
+    border-radius: 4px;
+    border-style: dashed;
+    border-width: 3px;
+  }
+
+  .slot svg.icon {
+    width: 78%;
+    height: 78%;
+    pointer-events: none;
+  }
+
+  /* Badges */
+  .badge {
+    position: absolute;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    pointer-events: none;
+    text-shadow: 0 1px 2px #000;
+  }
+  .badge-new {
+    top: 3px;
+    left: 3px;
+    width: 10px;
+    height: 10px;
+    background: var(--ember);
+    border-radius: 50%;
+    border: 1px solid #000;
+  }
+  .badge-better {
+    top: 2px;
+    right: 3px;
+    color: var(--up);
+    font-size: 14px;
+  }
+  .badge-lock {
+    bottom: 2px;
+    right: 3px;
+    width: 14px;
+    height: 14px;
+  }
+  .badge-check {
+    bottom: 2px;
+    left: 3px;
+    background: var(--ember);
+    color: #000;
+    border-radius: 3px;
+    padding: 0 3px;
+    font-size: 12px;
+  }
+
+  /* Bottom Footer Action Bar */
+  .footer {
+    display: flex;
+    gap: 6px;
+    padding: 8px 10px;
+    background: var(--panel);
+    border-top: 1px solid var(--bronze);
+    flex-shrink: 0;
+  }
+  .footer .btn {
+    flex: 1;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+
+  /* Sheet / Modal */
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 40;
+  }
+  .backdrop.open {
+    display: flex;
+  }
+
+  .sheet {
+    width: 100%;
+    max-height: 88%;
+    background: var(--panel);
+    border-top: 2px solid var(--ember);
+    border-radius: 12px 12px 0 0;
+    padding: 14px;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 170ms ease-out;
+  }
+  .backdrop.open .sheet {
+    transform: translateY(0);
+  }
+
+  .sheet-head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--bronze-dim);
+  }
+
+  .sheet-icon {
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #101217;
+    border-width: 2px;
+  }
+
+  .sheet-title-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sheet-name {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 2px;
+    word-wrap: break-word;
+  }
+
+  .sheet-meta {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .main-stat-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    margin: 10px 0;
+    background: #101217;
+    border: 1px solid var(--bronze-dim);
+    border-radius: 6px;
+  }
+
+  .main-stat-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ember);
+  }
+
+  .diff-up { color: var(--up); font-weight: 700; }
+  .diff-down { color: var(--down); font-weight: 700; }
+  .diff-same { color: var(--muted); font-weight: 700; }
+
+  .stat-row {
+    margin: 8px 0;
+    padding: 8px 10px;
+    background: #101217;
+    border: 1px solid #26221c;
+    border-radius: 6px;
+  }
+
+  .stat-row-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .stat-range {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 6px;
+    background: #23262e;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--ember);
+  }
+
+  .sheet-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .sheet-close-row {
+    margin-top: 8px;
+    display: flex;
+  }
+  .sheet-close-row .btn {
+    flex: 1;
+  }
+
+  .confirm-box {
+    background: var(--panel);
+    border: 1px solid var(--bronze);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 0 14px 20px;
+    width: 100%;
+  }
+
+  .confirm-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+
+  .confirm-text {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+
+  .confirm-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .confirm-actions .btn { flex: 1; }
+
+  .toast {
+    position: absolute;
+    bottom: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #231a12;
+    border: 1px solid var(--ember);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 160ms ease-out, opacity 160ms ease-out;
+    z-index: 60;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="mode-tabs">
+      <button class="btn active" id="tabBag" type="button">Bag</button>
+      <button class="btn" id="tabVault" type="button">Vault</button>
+    </div>
+    <div class="count-pill" id="headerCount">0/40</div>
+  </header>
+
+  <!-- Worn Gear (always on top in Bag view) -->
+  <section class="worn-bar" id="wornBar" aria-label="Worn gear"></section>
+
+  <!-- Vault Controls (shown in Vault mode) -->
+  <div id="vaultControls" style="display:none;">
+    <div class="vault-tabs" id="vaultTabs">
+      <button class="btn active" data-vtab="0" type="button">I</button>
+      <button class="btn" data-vtab="1" type="button">II</button>
+      <button class="btn" data-vtab="2" type="button">III</button>
+      <button class="btn" data-vtab="3" type="button">IV</button>
+    </div>
+    <div class="controls">
+      <input class="search-input" id="searchInput" type="search" placeholder="Search name, stat or slot..." aria-label="Search vault">
+    </div>
+    <div class="controls scroll-x" id="filterRow">
+      <button class="btn active" data-fslot="all" type="button">All</button>
+      <button class="btn" data-fslot="weapon" type="button">Wpn</button>
+      <button class="btn" data-fslot="gloves" type="button">Glv</button>
+      <button class="btn" data-fslot="cuirass" type="button">Arm</button>
+      <button class="btn" data-fslot="amulet" type="button">Amu</button>
+      <button class="btn" data-frarity="all" type="button">Any</button>
+      <button class="btn" data-frarity="rare" type="button">Rare</button>
+      <button class="btn" data-frarity="epic" type="button">Epic</button>
+      <button class="btn" data-frarity="legendary" type="button">Leg</button>
+      <button class="btn" data-frarity="unique" type="button">Unq</button>
+    </div>
+  </div>
+
+  <!-- Multi-select action bar -->
+  <div class="multi-bar" id="multiBar">
+    <span id="multiCount">0 selected</span>
+    <div style="display:flex; gap:6px;">
+      <button class="btn" id="multiCancel" type="button">Cancel</button>
+      <button class="btn primary" id="multiMove" type="button">Move 0</button>
+    </div>
+  </div>
+
+  <!-- Content Area -->
+  <main class="content" id="mainContent">
+    <!-- Bag Only Mode -->
+    <div id="bagView" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+      <div class="section-head">
+        <span>BAG (40 slots)</span>
+        <span id="bagViewCount">0/40</span>
+      </div>
+      <div class="grid-scroll">
+        <div class="grid" id="bagGridOnly"></div>
+      </div>
+    </div>
+
+    <!-- Vault Split Mode (Bag + Vault at once) -->
+    <div id="vaultView" class="vault-split" style="display:none; flex-direction:column; flex:1; min-height:0;">
+      <div class="vault-pane">
+        <div class="section-head">
+          <span id="vaultPaneTitle">VAULT I (50 slots)</span>
+          <span id="vaultViewCount">0/50</span>
+        </div>
+        <div class="grid-scroll">
+          <div class="grid" id="vaultGrid"></div>
+        </div>
+      </div>
+      <div class="bag-pane">
+        <div class="section-head">
+          <span>BAG (Tap to move to Vault)</span>
+          <span id="bagSplitCount">0/40</span>
+        </div>
+        <div class="grid-scroll">
+          <div class="grid" id="bagGridSplit"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Sort & Melt Footer -->
+  <footer class="footer">
+    <button class="btn" id="sortNew" type="button">Newest</button>
+    <button class="btn" id="sortSlot" type="button">Slot</button>
+    <button class="btn" id="sortRarity" type="button">Rarity</button>
+    <button class="btn danger" id="meltCommonBtn" type="button">Melt common</button>
+  </footer>
+
+  <!-- Item Detail Bottom Sheet -->
+  <div class="backdrop" id="itemBackdrop" role="dialog" aria-modal="true">
+    <div class="sheet" id="itemSheet">
+      <div class="sheet-head">
+        <div class="sheet-icon" id="sIcon"></div>
+        <div class="sheet-title-wrap">
+          <h2 class="sheet-name" id="sName"></h2>
+          <div class="sheet-meta" id="sMeta"></div>
+        </div>
+      </div>
+      <div class="main-stat-box">
+        <div>
+          <div style="font-size:14px; color:var(--muted);" id="sMainLabel"></div>
+          <div class="main-stat-val" id="sMainVal"></div>
+        </div>
+        <div id="sMainDiff" style="font-size:15px;"></div>
+      </div>
+      <div id="sStatsList"></div>
+      <div class="sheet-actions">
+        <button class="btn primary" id="btnWear" type="button">Wear</button>
+        <button class="btn" id="btnLock" type="button">Lock</button>
+        <button class="btn danger" id="btnMelt" type="button">Melt</button>
+      </div>
+      <div class="sheet-close-row">
+        <button class="btn" id="btnCloseSheet" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="backdrop" id="confirmBackdrop" role="dialog" aria-modal="true" style="align-items:center;">
+    <div class="confirm-box">
+      <h3 class="confirm-title" id="confirmTitle">Melt all common?</h3>
+      <p class="confirm-text" id="confirmText"></p>
+      <div class="confirm-actions">
+        <button class="btn" id="confirmCancel" type="button">Cancel</button>
+        <button class="btn danger" id="confirmOk" type="button">Melt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(() => {
+  const BAG_CAP = 40;
+  const VAULT_CAP = 50;
+  const VAULT_TABS = 4;
+
+  const RARITIES = ["common", "uncommon", "rare", "epic", "legendary", "unique"];
+  const RARITY_COLOR = {
+    common: "#9a968e",
+    uncommon: "#59b36b",
+    rare: "#4d9be6",
+    epic: "#a663cc",
+    legendary: "#e89b2d",
+    unique: "#e0564d"
+  };
+  const RARITY_LABEL = {
+    common: "Common",
+    uncommon: "Uncommon",
+    rare: "Rare",
+    epic: "Epic",
+    legendary: "Legendary",
+    unique: "Unique"
+  };
+
+  const SLOTS = ["weapon", "gloves", "cuirass", "amulet"];
+  const SLOT_LABEL = {
+    weapon: "Weapon",
+    gloves: "Gloves",
+    cuirass: "Cuirass",
+    amulet: "Amulet"
+  };
+  const MAIN_STAT_NAME = {
+    weapon: "Damage",
+    gloves: "Attack speed",
+    cuirass: "Life",
+    amulet: "Quench power"
+  };
+
+  const STAT_POOL = [
+    { name: "Crit chance", min: 1, max: 4, unit: "%" },
+    { name: "Crit damage", min: 6, max: 18, unit: "%" },
+    { name: "Strength", min: 3, max: 12, unit: "" },
+    { name: "Focus", min: 3, max: 11, unit: "" },
+    { name: "Stamina", min: 5, max: 16, unit: "" },
+    { name: "Resilience", min: 2, max: 9, unit: "" },
+    { name: "Resistance", min: 6, max: 18, unit: "%" },
+    { name: "Life leech", min: 0.5, max: 2.5, unit: "%" },
+    { name: "Heat per hit", min: 1, max: 5, unit: "" }
+  ];
+
+  // Inline SVG icons
+  function itemSvg(slot, color) {
+    if (slot === "weapon") {
+      return `<svg class="icon" viewBox="0 0 32 32" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 5 L27 8 L13 22 L10 19 Z" fill="${color}" fill-opacity="0.22"/>
+        <path d="M7 20 L12 25"/><path d="M9.5 22.5 L5 27"/>
+      </svg>`;
+    }
+    if (slot === "gloves") {
+      return `<svg class="icon" viewBox="0 0 32 32" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round">
+        <path d="M10 26 L10 16 L8 13 L11 11 L13 14 L13 7 L16 7 L16 13 L18 6 L21 7 L20 14 L23 9 L25 11 L22 18 L22 26 Z" fill="${color}" fill-opacity="0.22"/>
+      </svg>`;
+    }
+    if (slot === "cuirass") {
+      return `<svg class="icon" viewBox="0 0 32 32" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round">
+        <path d="M11 6 L16 9 L21 6 L25 9 L23 26 L9 26 L7 9 Z" fill="${color}" fill-opacity="0.22"/>
+        <path d="M16 9 L16 26"/>
+      </svg>`;
+    }
+    return `<svg class="icon" viewBox="0 0 32 32" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round">
+      <circle cx="16" cy="9" r="3"/>
+      <polygon points="16,12 23,20 16,27 9,20" fill="${color}" fill-opacity="0.25"/>
+    </svg>`;
+  }
+
+  const LOCK_SVG = `<svg class="badge badge-lock" viewBox="0 0 16 16" fill="#eae6df" stroke="#000" stroke-width="1">
+    <rect x="3" y="7" width="10" height="7" rx="1.5"/>
+    <path d="M5 7 V5 A3 3 0 0 1 11 5 V7" fill="none" stroke="#eae6df" stroke-width="1.8"/>
+  </svg>`;
+
+  // Generate 60 deterministic made-up items
+  const PREFIX = ["Ash", "Cinder", "Iron", "Smolder", "Dread", "Grim", "Ember", "Soot", "Black", "Forged"];
+  const NOUN = {
+    weapon: ["Cleaver", "Blade", "Axe", "Edge", "Hammer"],
+    gloves: ["Grips", "Gauntlets", "Fists", "Mitts", "Wraps"],
+    cuirass: ["Plate", "Coat", "Mail", "Shell", "Breastplate"],
+    amulet: ["Seal", "Charm", "Pendant", "Relic", "Heart"]
+  };
+
+  let nextId = 1;
+  function makeItem(i, rarityOverride, slotOverride) {
+    const slot = slotOverride || SLOTS[i % 4];
+    const rarityIdx = rarityOverride !== undefined
+      ? RARITIES.indexOf(rarityOverride)
+      : (i % 19 === 0 ? 5 : i % 11 === 0 ? 4 : i % 6 === 0 ? 3 : i % 3 === 0 ? 2 : i % 2 === 0 ? 1 : 0);
+    const rarity = RARITIES[rarityIdx];
+    const name = `${PREFIX[i % PREFIX.length]} ${NOUN[slot][i % NOUN[slot].length]}`;
+
+    const baseScale = 1 + rarityIdx * 0.25 + (i % 7) * 0.08;
+    const rawMain = slot === "weapon" ? 36 * baseScale
+      : slot === "gloves" ? 5 + rarityIdx * 3 + (i % 4)
+      : slot === "cuirass" ? 120 * baseScale
+      : 12 * baseScale;
+    const mainVal = slot === "gloves" ? Math.round(rawMain) : Math.round(rawMain);
+    const mainUnit = slot === "gloves" ? "%" : "";
+
+    const statCount = Math.min(3, Math.floor((rarityIdx + 1) / 2) + (i % 2));
+    const stats = [];
+    for (let s = 0; s < statCount; s++) {
+      const def = STAT_POOL[(i + s * 3) % STAT_POOL.length];
+      const frac = 0.2 + (((i * 7 + s * 13) % 80) / 100);
+      const val = def.min + (def.max - def.min) * frac;
+      stats.push({
+        name: def.name,
+        val: def.unit === "%" ? Number(val.toFixed(1)) : Math.round(val),
+        min: def.min,
+        max: def.max,
+        unit: def.unit
+      });
+    }
+
+    return {
+      id: nextId++,
+      name,
+      slot,
+      rarity,
+      mainLabel: MAIN_STAT_NAME[slot],
+      mainVal,
+      mainUnit,
+      stats,
+      isNew: i < 8,
+      locked: i === 2 || i === 11,
+      order: i
+    };
+  }
+
+  // State
+  const state = {
+    mode: "bag", // 'bag' | 'vault'
+    vaultTab: 0,
+    search: "",
+    filterSlot: "all",
+    filterRarity: "all",
+    selectedIds: new Set(),
+    activeItemId: null,
+    worn: {
+      weapon: makeItem(100, "rare", "weapon"),
+      gloves: makeItem(101, "uncommon", "gloves"),
+      cuirass: makeItem(102, "rare", "cuirass"),
+      amulet: makeItem(103, "uncommon", "amulet")
+    },
+    bag: [],
+    vault: [[], [], [], []]
+  };
+  Object.values(state.worn).forEach(it => { it.isNew = false; it.locked = false; });
+
+  // Fill 60 items: 32 in bag, 28 across vault tabs
+  for (let i = 0; i < 60; i++) {
+    const item = makeItem(i);
+    if (i < 32) state.bag.push(item);
+    else state.vault[(i - 32) % 4].push(item);
+  }
+
+  // Helpers
+  function findItemById(id) {
+    for (const s of SLOTS) {
+      if (state.worn[s] && state.worn[s].id === id) return { item: state.worn[s], loc: "worn", slot: s };
+    }
+    const bi = state.bag.findIndex(it => it.id === id);
+    if (bi !== -1) return { item: state.bag[bi], loc: "bag", index: bi };
+    for (let t = 0; t < VAULT_TABS; t++) {
+      const vi = state.vault[t].findIndex(it => it.id === id);
+      if (vi !== -1) return { item: state.vault[t][vi], loc: "vault", tab: t, index: vi };
+    }
+    return null;
+  }
+
+  function isBetter(item) {
+    const w = state.worn[item.slot];
+    return w ? item.mainVal > w.mainVal : true;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 1600);
+  }
+
+  function matchesVaultFilter(item) {
+    if (state.filterSlot !== "all" && item.slot !== state.filterSlot) return false;
+    if (state.filterRarity !== "all" && item.rarity !== state.filterRarity) return false;
+    const q = state.search.trim().toLowerCase();
+    if (q) {
+      const hay = `${item.name} ${item.slot} ${item.rarity} ${item.mainLabel} ${item.stats.map(s => s.name).join(" ")}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }
+
+  // Build HTML for one slot
+  function slotHtml(item, zone) {
+    if (!item) return `<div class="slot empty"></div>`;
+    const color = RARITY_COLOR[item.rarity];
+    const sel = state.selectedIds.has(item.id) ? " selected" : "";
+    const badges = [
+      item.isNew ? `<span class="badge badge-new" aria-label="New"></span>` : "",
+      (zone !== "worn" && isBetter(item)) ? `<span class="badge badge-better" aria-label="Better">▲</span>` : "",
+      item.locked ? LOCK_SVG : "",
+      state.selectedIds.has(item.id) ? `<span class="badge badge-check">✓</span>` : ""
+    ].join("");
+    return `<button type="button" class="slot r-${item.rarity}${sel}" data-id="${item.id}" data-zone="${zone}" aria-label="${item.name} ${item.rarity}">${itemSvg(item.slot, color)}${badges}</button>`;
+  }
+
+  function renderWorn() {
+    const bar = document.getElementById("wornBar");
+    bar.innerHTML = SLOTS.map(s => {
+      const it = state.worn[s];
+      return `<div class="worn-slot">${slotHtml(it, "worn")}<span class="worn-label">${SLOT_LABEL[s]}</span></div>`;
+    }).join("");
+  }
+
+  function renderGrid(containerId, items, cap, zone) {
+    const el = document.getElementById(containerId);
+    const arr = [];
+    for (let i = 0; i < cap; i++) {
+      arr.push(slotHtml(items[i] || null, zone));
+    }
+    el.innerHTML = arr.join("");
+  }
+
+  function render() {
+    const isVault = state.mode === "vault";
+    document.getElementById("tabBag").classList.toggle("active", !isVault);
+    document.getElementById("tabVault").classList.toggle("active", isVault);
+    document.getElementById("wornBar").style.display = isVault ? "none" : "grid";
+    document.getElementById("vaultControls").style.display = isVault ? "block" : "none";
+    document.getElementById("bagView").style.display = isVault ? "none" : "flex";
+    document.getElementById("vaultView").style.display = isVault ? "flex" : "none";
+
+    document.getElementById("headerCount").textContent = `${state.bag.length}/${BAG_CAP}`;
+    document.getElementById("bagViewCount").textContent = `${state.bag.length}/${BAG_CAP}`;
+    document.getElementById("bagSplitCount").textContent = `${state.bag.length}/${BAG_CAP}`;
+
+    if (!isVault) {
+      renderWorn();
+      renderGrid("bagGridOnly", state.bag, BAG_CAP, "bag");
+    } else {
+      const t = state.vaultTab;
+      document.querySelectorAll("#vaultTabs .btn").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.vtab) === t);
+      });
+      const roman = ["I", "II", "III", "IV"][t];
+      document.getElementById("vaultPaneTitle").textContent = `VAULT ${roman} (50 slots)`;
+      const filtered = state.vault[t].filter(matchesVaultFilter);
+      document.getElementById("vaultViewCount").textContent = `${state.vault[t].length}/${VAULT_CAP}`;
+      renderGrid("vaultGrid", filtered, VAULT_CAP, "vault");
+      renderGrid("bagGridSplit", state.bag, BAG_CAP, "bag");
+    }
+
+    const mBar = document.getElementById("multiBar");
+    const n = state.selectedIds.size;
+    mBar.classList.toggle("open", n > 0);
+    document.getElementById("multiCount").textContent = `${n} selected`;
+    document.getElementById("multiMove").textContent = `Move ${n}`;
+  }
+
+  // Move single item between bag & active vault tab
+  function moveItem(id) {
+    const found = findItemById(id);
+    if (!found || found.loc === "worn") return false;
+    if (found.loc === "bag") {
+      const target = state.vault[state.vaultTab];
+      if (target.length >= VAULT_CAP) { showToast("Vault tab full"); return false; }
+      state.bag.splice(found.index, 1);
+      target.unshift(found.item);
+      return true;
+    } else {
+      if (state.bag.length >= BAG_CAP) { showToast("Bag full"); return false; }
+      state.vault[found.tab].splice(found.index, 1);
+      state.bag.unshift(found.item);
+      return true;
+    }
+  }
+
+  // Open Item Sheet
+  function openSheet(id) {
+    const found = findItemById(id);
+    if (!found) return;
+    const it = found.item;
+    it.isNew = false;
+    state.activeItemId = id;
+
+    const icon = document.getElementById("sIcon");
+    icon.className = `sheet-icon r-${it.rarity}`;
+    icon.innerHTML = itemSvg(it.slot, RARITY_COLOR[it.rarity]);
+
+    const nameEl = document.getElementById("sName");
+    nameEl.textContent = it.name;
+    nameEl.style.color = RARITY_COLOR[it.rarity];
+    document.getElementById("sMeta").textContent = `${RARITY_LABEL[it.rarity]} ${SLOT_LABEL[it.slot]}`;
+    document.getElementById("sMainLabel").textContent = it.mainLabel;
+    document.getElementById("sMainVal").textContent = `${it.mainVal}${it.mainUnit}`;
+
+    const worn = state.worn[it.slot];
+    const diffEl = document.getElementById("sMainDiff");
+    if (found.loc === "worn") {
+      diffEl.className = "diff-same";
+      diffEl.textContent = "Worn";
+    } else if (worn) {
+      const d = it.mainVal - worn.mainVal;
+      if (d > 0) { diffEl.className = "diff-up"; diffEl.textContent = `▲ +${d}${it.mainUnit}`; }
+      else if (d < 0) { diffEl.className = "diff-down"; diffEl.textContent = `▼ ${d}${it.mainUnit}`; }
+      else { diffEl.className = "diff-same"; diffEl.textContent = "= 0"; }
+    } else {
+      diffEl.textContent = "";
+    }
+
+    const statsEl = document.getElementById("sStatsList");
+    statsEl.innerHTML = it.stats.map(s => {
+      const pct = Math.max(0, Math.min(100, ((s.val - s.min) / (s.max - s.min)) * 100));
+      const wStat = worn && worn.stats.find(ws => ws.name === s.name);
+      const wVal = wStat ? wStat.val : 0;
+      const diff = Number((s.val - wVal).toFixed(1));
+      const dHtml = found.loc === "worn" ? "" :
+        diff > 0 ? `<span class="diff-up">+${diff}${s.unit}</span>` :
+        diff < 0 ? `<span class="diff-down">${diff}${s.unit}</span>` : `<span class="diff-same">0</span>`;
+      return `<div class="stat-row">
+        <div class="stat-row-top"><span>${s.name} <b>${s.val}${s.unit}</b></span>${dHtml}</div>
+        <div class="stat-range">${s.min} to ${s.max}${s.unit}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join("") || `<div class="stat-row" style="color:var(--muted);">No extra stats</div>`;
+
+    document.getElementById("btnWear").disabled = found.loc === "worn";
+    document.getElementById("btnWear").style.opacity = found.loc === "worn" ? "0.4" : "1";
+    document.getElementById("btnLock").textContent = it.locked ? "Unlock" : "Lock";
+    document.getElementById("btnMelt").disabled = found.loc === "worn" || it.locked;
+    document.getElementById("btnMelt").style.opacity = (found.loc === "worn" || it.locked) ? "0.4" : "1";
+
+    document.getElementById("itemBackdrop").classList.add("open");
+    render();
+  }
+
+  function closeSheet() {
+    document.getElementById("itemBackdrop").classList.remove("open");
+    state.activeItemId = null;
+  }
+
+  // Event delegation for touch hold (multi-select) + tap
+  let holdTimer = null;
+  let held = false;
+
+  document.getElementById("app").addEventListener("pointerdown", e => {
+    const slotBtn = e.target.closest(".slot[data-id]");
+    if (!slotBtn) return;
+    held = false;
+    const id = Number(slotBtn.dataset.id);
+    if (state.mode === "vault") {
+      holdTimer = setTimeout(() => {
+        held = true;
+        if (state.selectedIds.has(id)) state.selectedIds.delete(id);
+        else state.selectedIds.add(id);
+        render();
+      }, 360);
+    }
+  });
+
+  document.getElementById("app").addEventListener("pointerup", () => {
+    clearTimeout(holdTimer);
+  });
+  document.getElementById("app").addEventListener("pointercancel", () => {
+    clearTimeout(holdTimer);
+  });
+
+  document.getElementById("app").addEventListener("click", e => {
+    const slotBtn = e.target.closest(".slot[data-id]");
+    if (!slotBtn) return;
+    if (held) { held = false; return; }
+    const id = Number(slotBtn.dataset.id);
+
+    if (state.mode === "vault") {
+      if (state.selectedIds.size > 0) {
+        if (state.selectedIds.has(id)) state.selectedIds.delete(id);
+        else state.selectedIds.add(id);
+        render();
+      } else {
+        if (moveItem(id)) {
+          showToast("Moved");
+          render();
+        }
+      }
+    } else {
+      openSheet(id);
+    }
+  });
+
+  // Mode Tabs
+  document.getElementById("tabBag").addEventListener("click", () => {
+    state.mode = "bag";
+    state.selectedIds.clear();
+    render();
+  });
+  document.getElementById("tabVault").addEventListener("click", () => {
+    state.mode = "vault";
+    render();
+  });
+
+  // Vault Tabs
+  document.getElementById("vaultTabs").addEventListener("click", e => {
+    const b = e.target.closest("[data-vtab]");
+    if (!b) return;
+    state.vaultTab = Number(b.dataset.vtab);
+    render();
+  });
+
+  // Search & Filters
+  document.getElementById("searchInput").addEventListener("input", e => {
+    state.search = e.target.value;
+    render();
+  });
+
+  document.getElementById("filterRow").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.fslot) {
+      state.filterSlot = b.dataset.fslot;
+      document.querySelectorAll("[data-fslot]").forEach(x => x.classList.toggle("active", x === b));
+    } else if (b.dataset.frarity) {
+      state.filterRarity = b.dataset.frarity;
+      document.querySelectorAll("[data-frarity]").forEach(x => x.classList.toggle("active", x === b));
+    }
+    render();
+  });
+
+  // Multi-select buttons
+  document.getElementById("multiCancel").addEventListener("click", () => {
+    state.selectedIds.clear();
+    render();
+  });
+  document.getElementById("multiMove").addEventListener("click", () => {
+    let moved = 0;
+    for (const id of Array.from(state.selectedIds)) {
+      if (moveItem(id)) moved++;
+    }
+    state.selectedIds.clear();
+    showToast(`Moved ${moved}`);
+    render();
+  });
+
+  // Sort buttons
+  function sortList(arr, key) {
+    if (key === "newest") arr.sort((a, b) => (b.isNew - a.isNew) || (a.order - b.order));
+    if (key === "slot") arr.sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot));
+    if (key === "rarity") arr.sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity));
+  }
+  document.getElementById("sortNew").addEventListener("click", () => {
+    sortList(state.mode === "bag" ? state.bag : state.vault[state.vaultTab], "newest");
+    render();
+  });
+  document.getElementById("sortSlot").addEventListener("click", () => {
+    sortList(state.mode === "bag" ? state.bag : state.vault[state.vaultTab], "slot");
+    render();
+  });
+  document.getElementById("sortRarity").addEventListener("click", () => {
+    sortList(state.mode === "bag" ? state.bag : state.vault[state.vaultTab], "rarity");
+    render();
+  });
+
+  // Sheet actions
+  document.getElementById("btnCloseSheet").addEventListener("click", closeSheet);
+  document.getElementById("itemBackdrop").addEventListener("click", e => {
+    if (e.target.id === "itemBackdrop") closeSheet();
+  });
+
+  document.getElementById("btnLock").addEventListener("click", () => {
+    const f = findItemById(state.activeItemId);
+    if (!f) return;
+    f.item.locked = !f.item.locked;
+    openSheet(f.item.id);
+  });
+
+  document.getElementById("btnWear").addEventListener("click", () => {
+    const f = findItemById(state.activeItemId);
+    if (!f || f.loc === "worn") return;
+    const prev = state.worn[f.item.slot];
+    state.worn[f.item.slot] = f.item;
+    if (f.loc === "bag") state.bag.splice(f.index, 1, prev);
+    else state.vault[f.tab].splice(f.index, 1, prev);
+    showToast("Equipped");
+    closeSheet();
+    render();
+  });
+
+  document.getElementById("btnMelt").addEventListener("click", () => {
+    const f = findItemById(state.activeItemId);
+    if (!f || f.loc === "worn" || f.item.locked) return;
+    if (f.loc === "bag") state.bag.splice(f.index, 1);
+    else state.vault[f.tab].splice(f.index, 1);
+    showToast("Melted for scrap");
+    closeSheet();
+    render();
+  });
+
+  // Melt all common confirm
+  document.getElementById("meltCommonBtn").addEventListener("click", () => {
+    const list = state.mode === "bag" ? state.bag : state.vault[state.vaultTab];
+    const count = list.filter(it => it.rarity === "common" && !it.locked).length;
+    if (count === 0) { showToast("No unlocked common items"); return; }
+    document.getElementById("confirmText").textContent = `Melt ${count} unlocked common item${count > 1 ? "s" : ""}? Locked items stay safe.`;
+    document.getElementById("confirmBackdrop").classList.add("open");
+  });
+
+  document.getElementById("confirmCancel").addEventListener("click", () => {
+    document.getElementById("confirmBackdrop").classList.remove("open");
+  });
+
+  document.getElementById("confirmOk").addEventListener("click", () => {
+    const target = state.mode === "bag" ? state.bag : state.vault[state.vaultTab];
+    const before = target.length;
+    const kept = target.filter(it => !(it.rarity === "common" && !it.locked));
+    target.length = 0;
+    target.push(...kept);
+    document.getElementById("confirmBackdrop").classList.remove("open");
+    showToast(`Melted ${before - kept.length} common`);
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

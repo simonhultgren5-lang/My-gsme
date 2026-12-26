@@ -13,7 +13,7 @@ import kotlin.math.exp
 import kotlin.math.sin
 
 enum class CombatSfx {
-    CLEAVE, CRIT, BOLT, DASH, BOSS_SLAM, BOSS_ENRAGE, FROST_NOVA, VOID_RIFT, BLADESTORM, LEVEL_UP, VICTORY
+    CLEAVE, CRIT, BOLT, FLAME_WAVE, DASH, BOSS_SLAM, BOSS_ENRAGE, FROST_NOVA, VOID_RIFT, BLADESTORM, LEVEL_UP, VICTORY
 }
 
 object ForgeSoundSynth {
@@ -58,6 +58,7 @@ object ForgeSoundSynth {
             CombatSfx.CRIT -> CombatTone(0.16, 420.0, 140.0, 16.0, 0.48)
             CombatSfx.BOLT -> CombatTone(0.14, 620.0, 340.0, 18.0, 0.30)
             CombatSfx.DASH -> CombatTone(0.12, 320.0, 120.0, 20.0, 0.28)
+            CombatSfx.FLAME_WAVE -> CombatTone(0.26, 260.0, 90.0, 8.0, 0.5)
             CombatSfx.BOSS_SLAM -> CombatTone(0.32, 130.0, 42.0, 7.5, 0.62)
             CombatSfx.BOSS_ENRAGE -> CombatTone(0.45, 190.0, 88.0, 5.0, 0.58)
             CombatSfx.FROST_NOVA -> CombatTone(0.28, 980.0, 420.0, 9.0, 0.38)

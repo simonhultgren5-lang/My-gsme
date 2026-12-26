@@ -1,0 +1,91 @@
+.REPORT Heat, level 5, Cleave, 1 enemies               red 1.1 orange 2.7 white 4.3 five folds 6.3 s
+REPORT Heat, level 5, Cleave, 5 enemies               red 0.4 orange 1.6 white 2.4 five folds 4.5 s
+REPORT Heat, level 5, All three, 1 enemies            red 1.1 orange 2.4 white 4.1 five folds 7.2 s
+REPORT Heat, level 5, All three, 5 enemies            red 0.7 orange 1.1 white 1.8 five folds 3.5 s
+REPORT Heat, level 12, Cleave, 1 enemies              red 1.1 orange 2.7 white 3.9 five folds 5.9 s
+REPORT Heat, level 12, Cleave, 5 enemies              red 0.4 orange 1.6 white 2.4 five folds 4.5 s
+REPORT Heat, level 12, All three, 1 enemies           red 1.0 orange 2.4 white 3.8 five folds 6.8 s
+REPORT Heat, level 12, All three, 5 enemies           red 0.7 orange 1.1 white 1.7 five folds 3.5 s
+REPORT Quench, level 5, 1 enemies                     red 100%, orange 521%, white 1126%, white and 5 folds 2231% (red = 68)
+REPORT Quench, level 5, 8 enemies                     red 100%, orange 526%, white 1129%, white and 5 folds 2255% (red = 536)
+REPORT Quench, level 12, 1 enemies                    red 100%, orange 526%, white 1119%, white and 5 folds 2240% (red = 124)
+REPORT Quench, level 12, 8 enemies                    red 100%, orange 524%, white 1123%, white and 5 folds 2243% (red = 990)
+REPORT Caps                                           leech 1.2% life a second, resistance 60%, crit 50%, folds 5, cooldown 25%
+REPORT Bladestorm uptime over 60 s, RED, 1            58%
+REPORT Bladestorm uptime over 60 s, RED, 8            68%
+REPORT Bladestorm uptime over 60 s, WHITE, 1          39%
+REPORT Bladestorm uptime over 60 s, WHITE, 8          58%
+REPORT Bladestorm uptime over 60 s, FOLDS5, 1         26%
+REPORT Bladestorm uptime over 60 s, FOLDS5, 8         40%
+REPORT One imp, Act 1                                 NEVER 0.8, RED 0.9, ORANGE 0.9, WHITE 0.9, FOLDS3 0.9, FOLDS5 0.9 | best NEVER
+REPORT One imp, Act 2                                 NEVER 0.6, RED 0.6, ORANGE 0.6, WHITE 0.6, FOLDS3 0.5, FOLDS5 0.6 | best FOLDS3
+REPORT One brute, Act 2                               NEVER 10.1, RED 5.5, ORANGE 4.8, WHITE 4.6, FOLDS3 6.1, FOLDS5 7.8 | best WHITE
+REPORT One warlock, Act 2                             NEVER 3.7, RED 3.2, ORANGE 2.6, WHITE 3.6, FOLDS3 3.4, FOLDS5 3.6 | best ORANGE
+REPORT 5 enemies, Act 1                               NEVER 3.1, RED 2.6, ORANGE 2.0, WHITE 3.3, FOLDS3 3.3, FOLDS5 3.2 | best ORANGE
+REPORT 12 enemies, Act 1                              NEVER 7.7, RED 4.6, ORANGE 4.2, WHITE 3.0, FOLDS3 3.8, FOLDS5 4.6 | best WHITE
+REPORT 5 enemies, Act 2                               NEVER 2.6, RED 2.0, ORANGE 1.9, WHITE 2.4, FOLDS3 2.3, FOLDS5 2.7 | best ORANGE
+REPORT 12 enemies, Act 2                              NEVER 11.3, RED 5.1, ORANGE 6.6, WHITE 3.6, FOLDS3 3.7, FOLDS5 4.9 | best WHITE
+REPORT Elite imp, Act 2                               NEVER 3.8, RED 3.5, ORANGE 2.9, WHITE 3.9, FOLDS3 3.9, FOLDS5 4.0 | best ORANGE
+REPORT Elite brute, Act 2                             NEVER 61.6, RED 23.6, ORANGE 24.8, WHITE 22.5, FOLDS3 22.4, FOLDS5 23.1 | best FOLDS3
+REPORT Forge Warden                                   NEVER 70.1, RED 56.9, ORANGE 62.9, WHITE 55.2, FOLDS3 48.9, FOLDS5 49.5 | best FOLDS3
+REPORT BUILDS 10 points, median                       lone 2.1 s, five 1.1 s, twelve 1.9 s, scattered 5.8 s, elite 16.7 s, boss 32.7 s, dps standing 1311 moving 1196
+REPORT The Last Nail (10 of 35)                       standing -19% FOLDS3 burst 3165, moving -19% FOLDS5 burst 3533 | lone +16% ORANGE x1.33, five +61% ORANGE x1.22, twelve +8% WHITE x2.16, scattered +14% WHITE x1.12, elite +21% FOLDS3 x1.34, boss +14% FOLDS5 x1.28
+REPORT Inside the Wheel (10 of 35)                    standing +16% FOLDS5 burst 4006, moving +15% FOLDS5 burst 3821 | lone -49% ORANGE x1.44, five -58% RED x11.27, twelve -24% WHITE x2.74, scattered -6% WHITE x1.51, elite -18% WHITE x1.28, boss -14% WHITE x1.07
+REPORT Five Hot Nails (10 of 35)                      standing +49% ORANGE burst 3705, moving +25% WHITE burst 3728 | lone -34% ORANGE x1.40, five -6% ORANGE x1.08, twelve +4% WHITE x2.65, scattered -20% WHITE x1.42, elite -40% ORANGE x1.09, boss -30% WHITE x1.13
+REPORT The Long Bake (10 of 35)                       standing +5% FOLDS5 burst 4145, moving +6% FOLDS3 burst 3721 | lone +17% ORANGE x1.19, five +6% ORANGE x1.52, twelve -4% WHITE x2.33, scattered +13% WHITE x2.40, elite +3% WHITE x1.18, boss -1% FOLDS3 x1.13
+REPORT Three Quick Dips (10 of 35)                    standing -5% RED burst 2334, moving -14% RED burst 2257 | lone +16% ORANGE x1.15, five +36% RED x1.78, twelve +44% FOLDS3 x1.35, scattered +6% WHITE x1.34, elite +6% RED x1.07, boss +11% RED x1.09
+REPORT The Shell Yard (10 of 35)                      standing +14% WHITE burst 2376, moving +16% FOLDS5 burst 3973 | lone -48% ORANGE x1.69, five -58% ORANGE x3.14, twelve -9% WHITE x2.27, scattered -26% WHITE x1.35, elite -22% WHITE x1.12, boss -13% WHITE x1.11
+REPORT The Walking Kiln (10 of 35)                    standing -7% FOLDS5 burst 3083, moving -6% FOLDS5 burst 3211 | lone -16% ORANGE x2.04, five -68% ORANGE x8.58, twelve -8% FOLDS3 x1.71, scattered -15% FOLDS5 x2.06, elite -3% FOLDS3 x1.23, boss +1% FOLDS3 x1.13
+REPORT The Fifth Body (10 of 35)                      standing -22% FOLDS5 burst 3228, moving -24% FOLDS5 burst 3272 | lone +46% ORANGE x1.15, five +75% ORANGE x1.29, twelve +74% FOLDS3 x1.34, scattered +32% WHITE x1.23, elite +36% FOLDS5 x1.05, boss +36% FOLDS5 x1.10
+REPORT Quenches when each build plays its best (10)   red 32%, orange 7%, white 61% of 1021
+REPORT BUILDS 20 points, median                       lone 2.4 s, five 1.1 s, twelve 2.7 s, scattered 5.6 s, elite 14.9 s, boss 29.9 s, dps standing 2739 moving 2524
+REPORT The Last Nail (20 of 35)                       standing +1% FOLDS5 burst 9489, moving -6% FOLDS5 burst 9151 | lone +2% ORANGE x1.36, five +39% ORANGE x1.51, twelve +81% ORANGE x2.11, scattered +48% ORANGE x2.18, elite -4% WHITE x1.31, boss +3% FOLDS5 x1.06
+REPORT Inside the Wheel (20 of 35)                    standing +42% FOLDS5 burst 8697, moving +17% FOLDS5 burst 7700 | lone -41% ORANGE x1.24, five -4% ORANGE x6.00, twelve -73% WHITE x3.95, scattered -15% WHITE x2.12, elite -25% FOLDS3 x1.15, boss -30% FOLDS3 x1.26
+REPORT Five Hot Nails (20 of 35)                      standing -27% FOLDS5 burst 6455, moving -40% FOLDS5 burst 6439 | lone +2% ORANGE x1.19, five +51% ORANGE x1.82, twelve +7% FOLDS3 x1.13, scattered +35% WHITE x1.79, elite +23% FOLDS3 x1.24, boss +33% FOLDS5 x1.18
+REPORT The Long Bake (20 of 35)                       standing -1% FOLDS5 burst 6706, moving +6% FOLDS5 burst 7191 | lone -2% WHITE x1.03, five +9% ORANGE x2.78, twelve -15% FOLDS3 x1.11, scattered +12% WHITE x2.33, elite +4% FOLDS5 x1.27, boss -3% FOLDS5 x1.17
+REPORT Three Quick Dips (20 of 35)                    standing -16% RED burst 4340, moving -31% RED burst 3919 | lone +1% ORANGE x1.30, five -40% RED x2.09, twelve +19% ORANGE x1.73, scattered -23% WHITE x1.29, elite +17% RED x1.20, boss +20% RED x1.11
+REPORT The Shell Yard (20 of 35)                      standing +30% ORANGE burst 6926, moving +25% ORANGE burst 7774 | lone -56% ORANGE x1.06, five -60% ORANGE x2.95, twelve -60% RED x3.37, scattered -31% ORANGE x3.62, elite -42% ORANGE x1.20, boss -25% ORANGE x1.15
+REPORT The Walking Kiln (20 of 35)                    standing +40% ORANGE burst 11948, moving +38% NEVER burst 12188 | lone -1% WHITE x1.11, five -58% RED x7.33, twelve +39% FOLDS3 x1.25, scattered -12% ORANGE x2.24, elite -32% WHITE x1.18, boss -29% FOLDS5 x1.20
+REPORT The Fifth Body (20 of 35)                      standing -41% FOLDS5 burst 4713, moving -45% FOLDS3 burst 4170 | lone +16% ORANGE x1.44, five +4% ORANGE x2.65, twelve -7% FOLDS3 x1.53, scattered +38% WHITE x2.40, elite +67% FOLDS3 x1.06, boss +61% FOLDS5 x1.14
+REPORT Quenches when each build plays its best (20)   red 39%, orange 25%, white 36% of 935
+REPORT BUILDS 35 points, median                       lone 2.5 s, five 1.1 s, twelve 3.1 s, scattered 5.3 s, elite 18.3 s, boss 39.5 s, dps standing 4735 moving 3928
+REPORT The Last Nail (35 of 35)                       standing +5% FOLDS3 burst 14560, moving +7% FOLDS5 burst 17038 | lone +7% WHITE x1.01, five +41% ORANGE x1.44, twelve +108% ORANGE x1.36, scattered +152% ORANGE x1.81, elite -6% WHITE x1.18, boss -3% FOLDS5 x1.05
+REPORT Inside the Wheel (35 of 35)                    standing +52% FOLDS5 burst 16220, moving +31% FOLDS5 burst 15698 | lone -21% WHITE x1.03, five -6% ORANGE x6.10, twelve -46% FOLDS3 x1.76, scattered -4% WHITE x2.21, elite -22% FOLDS5 x1.15, boss -29% FOLDS5 x1.05
+REPORT Five Hot Nails (35 of 35)                      standing -9% FOLDS5 burst 13229, moving -18% FOLDS3 burst 11029 | lone +8% WHITE x1.03, five +39% ORANGE x1.98, twelve -13% FOLDS3 x1.17, scattered +4% WHITE x1.59, elite +6% FOLDS3 x1.21, boss +3% FOLDS5 x1.14
+REPORT The Long Bake (35 of 35)                       standing -19% FOLDS5 burst 11764, moving -32% FOLDS3 burst 9469 | lone +19% WHITE x1.04, five +18% ORANGE x1.90, twelve +13% FOLDS5 x1.12, scattered +62% WHITE x1.73, elite +29% FOLDS5 x1.25, boss +21% FOLDS5 x1.16
+REPORT Three Quick Dips (35 of 35)                    standing -9% RED burst 7927, moving -7% WHITE burst 7296 | lone -18% WHITE x1.02, five -10% ORANGE x1.49, twelve +15% WHITE x2.72, scattered -12% WHITE x2.46, elite +8% WHITE x1.19, boss +8% RED x1.15
+REPORT The Shell Yard (35 of 35)                      standing +98% RED burst 14979, moving +104% ORANGE burst 19707 | lone -78% ORANGE x1.38, five -67% RED xInfinity, twelve -52% RED x3.35, scattered -32% ORANGE x1.38, elite -53% ORANGE x1.05, boss -50% RED x1.05
+REPORT The Walking Kiln (35 of 35)                    standing +71% ORANGE burst 24977, moving +94% FOLDS5 burst 25146 | lone -3% FOLDS3 x1.34, five +6% FOLDS5 x9.08, twelve +18% WHITE x1.13, scattered -12% ORANGE x1.73, elite -27% FOLDS3 x1.54, boss -37% FOLDS3 x1.25
+REPORT The Fifth Body (35 of 35)                      standing -5% FOLDS5 burst 9667, moving -7% FOLDS5 burst 10073 | lone +3% WHITE x1.37, five -13% ORANGE x3.08, twelve -31% FOLDS3 x1.55, scattered +20% WHITE x1.89, elite +8% FOLDS3 x1.08, boss +9% FOLDS3 x1.11
+REPORT Quenches when each build plays its best (35)   red 32%, orange 22%, white 46% of 1117
+REPORT Healing, leech at its cap, 1 enemies           1.1% of life a second
+REPORT Healing, leech at its cap, 5 enemies           1.0% of life a second
+REPORT Healing, leech at its cap and Bloodforged Crown, 1 enemies 6.3% of life a second
+REPORT Healing, leech at its cap and Bloodforged Crown, 5 enemies 8.9% of life a second
+REPORT Supports on CLEAVE                             KINDLE +5%, ECHO +23%, WIDEN -1%, BACKDRAFT -1%, AFTERGLOW +21%, FORCE -1%, SWIFT +3%, CHILL +1%
+REPORT Supports on BOLT                               KINDLE +3%, SPLIT +10%, ECHO +4%, CHAIN +43%, HOMEWARD +6%, AFTERGLOW +1%, COLD_CORE -9%, FORCE -3%, SWIFT -1%, CHILL +0%
+REPORT Supports on FLAME_WAVE                         KINDLE +1%, ECHO +1%, WIDEN -1%, BACKDRAFT -1%, AFTERGLOW -1%, COLD_CORE -3%, FORCE +5%, SWIFT -1%, CHILL -2%
+.REPORT 60 points, Cleave, NEVER                       bare 2287 dps, Strength +24%, Focus +15%
+REPORT 60 points, Cleave, WHITE                       bare 2671 dps, Strength +18%, Focus +16%
+REPORT 60 points, Bolt, NEVER                         bare 1222 dps, Strength +0%, Focus +20%
+REPORT 60 points, Bolt, WHITE                         bare 2479 dps, Strength +6%, Focus +24%
+REPORT 60 points, Flame Wave, NEVER                   bare 1648 dps, Strength -3%, Focus +41%
+REPORT 60 points, Flame Wave, WHITE                   bare 2106 dps, Strength +14%, Focus +37%
+REPORT 60 points, All three, NEVER                    bare 1498 dps, Strength +14%, Focus +9%
+REPORT 60 points, All three, WHITE                    bare 2941 dps, Strength +22%, Focus +20%
+REPORT 60 points, Shockwave, NEVER                    bare 947 dps, Strength +28%, Focus -1%
+REPORT 60 points, Shockwave, WHITE                    bare 1758 dps, Strength +30%, Focus +17%
+REPORT 60 points, Brinehook, NEVER                    bare 1415 dps, Strength +25%, Focus +0%
+REPORT 60 points, Brinehook, WHITE                    bare 2000 dps, Strength +18%, Focus +12%
+REPORT Red at once, no tree, 1 enemies, heat gain +0% 41 quenches a minute, one every 1.5 s
+REPORT Red at once, no tree, 1 enemies, heat gain +60% 80 quenches a minute, one every 0.8 s
+REPORT Red at once, no tree, 5 enemies, heat gain +0% 80 quenches a minute, one every 0.8 s
+REPORT Red at once, no tree, 5 enemies, heat gain +60% 80 quenches a minute, one every 0.8 s
+REPORT Red at once, The quick dips, 1 enemies, heat gain +0% 78 quenches a minute, one every 0.8 s
+REPORT Red at once, The quick dips, 1 enemies, heat gain +60% 78 quenches a minute, one every 0.8 s
+REPORT Red at once, The quick dips, 5 enemies, heat gain +0% 75 quenches a minute, one every 0.8 s
+REPORT Red at once, The quick dips, 5 enemies, heat gain +60% 75 quenches a minute, one every 0.8 s
+REPORT Crit chance 0%                                 3043 dps, burst 6266
+REPORT Crit chance 25%                                3706 dps, burst 10156
+REPORT Crit chance 50%                                3933 dps, burst 10656
+OK (2 tests)

@@ -1,0 +1,200 @@
+[
+  {
+    "id": "split",
+    "name": "Riftkindle",
+    "type": "Greatsword",
+    "slot": "Weapon",
+    "color": "#ff853d",
+    "effect": "White Quench splits into two crossing cuts. Each deals 65% damage.",
+    "icon": "web/split.webp"
+  },
+  {
+    "id": "bell",
+    "name": "The Shift Bell",
+    "type": "Hammer",
+    "slot": "Weapon",
+    "color": "#ffa444",
+    "effect": "Orange Quench breaks shells twice as far away but deals half damage.",
+    "icon": "web/bell.webp"
+  },
+  {
+    "id": "tide",
+    "name": "Rimehook",
+    "type": "Axe",
+    "slot": "Weapon",
+    "color": "#5cdfff",
+    "effect": "Red Quench pulls up to 5 enemies in instead of pushing them away.",
+    "icon": "web/tide.webp"
+  },
+  {
+    "id": "needle",
+    "name": "Stormstitch",
+    "type": "Rapier",
+    "slot": "Weapon",
+    "color": "#d498ff",
+    "effect": "At white heat, Bolt jumps to 2 more enemies for 50% damage each.",
+    "icon": "web/needle.webp"
+  },
+  {
+    "id": "fang",
+    "name": "Briar Tooth",
+    "type": "Dagger",
+    "slot": "Weapon",
+    "color": "#b7dc52",
+    "effect": "Dash through a foe at white heat to gain 1 fold. Once per dash.",
+    "icon": "web/fang.webp"
+  },
+  {
+    "id": "sunrise",
+    "name": "Daybreak Nail",
+    "type": "Spear",
+    "slot": "Weapon",
+    "color": "#ffd670",
+    "effect": "Cleave becomes a straight thrust with double reach and half width.",
+    "icon": "web/sunrise.webp"
+  },
+  {
+    "id": "saw",
+    "name": "The Last Ration",
+    "type": "Cleaver",
+    "slot": "Weapon",
+    "color": "#ff6340",
+    "effect": "Cleave hits a lone enemy twice. The second hit deals 60% damage.",
+    "icon": "web/saw.webp"
+  },
+  {
+    "id": "staff",
+    "name": "Glasswinter",
+    "type": "Staff",
+    "slot": "Weapon",
+    "color": "#70bdff",
+    "effect": "At orange heat, split Flame Wave into 3 narrow waves for 45% damage each.",
+    "icon": "web/staff.webp"
+  },
+  {
+    "id": "chain",
+    "name": "Chapel Chain",
+    "type": "Flail",
+    "slot": "Weapon",
+    "color": "#d990ff",
+    "effect": "Red Quench swings in a full circle and pushes foes 50% farther.",
+    "icon": "web/chain.webp"
+  },
+  {
+    "id": "pick",
+    "name": "Seamfinder",
+    "type": "Pickaxe",
+    "slot": "Weapon",
+    "color": "#ffbb50",
+    "effect": "Break a shell to deal 80% weapon damage to the nearest other foe.",
+    "icon": "web/pick.webp"
+  },
+  {
+    "id": "bow",
+    "name": "Yew Whisper",
+    "type": "Bow",
+    "slot": "Weapon",
+    "color": "#accc74",
+    "effect": "Bolt pierces 3 foes. Each hit after the first loses 20% of base damage.",
+    "icon": "web/bow.webp"
+  },
+  {
+    "id": "fork",
+    "name": "Three Debts",
+    "type": "Trident",
+    "slot": "Weapon",
+    "color": "#ff6e51",
+    "effect": "Quench with 3 or more folds to fire a Bolt at each of 3 nearby foes.",
+    "icon": "web/fork.webp"
+  },
+  {
+    "id": "wheel",
+    "name": "Millrace",
+    "type": "Chakram",
+    "slot": "Weapon",
+    "color": "#66dbde",
+    "effect": "Flame Wave returns to you for 40% damage. It grants no heat on return.",
+    "icon": "web/wheel.webp"
+  },
+  {
+    "id": "fist",
+    "name": "Kilnfist",
+    "type": "Gauntlets",
+    "slot": "Gloves",
+    "color": "#ff994d",
+    "effect": "The first Cleave after a Quench generates double heat.",
+    "icon": "web/fist.webp"
+  },
+  {
+    "id": "claw",
+    "name": "Kite Talons",
+    "type": "Gloves",
+    "slot": "Gloves",
+    "color": "#c2d876",
+    "effect": "Hit 4 foes with one Cleave at white heat to gain 1 extra fold.",
+    "icon": "web/claw.webp"
+  },
+  {
+    "id": "silk",
+    "name": "Wireweave",
+    "type": "Gloves",
+    "slot": "Gloves",
+    "color": "#9ab4ff",
+    "effect": "After a dash, your next Bolt chains once for 70% damage.",
+    "icon": "web/silk.webp"
+  },
+  {
+    "id": "plate",
+    "name": "Gatekeeper",
+    "type": "Plate",
+    "slot": "Cuirass",
+    "color": "#ff8159",
+    "effect": "Keep 1 earned fold when hit. Your dash travels 15% less distance.",
+    "icon": "web/plate.webp"
+  },
+  {
+    "id": "vest",
+    "name": "Lamplighter",
+    "type": "Vest",
+    "slot": "Cuirass",
+    "color": "#ffc470",
+    "effect": "Picking up shards heals 2% of max life if your weapon is cold.",
+    "icon": "web/vest.webp"
+  },
+  {
+    "id": "scale",
+    "name": "River Mail",
+    "type": "Scale armour",
+    "slot": "Cuirass",
+    "color": "#abcaff",
+    "effect": "Take 20% less damage from distant attacks at red heat.",
+    "icon": "web/scale.webp"
+  },
+  {
+    "id": "coal",
+    "name": "Banked Coal",
+    "type": "Amulet",
+    "slot": "Amulet",
+    "color": "#ff9a48",
+    "effect": "White Quench returns you to red heat instead of cold.",
+    "icon": "web/coal.webp"
+  },
+  {
+    "id": "iris",
+    "name": "The Green Witness",
+    "type": "Amulet",
+    "slot": "Amulet",
+    "color": "#c1db67",
+    "effect": "Red Quench heals 1% of max life per foe hit, up to 5%.",
+    "icon": "web/iris.webp"
+  },
+  {
+    "id": "moon",
+    "name": "Night Ledger",
+    "type": "Amulet",
+    "slot": "Amulet",
+    "color": "#dca3ff",
+    "effect": "White Quench repeats at 35% power if it hits exactly one foe.",
+    "icon": "web/moon.webp"
+  }
+]

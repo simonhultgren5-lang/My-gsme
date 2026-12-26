@@ -1,0 +1,1838 @@
+{
+  "budget": 35,
+  "nodes": [
+    {
+      "id": "start",
+      "code": "start",
+      "name": "Ember",
+      "kind": "start",
+      "text": "Free starting point.",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "b_s1",
+      "arm": "Blows",
+      "name": "blow damage",
+      "text": "+3% blow damage.",
+      "gain": {
+        "damage": 0.03
+      },
+      "code": "Bs1",
+      "kind": "small",
+      "x": 0,
+      "y": -63
+    },
+    {
+      "id": "b_s2",
+      "arm": "Blows",
+      "name": "attack speed",
+      "text": "+3% attack speed.",
+      "gain": {
+        "speed": 0.03
+      },
+      "code": "Bs2",
+      "kind": "small",
+      "x": 0,
+      "y": -118
+    },
+    {
+      "id": "b_s7",
+      "arm": "Blows",
+      "name": "blow damage",
+      "text": "+3% blow damage.",
+      "gain": {
+        "damage": 0.03
+      },
+      "code": "Bs7",
+      "kind": "small",
+      "x": 0,
+      "y": -338
+    },
+    {
+      "id": "b_s8",
+      "arm": "Blows",
+      "name": "crit chance",
+      "text": "+2% crit chance.",
+      "gain": {
+        "crit": 0.02
+      },
+      "code": "Bs8",
+      "kind": "small",
+      "x": 0,
+      "y": -393
+    },
+    {
+      "id": "b_s3",
+      "arm": "Blows",
+      "name": "blow damage",
+      "text": "+3% blow damage.",
+      "gain": {
+        "damage": 0.03
+      },
+      "code": "Bs3",
+      "kind": "small",
+      "x": -36,
+      "y": -168
+    },
+    {
+      "id": "b_s4",
+      "arm": "Blows",
+      "name": "crit chance",
+      "text": "+2% crit chance.",
+      "gain": {
+        "crit": 0.02
+      },
+      "code": "Bs4",
+      "kind": "small",
+      "x": -59,
+      "y": -219
+    },
+    {
+      "id": "bare_anvil",
+      "name": "Bare Anvil",
+      "arm": "Blows",
+      "text": "Cleave gains 6 extra heat when it hits exactly 1 enemy.",
+      "code": "B1",
+      "kind": "big",
+      "x": -49,
+      "y": -280
+    },
+    {
+      "id": "b_s5",
+      "arm": "Blows",
+      "name": "attack speed",
+      "text": "+3% attack speed.",
+      "gain": {
+        "speed": 0.03
+      },
+      "code": "Bs5",
+      "kind": "small",
+      "x": 36,
+      "y": -168
+    },
+    {
+      "id": "b_s6",
+      "arm": "Blows",
+      "name": "heat gained",
+      "text": "+4% heat gained.",
+      "gain": {
+        "heat": 0.04
+      },
+      "code": "Bs6",
+      "kind": "small",
+      "x": 59,
+      "y": -219
+    },
+    {
+      "id": "hooked_heel",
+      "name": "Hooked Heel",
+      "arm": "Blows",
+      "text": "When Cleave hits at least 3 enemies, it reverses its knockback and pulls them toward you.",
+      "code": "B2",
+      "kind": "big",
+      "x": 49,
+      "y": -280
+    },
+    {
+      "id": "b_s9",
+      "arm": "Blows",
+      "name": "attack speed",
+      "text": "+3% attack speed.",
+      "gain": {
+        "speed": 0.03
+      },
+      "code": "Bs9",
+      "kind": "small",
+      "x": -55,
+      "y": -447
+    },
+    {
+      "id": "b_s10",
+      "arm": "Blows",
+      "name": "blow damage",
+      "text": "+3% blow damage.",
+      "gain": {
+        "damage": 0.03
+      },
+      "code": "Bs10",
+      "kind": "small",
+      "x": -88,
+      "y": -499
+    },
+    {
+      "id": "twice_turned",
+      "name": "Twice Turned",
+      "arm": "Blows",
+      "text": "A white Cleave that hits exactly 1 enemy adds 1 extra fold.",
+      "code": "B3",
+      "kind": "big",
+      "x": -128,
+      "y": -553
+    },
+    {
+      "id": "one_good_nail",
+      "name": "One Good Nail",
+      "arm": "Blows",
+      "text": "White Quench deals 100% more damage if it hits 1 enemy but deals 75% less if it hits more.",
+      "code": "B3K",
+      "kind": "keystone",
+      "x": -144,
+      "y": -626
+    },
+    {
+      "id": "b_s11",
+      "arm": "Blows",
+      "name": "blow damage",
+      "text": "+3% blow damage.",
+      "gain": {
+        "damage": 0.03
+      },
+      "code": "Bs11",
+      "kind": "small",
+      "x": 55,
+      "y": -447
+    },
+    {
+      "id": "b_s12",
+      "arm": "Blows",
+      "name": "attack speed",
+      "text": "+3% attack speed.",
+      "gain": {
+        "speed": 0.03
+      },
+      "code": "Bs12",
+      "kind": "small",
+      "x": 88,
+      "y": -499
+    },
+    {
+      "id": "back_teeth",
+      "name": "Back Teeth",
+      "arm": "Blows",
+      "text": "At white heat, Cleave deals 50% more damage to enemies within half its reach.",
+      "code": "B4",
+      "kind": "big",
+      "x": 128,
+      "y": -553
+    },
+    {
+      "id": "mill_of_blades",
+      "name": "Mill of Blades",
+      "arm": "Blows",
+      "text": "Cleave swings through 360 degrees for 60% more damage but loses 35% of its reach.",
+      "code": "B4K",
+      "kind": "keystone",
+      "x": 144,
+      "y": -626
+    },
+    {
+      "id": "f_s1",
+      "arm": "Fire and Bolts",
+      "name": "spell damage",
+      "text": "+4% spell damage.",
+      "gain": {
+        "spell": 0.04
+      },
+      "code": "Fs1",
+      "kind": "small",
+      "x": 60,
+      "y": -19
+    },
+    {
+      "id": "f_s2",
+      "arm": "Fire and Bolts",
+      "name": "heat gained",
+      "text": "+4% heat gained.",
+      "gain": {
+        "heat": 0.04
+      },
+      "code": "Fs2",
+      "kind": "small",
+      "x": 112,
+      "y": -36
+    },
+    {
+      "id": "f_s7",
+      "arm": "Fire and Bolts",
+      "name": "spell damage",
+      "text": "+4% spell damage.",
+      "gain": {
+        "spell": 0.04
+      },
+      "code": "Fs7",
+      "kind": "small",
+      "x": 321,
+      "y": -104
+    },
+    {
+      "id": "f_s8",
+      "arm": "Fire and Bolts",
+      "name": "heat gained",
+      "text": "+4% heat gained.",
+      "gain": {
+        "heat": 0.04
+      },
+      "code": "Fs8",
+      "kind": "small",
+      "x": 374,
+      "y": -121
+    },
+    {
+      "id": "f_s3",
+      "arm": "Fire and Bolts",
+      "name": "spell damage",
+      "text": "+4% spell damage.",
+      "gain": {
+        "spell": 0.04
+      },
+      "code": "Fs3",
+      "kind": "small",
+      "x": 149,
+      "y": -86
+    },
+    {
+      "id": "f_s4",
+      "arm": "Fire and Bolts",
+      "name": "attack speed",
+      "text": "+3% attack speed.",
+      "gain": {
+        "speed": 0.03
+      },
+      "code": "Fs4",
+      "kind": "small",
+      "x": 190,
+      "y": -124
+    },
+    {
+      "id": "spark_toll",
+      "name": "Spark Toll",
+      "arm": "Fire and Bolts",
+      "text": "The first enemy hit by the centre Bolt of each cast gives 8 heat.",
+      "code": "F1",
+      "kind": "big",
+      "x": 251,
+      "y": -133
+    },
+    {
+      "id": "f_s5",
+      "arm": "Fire and Bolts",
+      "name": "burn damage",
+      "text": "+8% burn damage.",
+      "gain": {
+        "burn": 0.08
+      },
+      "code": "Fs5",
+      "kind": "small",
+      "x": 171,
+      "y": -18
+    },
+    {
+      "id": "f_s6",
+      "arm": "Fire and Bolts",
+      "name": "spell damage",
+      "text": "+4% spell damage.",
+      "gain": {
+        "spell": 0.04
+      },
+      "code": "Fs6",
+      "kind": "small",
+      "x": 227,
+      "y": -12
+    },
+    {
+      "id": "dry_kindling",
+      "name": "Dry Kindling",
+      "arm": "Fire and Bolts",
+      "text": "Flame Wave gives 10 extra heat if it hits at least 1 enemy already burning.",
+      "code": "F2",
+      "kind": "big",
+      "x": 281,
+      "y": -40
+    },
+    {
+      "id": "f_s9",
+      "arm": "Fire and Bolts",
+      "name": "spell damage",
+      "text": "+4% spell damage.",
+      "gain": {
+        "spell": 0.04
+      },
+      "code": "Fs9",
+      "kind": "small",
+      "x": 408,
+      "y": -190
+    },
+    {
+      "id": "f_s10",
+      "arm": "Fire and Bolts",
+      "name": "crit chance",
+      "text": "+2% crit chance.",
+      "gain": {
+        "crit": 0.02
+      },
+      "code": "Fs10",
+      "kind": "small",
+      "x": 448,
+      "y": -238
+    },
+    {
+      "id": "copper_tips",
+      "name": "Copper Tips",
+      "arm": "Fire and Bolts",
+      "text": "At orange or white heat, each Bolt deals 35% more damage to the first enemy it hits.",
+      "code": "F3",
+      "kind": "big",
+      "x": 487,
+      "y": -293
+    },
+    {
+      "id": "scatter_rivets",
+      "name": "Scatter Rivets",
+      "arm": "Fire and Bolts",
+      "text": "Bolt fires 2 extra projectiles but every projectile stops at the first enemy.",
+      "code": "F3K",
+      "kind": "keystone",
+      "x": 550,
+      "y": -331
+    },
+    {
+      "id": "f_s11",
+      "arm": "Fire and Bolts",
+      "name": "burn damage",
+      "text": "+8% burn damage.",
+      "gain": {
+        "burn": 0.08
+      },
+      "code": "Fs11",
+      "kind": "small",
+      "x": 442,
+      "y": -86
+    },
+    {
+      "id": "f_s12",
+      "arm": "Fire and Bolts",
+      "name": "spell damage",
+      "text": "+4% spell damage.",
+      "gain": {
+        "spell": 0.04
+      },
+      "code": "Fs12",
+      "kind": "small",
+      "x": 502,
+      "y": -71
+    },
+    {
+      "id": "wide_flue",
+      "name": "Wide Flue",
+      "arm": "Fire and Bolts",
+      "text": "At orange or white heat, Flame Wave covers a 180-degree arc.",
+      "code": "F4",
+      "kind": "big",
+      "x": 566,
+      "y": -50
+    },
+    {
+      "id": "slow_roast",
+      "name": "Slow Roast",
+      "arm": "Fire and Bolts",
+      "text": "Flame Wave inflicts 3 times its normal burn but deals 0 direct damage.",
+      "code": "F4K",
+      "kind": "keystone",
+      "x": 640,
+      "y": -56
+    },
+    {
+      "id": "q_s1",
+      "arm": "Quench",
+      "name": "Quench damage",
+      "text": "+4% Quench damage.",
+      "gain": {
+        "quench": 0.04
+      },
+      "code": "Qs1",
+      "kind": "small",
+      "x": 37,
+      "y": 51
+    },
+    {
+      "id": "q_s2",
+      "arm": "Quench",
+      "name": "heat gained",
+      "text": "+4% heat gained.",
+      "gain": {
+        "heat": 0.04
+      },
+      "code": "Qs2",
+      "kind": "small",
+      "x": 69,
+      "y": 95
+    },
+    {
+      "id": "q_s7",
+      "arm": "Quench",
+      "name": "Quench damage",
+      "text": "+4% Quench damage.",
+      "gain": {
+        "quench": 0.04
+      },
+      "code": "Qs7",
+      "kind": "small",
+      "x": 199,
+      "y": 273
+    },
+    {
+      "id": "q_s8",
+      "arm": "Quench",
+      "name": "heat gained",
+      "text": "+4% heat gained.",
+      "gain": {
+        "heat": 0.04
+      },
+      "code": "Qs8",
+      "kind": "small",
+      "x": 231,
+      "y": 318
+    },
+    {
+      "id": "q_s3",
+      "arm": "Quench",
+      "name": "attack speed",
+      "text": "+3% attack speed.",
+      "gain": {
+        "speed": 0.03
+      },
+      "code": "Qs3",
+      "kind": "small",
+      "x": 128,
+      "y": 115
+    },
+    {
+      "id": "q_s4",
+      "arm": "Quench",
+      "name": "Quench damage",
+      "text": "+4% Quench damage.",
+      "gain": {
+        "quench": 0.04
+      },
+      "code": "Qs4",
+      "kind": "small",
+      "x": 176,
+      "y": 143
+    },
+    {
+      "id": "quick_dip",
+      "name": "Quick Dip",
+      "arm": "Quench",
+      "text": "Red Quench resets both Cleave and Bolt cooldowns to 0 seconds.",
+      "code": "Q1",
+      "kind": "big",
+      "x": 204,
+      "y": 197
+    },
+    {
+      "id": "q_s5",
+      "arm": "Quench",
+      "name": "Quench damage",
+      "text": "+4% Quench damage.",
+      "gain": {
+        "quench": 0.04
+      },
+      "code": "Qs5",
+      "kind": "small",
+      "x": 70,
+      "y": 157
+    },
+    {
+      "id": "q_s6",
+      "arm": "Quench",
+      "name": "Quench radius",
+      "text": "+3% Quench radius.",
+      "gain": {
+        "quenchArea": 0.03
+      },
+      "code": "Qs6",
+      "kind": "small",
+      "x": 81,
+      "y": 212
+    },
+    {
+      "id": "heat_rebate",
+      "name": "Heat Rebate",
+      "arm": "Quench",
+      "text": "Orange Quench leaves 15 heat if it breaks at least 1 shell.",
+      "code": "Q2",
+      "kind": "big",
+      "x": 124,
+      "y": 255
+    },
+    {
+      "id": "q_s9",
+      "arm": "Quench",
+      "name": "Quench radius",
+      "text": "+3% Quench radius.",
+      "gain": {
+        "quenchArea": 0.03
+      },
+      "code": "Qs9",
+      "kind": "small",
+      "x": 307,
+      "y": 329
+    },
+    {
+      "id": "q_s10",
+      "arm": "Quench",
+      "name": "Quench damage",
+      "text": "+4% Quench damage.",
+      "gain": {
+        "quench": 0.04
+      },
+      "code": "Qs10",
+      "kind": "small",
+      "x": 365,
+      "y": 352
+    },
+    {
+      "id": "empty_ladle",
+      "name": "Empty Ladle",
+      "arm": "Quench",
+      "text": "White Quench reaches 35% farther when it spends 0 folds.",
+      "code": "Q3",
+      "kind": "big",
+      "x": 429,
+      "y": 373
+    },
+    {
+      "id": "shallow_bucket",
+      "name": "Shallow Bucket",
+      "arm": "Quench",
+      "text": "A manual red Quench leaves 18 heat but you can hold 0 folds.",
+      "code": "Q3K",
+      "kind": "keystone",
+      "x": 485,
+      "y": 421
+    },
+    {
+      "id": "q_s11",
+      "arm": "Quench",
+      "name": "Quench damage",
+      "text": "+4% Quench damage.",
+      "gain": {
+        "quench": 0.04
+      },
+      "code": "Qs11",
+      "kind": "small",
+      "x": 218,
+      "y": 394
+    },
+    {
+      "id": "q_s12",
+      "arm": "Quench",
+      "name": "Quench radius",
+      "text": "+3% Quench radius.",
+      "gain": {
+        "quenchArea": 0.03
+      },
+      "code": "Qs12",
+      "kind": "small",
+      "x": 222,
+      "y": 456
+    },
+    {
+      "id": "crack_line",
+      "name": "Crack Line",
+      "arm": "Quench",
+      "text": "Orange Quench deals 60% more damage to enemies whose shells it breaks.",
+      "code": "Q4",
+      "kind": "big",
+      "x": 222,
+      "y": 523
+    },
+    {
+      "id": "undertow_trough",
+      "name": "Undertow Trough",
+      "arm": "Quench",
+      "text": "Orange Quench pulls enemies inward and deals 100% more damage but white Quench deals 0 damage.",
+      "code": "Q4K",
+      "kind": "keystone",
+      "x": 251,
+      "y": 591
+    },
+    {
+      "id": "e_s1",
+      "arm": "Endurance",
+      "name": "max life",
+      "text": "+4% max life.",
+      "gain": {
+        "life": 0.04
+      },
+      "code": "Es1",
+      "kind": "small",
+      "x": -37,
+      "y": 51
+    },
+    {
+      "id": "e_s2",
+      "arm": "Endurance",
+      "name": "damage reduction",
+      "text": "+2% damage reduction.",
+      "gain": {
+        "armour": 0.02
+      },
+      "code": "Es2",
+      "kind": "small",
+      "x": -69,
+      "y": 95
+    },
+    {
+      "id": "e_s7",
+      "arm": "Endurance",
+      "name": "max life",
+      "text": "+4% max life.",
+      "gain": {
+        "life": 0.04
+      },
+      "code": "Es7",
+      "kind": "small",
+      "x": -199,
+      "y": 273
+    },
+    {
+      "id": "e_s8",
+      "arm": "Endurance",
+      "name": "damage reduction",
+      "text": "+2% damage reduction.",
+      "gain": {
+        "armour": 0.02
+      },
+      "code": "Es8",
+      "kind": "small",
+      "x": -231,
+      "y": 318
+    },
+    {
+      "id": "e_s3",
+      "arm": "Endurance",
+      "name": "max life",
+      "text": "+4% max life.",
+      "gain": {
+        "life": 0.04
+      },
+      "code": "Es3",
+      "kind": "small",
+      "x": -70,
+      "y": 157
+    },
+    {
+      "id": "e_s4",
+      "arm": "Endurance",
+      "name": "damage reduction",
+      "text": "+2% damage reduction.",
+      "gain": {
+        "armour": 0.02
+      },
+      "code": "Es4",
+      "kind": "small",
+      "x": -81,
+      "y": 212
+    },
+    {
+      "id": "braced_boots",
+      "name": "Braced Boots",
+      "arm": "Endurance",
+      "text": "Take 15% less damage while dash is unavailable.",
+      "code": "E1",
+      "kind": "big",
+      "x": -124,
+      "y": 255
+    },
+    {
+      "id": "e_s5",
+      "arm": "Endurance",
+      "name": "max life",
+      "text": "+4% max life.",
+      "gain": {
+        "life": 0.04
+      },
+      "code": "Es5",
+      "kind": "small",
+      "x": -128,
+      "y": 115
+    },
+    {
+      "id": "e_s6",
+      "arm": "Endurance",
+      "name": "slower cooling",
+      "text": "+6% slower cooling.",
+      "gain": {
+        "slowCool": 0.06
+      },
+      "code": "Es6",
+      "kind": "small",
+      "x": -176,
+      "y": 143
+    },
+    {
+      "id": "low_apron",
+      "name": "Low Apron",
+      "arm": "Endurance",
+      "text": "Below 50% life, enemy spells steal 0 heat.",
+      "code": "E2",
+      "kind": "big",
+      "x": -204,
+      "y": 197
+    },
+    {
+      "id": "e_s9",
+      "arm": "Endurance",
+      "name": "damage reduction",
+      "text": "+2% damage reduction.",
+      "gain": {
+        "armour": 0.02
+      },
+      "code": "Es9",
+      "kind": "small",
+      "x": -218,
+      "y": 394
+    },
+    {
+      "id": "e_s10",
+      "arm": "Endurance",
+      "name": "max life",
+      "text": "+4% max life.",
+      "gain": {
+        "life": 0.04
+      },
+      "code": "Es10",
+      "kind": "small",
+      "x": -222,
+      "y": 456
+    },
+    {
+      "id": "last_crease",
+      "name": "Last Crease",
+      "arm": "Endurance",
+      "text": "A heavy hit leaves you 1 fold if you held at least 3.",
+      "code": "E3",
+      "kind": "big",
+      "x": -222,
+      "y": 523
+    },
+    {
+      "id": "e_s11",
+      "arm": "Endurance",
+      "name": "max life",
+      "text": "+4% max life.",
+      "gain": {
+        "life": 0.04
+      },
+      "code": "Es11",
+      "kind": "small",
+      "x": -307,
+      "y": 329
+    },
+    {
+      "id": "e_s12",
+      "arm": "Endurance",
+      "name": "slower cooling",
+      "text": "+6% slower cooling.",
+      "gain": {
+        "slowCool": 0.06
+      },
+      "code": "Es12",
+      "kind": "small",
+      "x": -365,
+      "y": 352
+    },
+    {
+      "id": "steam_jacket",
+      "name": "Steam Jacket",
+      "arm": "Endurance",
+      "text": "An automatic white burst that hits an enemy restores 6% of maximum life.",
+      "code": "E4",
+      "kind": "big",
+      "x": -429,
+      "y": 373
+    },
+    {
+      "id": "shut_the_valve",
+      "name": "Shut the Valve",
+      "arm": "Endurance",
+      "text": "Automatic white bursts deal 120% more damage but you cannot Quench by hand.",
+      "code": "E4K",
+      "kind": "keystone",
+      "x": -485,
+      "y": 421
+    },
+    {
+      "id": "s_s1",
+      "arm": "Speed and hordes",
+      "name": "move speed",
+      "text": "+3% move speed.",
+      "gain": {
+        "move": 0.03
+      },
+      "code": "Ss1",
+      "kind": "small",
+      "x": -60,
+      "y": -19
+    },
+    {
+      "id": "s_s2",
+      "arm": "Speed and hordes",
+      "name": "attack speed",
+      "text": "+3% attack speed.",
+      "gain": {
+        "speed": 0.03
+      },
+      "code": "Ss2",
+      "kind": "small",
+      "x": -112,
+      "y": -36
+    },
+    {
+      "id": "s_s7",
+      "arm": "Speed and hordes",
+      "name": "attack speed",
+      "text": "+3% attack speed.",
+      "gain": {
+        "speed": 0.03
+      },
+      "code": "Ss7",
+      "kind": "small",
+      "x": -321,
+      "y": -104
+    },
+    {
+      "id": "s_s8",
+      "arm": "Speed and hordes",
+      "name": "move speed",
+      "text": "+3% move speed.",
+      "gain": {
+        "move": 0.03
+      },
+      "code": "Ss8",
+      "kind": "small",
+      "x": -374,
+      "y": -121
+    },
+    {
+      "id": "s_s3",
+      "arm": "Speed and hordes",
+      "name": "move speed",
+      "text": "+3% move speed.",
+      "gain": {
+        "move": 0.03
+      },
+      "code": "Ss3",
+      "kind": "small",
+      "x": -171,
+      "y": -18
+    },
+    {
+      "id": "s_s4",
+      "arm": "Speed and hordes",
+      "name": "attack speed",
+      "text": "+3% attack speed.",
+      "gain": {
+        "speed": 0.03
+      },
+      "code": "Ss4",
+      "kind": "small",
+      "x": -227,
+      "y": -12
+    },
+    {
+      "id": "market_feet",
+      "name": "Market Feet",
+      "arm": "Speed and hordes",
+      "text": "Move 20% faster at 5 or more kills in a row.",
+      "code": "S1",
+      "kind": "big",
+      "x": -281,
+      "y": -40
+    },
+    {
+      "id": "s_s5",
+      "arm": "Speed and hordes",
+      "name": "heat gained",
+      "text": "+4% heat gained.",
+      "gain": {
+        "heat": 0.04
+      },
+      "code": "Ss5",
+      "kind": "small",
+      "x": -149,
+      "y": -86
+    },
+    {
+      "id": "s_s6",
+      "arm": "Speed and hordes",
+      "name": "move speed",
+      "text": "+3% move speed.",
+      "gain": {
+        "move": 0.03
+      },
+      "code": "Ss6",
+      "kind": "small",
+      "x": -190,
+      "y": -124
+    },
+    {
+      "id": "hot_crossing",
+      "name": "Hot Crossing",
+      "arm": "Speed and hordes",
+      "text": "Dashing through a warning or hostile shot grants 12 heat once per dash.",
+      "code": "S2",
+      "kind": "big",
+      "x": -251,
+      "y": -133
+    },
+    {
+      "id": "s_s9",
+      "arm": "Speed and hordes",
+      "name": "move speed",
+      "text": "+3% move speed.",
+      "gain": {
+        "move": 0.03
+      },
+      "code": "Ss9",
+      "kind": "small",
+      "x": -442,
+      "y": -86
+    },
+    {
+      "id": "s_s10",
+      "arm": "Speed and hordes",
+      "name": "attack speed",
+      "text": "+3% attack speed.",
+      "gain": {
+        "speed": 0.03
+      },
+      "code": "Ss10",
+      "kind": "small",
+      "x": -502,
+      "y": -71
+    },
+    {
+      "id": "open_road",
+      "name": "Open Road",
+      "arm": "Speed and hordes",
+      "text": "Reaching 5, 10 or 15 kills in a row makes dash ready immediately.",
+      "code": "S3",
+      "kind": "big",
+      "x": -566,
+      "y": -50
+    },
+    {
+      "id": "s_s11",
+      "arm": "Speed and hordes",
+      "name": "attack speed",
+      "text": "+3% attack speed.",
+      "gain": {
+        "speed": 0.03
+      },
+      "code": "Ss11",
+      "kind": "small",
+      "x": -408,
+      "y": -190
+    },
+    {
+      "id": "s_s12",
+      "arm": "Speed and hordes",
+      "name": "blow damage",
+      "text": "+3% blow damage.",
+      "gain": {
+        "damage": 0.03
+      },
+      "code": "Ss12",
+      "kind": "small",
+      "x": -448,
+      "y": -238
+    },
+    {
+      "id": "bell_runner",
+      "name": "Bell Runner",
+      "arm": "Speed and hordes",
+      "text": "At 8 or more kills in a row, Cleave and Flame Wave gain 30% more reach.",
+      "code": "S4",
+      "kind": "big",
+      "x": -487,
+      "y": -293
+    },
+    {
+      "id": "running_the_kiln",
+      "name": "Running the Kiln",
+      "arm": "Speed and hordes",
+      "text": "At 5 or more kills in a row your skills deal 100% more damage but below 5 they deal 30% less.",
+      "code": "S4K",
+      "kind": "keystone",
+      "x": -550,
+      "y": -331
+    }
+  ],
+  "edges": [
+    [
+      "start",
+      "b_s1"
+    ],
+    [
+      "b_s1",
+      "b_s2"
+    ],
+    [
+      "b_s7",
+      "b_s8"
+    ],
+    [
+      "b_s8",
+      "f_s8"
+    ],
+    [
+      "b_s2",
+      "b_s3"
+    ],
+    [
+      "b_s3",
+      "b_s4"
+    ],
+    [
+      "b_s4",
+      "bare_anvil"
+    ],
+    [
+      "bare_anvil",
+      "b_s7"
+    ],
+    [
+      "b_s2",
+      "b_s5"
+    ],
+    [
+      "b_s5",
+      "b_s6"
+    ],
+    [
+      "b_s6",
+      "hooked_heel"
+    ],
+    [
+      "hooked_heel",
+      "b_s7"
+    ],
+    [
+      "b_s8",
+      "b_s9"
+    ],
+    [
+      "b_s9",
+      "b_s10"
+    ],
+    [
+      "b_s10",
+      "twice_turned"
+    ],
+    [
+      "twice_turned",
+      "one_good_nail"
+    ],
+    [
+      "b_s8",
+      "b_s11"
+    ],
+    [
+      "b_s11",
+      "b_s12"
+    ],
+    [
+      "b_s12",
+      "back_teeth"
+    ],
+    [
+      "back_teeth",
+      "mill_of_blades"
+    ],
+    [
+      "start",
+      "f_s1"
+    ],
+    [
+      "f_s1",
+      "f_s2"
+    ],
+    [
+      "f_s7",
+      "f_s8"
+    ],
+    [
+      "f_s8",
+      "q_s8"
+    ],
+    [
+      "f_s2",
+      "f_s3"
+    ],
+    [
+      "f_s3",
+      "f_s4"
+    ],
+    [
+      "f_s4",
+      "spark_toll"
+    ],
+    [
+      "spark_toll",
+      "f_s7"
+    ],
+    [
+      "f_s2",
+      "f_s5"
+    ],
+    [
+      "f_s5",
+      "f_s6"
+    ],
+    [
+      "f_s6",
+      "dry_kindling"
+    ],
+    [
+      "dry_kindling",
+      "f_s7"
+    ],
+    [
+      "f_s8",
+      "f_s9"
+    ],
+    [
+      "f_s9",
+      "f_s10"
+    ],
+    [
+      "f_s10",
+      "copper_tips"
+    ],
+    [
+      "copper_tips",
+      "scatter_rivets"
+    ],
+    [
+      "f_s8",
+      "f_s11"
+    ],
+    [
+      "f_s11",
+      "f_s12"
+    ],
+    [
+      "f_s12",
+      "wide_flue"
+    ],
+    [
+      "wide_flue",
+      "slow_roast"
+    ],
+    [
+      "start",
+      "q_s1"
+    ],
+    [
+      "q_s1",
+      "q_s2"
+    ],
+    [
+      "q_s7",
+      "q_s8"
+    ],
+    [
+      "q_s8",
+      "e_s8"
+    ],
+    [
+      "q_s2",
+      "q_s3"
+    ],
+    [
+      "q_s3",
+      "q_s4"
+    ],
+    [
+      "q_s4",
+      "quick_dip"
+    ],
+    [
+      "quick_dip",
+      "q_s7"
+    ],
+    [
+      "q_s2",
+      "q_s5"
+    ],
+    [
+      "q_s5",
+      "q_s6"
+    ],
+    [
+      "q_s6",
+      "heat_rebate"
+    ],
+    [
+      "heat_rebate",
+      "q_s7"
+    ],
+    [
+      "q_s8",
+      "q_s9"
+    ],
+    [
+      "q_s9",
+      "q_s10"
+    ],
+    [
+      "q_s10",
+      "empty_ladle"
+    ],
+    [
+      "empty_ladle",
+      "shallow_bucket"
+    ],
+    [
+      "q_s8",
+      "q_s11"
+    ],
+    [
+      "q_s11",
+      "q_s12"
+    ],
+    [
+      "q_s12",
+      "crack_line"
+    ],
+    [
+      "crack_line",
+      "undertow_trough"
+    ],
+    [
+      "start",
+      "e_s1"
+    ],
+    [
+      "e_s1",
+      "e_s2"
+    ],
+    [
+      "e_s7",
+      "e_s8"
+    ],
+    [
+      "e_s8",
+      "s_s8"
+    ],
+    [
+      "e_s2",
+      "e_s3"
+    ],
+    [
+      "e_s3",
+      "e_s4"
+    ],
+    [
+      "e_s4",
+      "braced_boots"
+    ],
+    [
+      "braced_boots",
+      "e_s7"
+    ],
+    [
+      "e_s2",
+      "e_s5"
+    ],
+    [
+      "e_s5",
+      "e_s6"
+    ],
+    [
+      "e_s6",
+      "low_apron"
+    ],
+    [
+      "low_apron",
+      "e_s7"
+    ],
+    [
+      "e_s8",
+      "e_s9"
+    ],
+    [
+      "e_s9",
+      "e_s10"
+    ],
+    [
+      "e_s10",
+      "last_crease"
+    ],
+    [
+      "e_s8",
+      "e_s11"
+    ],
+    [
+      "e_s11",
+      "e_s12"
+    ],
+    [
+      "e_s12",
+      "steam_jacket"
+    ],
+    [
+      "steam_jacket",
+      "shut_the_valve"
+    ],
+    [
+      "start",
+      "s_s1"
+    ],
+    [
+      "s_s1",
+      "s_s2"
+    ],
+    [
+      "s_s7",
+      "s_s8"
+    ],
+    [
+      "s_s8",
+      "b_s8"
+    ],
+    [
+      "s_s2",
+      "s_s3"
+    ],
+    [
+      "s_s3",
+      "s_s4"
+    ],
+    [
+      "s_s4",
+      "market_feet"
+    ],
+    [
+      "market_feet",
+      "s_s7"
+    ],
+    [
+      "s_s2",
+      "s_s5"
+    ],
+    [
+      "s_s5",
+      "s_s6"
+    ],
+    [
+      "s_s6",
+      "hot_crossing"
+    ],
+    [
+      "hot_crossing",
+      "s_s7"
+    ],
+    [
+      "s_s8",
+      "s_s9"
+    ],
+    [
+      "s_s9",
+      "s_s10"
+    ],
+    [
+      "s_s10",
+      "open_road"
+    ],
+    [
+      "s_s8",
+      "s_s11"
+    ],
+    [
+      "s_s11",
+      "s_s12"
+    ],
+    [
+      "s_s12",
+      "bell_runner"
+    ],
+    [
+      "bell_runner",
+      "running_the_kiln"
+    ]
+  ],
+  "presets": [
+    {
+      "name": "The Last Nail",
+      "route": "B123 E123 S12",
+      "via": "B",
+      "keystone": "One Good Nail",
+      "skills": "Cleave: Swift, Force, Chill",
+      "gear": "Cold Bite / Flint Step / Boil Over / Far Quench",
+      "play": "Clear the small fry first. Stand off to one side so the white circle catches only the boss. Hold Cleave for 3 white swings, then tap Quench before the next heavy hit.",
+      "ids": [
+        "b_s1",
+        "b_s2",
+        "b_s3",
+        "b_s4",
+        "bare_anvil",
+        "b_s5",
+        "b_s6",
+        "hooked_heel",
+        "b_s7",
+        "b_s8",
+        "b_s9",
+        "b_s10",
+        "twice_turned",
+        "e_s1",
+        "e_s2",
+        "e_s3",
+        "e_s4",
+        "braced_boots",
+        "e_s5",
+        "e_s6",
+        "low_apron",
+        "e_s7",
+        "e_s8",
+        "e_s9",
+        "e_s10",
+        "last_crease",
+        "s_s8",
+        "s_s7",
+        "market_feet",
+        "s_s4",
+        "s_s3",
+        "hot_crossing",
+        "s_s6",
+        "s_s5",
+        "one_good_nail"
+      ]
+    },
+    {
+      "name": "Inside the Wheel",
+      "route": "B124 S124 E14",
+      "via": "S",
+      "keystone": "Mill of Blades",
+      "skills": "Cleave: Widen, Swift, Kindle",
+      "gear": "Sledge Rhythm / Flint Step / Held Breath / Three Strikes",
+      "play": "Dash through a warning into the middle. Hold Cleave without turning. Stay close for Back Teeth and tap white Quench before a big hit.",
+      "ids": [
+        "b_s1",
+        "b_s2",
+        "b_s3",
+        "b_s4",
+        "bare_anvil",
+        "b_s5",
+        "b_s6",
+        "hooked_heel",
+        "b_s7",
+        "b_s8",
+        "b_s11",
+        "b_s12",
+        "back_teeth",
+        "s_s1",
+        "s_s2",
+        "s_s3",
+        "s_s4",
+        "market_feet",
+        "s_s5",
+        "s_s6",
+        "hot_crossing",
+        "s_s7",
+        "s_s8",
+        "s_s11",
+        "s_s12",
+        "bell_runner",
+        "e_s8",
+        "e_s7",
+        "braced_boots",
+        "e_s4",
+        "e_s3",
+        "e_s11",
+        "e_s12",
+        "steam_jacket",
+        "mill_of_blades"
+      ]
+    },
+    {
+      "name": "Five Hot Nails",
+      "route": "F123 S123 Q13",
+      "via": "F",
+      "keystone": "Scatter Rivets",
+      "skills": "Bolt: Split, Force, Swift. Flame Wave: Chill, Widen",
+      "gear": "Flint Step / Boil Over / Far Quench",
+      "play": "Walk sideways to spread the five shots. Use Flame Wave to slow the front rank. Step close to a large enemy at orange so several shots land, then dash back and fire a white Quench over the front row.",
+      "ids": [
+        "f_s1",
+        "f_s2",
+        "f_s3",
+        "f_s4",
+        "spark_toll",
+        "f_s5",
+        "f_s6",
+        "dry_kindling",
+        "f_s7",
+        "f_s8",
+        "f_s9",
+        "f_s10",
+        "copper_tips",
+        "s_s1",
+        "s_s2",
+        "s_s3",
+        "s_s4",
+        "market_feet",
+        "s_s5",
+        "s_s6",
+        "hot_crossing",
+        "s_s7",
+        "s_s8",
+        "s_s9",
+        "s_s10",
+        "open_road",
+        "q_s8",
+        "q_s7",
+        "quick_dip",
+        "q_s4",
+        "q_s3",
+        "q_s9",
+        "q_s10",
+        "empty_ladle",
+        "scatter_rivets"
+      ]
+    },
+    {
+      "name": "The Long Bake",
+      "route": "F124 E124 S12",
+      "via": "E",
+      "keystone": "Slow Roast",
+      "skills": "Flame Wave: Kindle, Widen, Force. Bolt: Swift, Chill",
+      "gear": "Flint Step / Boil Over / Far Quench",
+      "play": "Run a half circle, slow the leaders with Bolt, then sweep the pack with Flame Wave. Leave them burning while you circle. Refresh with a hotter wave or let white expire in the next pack.",
+      "ids": [
+        "f_s1",
+        "f_s2",
+        "f_s3",
+        "f_s4",
+        "spark_toll",
+        "f_s5",
+        "f_s6",
+        "dry_kindling",
+        "f_s7",
+        "f_s8",
+        "f_s11",
+        "f_s12",
+        "wide_flue",
+        "e_s1",
+        "e_s2",
+        "e_s3",
+        "e_s4",
+        "braced_boots",
+        "e_s5",
+        "e_s6",
+        "low_apron",
+        "e_s7",
+        "e_s8",
+        "e_s11",
+        "e_s12",
+        "steam_jacket",
+        "s_s8",
+        "s_s7",
+        "market_feet",
+        "s_s4",
+        "s_s3",
+        "hot_crossing",
+        "s_s6",
+        "s_s5",
+        "slow_roast"
+      ]
+    },
+    {
+      "name": "Three Quick Dips",
+      "route": "Q123 S123 B12",
+      "via": "S",
+      "keystone": "Shallow Bucket",
+      "skills": "Cleave: Swift, Force, Widen. Bolt: Chill",
+      "gear": "Cold Bite / Last Coal / Boil Over / Three Strikes",
+      "play": "Hold Cleave to red. Tap Quench, strike once, then tap again when ready. Dash between packs. After 3 red releases, step into the biggest group for the promoted white one.",
+      "ids": [
+        "q_s1",
+        "q_s2",
+        "q_s3",
+        "q_s4",
+        "quick_dip",
+        "q_s5",
+        "q_s6",
+        "heat_rebate",
+        "q_s7",
+        "q_s8",
+        "q_s9",
+        "q_s10",
+        "empty_ladle",
+        "s_s1",
+        "s_s2",
+        "s_s3",
+        "s_s4",
+        "market_feet",
+        "s_s5",
+        "s_s6",
+        "hot_crossing",
+        "s_s7",
+        "s_s8",
+        "s_s9",
+        "s_s10",
+        "open_road",
+        "b_s8",
+        "b_s7",
+        "bare_anvil",
+        "b_s4",
+        "b_s3",
+        "hooked_heel",
+        "b_s6",
+        "b_s5",
+        "shallow_bucket"
+      ]
+    },
+    {
+      "name": "The Shell Yard",
+      "route": "Q124 F124 B12",
+      "via": "F",
+      "keystone": "Undertow Trough",
+      "skills": "Cleave: Force, Widen. Bolt: Swift, Chill. Flame Wave: Kindle, Echo",
+      "gear": "Sledge Rhythm / Last Coal / Boil Over / Far Quench",
+      "play": "Use Bolt to line up the pack and a slow Cleave to reach orange. Stop swinging. Face the shell, tap Quench to pull the group together, then send Flame Wave through the pile.",
+      "ids": [
+        "q_s1",
+        "q_s2",
+        "q_s3",
+        "q_s4",
+        "quick_dip",
+        "q_s5",
+        "q_s6",
+        "heat_rebate",
+        "q_s7",
+        "q_s8",
+        "q_s11",
+        "q_s12",
+        "crack_line",
+        "f_s1",
+        "f_s2",
+        "f_s3",
+        "f_s4",
+        "spark_toll",
+        "f_s5",
+        "f_s6",
+        "dry_kindling",
+        "f_s7",
+        "f_s8",
+        "f_s11",
+        "f_s12",
+        "wide_flue",
+        "b_s8",
+        "b_s7",
+        "bare_anvil",
+        "b_s4",
+        "b_s3",
+        "hooked_heel",
+        "b_s6",
+        "b_s5",
+        "undertow_trough"
+      ]
+    },
+    {
+      "name": "The Walking Kiln",
+      "route": "E134 B134 S12",
+      "via": "E",
+      "keystone": "Shut the Valve",
+      "skills": "Cleave: Swift, Widen, Force",
+      "gear": "Sledge Rhythm / Flint Step / Boil Over / Far Quench",
+      "play": "Build white on the front line. Keep swinging for folds, then steer toward the next group and face its centre as white expires. Save your right thumb for dash.",
+      "ids": [
+        "e_s1",
+        "e_s2",
+        "e_s3",
+        "e_s4",
+        "braced_boots",
+        "e_s7",
+        "e_s8",
+        "e_s9",
+        "e_s10",
+        "last_crease",
+        "e_s11",
+        "e_s12",
+        "steam_jacket",
+        "b_s1",
+        "b_s2",
+        "b_s3",
+        "b_s4",
+        "bare_anvil",
+        "b_s7",
+        "b_s8",
+        "b_s9",
+        "b_s10",
+        "twice_turned",
+        "b_s11",
+        "b_s12",
+        "back_teeth",
+        "s_s8",
+        "s_s7",
+        "market_feet",
+        "s_s4",
+        "s_s3",
+        "hot_crossing",
+        "s_s6",
+        "s_s5",
+        "shut_the_valve"
+      ]
+    },
+    {
+      "name": "The Fifth Body",
+      "route": "S134 B124 F24",
+      "via": "B",
+      "keystone": "Running the Kiln",
+      "skills": "Flame Wave: Widen, Kindle, Chill. Cleave: Swift, Force, Echo",
+      "gear": "Cold Bite / Flint Step / Held Breath / Three Strikes",
+      "play": "Circle the weakest enemies and open with Flame Wave. At kill 5, dash to the next group. Hold Cleave for the finish, then use the resets at 10 and 15 to keep moving. Save a white Quench for the leader.",
+      "ids": [
+        "s_s1",
+        "s_s2",
+        "s_s3",
+        "s_s4",
+        "market_feet",
+        "s_s7",
+        "s_s8",
+        "s_s9",
+        "s_s10",
+        "open_road",
+        "s_s11",
+        "s_s12",
+        "bell_runner",
+        "b_s1",
+        "b_s2",
+        "b_s3",
+        "b_s4",
+        "bare_anvil",
+        "b_s5",
+        "b_s6",
+        "hooked_heel",
+        "b_s7",
+        "b_s8",
+        "b_s11",
+        "b_s12",
+        "back_teeth",
+        "f_s8",
+        "f_s7",
+        "dry_kindling",
+        "f_s6",
+        "f_s5",
+        "f_s11",
+        "f_s12",
+        "wide_flue",
+        "running_the_kiln"
+      ]
+    }
+  ]
+}

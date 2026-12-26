@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Blade Storm — Lava Wings Demo</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #08090c; color: #eae6df;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .wrap {
+    display: flex; flex-direction: column;
+    width: 100%; max-width: 440px; height: 100%;
+    margin: 0 auto; position: relative;
+    background: #0c0d10;
+  }
+  canvas {
+    flex: 1; width: 100%; display: block;
+    background: #121318; touch-action: none;
+  }
+  .hud {
+    background: #14161b; border-top: 1px solid #8c6a43;
+    padding: 8px 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    font-size: 13px;
+  }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row label { width: 88px; color: #b8b0a2; font-weight: 600; }
+  .row input[type=range] { flex: 1; accent-color: #e87b2d; height: 28px; }
+  .row .val { width: 54px; text-align: right; font-weight: 700; color: #e87b2d; }
+  .actions {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+  }
+  button {
+    appearance: none; border: 1px solid #4d3b26; background: #1c1f26;
+    color: #eae6df; font-size: 12px; font-weight: 600;
+    min-height: 44px; border-radius: 6px; cursor: pointer;
+    padding: 0 6px; touch-action: manipulation;
+  }
+  button.gem.active {
+    border-color: #ff6e2b; background: #36190f; color: #ffd4b0;
+  }
+  button.hold {
+    border-color: #e87b2d; background: #2d1c11; color: #ffb978;
+  }
+  button.hold.active {
+    background: #e87b2d; color: #0c0d10;
+  }
+  button.burst {
+    border-color: #c95232; background: #2d1510; color: #ffb8a2;
+  }
+  button:active { transform: scale(0.96); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <div class="row">
+      <label for="sHeat">Heat (0–3)</label>
+      <input id="sHeat" type="range" min="0" max="3" step="1" value="2">
+      <span class="val" id="vHeat">2 · Orn</span>
+    </div>
+    <div class="actions">
+      <button class="gem active" id="btnGem">Gem: ON</button>
+      <button class="hold" id="btnSpin">HOLD Storm</button>
+      <button class="burst" id="btnBurst">Lava Burst</button>
+    </div>
+  </div>
+</div>
+
+<script id="storms_wings">
+(function(global) {
+  "use strict";
+
+  const SQ = 0.56;
+  const MAX_PARTICLES = 180;
+  const STAGE_COLORS = ["#9aa8ba", "#e8512c", "#f5942d", "#fff2d1"];
+  const STAGE_LAVA   = ["#586475", "#d43b1c", "#ff7c1f", "#fff0be"];
+  const STAGE_GLOW   = ["steel", "red", "orange", "white"];
+
+  const pool = new Array(MAX_PARTICLES);
+  for (let i = 0; i < MAX_PARTICLES; i++) {
+    pool[i] = { active: false, x: 0, y: 0, vx: 0, vy: 0, t: 0, dur: 1, sz: 6, spr: "ember", drag: 0.25, grav: 0 };
+  }
+  let poolIdx = 0;
+
+  function spawn(x, y, vx, vy, dur, sz, spr, drag, grav) {
+    const p = pool[poolIdx];
+    poolIdx = (poolIdx + 1) % MAX_PARTICLES;
+    p.active = true;
+    p.x = x; p.y = y; p.vx = vx; p.vy = vy;
+    p.t = 0; p.dur = dur; p.sz = sz;
+    p.spr = spr; p.drag = drag; p.grav = grav || 0;
+  }
+
+  function makeCanvas(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    return c;
+  }
+
+  function bakeRadial(size, stops) {
+    const c = makeCanvas(size, size);
+    const ctx = c.getContext("2d");
+    const r = size / 2;
+    const g = ctx.createRadialGradient(r, r, 0, r, r, r);
+    for (let i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  const STORMS = {
+    _sprites: null,
+    _dripAcc: 0,
+    _spinAcc: 0,
+    _burstFlash: 0
+  };
+
+  function ensureSprites() {
+    if (STORMS._sprites) return STORMS._sprites;
+    STORMS._sprites = {
+      steel:  bakeRadial(96, [[0,"rgba(180,205,235,0.52)"],[0.45,"rgba(95,125,160,0.20)"],[1,"rgba(0,0,0,0)"]]),
+      red:    bakeRadial(96, [[0,"rgba(255,95,45,0.68)"],[0.45,"rgba(195,42,15,0.26)"],[1,"rgba(0,0,0,0)"]]),
+      orange: bakeRadial(96, [[0,"rgba(255,165,65,0.75)"],[0.45,"rgba(225,85,18,0.28)"],[1,"rgba(0,0,0,0)"]]),
+      white:  bakeRadial(96, [[0,"rgba(255,248,225,0.82)"],[0.35,"rgba(255,185,95,0.35)"],[1,"rgba(0,0,0,0)"]]),
+      ember:  bakeRadial(24, [[0,"rgba(255,245,205,1)"],[0.45,"rgba(255,125,30,0.68)"],[1,"rgba(0,0,0,0)"]]),
+      drip:   bakeRadial(20, [[0,"rgba(255,220,120,0.95)"],[0.4,"rgba(255,85,20,0.75)"],[1,"rgba(0,0,0,0)"]])
+    };
+    return STORMS._sprites;
+  }
+
+  // Draw glowing, dripping volcanic lava wings behind the hero model
+  STORMS.drawLavaWings = function(g, hx, hy, z, stage, t, spinK, active, dt) {
+    if (!active) return;
+    const S = ensureSprites();
+    const st = Math.max(0, Math.min(3, stage | 0));
+    const gKey = STAGE_GLOW[st];
+    const lavaCol = STAGE_LAVA[st];
+    const edgeCol = STAGE_COLORS[st];
+
+    // Breathing + spin expansion
+    const breath = 0.5 + 0.5 * Math.sin(t * (2.6 + spinK * 8.0));
+    const expand = 1.0 + spinK * 0.42 + STORMS._burstFlash * 0.38;
+    const flap = Math.sin(t * (2.4 + spinK * 14.0)) * (0.09 + spinK * 0.16);
+    const wingY = hy - 40 * z;
+
+    g.save();
+
+    // Soft additive backglow behind the shoulders (no white blob over hero face)
+    g.globalCompositeOperation = "lighter";
+    const gr = (42 + breath * 10 + spinK * 18) * z;
+    g.globalAlpha = 0.32 + spinK * 0.25 + STORMS._burstFlash * 0.2;
+    g.drawImage(S[gKey], hx - gr, wingY - gr * 0.65, gr * 2, gr * 1.3);
+
+    // Draw Left (-1) and Right (+1) wings
+    for (const side of [-1, 1]) {
+      g.save();
+      g.translate(hx + side * 6 * z, wingY);
+      g.rotate(side * (-0.28 + flap - spinK * 0.18));
+      g.scale(side * expand, expand);
+
+      // Dark volcanic rock/slag wing membrane
+      g.globalCompositeOperation = "source-over";
+      g.fillStyle = "#1a1312";
+      g.strokeStyle = lavaCol;
+      g.lineWidth = (2.0 + st * 0.4) * z;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(22 * z, -24 * z, 48 * z, -14 * z);
+      g.lineTo(38 * z, 2 * z);
+      g.lineTo(44 * z, 10 * z);
+      g.lineTo(28 * z, 14 * z);
+      g.lineTo(30 * z, 22 * z);
+      g.lineTo(14 * z, 18 * z);
+      g.lineTo(0, 12 * z);
+      g.closePath();
+      g.fill();
+      g.stroke();
+
+      // Pulsing lava veins inside the wing
+      g.globalCompositeOperation = "lighter";
+      g.strokeStyle = edgeCol;
+      g.globalAlpha = 0.65 + breath * 0.3;
+      g.lineWidth = (1.6 + spinK * 0.9) * z;
+      g.beginPath();
+      g.moveTo(2 * z, 2 * z);
+      g.lineTo(22 * z, -10 * z);
+      g.lineTo(44 * z, -12 * z);
+      g.moveTo(18 * z, 0);
+      g.lineTo(36 * z, 2 * z);
+      g.moveTo(14 * z, 6 * z);
+      g.lineTo(26 * z, 14 * z);
+      g.stroke();
+
+      // Glowing ember tip sprites
+      const tipR = (10 + breath * 5 + spinK * 6) * z;
+      g.globalAlpha = 0.55 + breath * 0.25;
+      g.drawImage(S[gKey], 46 * z - tipR, -13 * z - tipR, tipR * 2, tipR * 2);
+
+      g.restore();
+    }
+    g.restore();
+
+    // Emit dripping lava droplets & flying embers
+    if (dt > 0) {
+      STORMS._dripAcc += dt * (8 + spinK * 24);
+      while (STORMS._dripAcc >= 1) {
+        STORMS._dripAcc -= 1;
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const wx = hx + side * (16 + Math.random() * 28) * z * expand;
+        const wy = wingY + (-8 + Math.random() * 20) * z;
+        if (spinK > 0.15) {
+          // Centrifugal fling during Blade Storm
+          const ang = Math.atan2(wy - wingY, wx - hx) + side * 0.6;
+          const sp = (95 + Math.random() * 110) * spinK * z;
+          spawn(wx, wy, Math.cos(ang) * sp, Math.sin(ang) * sp * SQ - 10, 0.32 + Math.random() * 0.18, 9 * z, "ember", 0.25, 30);
+        } else {
+          // Heavy molten lava drips falling straight down to the stone floor
+          spawn(wx, wy, (Math.random()

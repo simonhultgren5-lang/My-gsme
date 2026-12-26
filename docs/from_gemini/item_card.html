@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Emberforge — Förbättrad Tooltip</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{width:100%;height:100%;background:#0a090b;color:#efe5d6;font-family:Georgia,serif;display:flex;justify-content:center;align-items:center;padding:12px}
+
+  /* Mörkare, lugnare bakgrund som stänger ute striden bakom */
+  .card{
+    width:100%;max-width:360px;
+    background:linear-gradient(180deg,#1a1618 0%,#120f11 100%);
+    border:1.5px solid #c99242;
+    border-radius:14px;
+    box-shadow:0 16px 40px rgba(0,0,0,.92), inset 0 1px 0 rgba(255,214,148,.22);
+    padding:14px;
+    display:flex;flex-direction:column;gap:12px;
+  }
+
+  /* Header: Hel ikonram + tydlig rubrik */
+  .head{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,210,150,.12)}
+  .icon-box{
+    width:68px;height:68px;flex-shrink:0;
+    background:radial-gradient(circle at 50% 40%,#332620 0%,#151112 75%);
+    border:2px solid #5a88b8;
+    border-radius:10px;
+    display:flex;justify-content:center;align-items:center;
+    box-shadow:inset 0 0 12px rgba(0,0,0,.75);
+  }
+  .icon-box svg{width:46px;height:46px}
+  .title-col{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .item-name{font-size:13px;font-weight:bold;color:#7db3e8;letter-spacing:.3px;text-transform:uppercase}
+  .implicit{font-size:21px;font-weight:bold;color:#fff3df;line-height:1.1}
+  .implicit span{font-size:14px;font-weight:normal;color:#c9bba6}
+
+  /* Jämförelse-chips (gröna/röda, jämnt rutnät) */
+  .delta-grid{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+    font-size:12px;font-weight:700;
+    padding:5px 10px;border-radius:999px;
+    border:1px solid transparent;
+  }
+  .chip.up{background:rgba(48,132,72,.22);border-color:rgba(88,196,118,.45);color:#8df0a4}
+  .chip.down{background:rgba(168,48,40,.22);border-color:rgba(224,90,76,.45);color:#ff9d92}
+
+  /* Stat-rader: fast 3-kolumnsgrid så text ALDRIG krockar med baren */
+  .stats{display:flex;flex-direction:column;gap:9px;padding:10px 0;border-top:1px solid rgba(255,210,150,.1);border-bottom:1px solid rgba(255,210,150,.1)}
+  .stat-row{
+    display:grid;
+    grid-template-columns:56px 1fr 48px;
+    align-items:center;gap:10px;
+    font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+  }
+  .stat-val{font-size:16px;font-weight:800;color:#fff4e2;text-align:left}
+  .stat-mid{display:flex;flex-direction:column;gap:4px}
+  .stat-label{font-size:12px;color:#cbbba4;white-space:nowrap}
+  .bar-bg{width:100%;height:7px;background:#262022;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+  .bar-fill{height:100%;background:linear-gradient(90deg,#d46b1e,#ffad42);border-radius:999px}
+  .stat-range{font-size:12px;color:#998d7e;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* Trait-ruta */
+  .trait{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(217,170,96,.24);
+    border-radius:10px;
+    padding:10px 12px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .trait-ico{width:38px;height:38px;flex-shrink:0;background:#1e1819;border:1px solid #4d3e34;border-radius:8px;display:flex;justify-content:center;align-items:center;font-size:18px;color:#e6c37a}
+  .trait-title{font-size:14px;font-weight:bold;color:#ffcf80;margin-bottom:2px}
+  .trait-desc{font-size:12.5px;line-height:1.35;color:#d6cab9;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+
+  /* Bottenrad: tydligt val */
+  .tradeoff{font-size:12.5px;color:#cbbba4;font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center}
+  .tradeoff b{color:#ff8070}
+  .actions{display:flex;gap:8px;margin-top:2px}
+  .btn{
+    flex:1;min-height:48px;border-radius:8px;
+    font-family:Georgia,serif;font-size:14px;font-weight:bold;
+    cursor:pointer;border:1.5px solid transparent;
+  }
+  .btn-salvage{background:#221c1e;border-color:#574942;color:#d9cbb8;font-size:12.5px}
+  .btn-take{background:linear-gradient(180deg,#ff9e38 0%,#d46714 100%);border-color:#ffd08a;color:#1b0f06;box-shadow:0 4px 14px rgba(212,103,20,.45)}
+  .btn:active{transform:scale(.96)}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="head">
+    <div class="icon-box">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="M14 10 C18 22, 30 22, 34 10" stroke="#9e8762" stroke-width="2.5" stroke-linecap="round"/>
+        <polygon points="24,18 35,28 24,41 13,28" fill="#5e2d1a" stroke="#d9913b" stroke-width="2"/>
+        <polygon points="24,22 30,28 24,36 18,28" fill="#ff7b24" opacity="0.8"/>
+      </svg>
+    </div>
+    <div class="title-col">
+      <div class="item-name">Marked Amulet • Rare</div>
+      <div class="implicit">+38% <span>quench power</span></div>
+    </div>
+  </div>
+
+  <div class="delta-grid">
+    <span class="chip up">+3% Spells</span>
+    <span class="chip up">+3% Quench</span>
+    <span class="chip up">+1% Heat</span>
+    <span class="chip down">−5% Toughness</span>
+    <span class="chip down">−3% Life</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat-row">
+      <div class="stat-val">8</div>
+      <div class="stat-mid">
+        <div class="stat-label">Focus</div>
+        <div class="bar-bg"><div class="bar-fill" style="width:43%"></div></div>
+      </div>
+      <div class="stat-range">5–12</div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-val">1.1%</div>
+      <div class="stat-mid">
+        <div class="stat-label">Heat gain</div>
+        <div class="bar-bg"><div class="bar-fill" style="width:12%"></div></div>
+      </div>
+      <div class="stat-range">1–4%</div>
+    </div>
+  </div>
+
+  <div class="trait">
+    <div class="trait-ico">⚒</div>
+    <div>
+      <div class="trait-title">Three Strikes</div>
+      <div class="trait-desc">After three red quenches, the next quench counts as white.</div>
+    </div>
+  </div>
+
+  <div class="tradeoff">Replaces <b>Running Fire</b> • Other melts into <b>10 shards</b></div>
+
+  <div class="actions">
+    <button class="btn btn-salvage">Melt (+10)</button>
+    <button class="btn btn-take">Take</button>
+  </div>
+</div>
+
+</body>
+</html>

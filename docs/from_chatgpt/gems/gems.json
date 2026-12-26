@@ -1,0 +1,1643 @@
+{
+  "title": "Emberforge | The smith’s gems",
+  "version": 2,
+  "status": "Design only. All numbers are untested. Supplied limits and ranges are kept as given.",
+  "icons": "gem_icons.zip contains one id.png per Unique, Legendary and passive. Supports use the existing art.",
+  "rarities": [
+    "Common",
+    "Uncommon",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Unique"
+  ],
+  "rules": {
+    "items": [
+      "weapon",
+      "gloves",
+      "cuirass",
+      "amulet"
+    ],
+    "ability_places_per_item": 1,
+    "free_places_per_item": {
+      "Act 1": 1,
+      "Act 2": 2,
+      "Act 3": 2,
+      "Endgame": 3
+    },
+    "ability_place": "Fit one attack or one Unique ability. Any item can carry either. The four buttons keep their positions.",
+    "free_places": "Mix supports and passives in any order. Legendary gems are passives. Each takes one free place. There is no separate rune slot.",
+    "links": "All supports on an item affect only its ability. Only Cooldown is a local passive. Every other passive affects the whole hero.",
+    "heat_links": "Read supports from left to right. Skip passives. All supports work when cold. Red tempers the first support, orange the second and white the third. Stop at the last support if the chain is short. No support means no bonus. Each tempered copy uses its own range before stacking.",
+    "temper": "Use the top of that support’s rolled rarity range for this cast. Show the real value beside the roll. Never raise the rarity.",
+    "innate": "Dash and Quench are always available. Neither takes a place. Nothing changes Dash recovery, charges or protection.",
+    "cooldown": {
+      "excluded": [
+        "cleave",
+        "dash",
+        "quench"
+      ],
+      "cap_pct": 25,
+      "calculation": "For each eligible button add all global reductions and only its own Cooldown rolls. Stop at 25%. Multiply base cooldown by the remaining fraction. No resets or refunds.",
+      "example": "20% from gear plus two 4% gems on Bolt gives Bolt 25%. Flame Wave keeps 20%. Cleave, Dash and Quench get 0%.",
+      "invalid_link": "A Cooldown gem beside Cleave stays safe but inactive. Show a warning before fitting it.",
+      "copies": "All copies of the same ability share the timer set by the casting item. Other items cannot shorten it."
+    },
+    "copies": "Each place needs its own copy. Add matching stat rolls. Repeated supports add their rolls to one effect, up to its cap. Repeated abilities share one cooldown and one active object per name. The last button used sets its links. No swapping around a running timer. Recasting the same ongoing effect replaces it without an exit hit. Shared timers also apply to different items.",
+    "legendary_copies": "Duplicate rules fire once. Add their stat rolls. Apply the rule and its cost once. Different rules coexist.",
+    "drops": {
+      "Act 1": [
+        "Common",
+        "Uncommon"
+      ],
+      "Act 2": [
+        "Common",
+        "Uncommon",
+        "Rare"
+      ],
+      "Act 3": [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Epic"
+      ],
+      "Endgame": [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Epic",
+        "Legendary",
+        "Unique"
+      ],
+      "exception": "The last boss of Act 3 grants exactly one random Legendary on the first clear per hero. Replays give no extra Legendary. Unique gems only drop in endgame."
+    },
+    "rolls": "Choose a gem and rarity. Roll uniformly between the two inclusive limits in steps of the listed size. Store the roll on that copy. Show the roll, range and capped result before fitting it.",
+    "example_card": "Rare Cooldown · 2.4% rolled · 2–3% possible · Bolt only",
+    "legendary_rolls": "A Legendary in a free place rolls the Epic range of the named passive. It also changes one rule and pays its cost. Unique abilities have no stat roll and exist only on their own gems.",
+    "proposed_ranges": [
+      "leech",
+      "heat",
+      "All 12 supports"
+    ],
+    "combat": "One reach is the normal Cleave radius. Damage is a share of one basic blow unless stated otherwise. Sample heat on press. Each colour replaces the previous colour and keeps the core action. Quench spends heat and folds once. Red pushes, orange breaks shells and white clears the room.",
+    "safety": [
+      "Only a fresh player input can cast. Give each cast one ID. Roll its links once. A direct hit can start each linked effect once per cast.",
+      "Extra hits, returns, pets, traps, trails and delayed strikes cannot start another effect, grant heat, earn folds, leech or crit. None can call their parent. All linked changes are set on cast.",
+      "Each new ability earns at most one normal hit of heat or one white fold from its first direct hit. A missed cast earns neither. Placed traps and pets do not build heat. Heat never grants extra folds. The normal fold limit is five.",
+      "Slow uses the strongest value only. Cap it at 40% for 1.5 s, then give 2 s of slow immunity. No freeze. After a pull, push, pin or interrupt, grant 3 s of control immunity. Bosses ignore forced movement, pins and interrupts.",
+      "No gem grants invulnerability. Damage reduction from gems stops at 50%. Resistance stops at 75% total. Crit chance stops at 100%. Healing from gems stops at 3% of max life in any second.",
+      "Only the original direct hit can be copied. Splits, jumps and repeats all use the same original hit. Total added damage from supports stops at 100% of that hit per target per cast.",
+      "Swapping at camp preserves all rolls and active timers. Move gems with their slot. Store overflow safely. Remove old objects and charges without triggering them.",
+      "A guard bash is the direct hit of a successful guard. It cannot answer another bash. Only enemy attacks can meet the guard condition.",
+      "A hit that reaches white cannot also earn a fold. A paid Quench needs red or hotter. No saved hit from before Quench can rebuild heat or folds."
+    ],
+    "resolution": "Apply targeting first, then cast shape, then direct damage. Take each paid cost once. Apply Quench changes to its own colour only. Short Stack adds a lane to white. Bread Oven reduces all Quench damage, including that lane. Split Tithe and the loaf share the healing cap. Cinder Print consumes its penalty on the next direct hit, even at white.",
+    "defaults": "Use Epic rolls for the endgame examples. The layouts work with lower rolls. Draw red safety marks above all player effects.",
+    "support_timing": "A support named on a Unique may alter the original cast or schedule one fixed hit at cast time. No later hit starts another effect. A timed stroke requires the second tap. A bash requires the guard to succeed. A trap repeat requires a crossing. Each condition resolves once.",
+    "build_note": "Only the eight new Unique abilities are defined here. Keep the existing core attacks and their own values.",
+    "timers": "All times are in seconds. A new copy never refreshes a timed effect beyond its cap. All charges clear at room exit."
+  },
+  "passives": [
+    {
+      "id": "cooldown",
+      "name": "Cooldown",
+      "icon": "cooldown.png",
+      "scope": "linked ability",
+      "effect": "Cut only the linked ability’s cooldown.",
+      "unit": "percent",
+      "step": 0.1,
+      "ranges": {
+        "Common": [
+          1,
+          1.5
+        ],
+        "Uncommon": [
+          1.5,
+          2
+        ],
+        "Rare": [
+          2,
+          3
+        ],
+        "Epic": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "strength",
+      "name": "Strength",
+      "icon": "strength.png",
+      "scope": "hero",
+      "effect": "Add Strength.",
+      "unit": "points",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          2,
+          4
+        ],
+        "Uncommon": [
+          4,
+          7
+        ],
+        "Rare": [
+          6,
+          10
+        ],
+        "Epic": [
+          9,
+          14
+        ]
+      }
+    },
+    {
+      "id": "focus",
+      "name": "Focus",
+      "icon": "focus.png",
+      "scope": "hero",
+      "effect": "Add Focus.",
+      "unit": "points",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          2,
+          4
+        ],
+        "Uncommon": [
+          4,
+          7
+        ],
+        "Rare": [
+          6,
+          10
+        ],
+        "Epic": [
+          9,
+          14
+        ]
+      }
+    },
+    {
+      "id": "stamina",
+      "name": "Stamina",
+      "icon": "stamina.png",
+      "scope": "hero",
+      "effect": "Add Stamina.",
+      "unit": "points",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          2,
+          4
+        ],
+        "Uncommon": [
+          4,
+          7
+        ],
+        "Rare": [
+          6,
+          10
+        ],
+        "Epic": [
+          9,
+          14
+        ]
+      }
+    },
+    {
+      "id": "resistance",
+      "name": "Resistance",
+      "icon": "resistance.png",
+      "scope": "hero",
+      "effect": "Raise elemental resistance.",
+      "unit": "percentage points",
+      "step": 0.1,
+      "ranges": {
+        "Common": [
+          1,
+          2
+        ],
+        "Uncommon": [
+          2,
+          3
+        ],
+        "Rare": [
+          3,
+          5
+        ],
+        "Epic": [
+          4,
+          7
+        ]
+      }
+    },
+    {
+      "id": "leech",
+      "name": "Leech",
+      "icon": "leech.png",
+      "scope": "hero",
+      "effect": "Heal from direct damage dealt to life.",
+      "unit": "percent",
+      "step": 0.1,
+      "ranges": {
+        "Common": [
+          0.2,
+          0.4
+        ],
+        "Uncommon": [
+          0.4,
+          0.7
+        ],
+        "Rare": [
+          0.7,
+          1
+        ],
+        "Epic": [
+          1,
+          1.5
+        ]
+      }
+    },
+    {
+      "id": "crit",
+      "name": "Crit",
+      "icon": "crit.png",
+      "scope": "hero",
+      "effect": "Raise critical hit chance.",
+      "unit": "percentage points",
+      "step": 0.1,
+      "ranges": {
+        "Common": [
+          0.5,
+          1
+        ],
+        "Uncommon": [
+          1,
+          1.5
+        ],
+        "Rare": [
+          1.5,
+          2.5
+        ],
+        "Epic": [
+          2,
+          3.5
+        ]
+      }
+    },
+    {
+      "id": "heat",
+      "name": "Heat",
+      "icon": "heat.png",
+      "scope": "hero",
+      "effect": "Gain more heat per normal hit. Stop at +40%.",
+      "unit": "percent",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          2,
+          4
+        ],
+        "Uncommon": [
+          4,
+          6
+        ],
+        "Rare": [
+          6,
+          9
+        ],
+        "Epic": [
+          9,
+          12
+        ]
+      }
+    }
+  ],
+  "supports": [
+    {
+      "id": "kindle",
+      "name": "Kindle",
+      "effect": "Add fire damage to the first direct hit.",
+      "stack_cap": 35,
+      "unit": "percent of hit",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          3,
+          5
+        ],
+        "Uncommon": [
+          5,
+          8
+        ],
+        "Rare": [
+          8,
+          12
+        ],
+        "Epic": [
+          12,
+          16
+        ]
+      }
+    },
+    {
+      "id": "split",
+      "name": "Split",
+      "effect": "Make two side shots. Each can hit a new target once.",
+      "stack_cap": 50,
+      "unit": "percent of hit per shot",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          12,
+          16
+        ],
+        "Uncommon": [
+          16,
+          21
+        ],
+        "Rare": [
+          21,
+          27
+        ],
+        "Epic": [
+          27,
+          34
+        ]
+      }
+    },
+    {
+      "id": "echo",
+      "name": "Echo",
+      "effect": "Repeat the first strike once after 0.4 s. Repeat only its damage.",
+      "stack_cap": 60,
+      "unit": "percent of hit",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          10,
+          15
+        ],
+        "Uncommon": [
+          15,
+          21
+        ],
+        "Rare": [
+          21,
+          28
+        ],
+        "Epic": [
+          28,
+          36
+        ]
+      }
+    },
+    {
+      "id": "widen",
+      "name": "Widen",
+      "effect": "Increase width or radius. Keep travel distance.",
+      "stack_cap": 45,
+      "unit": "percent",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          5,
+          8
+        ],
+        "Uncommon": [
+          8,
+          12
+        ],
+        "Rare": [
+          12,
+          17
+        ],
+        "Epic": [
+          17,
+          23
+        ]
+      }
+    },
+    {
+      "id": "chain",
+      "name": "Chain",
+      "effect": "Send one hit to a different foe within one reach.",
+      "stack_cap": 75,
+      "unit": "percent of hit",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          18,
+          24
+        ],
+        "Uncommon": [
+          24,
+          31
+        ],
+        "Rare": [
+          31,
+          39
+        ],
+        "Epic": [
+          39,
+          48
+        ]
+      }
+    },
+    {
+      "id": "backdraft",
+      "name": "Backdraft",
+      "effect": "Pull ordinary foes toward the first impact once.",
+      "stack_cap": 55,
+      "unit": "percent of reach",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          10,
+          15
+        ],
+        "Uncommon": [
+          15,
+          21
+        ],
+        "Rare": [
+          21,
+          28
+        ],
+        "Epic": [
+          28,
+          35
+        ]
+      }
+    },
+    {
+      "id": "homeward",
+      "name": "Homeward",
+      "effect": "Bend the flight back to you. Hit each foe once on return.",
+      "stack_cap": 70,
+      "unit": "percent of hit on return",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          15,
+          20
+        ],
+        "Uncommon": [
+          20,
+          26
+        ],
+        "Rare": [
+          26,
+          34
+        ],
+        "Epic": [
+          34,
+          43
+        ]
+      }
+    },
+    {
+      "id": "afterglow",
+      "name": "Afterglow",
+      "effect": "Extend the area or mark. No extra hits per foe.",
+      "stack_cap": 2,
+      "unit": "seconds",
+      "step": 0.1,
+      "ranges": {
+        "Common": [
+          0.2,
+          0.4
+        ],
+        "Uncommon": [
+          0.4,
+          0.6
+        ],
+        "Rare": [
+          0.6,
+          0.9
+        ],
+        "Epic": [
+          0.9,
+          1.2
+        ]
+      }
+    },
+    {
+      "id": "cold_core",
+      "name": "Cold Core",
+      "effect": "Reduce damage taken during the first 0.4 s of the cast.",
+      "stack_cap": 35,
+      "unit": "percent",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          4,
+          6
+        ],
+        "Uncommon": [
+          6,
+          9
+        ],
+        "Rare": [
+          9,
+          13
+        ],
+        "Epic": [
+          13,
+          18
+        ]
+      }
+    },
+    {
+      "id": "force",
+      "name": "Force",
+      "effect": "Raise stagger against exposed foes. Do not break shells.",
+      "stack_cap": 55,
+      "unit": "percent",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          6,
+          10
+        ],
+        "Uncommon": [
+          10,
+          15
+        ],
+        "Rare": [
+          15,
+          21
+        ],
+        "Epic": [
+          21,
+          28
+        ]
+      }
+    },
+    {
+      "id": "swift",
+      "name": "Swift",
+      "effect": "Shorten attack wind-up only. Leave at least 0.12 s. No cooldown change.",
+      "stack_cap": 30,
+      "unit": "percent",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          3,
+          5
+        ],
+        "Uncommon": [
+          5,
+          8
+        ],
+        "Rare": [
+          8,
+          11
+        ],
+        "Epic": [
+          11,
+          15
+        ]
+      }
+    },
+    {
+      "id": "chill",
+      "name": "Chill",
+      "effect": "Slow the first target for 1 s.",
+      "stack_cap": 40,
+      "unit": "percent",
+      "step": 1,
+      "ranges": {
+        "Common": [
+          8,
+          12
+        ],
+        "Uncommon": [
+          12,
+          17
+        ],
+        "Rare": [
+          17,
+          23
+        ],
+        "Epic": [
+          23,
+          30
+        ]
+      }
+    }
+  ],
+  "core_supports": {
+    "cleave": [
+      "kindle",
+      "widen",
+      "force",
+      "swift",
+      "cold_core",
+      "chill",
+      "echo",
+      "backdraft"
+    ],
+    "bolt": [
+      "split",
+      "chain",
+      "homeward",
+      "kindle",
+      "chill",
+      "echo",
+      "swift",
+      "force"
+    ],
+    "flame_wave": [
+      "widen",
+      "afterglow",
+      "backdraft",
+      "force",
+      "kindle",
+      "chill",
+      "echo",
+      "cold_core"
+    ]
+  },
+  "compatibility": "Use these lists for the three core attacks. Afterglow extends Flame Wave’s burning ground. Each Unique accepts the two supports on its card. Its card changes where they act. Keep their rolls and caps.",
+  "legendary": [
+    {
+      "id": "inward_tide",
+      "name": "Inward Tide",
+      "icon": "inward_tide.png",
+      "rarity": "Legendary",
+      "place": "free",
+      "scope": "hero",
+      "epic_roll_from": "strength",
+      "rule": "Red Quench draws nearby foes into a ring at arm’s length.",
+      "cost": "It loses the outward push.",
+      "visual": "Red hooks curl inward."
+    },
+    {
+      "id": "long_eye",
+      "name": "Long Eye",
+      "icon": "long_eye.png",
+      "rarity": "Legendary",
+      "place": "free",
+      "scope": "hero",
+      "epic_roll_from": "focus",
+      "rule": "Auto-aim picks the farthest visible foe in range.",
+      "cost": "It ignores closer threats until you aim by hand.",
+      "visual": "A violet eye opens over the target."
+    },
+    {
+      "id": "cinder_print",
+      "name": "Cinder Print",
+      "icon": "cinder_print.png",
+      "rarity": "Legendary",
+      "place": "free",
+      "scope": "hero",
+      "epic_roll_from": "heat",
+      "rule": "Dash leaves a hot footprint for 2 s. Each foe crossing it takes 40% once.",
+      "cost": "Your next direct hit within 2 s earns no heat or fold.",
+      "visual": "An orange sole burns into the floor."
+    },
+    {
+      "id": "short_stack",
+      "name": "Short Stack",
+      "icon": "short_stack.png",
+      "rarity": "Legendary",
+      "place": "free",
+      "scope": "hero",
+      "epic_roll_from": "stamina",
+      "rule": "At three folds your next white Quench also hits a narrow lane ahead for 50% of a blow.",
+      "cost": "Your fold limit falls to three.",
+      "visual": "Three bars lock together above the blade."
+    },
+    {
+      "id": "split_tithe",
+      "name": "Split Tithe",
+      "icon": "split_tithe.png",
+      "rarity": "Legendary",
+      "place": "free",
+      "scope": "hero",
+      "epic_roll_from": "leech",
+      "rule": "Bank half your leech for the next paid Quench. Heal up to 3% of max life then.",
+      "cost": "You get only half now. Stored life above the cap is lost on use or room exit.",
+      "visual": "A second red drop fills beside your life."
+    },
+    {
+      "id": "iron_wake",
+      "name": "Iron Wake",
+      "icon": "iron_wake.png",
+      "rarity": "Legendary",
+      "place": "free",
+      "scope": "hero",
+      "epic_roll_from": "resistance",
+      "rule": "Orange Quench breaks shells along a lane twice its usual reach.",
+      "cost": "It loses the circle around you.",
+      "visual": "Iron teeth rise in a straight line."
+    },
+    {
+      "id": "bread_oven",
+      "name": "Bread Oven",
+      "icon": "bread_oven.png",
+      "rarity": "Legendary",
+      "place": "free",
+      "scope": "hero",
+      "epic_roll_from": "stamina",
+      "rule": "A paid Quench drops a loaf for 4 s. Walk over it to heal 2% of max life. Only one loaf can wait.",
+      "cost": "Quench deals 15% less damage.",
+      "visual": "A gold crust splits on the floor."
+    },
+    {
+      "id": "hollow_crown",
+      "name": "Hollow Crown",
+      "icon": "hollow_crown.png",
+      "rarity": "Legendary",
+      "place": "free",
+      "scope": "hero",
+      "epic_roll_from": "crit",
+      "rule": "At white, the first direct hit on a full-life foe always crits.",
+      "cost": "At white, wounded foes cannot take critical hits.",
+      "visual": "A pale crown breaks over a fresh target."
+    }
+  ],
+  "unique": [
+    {
+      "id": "kiln_lung",
+      "name": "Kiln Lung",
+      "icon": "kiln_lung.png",
+      "rarity": "Unique",
+      "place": "ability",
+      "input": "Hold and release",
+      "base_cooldown_s": 5,
+      "action": "Hold up to 1.2 s. Catch up to three small shots in a cone. Release a 75% blast plus 25% per catch.",
+      "cost": "Walk at half speed while holding. Dash drops the catches.",
+      "counter": "Beams, melee and ground strikes pass through.",
+      "cold": "Blast straight ahead.",
+      "red": "Pull one small foe closer as you inhale.",
+      "orange": "Spit the catches sideways as 25% shards instead of adding them to the blast.",
+      "white": "Blast both ahead and behind. Each foe takes one blast.",
+      "visual": "Iron jaws draw sparks into a black throat.",
+      "sound": "A leather wheeze ends in a furnace cough.",
+      "supports": {
+        "widen": "The wider mouth catches shots from the sides too.",
+        "backdraft": "Pull at the far lip of the blast. Drag foes away from your feet."
+      }
+    },
+    {
+      "id": "ragged_moon",
+      "name": "Ragged Moon",
+      "icon": "ragged_moon.png",
+      "rarity": "Unique",
+      "place": "ability",
+      "input": "Throw and sidestep",
+      "base_cooldown_s": 4,
+      "action": "Throw a 95% crescent two reaches. It skims the first wall it meets for one more reach. Hit each foe once going out.",
+      "cost": "Stand still for 0.3 s to throw.",
+      "counter": "Open ground removes the wall turn. A second wall stops it.",
+      "cold": "Slide along the wall.",
+      "red": "Leave a red scrape that slows the first pursuer by 20% for 1 s.",
+      "orange": "Cut a notch in the wall. After 0.5 s it spits a 60% shard across the room.",
+      "white": "The first wall bends the blade toward the nearest unhit foe for one last cut.",
+      "visual": "A silver hook runs along a glowing scratch.",
+      "sound": "A stone scrape rises to a thin whistle.",
+      "supports": {
+        "homeward": "Return from the end of the wall slide to your new position.",
+        "split": "The two side shots leave from the first wall turn. Without a wall they leave from the tip."
+      }
+    },
+    {
+      "id": "toll_spike",
+      "name": "Toll Spike",
+      "icon": "toll_spike.png",
+      "rarity": "Unique",
+      "place": "ability",
+      "input": "Plant and bait",
+      "base_cooldown_s": 6,
+      "action": "Plant a nail within one reach. For 4 s the first foe entering its small ring trips a 120% ground strike.",
+      "cost": "Only one nail can stand. A miss wastes it.",
+      "counter": "Flying foes pass over it. Ranged foes can stay clear.",
+      "cold": "Strike under the nail.",
+      "red": "Push small foes out of the ring.",
+      "orange": "Send the strike in a line through the first foe instead of a circle.",
+      "white": "Raise a second ring one reach ahead. Either ring fires both. A foe takes damage once.",
+      "visual": "A brass nail sinks until only a bright cap shows.",
+      "sound": "One dry tap, then a deep toll.",
+      "supports": {
+        "afterglow": "Both rings can wait longer for a footstep.",
+        "echo": "Repeat the strike at the first foe’s position 0.4 s later. Do not plant another nail."
+      }
+    },
+    {
+      "id": "slag_runner",
+      "name": "Slag Runner",
+      "icon": "slag_runner.png",
+      "rarity": "Unique",
+      "place": "ability",
+      "input": "Ride and steer",
+      "base_cooldown_s": 7,
+      "action": "Ride a slag cart for 1 s. Steer a quarter turn at most. Ram each foe once for 105%.",
+      "cost": "No attacks while riding. You still take hits. Dash ends the ride.",
+      "counter": "Walls stop the cart. Sharp turns leave you exposed.",
+      "cold": "Roll two reaches.",
+      "red": "Push small foes to either side.",
+      "orange": "Hitting a wall throws a 75% fan of stone behind you.",
+      "white": "The cart splits open at the stop. Two wheels roll sideways for 80% each. Each foe takes one wheel hit.",
+      "visual": "An iron cart throws molten grit from its wheels.",
+      "sound": "Loose wheels clatter into a low crash.",
+      "supports": {
+        "force": "The ram puts extra stagger into the first exposed heavy foe.",
+        "cold_core": "The cart’s nose glows blue during the protected start. Drive into a hit early."
+      }
+    },
+    {
+      "id": "coal_pack",
+      "name": "Coal Pack",
+      "icon": "coal_pack.png",
+      "rarity": "Unique",
+      "place": "ability",
+      "input": "Call and mark",
+      "base_cooldown_s": 6,
+      "action": "Call two coal hounds to a visible foe. After 0.7 s each bites once for 70% and fades.",
+      "cost": "Stop for 0.4 s to whistle. No bite gives heat or leech.",
+      "counter": "Breaking sight before the bite loses the mark.",
+      "cold": "Both hunt the same foe.",
+      "red": "The second hound bites the nearest other foe if one is close.",
+      "orange": "The pair drags a small target half a reach toward you.",
+      "white": "They close from both sides. Each also bites one unmarked foe in its path for 50% once.",
+      "visual": "Two ember muzzles streak out of your shadow.",
+      "sound": "A cracked whistle draws two short barks.",
+      "supports": {
+        "chain": "The first bite sends one weaker bite to a nearby foe. No new hound appears.",
+        "chill": "Cold tracks slow the marked foe on the whistle, before the bite."
+      }
+    },
+    {
+      "id": "fuse_loom",
+      "name": "Fuse Loom",
+      "icon": "fuse_loom.png",
+      "rarity": "Unique",
+      "place": "ability",
+      "input": "Anchor and walk",
+      "base_cooldown_s": 5,
+      "action": "Tie a thread to the floor for 3 s. Walk to stretch it. The first crossing by each foe deals 90%.",
+      "cost": "Moving more than two reaches from the pin snaps it.",
+      "counter": "Flying foes ignore the thread. A leap clears it.",
+      "cold": "Draw one straight thread.",
+      "red": "A crossing slows by 25% for 1 s.",
+      "orange": "Your first turn leaves a fixed corner. Both segments share the hit limit.",
+      "white": "Join the start, your midpoint and your feet into a triangle after 1 s. The edges share one hit per foe.",
+      "visual": "A violet spindle unwinds a bright hairline across the stone.",
+      "sound": "A spool ticks faster until a string snaps.",
+      "supports": {
+        "afterglow": "The finished triangle stays longer. Its hit list stays the same.",
+        "widen": "Thicken the trip line without moving its ends. Clip a wider lane."
+      }
+    },
+    {
+      "id": "knell_plate",
+      "name": "Knell Plate",
+      "icon": "knell_plate.png",
+      "rarity": "Unique",
+      "place": "ability",
+      "input": "Time a guard",
+      "base_cooldown_s": 4,
+      "action": "Tap before a frontal blow. Soften one hit by 40% within 0.35 s. On success strike back for 125%.",
+      "cost": "A miss leaves you unable to attack for 0.5 s. Dash still works.",
+      "counter": "Rear hits, ground hazards and late blows bypass the plate.",
+      "cold": "Bash the attacker in melee reach.",
+      "red": "Push small foes off your front.",
+      "orange": "Send the bash down a lane toward the attacker.",
+      "white": "The bash rings around you and interrupts ordinary foes once.",
+      "visual": "A blue plate flashes gold at the instant of contact.",
+      "sound": "A dull knock blooms into a bell note.",
+      "supports": {
+        "echo": "Replay only the bash behind you. The guard never repeats.",
+        "force": "The bash can stagger an exposed attacker even when the hit came from range at orange."
+      }
+    },
+    {
+      "id": "second_shift",
+      "name": "Second Shift",
+      "icon": "second_shift.png",
+      "rarity": "Unique",
+      "place": "ability",
+      "input": "Tap twice on the beat",
+      "base_cooldown_s": 5,
+      "action": "Tap to hammer a spot for 80%. Tap again between 0.55 and 0.85 s to land a 145% second stroke.",
+      "cost": "Miss the beat and lose the second stroke. Its tap gives no heat.",
+      "counter": "A fast foe can leave the marked spot.",
+      "cold": "Hit the same spot twice.",
+      "red": "Aim the second stroke up to half a reach away.",
+      "orange": "Strike a trench between the first spot and your current feet.",
+      "white": "Mirror the first spot across your feet. Both spots take the second stroke. Overlap hits once.",
+      "visual": "A copper hammer leaves a ghost that drops as two rings meet.",
+      "sound": "A high tick cues a heavy double knock.",
+      "supports": {
+        "kindle": "The fire bonus lands on the timed stroke instead of the opener.",
+        "backdraft": "The opening tap pulls foes toward the ghost before the beat."
+      }
+    }
+  ],
+  "timing": "Cooldown starts on the first press. A release or timed second tap finishes the same cast. Dash cancels an unfinished cast without refund. Unique colour effects and linked support changes are part of the cast, never new casts. No gem changes Dash recovery.",
+  "spares": {
+    "keep": "Send extra copies to a gem chest. Stack identical rolls by count. Keep different rolls separate. Full bags send drops to a claim tray with no timer.",
+    "compare": "Show the range, your roll and the change after caps. Pin favourites. Hide pinned and fitted gems from all recipes.",
+    "loan": "Save a copy for another item or loadout. Move it back free at camp. A loadout with a missing copy stays saved.",
+    "polish": "At the smith, lend three loose copies of one name and rarity to a socket. Use the best roll plus one roll step, up to that tier’s top. The bundle fills one place. Show all three rolls before you confirm.",
+    "undo": "Unbind free to return all three original copies. A bundle cannot enter another bundle. Never consume a gem, fail a craft or lower a roll.",
+    "rare_spares": "Legendary and Unique copies cannot be polished. Keep their original rolls. Lend one spare to the practice dummy to test a build, then take it back. No loot from practice.",
+    "limits": "No recipe changes rarity or creates another copy. Save each move as one transaction. If a move fails, keep the old layout and inventory."
+  },
+  "build_guide": {
+    "stage": "Endgame. Each row is a full four-item loadout. Read the free places from left to right. Each copy is separate.",
+    "layers": [
+      "Start with the three core attacks. Use a second Bolt on the weapon until the Unique drops.",
+      "On gloves, cuirass and amulet fit the first free gem in Act 1 and the second in Act 2. Keep two in Act 3. On the spare Bolt use Focus, then add Heat.",
+      "Fit the named Legendary when found. It can replace a passive early. Keep that passive in the chest. Use Stamina until the Legendary drops.",
+      "In endgame add the third free gem. Replace the spare Bolt and its links with the listed weapon setup."
+    ],
+    "controls": "Left thumb moves. Right thumb taps the named action. Use Dash for danger. Wait for the listed heat before Quench. Times are examples, not automatic triggers."
+  },
+  "builds": [
+    {
+      "name": "Bellows Alley",
+      "unique": "kiln_lung",
+      "legendary": "inward_tide",
+      "items": {
+        "weapon": {
+          "ability": "kiln_lung",
+          "free": [
+            "widen",
+            "backdraft",
+            "cooldown"
+          ]
+        },
+        "gloves": {
+          "ability": "cleave",
+          "free": [
+            "force",
+            "strength",
+            "stamina"
+          ]
+        },
+        "cuirass": {
+          "ability": "bolt",
+          "free": [
+            "chain",
+            "focus",
+            "heat"
+          ]
+        },
+        "amulet": {
+          "ability": "flame_wave",
+          "free": [
+            "widen",
+            "resistance",
+            "inward_tide"
+          ]
+        }
+      },
+      "thumbs": [
+        {
+          "seconds": 0,
+          "left": "Walk toward the archers.",
+          "right": "Tap Bolt to reach red."
+        },
+        {
+          "seconds": 2,
+          "left": "Step between the front guards.",
+          "right": "Use red Quench to gather them."
+        },
+        {
+          "seconds": 4,
+          "left": "Face the archers.",
+          "right": "Hold Kiln Lung through their volley. Release into the ring."
+        },
+        {
+          "seconds": 6,
+          "left": "Back out of melee.",
+          "right": "Sweep the lane with Flame Wave."
+        }
+      ],
+      "layers": {
+        "abilities": [
+          "cleave",
+          "bolt",
+          "flame_wave"
+        ],
+        "supports": [
+          "widen",
+          "backdraft",
+          "force",
+          "chain",
+          "widen"
+        ],
+        "passives": [
+          "cooldown",
+          "strength",
+          "stamina",
+          "focus",
+          "heat",
+          "resistance"
+        ],
+        "legendary": "inward_tide",
+        "unique": "kiln_lung"
+      }
+    },
+    {
+      "name": "Fresh Cuts",
+      "unique": "ragged_moon",
+      "legendary": "hollow_crown",
+      "items": {
+        "weapon": {
+          "ability": "ragged_moon",
+          "free": [
+            "homeward",
+            "split",
+            "crit"
+          ]
+        },
+        "gloves": {
+          "ability": "cleave",
+          "free": [
+            "widen",
+            "stamina",
+            "resistance"
+          ]
+        },
+        "cuirass": {
+          "ability": "bolt",
+          "free": [
+            "swift",
+            "heat",
+            "heat"
+          ]
+        },
+        "amulet": {
+          "ability": "flame_wave",
+          "free": [
+            "kindle",
+            "focus",
+            "hollow_crown"
+          ]
+        }
+      },
+      "thumbs": [
+        {
+          "seconds": 0,
+          "left": "Hug a long wall.",
+          "right": "Use Bolt on a lone guard to build heat."
+        },
+        {
+          "seconds": 2,
+          "left": "Line up untouched foes.",
+          "right": "At white, throw Ragged Moon along the wall."
+        },
+        {
+          "seconds": 4,
+          "left": "Sidestep across the pack.",
+          "right": "Let the return cross your path. Cleave survivors."
+        },
+        {
+          "seconds": 6,
+          "left": "Leave the corner.",
+          "right": "Quench, then start again with Bolt."
+        }
+      ],
+      "layers": {
+        "abilities": [
+          "cleave",
+          "bolt",
+          "flame_wave"
+        ],
+        "supports": [
+          "homeward",
+          "split",
+          "widen",
+          "swift",
+          "kindle"
+        ],
+        "passives": [
+          "crit",
+          "stamina",
+          "resistance",
+          "heat",
+          "heat",
+          "focus"
+        ],
+        "legendary": "hollow_crown",
+        "unique": "ragged_moon"
+      }
+    },
+    {
+      "name": "Bread and Bells",
+      "unique": "toll_spike",
+      "legendary": "bread_oven",
+      "items": {
+        "weapon": {
+          "ability": "toll_spike",
+          "free": [
+            "afterglow",
+            "echo",
+            "cooldown"
+          ]
+        },
+        "gloves": {
+          "ability": "cleave",
+          "free": [
+            "force",
+            "stamina",
+            "resistance"
+          ]
+        },
+        "cuirass": {
+          "ability": "bolt",
+          "free": [
+            "chill",
+            "heat",
+            "focus"
+          ]
+        },
+        "amulet": {
+          "ability": "flame_wave",
+          "free": [
+            "backdraft",
+            "widen",
+            "bread_oven"
+          ]
+        }
+      },
+      "thumbs": [
+        {
+          "seconds": 0,
+          "left": "Stand just past a doorway.",
+          "right": "Plant Toll Spike on the threshold."
+        },
+        {
+          "seconds": 2,
+          "left": "Walk backward.",
+          "right": "Tag a pursuer with Bolt."
+        },
+        {
+          "seconds": 4,
+          "left": "Circle the ring.",
+          "right": "Use Flame Wave to pull stragglers inside."
+        },
+        {
+          "seconds": 6,
+          "left": "Step onto the loaf after it drops.",
+          "right": "Quench when hot."
+        }
+      ],
+      "layers": {
+        "abilities": [
+          "cleave",
+          "bolt",
+          "flame_wave"
+        ],
+        "supports": [
+          "afterglow",
+          "echo",
+          "force",
+          "chill",
+          "backdraft",
+          "widen"
+        ],
+        "passives": [
+          "cooldown",
+          "stamina",
+          "resistance",
+          "heat",
+          "focus"
+        ],
+        "legendary": "bread_oven",
+        "unique": "toll_spike"
+      }
+    },
+    {
+      "name": "Brake Dust",
+      "unique": "slag_runner",
+      "legendary": "cinder_print",
+      "items": {
+        "weapon": {
+          "ability": "slag_runner",
+          "free": [
+            "force",
+            "cold_core",
+            "cooldown"
+          ]
+        },
+        "gloves": {
+          "ability": "cleave",
+          "free": [
+            "widen",
+            "strength",
+            "strength"
+          ]
+        },
+        "cuirass": {
+          "ability": "bolt",
+          "free": [
+            "kindle",
+            "focus",
+            "resistance"
+          ]
+        },
+        "amulet": {
+          "ability": "flame_wave",
+          "free": [
+            "widen",
+            "stamina",
+            "cinder_print"
+          ]
+        }
+      },
+      "thumbs": [
+        {
+          "seconds": 0,
+          "left": "Lead the pack to a wall.",
+          "right": "Dash across its front to leave a print."
+        },
+        {
+          "seconds": 2,
+          "left": "Turn toward the wall.",
+          "right": "Use Bolt to pay the lost heat hit."
+        },
+        {
+          "seconds": 4,
+          "left": "Aim through the pack.",
+          "right": "At orange ride Slag Runner into the wall."
+        },
+        {
+          "seconds": 6,
+          "left": "Move along the wall.",
+          "right": "Cleave behind the cart. Quench if cornered."
+        }
+      ],
+      "layers": {
+        "abilities": [
+          "cleave",
+          "bolt",
+          "flame_wave"
+        ],
+        "supports": [
+          "force",
+          "cold_core",
+          "widen",
+          "kindle",
+          "widen"
+        ],
+        "passives": [
+          "cooldown",
+          "strength",
+          "strength",
+          "focus",
+          "resistance",
+          "stamina"
+        ],
+        "legendary": "cinder_print",
+        "unique": "slag_runner"
+      }
+    },
+    {
+      "name": "Back Row Hunt",
+      "unique": "coal_pack",
+      "legendary": "long_eye",
+      "items": {
+        "weapon": {
+          "ability": "coal_pack",
+          "free": [
+            "chain",
+            "chill",
+            "cooldown"
+          ]
+        },
+        "gloves": {
+          "ability": "cleave",
+          "free": [
+            "cold_core",
+            "stamina",
+            "resistance"
+          ]
+        },
+        "cuirass": {
+          "ability": "bolt",
+          "free": [
+            "split",
+            "focus",
+            "crit"
+          ]
+        },
+        "amulet": {
+          "ability": "flame_wave",
+          "free": [
+            "backdraft",
+            "heat",
+            "long_eye"
+          ]
+        }
+      },
+      "thumbs": [
+        {
+          "seconds": 0,
+          "left": "Find a clear sight line.",
+          "right": "Call Coal Pack on the far archer."
+        },
+        {
+          "seconds": 2,
+          "left": "Keep the archer in view.",
+          "right": "Fire Bolt through its guards."
+        },
+        {
+          "seconds": 4,
+          "left": "Move away from the nearest threat.",
+          "right": "Aim Cleave by hand to cover your flank."
+        },
+        {
+          "seconds": 6,
+          "left": "Line up the next archer.",
+          "right": "Call again when ready. Dash if the lane closes."
+        }
+      ],
+      "layers": {
+        "abilities": [
+          "cleave",
+          "bolt",
+          "flame_wave"
+        ],
+        "supports": [
+          "chain",
+          "chill",
+          "cold_core",
+          "split",
+          "backdraft"
+        ],
+        "passives": [
+          "cooldown",
+          "stamina",
+          "resistance",
+          "focus",
+          "crit",
+          "heat"
+        ],
+        "legendary": "long_eye",
+        "unique": "coal_pack"
+      }
+    },
+    {
+      "name": "Three Corners",
+      "unique": "fuse_loom",
+      "legendary": "short_stack",
+      "items": {
+        "weapon": {
+          "ability": "fuse_loom",
+          "free": [
+            "afterglow",
+            "widen",
+            "cooldown"
+          ]
+        },
+        "gloves": {
+          "ability": "cleave",
+          "free": [
+            "swift",
+            "heat",
+            "heat"
+          ]
+        },
+        "cuirass": {
+          "ability": "bolt",
+          "free": [
+            "chain",
+            "focus",
+            "stamina"
+          ]
+        },
+        "amulet": {
+          "ability": "flame_wave",
+          "free": [
+            "chill",
+            "resistance",
+            "short_stack"
+          ]
+        }
+      },
+      "thumbs": [
+        {
+          "seconds": 0,
+          "left": "Move to one side of the pack.",
+          "right": "Build white with Cleave and Bolt."
+        },
+        {
+          "seconds": 2,
+          "left": "Turn twice in the first second. Stay close to the pin.",
+          "right": "At white, tap Fuse Loom before moving."
+        },
+        {
+          "seconds": 4,
+          "left": "Stay near the anchor.",
+          "right": "Cleave to earn folds while foes cross."
+        },
+        {
+          "seconds": 6,
+          "left": "Face the longest line.",
+          "right": "At three folds use white Quench. Otherwise keep striking."
+        }
+      ],
+      "layers": {
+        "abilities": [
+          "cleave",
+          "bolt",
+          "flame_wave"
+        ],
+        "supports": [
+          "afterglow",
+          "widen",
+          "swift",
+          "chain",
+          "chill"
+        ],
+        "passives": [
+          "cooldown",
+          "heat",
+          "heat",
+          "focus",
+          "stamina",
+          "resistance"
+        ],
+        "legendary": "short_stack",
+        "unique": "fuse_loom"
+      }
+    },
+    {
+      "name": "Debt Collector",
+      "unique": "knell_plate",
+      "legendary": "split_tithe",
+      "items": {
+        "weapon": {
+          "ability": "knell_plate",
+          "free": [
+            "echo",
+            "force",
+            "cooldown"
+          ]
+        },
+        "gloves": {
+          "ability": "cleave",
+          "free": [
+            "widen",
+            "leech",
+            "leech"
+          ]
+        },
+        "cuirass": {
+          "ability": "bolt",
+          "free": [
+            "kindle",
+            "stamina",
+            "resistance"
+          ]
+        },
+        "amulet": {
+          "ability": "flame_wave",
+          "free": [
+            "backdraft",
+            "strength",
+            "split_tithe"
+          ]
+        }
+      },
+      "thumbs": [
+        {
+          "seconds": 0,
+          "left": "Face a slow attacker.",
+          "right": "Cleave to bank life."
+        },
+        {
+          "seconds": 2,
+          "left": "Hold your ground.",
+          "right": "Tap Knell Plate just before the hit."
+        },
+        {
+          "seconds": 4,
+          "left": "Step between two foes.",
+          "right": "Let the rear echo land. Cleave again."
+        },
+        {
+          "seconds": 6,
+          "left": "Move to safety.",
+          "right": "Use a hot Quench to collect stored life."
+        }
+      ],
+      "layers": {
+        "abilities": [
+          "cleave",
+          "bolt",
+          "flame_wave"
+        ],
+        "supports": [
+          "echo",
+          "force",
+          "widen",
+          "kindle",
+          "backdraft"
+        ],
+        "passives": [
+          "cooldown",
+          "leech",
+          "leech",
+          "stamina",
+          "resistance",
+          "strength"
+        ],
+        "legendary": "split_tithe",
+        "unique": "knell_plate"
+      }
+    },
+    {
+      "name": "Double Furrow",
+      "unique": "second_shift",
+      "legendary": "iron_wake",
+      "items": {
+        "weapon": {
+          "ability": "second_shift",
+          "free": [
+            "kindle",
+            "backdraft",
+            "cooldown"
+          ]
+        },
+        "gloves": {
+          "ability": "cleave",
+          "free": [
+            "force",
+            "strength",
+            "stamina"
+          ]
+        },
+        "cuirass": {
+          "ability": "bolt",
+          "free": [
+            "swift",
+            "heat",
+            "heat"
+          ]
+        },
+        "amulet": {
+          "ability": "flame_wave",
+          "free": [
+            "widen",
+            "focus",
+            "iron_wake"
+          ]
+        }
+      },
+      "thumbs": [
+        {
+          "seconds": 0,
+          "left": "Line up shielded foes.",
+          "right": "Build orange with Bolt and Cleave."
+        },
+        {
+          "seconds": 2,
+          "left": "Face down the lane.",
+          "right": "Use orange Quench to open the shells."
+        },
+        {
+          "seconds": 4,
+          "left": "Stand near the open shells.",
+          "right": "Tap Second Shift. Tap again on the tick."
+        },
+        {
+          "seconds": 6,
+          "left": "Stay outside the next swing.",
+          "right": "Send Flame Wave through the gap."
+        }
+      ],
+      "layers": {
+        "abilities": [
+          "cleave",
+          "bolt",
+          "flame_wave"
+        ],
+        "supports": [
+          "kindle",
+          "backdraft",
+          "force",
+          "swift",
+          "widen"
+        ],
+        "passives": [
+          "cooldown",
+          "strength",
+          "stamina",
+          "heat",
+          "heat",
+          "focus"
+        ],
+        "legendary": "iron_wake",
+        "unique": "second_shift"
+      }
+    }
+  ]
+}

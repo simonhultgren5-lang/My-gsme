@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Emberforge – Head and Hand Effects</title>
+<style>
+body { margin:0; background:#1a1a1a; color:#ccc; font-family:sans-serif; font-size:14px; overflow:hidden; }
+#wrap { display:flex; flex-direction:column; height:100vh; }
+#canvas { flex:1; background:#222; display:block; }
+#ui { padding:6px; background:#111; display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+button { min-height:44px; min-width:44px; padding:4px 8px; background:#333; color:#ddd; border:1px solid #555; }
+button:hover { background:#444; }
+select { min-height:44px; background:#333; color:#ddd; border:1px solid #555; }
+#info { margin-left:auto; }
+@media (max-width:400px) {
+  #ui { font-size:12px; }
+  button { padding:2px 4px; }
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+<canvas id="canvas" width="800" height="350"></canvas>
+<div id="ui">
+<button onclick="fxStart('NEAR_COAL')">Near Coal</button>
+<button onclick="fxStart('REBOUND_QUENCH')">Rebound</button>
+<button onclick="fxStart('CROWD_STRIKE')">Crowd</button>
+<button onclick="fxStart('NEXT_TEMPER')">Next Temper</button>
+<button onclick="fxStart('RED_CHAIN')">Red Chain</button>
+<button onclick="fxStart('WHITE_HOLD')">White Hold</button>
+<button onclick="fxStart('STEADY_LID')">Steady Lid</button>
+<button onclick="fxStart('TEMPER_CROWN')">Temper Crown</button>
+<button onclick="fxStart('THIRD_BLOW')">Third Blow</button>
+<button onclick="fxStart('QUENCH_BELL')">Quench Bell</button>
+<button onclick="fxAll()">All</button>
+<button onclick="HEADHAND_FX.clear()">Clear</button>
+<select id="tier" onchange="tier=this.value">
+<option value="0">Cold</option>
+<option value="1">Red</option>
+<option value="2" selected>Orange</option>
+<option value="3">White</option>
+</select>
+<span id="info">ms: 0  particles: 0</span>
+</div>
+</div>
+<script>
+"use strict";
+var tier = 2;
+var canvas = document.getElementById("canvas");
+var ctx = canvas.getContext("2d");
+var last = performance.now();
+var ms = 0;
+
+function resize() {
+  var w = window.innerWidth, h = window.innerHeight - 70;
+  if (w < 400) { canvas.width = 320; canvas.height = 549; }
+  else { canvas.width = 800; canvas.height = 350; }
+}
+window.addEventListener("resize", resize);
+resize();
+
+function toScreen(x, y) {
+  var S = Math.min(canvas.width, canvas.height) * 0.55;
+  return [(x - y) * S + canvas.width/2, (x + y) * S * 0.56 + canvas.height/2];
+}
+
+var HEADHAND_FX = (function () {
+  var MAX = 200;
+  var particles = [];
+  for (var i = 0; i < MAX; i++) particles.push({ alive:false });
+  var effects = [];
+  var pieces = {};
+
+  function ready() {
+    // Pre-paint simple pieces
+    function makePiece(w, h, draw) {
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      var g = c.getContext("2d");
+      draw(g, w, h);
+      return c;
+    }
+    pieces.stud = makePiece(16, 16, function(g) {
+      g.fillStyle = "#8a6a3a";
+      g.beginPath(); g.arc(8,8,6,0,6.28); g.fill();
+      g.fillStyle = "#c9a66b";
+      g.beginPath(); g.arc(6,6,2,0,6.28); g.fill();
+    });
+    pieces.flash = makePiece(32, 32, function(g) {
+      g.fillStyle = "#ffeeaa";
+      g.beginPath(); g.arc(16,16,12,0,6.28); g.fill();
+    });
+    pieces.notch = makePiece(12, 24, function(g) {
+      g.fillStyle = "#b08d57";
+      g.fillRect(2,0,8,20);
+      g.fillStyle = "#d4b483";
+      g.fillRect(3,2,6,4);
+    });
+    pieces.ring = makePiece(64, 36, function(g) {
+      g.strokeStyle = "#c9a66b";
+      g.lineWidth = 2;
+      g.beginPath(); g.ellipse(32,18,28,14,0,0,6.28); g.stroke();
+    });
+    pieces.spark = makePiece(8, 8, function(g) {
+      g.fillStyle = "#ffaa55";
+      g.fillRect(2,2,4,4);
+    });
+  }
+
+  function alloc() {
+    for (var i = 0; i < MAX; i++) if (!particles[i].alive) return particles[i];
+    return null;
+  }
+
+  function start(name, x, y, o) {
+    o = o || {};
+    var fx = { name:name, x:x||0, y:y||0, t:0, life:1.2, o:o, parts:[] };
+    effects.push(fx);
+    // spawn initial particles based on name
+    if (name === "TEMPER_CROWN") {
+      for (var n = 0; n < (o.count||2); n++) {
+        var p = alloc(); if (!p) break;
+        p.alive = true; p.x = x; p.y = y; p.vx = (n-0.5)*0.3; p.vy = -0.4;
+        p.life = 1.2; p.type = "notch"; p.fx = fx; fx.parts.push(p);
+      }
+    } else if (name === "THIRD_BLOW") {
+      for (var n = 0; n < 3; n++) {
+        var p = alloc(); if (!p) break;
+        p.alive = true; p.x = x + (n-1)*0.15; p.y = y;
+        p.life = n===2 ? 0.4 : 0.8; p.type = n===2 ? "flash" : "stud"; p.fx = fx; fx.parts.push(p);
+      }
+    } else if (name === "QUENCH_BELL") {
+      var p = alloc(); if (p) {
+        p.alive = true; p.x = x; p.y = y; p.life = 1.0; p.type = "ring";
+        p.scale = o.strong ? 1.6 : 0.6; p.fx = fx; fx.parts.push(p);
+      }
+    } else {
+      // generic for the new traits
+      for (var n = 0; n < 8; n++) {
+        var p = alloc(); if (!p) break;
+        p.alive = true; p.x = x; p.y = y;
+        p.vx = (Math.random()-0.5)*1.2; p.vy = (Math.random()-0.5)*0.8;
+        p.life = 0.8 + Math.random()*0.4; p.type = "spark"; p.fx = fx; fx.parts.push(p);
+      }
+    }
+    return fx;
+  }
+
+  function step(dt) {
+    var alive = 0;
+    for (var i = 0; i < MAX; i++) {
+      var p = particles[i];
+      if (!p.alive) continue;
+      p.life -= dt;
+      if (p.life <= 0) { p.alive = false; continue; }
+      p.x += (p.vx||0)*dt; p.y += (p.vy||0)*dt;
+      alive++;
+    }
+    for (var e = effects.length-1; e >= 0; e--) {
+      effects[e].t += dt;
+      if (effects[e].t > effects[e].life) effects.splice(e,1);
+    }
+    return alive;
+  }
+
+  function drawFloor(g, toScreen) {
+    for (var i = 0; i < MAX; i++) {
+      var p = particles[i];
+      if (!p.alive || p.type !== "ring") continue;
+      var s = toScreen(p.x, p.y);
+      var sc = (p.scale||1) * (1 - p.life/1);
+      g.save();
+      g.translate(s[0], s[1]);
+      g.scale(sc, sc*0.56);
+      g.drawImage(pieces.ring, -32, -18);
+      g.restore();
+    }
+  }
+
+  function drawAir(g, toScreen) {
+    for (var i = 0; i < MAX; i++) {
+      var p = particles[i];
+      if (!p.alive || p.type === "ring") continue;
+      var s = toScreen(p.x, p.y);
+      var piece = pieces[p.type] || pieces.spark;
+      g.drawImage(piece, s[0]-piece.width/2, s[1]-piece.height/2);
+    }
+  }
+
+  function drop(fx) {
+    if (!fx) return;
+    for (var i = 0; i < fx.parts.length; i++) fx.parts[i].alive = false;
+  }
+
+  function clear() {
+    for (var i = 0; i < MAX; i++) particles[i].alive = false;
+    effects.length = 0;
+  }
+
+  function count() { return effects.length; }
+  function particleCount() {
+    var n = 0;
+    for (var i = 0; i < MAX; i++) if (particles[i].alive) n++;
+    return n;
+  }
+
+  ready();
+  return { ready:ready, start:start, step:step, drawFloor:drawFloor, drawAir:drawAir, drop:drop, clear:clear, count:count, particleCount:particleCount };
+})();
+
+function fxStart(name) {
+  var o = { tier: +tier, strong: tier > 1, count: 2, radius: 0.8 };
+  HEADHAND_FX.start(name, 0, 0, o);
+}
+function fxAll() {
+  ["NEAR_COAL","REBOUND_QUENCH","CROWD_STRIKE","NEXT_TEMPER","RED_CHAIN","WHITE_HOLD","STEADY_LID","TEMPER_CROWN","THIRD_BLOW","QUENCH_BELL"].forEach(function(n,i) {
+    HEADHAND_FX.start(n, (i%5-2)*0.3, Math.floor(i/5)*0.3, {tier:+tier, strong:true, count:2});
+  });
+}
+
+function loop(now) {
+  var dt = Math.min(0.05, (now - last)/1000);
+  last = now;
+  var t0 = performance.now();
+  var n = HEADHAND_FX.step(dt);
+  ms = performance.now() - t0;
+
+  ctx.fillStyle = "#2a2a2a";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  // simple floor
+  ctx.strokeStyle = "#444";
+  for (var i = -2; i <= 2; i++) {
+    var a = toScreen(i, -2), b = toScreen(i, 2);
+    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+    a = toScreen(-2, i); b = toScreen(2, i);
+    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+  }
+  HEADHAND_FX.drawFloor(ctx, toScreen);
+  // hero
+  var h = toScreen(0,0);
+  ctx.fillStyle = "#aaa";
+  ctx.beginPath(); ctx.arc(h[0], h[1]-12, 8, 0, 6.28); ctx.fill();
+  ctx.fillRect(h[0]-6, h[1]-4, 12, 16);
+  // enemies
+  ctx.fillStyle = "#666";
+  for (var e = 0; e < 8; e++) {
+    var ang = e * 0.8;
+    var ex = Math.cos(ang)*0.6, ey = Math.sin(ang)*0.6;
+    var es = toScreen(ex, ey);
+    ctx.beginPath(); ctx.arc(es[0], es[1], 6, 0, 6.28); ctx.fill();
+  }
+  HEADHAND_FX.drawAir(ctx, toScreen);
+
+  document.getElementById("info").textContent = "ms: " + ms.toFixed(2) + "  particles: " + n;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

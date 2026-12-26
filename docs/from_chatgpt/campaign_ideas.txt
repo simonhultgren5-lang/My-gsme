@@ -1,0 +1,185 @@
+EMBERFORGE — NEW FEATURES AND GAMEPLAY IDEAS
+
+CORE IDENTITY
+Everything should revolve around iron, fire, heat, forging and the consequences of power. The world should feel dark, heavy, dangerous and alive.
+
+1. LIVING ARMOUR
+Armour physically changes depending on weapon heat.
+Cold: dark steel and faint furnace glow.
+Red: glowing cracks appear.
+Orange: molten veins spread across the arms.
+White: armour becomes almost molten, releasing sparks and ash.
+Each fold increases the visual intensity.
+
+2. OVERFORGE
+After reaching white heat and five folds, the player can continue attacking to enter Overforge.
+Massively increases destructive power temporarily.
+Gradually drains health.
+Quench ends Overforge and releases stored energy.
+High risk, high reward.
+
+3. FORGE SCARS
+Defeating bosses unlocks permanent cosmetic weapon modifications.
+Engraved symbols, molten cracks, unusual blade shapes and glowing edges.
+Players can choose which earned appearance to display.
+
+4. BOSS REMNANTS
+Every major boss drops a special crafting component.
+Forge Warden: Furnace Heart.
+Ash King: Crown of Embers.
+Chain Collector: Living Chain.
+These unlock unique crafting recipes, abilities and equipment transformations.
+
+5. THE LIVING VAULT
+The player's storage building improves visually as they progress.
+Display legendary weapons, armour sets and boss trophies.
+Include saved equipment builds, automatic sorting, search, favourites and separate gem storage.
+
+6. WEAPON MEMORIES
+Weapons record their history.
+Enemies killed.
+Bosses defeated.
+Highest critical hit.
+Highest Quench damage.
+Time equipped.
+Weapons can earn cosmetic titles through achievements.
+
+7. CORRUPTED GEMS
+Special gems with powerful effects and meaningful disadvantages.
+Examples:
+Blood Furnace: generate additional heat but consume health.
+Broken Mirror: repeat abilities with reduced control.
+Hungry Steel: gain damage after killing enemies but lose power when idle.
+Corruption should always be an optional choice.
+
+8. FORGE CONTRACTS
+Before entering a dungeon, players can select additional dangers for increased rewards.
+Examples:
+Enemies explode on death.
+Elite enemies gain additional abilities.
+Healing is reduced.
+Enemies move faster.
+The floor periodically erupts.
+Display rewards and dangers before confirmation.
+
+9. THE LAST EMBER
+Once per dungeon, taking fatal damage at white heat triggers an emergency Quench.
+Consumes all heat and folds.
+Leaves the player with minimal health.
+Cannot trigger itself or activate repeatedly.
+
+10. ASHFORD VILLAGE PROGRESSION
+The village develops throughout the campaign.
+Every important building has three visible upgrade stages.
+
+Hilda's Forge:
+Crafting, reforging and equipment transformations.
+
+Bram's Market:
+Trading, rotating stock and unidentified equipment.
+
+The Vault:
+Storage, equipment displays and saved builds.
+
+The Bone Chapel:
+Passive resets and forbidden upgrades.
+
+The Ember Well:
+Recycle unwanted gems into crafting materials.
+
+The Trophy Hall:
+Display defeated bosses and achievements.
+
+The Abandoned Mine:
+Procedurally changing underground encounters.
+
+11. NEW BOSSES
+
+THE BELL EATER
+A giant creature carrying broken iron bells.
+Creates expanding shockwaves that require precise movement.
+
+MOTHER OF CINDERS
+A burning creature that creates nests.
+Destroy nests before additional imps hatch.
+
+THE HOLLOW SMITH
+An ancient corrupted smith.
+Copies selected player abilities and uses them against the player.
+
+THE CHAIN COLLECTOR
+A massive executioner covered in chains.
+Restricts movement and pulls the player toward dangerous areas.
+
+THE ASH KING
+A fallen ruler who steals accumulated heat.
+Players must decide when to Quench before losing their power.
+
+THE FIRST FLAME
+An ancient living furnace.
+Changes the rules of heat during different combat phases.
+
+12. LOOT VISUAL EFFECTS
+
+Common:
+Small metallic glint.
+
+Uncommon:
+Faint green particles.
+
+Rare:
+Concentrated blue flame.
+
+Epic:
+Violet energy rising from the ground.
+
+Legendary:
+Golden pillar with slowly orbiting fragments.
+
+Unique:
+The ground cracks open beneath the item and releases white fire and molten fragments.
+
+Every rarity should have a distinctive sound, silhouette and visual effect.
+Higher rarities should feel exciting without covering enemy attacks.
+
+13. THE FORGE WITHIN — STORY SYSTEM
+
+The furnace inside the hero is alive.
+The Forge Warden was once a human smith, just like the hero.
+
+After defeating a major boss, the player chooses what happens to its heart.
+
+CONSUME:
+Gain destructive abilities.
+Become increasingly monstrous.
+
+TEMPER:
+Unlock controlled and defensive powers.
+Maintain control over the furnace.
+
+RETURN:
+Restore Ashford.
+Unlock permanent village benefits.
+
+These decisions influence the hero's appearance, abilities, village progression and story ending.
+
+The final boss is a fully transformed version of what the hero could become.
+
+14. DESIGN RULES
+
+Mobile-first portrait gameplay.
+Comfortable two-thumb controls.
+Dark, hand-painted fantasy graphics.
+Strong silhouettes and readable combat.
+Satisfying impacts and responsive movement.
+Meaningful equipment choices.
+Deep character builds and ability interactions.
+No pay-to-win mechanics.
+No forced advertisements.
+No permanent invulnerability.
+No infinite ability loops.
+No permanent enemy freeze.
+Preserve existing player saves.
+Maintain smooth performance on mid-range Android phones.
+Keep all existing working gameplay systems intact.
+Introduce new mechanics gradually throughout the campaign.

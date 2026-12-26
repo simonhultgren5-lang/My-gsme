@@ -1,0 +1,538 @@
+Here is the complete, self-contained HTML test file containing all four drop-in modules (INPUT BUFFER, PARTICLE POOL, READY-MADE GRADIENTS, and SHAKE WITH DIRECTION) using your exact global names and signatures, plus a 60 Hz / 120 Hz comparison test page.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Emberforge — 4 Drop-In Modules Test</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#0a090c;color:#e8dfd1;font-family:Georgia,serif;overflow:hidden;display:flex;justify-content:center;align-items:center}
+  #wrap{position:relative;width:100%;max-width:440px;height:100%;max-height:920px;background:#121015;overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.9)}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #top{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;font-size:11px;text-shadow:0 1px 2px #000}
+  .badge{background:rgba(12,10,13,.8);padding:4px 8px;border-radius:4px;border:1px solid rgba(255,190,120,.16)}
+  #hud{position:absolute;left:0;right:0;bottom:0;padding:10px 8px 14px;background:linear-gradient(to top,rgba(8,7,9,.96) 65%,rgba(8,7,9,0));display:flex;flex-direction:column;gap:7px}
+  .row{display:flex;gap:6px}
+  button{flex:1;min-height:46px;padding:6px 4px;font-family:Georgia,serif;font-size:12px;font-weight:bold;border-radius:6px;border:1px solid #4c3d32;background:#1f1916;color:#e8dac6;cursor:pointer}
+  button:active{transform:scale(.95)}
+  button.on{border-color:#ff9e2c;background:#332012;color:#fff2d6}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="top">
+    <span class="badge" id="stRate">Sim: 60 Hz</span>
+    <span class="badge" id="stEmitted">Emitted (1s): 0</span>
+    <span class="badge" id="stActive">Pool: 0/220</span>
+    <span class="badge" id="stBuf">Q: 0 | D-CD: 0.00</span>
+  </div>
+  <div id="hud">
+    <div class="row">
+      <button id="btnDash">Dash (buffer)</button>
+      <button id="btnQuench">Quench (buffer)</button>
+    </div>
+    <div class="row">
+      <button id="btnKick">Kick Shake</button>
+      <button id="btnRate" class="on">Switch: 60 / 120 Hz</button>
+    </div>
+    <div class="row">
+      <button id="btnHeat">Heat: Stage 2</button>
+      <button id="btnPause">Pause: OFF</button>
+      <button id="btnClear">Clear Buffer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// EXISTING GAME GLOBALS (mocked only for this test page; DO NOT paste this)
+// ============================================================================
+const canvas = document.getElementById("c");
+const g = canvas.getContext("2d");
+let DT = 1 / 60, T = 0, S = 34, K = 0.56, Z = 1, sw = 390, sh = 760;
+let paused = false;
+
+function sx(x, y) { return (x - y) * S * Z + sw * 0.5; }
+function sy(x, y) { return (x + y) * S * K * Z + sh * 0.44; }
+
+const V = {
+  p: { x: 0, y: 0, dash: 0, dashCd: 0, stage: 2, quenches: 0, lastQuenchT: -10, hp: 0.72 }
+};
+
+const G = {
+  dash(mx, my) {
+    if (V.p.dash > 0 || V.p.dashCd > 0) return;
+    V.p.dash = 0.18;
+    V.p.dashCd = 0.75;
+    const len = Math.hypot(mx, my) || 1;
+    kick((mx / len), (my / len), 4.5);
+    for (let i = 0; i < 8; i++) {
+      put({ x: V.p.x, y: V.p.y, z: 12, vx: -mx * 2 + (Math.random() - 0.5) * 2, vy: -my * 2 + (Math.random() - 0.5) * 2, vz: 20 + Math.random() * 25, L: 0.35, s: 5, c: "ember" });
+    }
+  },
+  quench() {
+    if (V.p.stage <= 0) return;
+    if (T - V.p.lastQuenchT < 0.6) return;
+    V.p.lastQuenchT = T;
+    V.p.quenches++;
+    kick(0, 1, 7.5);
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      put({ x: V.p.x, y: V.p.y, z: 16, vx: Math.cos(a) * 3.8, vy: Math.sin(a) * 3.8, vz: 55 + Math.random() * 45, grav: 160, L: 0.55, s: 7, c: V.p.stage >= 3 ? "white" : "orange", streak: true });
+    }
+    put({ x: V.p.x, y: V.p.y, z: 2, L: 0.35, s: 18, grow: 120, c: "orange", ring: true, flat: true });
+  }
+};
+
+
+// ============================================================================
+// PART 1: INPUT BUFFER
+// ============================================================================
+const BUFFER_WINDOW = 0.15;
+const _buf = {
+  dashT: 0,
+  dashX: 0,
+  dashY: 0,
+  quenchT: 0
+};
+
+function clearBuffer() {
+  _buf.dashT = 0;
+  _buf.quenchT = 0;
+}
+
+function pressDash(mx, my) {
+  _buf.dashT = BUFFER_WINDOW;
+  _buf.dashX = mx;
+  _buf.dashY = my;
+}
+
+function pressQuench() {
+  _buf.quenchT = BUFFER_WINDOW;
+}
+
+function stepBuffer() {
+  if (paused) return;
+
+  if (_buf.dashT > 0) {
+    const canDash = (V.p.dash <= 0 && V.p.dashCd <= 0);
+    if (canDash) {
+      const mx = _buf.dashX, my = _buf.dashY;
+      _buf.dashT = 0;
+      G.dash(mx, my);
+    } else {
+      _buf.dashT = Math.max(0, _buf.dashT - DT);
+    }
+  }
+
+  if (_buf.quenchT > 0) {
+    const before = V.p.quenches;
+    G.quench();
+    if (V.p.quenches > before) {
+      _buf.quenchT = 0;
+    } else {
+      _buf.quenchT = Math.max(0, _buf.quenchT - DT);
+    }
+  }
+}
+
+
+// ============================================================================
+// PART 2: PARTICLE POOL (220 fixed objects, zero allocations during play)
+// ============================================================================
+const POOL_SIZE = 220;
+const _parts = new Array(POOL_SIZE);
+for (let i = 0; i < POOL_SIZE; i++) {
+  _parts[i] = {
+    active: false,
+    x: 0, y: 0, z: 16,
+    vx: 0, vy: 0, vz: 0,
+    t: 0, L: 0.5, s: 5,
+    grav: 0, drag: 0.9,
+    c: "ember", grow: 0,
+    k: 0, streak: false, star: false, ring: false, flat: false, home: null, late: false
+  };
+}
+let _pCursor = 0;
+let _emitCarry = 0;
+
+function put(o) {
+  const p = _parts[_pCursor];
+  _pCursor = (_pCursor + 1) % POOL_SIZE;
+
+  p.active = true;
+  p.x      = o.x      !== undefined ? o.x      : 0;
+  p.y      = o.y      !== undefined ? o.y      : 0;
+  p.z      = o.z      !== undefined ? o.z      : 16;
+  p.vx     = o.vx     !== undefined ? o.vx     : 0;
+  p.vy     = o.vy     !== undefined ? o.vy     : 0;
+  p.vz     = o.vz     !== undefined ? o.vz     : 0;
+  p.t      = o.t      !== undefined ? o.t      : 0;
+  p.L      = o.L      !== undefined ? o.L      : 0.5;
+  p.s      = o.s      !== undefined ? o.s      : 5;
+  p.grav   = o.grav   !== undefined ? o.grav   : 0;
+  p.drag   = o.drag   !== undefined ? o.drag   : 0.9;
+  p.c      = o.c      !== undefined ? o.c      : "ember";
+  p.grow   = o.grow   !== undefined ? o.grow   : 0;
+  p.k      = o.k      !== undefined ? o.k      : 0;
+  p.streak = o.streak !== undefined ? o.streak : false;
+  p.star   = o.star   !== undefined ? o.star   : false;
+  p.ring   = o.ring   !== undefined ? o.ring   : false;
+  p.flat   = o.flat   !== undefined ? o.flat   : false;
+  p.home   = o.home   !== undefined ? o.home   : null;
+  p.late   = o.late   !== undefined ? o.late   : false;
+  return p;
+}
+
+function stepParts(dt) {
+  const step = dt !== undefined ? dt : DT;
+  for (let i = 0; i < POOL_SIZE; i++) {
+    const p = _parts[i];
+    if (!p.active) continue;
+    p.t += step;
+    if (p.t >= p.L) {
+      p.active = false;
+      continue;
+    }
+    const f = Math.pow(p.drag, step * 60);
+    p.vx *= f;
+    p.vy *= f;
+    p.vz -= p.grav * step;
+    p.x += p.vx * step;
+    p.y += p.vy * step;
+    p.z = Math.max(0, p.z + p.vz * step);
+    p.s += p.grow * step;
+  }
+}
+
+function forEachPart(fn) {
+  for (let i = 0; i < POOL_SIZE; i++) {
+    const p = _parts[i];
+    if (p.active) fn(p);
+  }
+}
+
+function emitter(rate) {
+  _emitCarry += rate * DT;
+  const n = _emitCarry | 0;
+  _emitCarry -= n;
+  return n;
+}
+
+
+// ============================================================================
+// PART 3: READY-MADE GRADIENTS (cached in Maps, drawn with drawImage)
+// ============================================================================
+const _beamCache = new Map();
+const _barCache = new Map();
+
+function beamSprite(color) {
+  let cv = _beamCache.get(color);
+  if (cv) return cv;
+  cv = document.createElement("canvas");
+  cv.width = 48;
+  cv.height = 160;
+  const cx = cv.getContext("2d");
+  const grad = cx.createLinearGradient(0, 160, 0, 0);
+  grad.addColorStop(0.0, color);
+  grad.addColorStop(0.25, color);
+  grad.addColorStop(0.7, color);
+  grad.addColorStop(1.0, "rgba(0,0,0,0)");
+  cx.globalAlpha = 0.72;
+  cx.fillStyle = grad;
+  cx.beginPath();
+  cx.moveTo(8, 160);
+  cx.lineTo(40, 160);
+  cx.lineTo(29, 0);
+  cx.lineTo(19, 0);
+  cx.closePath();
+  cx.fill();
+  // Soft mask fade to transparent at top
+  cx.globalCompositeOperation = "destination-in";
+  const mask = cx.createLinearGradient(0, 160, 0, 0);
+  mask.addColorStop(0.0, "rgba(0,0,0,1)");
+  mask.addColorStop(0.55, "rgba(0,0,0,0.45)");
+  mask.addColorStop(1.0, "rgba(0,0,0,0)");
+  cx.globalAlpha = 1;
+  cx.fillStyle = mask;
+  cx.fillRect(0, 0, 48, 160);
+  _beamCache.set(color, cv);
+  return cv;
+}
+
+function barSprite(c1, c2, c3) {
+  const key = c1 + "|" + c2 + "|" + c3;
+  let cv = _barCache.get(key);
+  if (cv) return cv;
+  cv = document.createElement("canvas");
+  cv.width = 128;
+  cv.height = 16;
+  const cx = cv.getContext("2d");
+  const grad = cx.createLinearGradient(0, 0, 0, 16);
+  grad.addColorStop(0.0, c1);
+  grad.addColorStop(0.45, c2);
+  grad.addColorStop(1.0, c3);
+  cx.fillStyle = grad;
+  cx.fillRect(0, 0, 128, 16);
+  _barCache.set(key, cv);
+  return cv;
+}
+
+
+// ============================================================================
+// PART 4: SHAKE WITH DIRECTION (damped spring <= 0.25s, max 9px)
+// ============================================================================
+const SHAKE_MAX = 9;
+const _reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const _shake = { x: 0, y: 0, vx: 0, vy: 0 };
+
+function kick(dx, dy, strength) {
+  const len = Math.hypot(dx, dy);
+  const nx = len > 0.001 ? dx / len : 0;
+  const ny = len > 0.001 ? dy / len : 1;
+  const mag = strength * (_reducedMotion ? 1 / 3 : 1);
+
+  // Instant push + impulse; several kicks add up but clamp to SHAKE_MAX
+  _shake.x += nx * mag * 0.45;
+  _shake.y += ny * mag * 0.45;
+  _shake.vx += nx * mag * 38;
+  _shake.vy += ny * mag * 38;
+
+  const d = Math.hypot(_shake.x, _shake.y);
+  if (d > SHAKE_MAX) {
+    const s = SHAKE_MAX / d;
+    _shake.x *= s;
+    _shake.y *= s;
+  }
+}
+
+function shakeOffset(dt) {
+  const step = dt !== undefined ? dt : DT;
+  // Critically-damped-ish spring that settles within ~0.25 s
+  const k = 420;
+  const damp = 30;
+  const ax = -k * _shake.x - damp * _shake.vx;
+  const ay = -k * _shake.y - damp * _shake.vy;
+  _shake.vx += ax * step;
+  _shake.vy += ay * step;
+  _shake.x += _shake.vx * step;
+  _shake.y += _shake.vy * step;
+
+  const d = Math.hypot(_shake.x, _shake.y);
+  if (d > SHAKE_MAX) {
+    const s = SHAKE_MAX / d;
+    _shake.x *= s;
+    _shake.y *= s;
+  }
+  if (d < 0.05 && Math.hypot(_shake.vx, _shake.vy) < 0.5) {
+    _shake.x = 0; _shake.y = 0; _shake.vx = 0; _shake.vy = 0;
+  }
+  return [_shake.x, _shake.y];
+}
+
+
+// ============================================================================
+// TEST PAGE HARNESS (60 Hz vs 120 Hz verification)
+// ============================================================================
+const COLOR_MAP = {
+  ember: "#ff8c2e",
+  orange: "#ff9e2c",
+  white: "#fff2d0",
+  red: "#d93b32"
+};
+
+let targetHz = 60;
+let accum = 0;
+let emittedThisSec = 0;
+let emittedDisplay = 0;
+let secTimer = 0;
+let lastNow = performance.now();
+
+function resize() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  sw = Math.max(240, Math.round(r.width));
+  sh = Math.max(400, Math.round(r.height));
+  canvas.width = sw * dpr;
+  canvas.height = sh * dpr;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener("resize", resize);
+resize();
+
+// UI wiring
+document.getElementById("btnDash").addEventListener("click", () => {
+  pressDash((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2);
+});
+document.getElementById("btnQuench").addEventListener("click", () => {
+  pressQuench();
+});
+document.getElementById("btnKick").addEventListener("click", () => {
+  const a = Math.random() * Math.PI * 2;
+  kick(Math.cos(a), Math.sin(a), 6.5);
+});
+document.getElementById("btnRate").addEventListener("click", () => {
+  targetHz = targetHz === 60 ? 120 : 60;
+  document.getElementById("stRate").textContent = "Sim: " + targetHz + " Hz";
+});
+document.getElementById("btnHeat").addEventListener("click", (e) => {
+  V.p.stage = (V.p.stage + 1) % 4;
+  e.currentTarget.textContent = "Heat: Stage " + V.p.stage;
+});
+document.getElementById("btnPause").addEventListener("click", (e) => {
+  paused = !paused;
+  e.currentTarget.textContent = "Pause: " + (paused ? "ON" : "OFF");
+});
+document.getElementById("btnClear").addEventListener("click", () => {
+  clearBuffer();
+});
+
+function simStep(stepDt) {
+  DT = Math.min(0.04, stepDt);
+  T += DT;
+
+  if (!paused) {
+    if (V.p.dash > 0) V.p.dash = Math.max(0, V.p.dash - DT);
+    if (V.p.dashCd > 0) V.p.dashCd = Math.max(0, V.p.dashCd - DT);
+  }
+
+  stepBuffer();
+
+  // Steady emitter: 30 particles/sec regardless of 60 Hz or 120 Hz
+  if (!paused) {
+    const n = emitter(30);
+    emittedThisSec += n;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      put({
+        x: Math.cos(a) * 0.4,
+        y: Math.sin(a) * 0.4,
+        z: 10,
+        vx: Math.cos(a) * (1.2 + Math.random() * 1.4),
+        vy: Math.sin(a) * (1.2 + Math.random() * 1.4),
+        vz: 38 + Math.random() * 34,
+        grav: 90,
+        drag: 0.92,
+        L: 0.75 + Math.random() * 0.25,
+        s: 5,
+        c: Math.random() < 0.25 ? "white" : "ember"
+      });
+    }
+    stepParts(DT);
+  }
+
+  secTimer += DT;
+  if (secTimer >= 1.0) {
+    emittedDisplay = emittedThisSec;
+    emittedThisSec = 0;
+    secTimer -= 1.0;
+  }
+}
+
+function render() {
+  const shOff = shakeOffset(DT);
+  g.save();
+  g.fillStyle = "#141217";
+  g.fillRect(0, 0, sw, sh);
+  g.translate(shOff[0], shOff[1]);
+
+  // Simple isometric floor grid
+  g.strokeStyle = "rgba(255,215,175,0.06)";
+  g.lineWidth = 1;
+  for (let i = -4; i <= 4; i++) {
+    g.beginPath(); g.moveTo(sx(i, -4), sy(i, -4)); g.lineTo(sx(i, 4), sy(i, 4)); g.stroke();
+    g.beginPath(); g.moveTo(sx(-4, i), sy(-4, i)); g.lineTo(sx(4, i), sy(4, i)); g.stroke();
+  }
+
+  // Ready-made beamSprite demo
+  const beam = beamSprite("#ff9628");
+  const bx = sx(0, 0), by = sy(0, 0);
+  g.save();
+  g.globalCompositeOperation = "lighter";
+  g.drawImage(beam, bx - 30, by - 190, 60, 195);
+  g.restore();
+
+  // Hero marker
+  g.fillStyle = "rgba(0,0,0,0.5)";
+  g.beginPath(); g.ellipse(bx, by + 2, 16, 16 * K, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = V.p.stage >= 3 ? "#fff2d0" : (V.p.stage === 2 ? "#ff922b" : (V.p.stage === 1 ? "#d93b32" : "#6c645c"));
+  g.beginPath(); g.arc(bx, by - 14, 11, 0, Math.PI * 2); g.fill();
+
+  // Ready-made barSprite demo (life bar)
+  const bar = barSprite("#ff6a4d", "#c92a2a", "#5c1111");
+  const barW = 140, barH = 12;
+  g.fillStyle = "#0e0c10";
+  g.fillRect(sw * 0.5 - barW * 0.5 - 2, 76, barW + 4, barH + 4);
+  g.drawImage(bar, sw * 0.5 - barW * 0.5, 78, barW * V.p.hp, barH);
+
+  // Particles
+  let active = 0;
+  g.save();
+  g.globalCompositeOperation = "lighter";
+  forEachPart(p => {
+    active++;
+    const u = p.t / p.L;
+    const px = sx(p.x, p.y);
+    const py = sy(p.x, p.y) - p.z * Z;
+    g.globalAlpha = Math.max(0, 1 - u);
+    const col = COLOR_MAP[p.c] || p.c;
+    if (p.ring && p.flat) {
+      g.strokeStyle = col;
+      g.lineWidth = 2.5 * (1 - u);
+      g.beginPath();
+      g.ellipse(px, py, p.s, p.s * K, 0, 0, Math.PI * 2);
+      g.stroke();
+    } else if (p.streak) {
+      g.strokeStyle = col;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(px, py);
+      g.lineTo(px - p.vx * 3, py + p.vz * 0.06);
+      g.stroke();
+    } else {
+      g.fillStyle = col;
+      g.beginPath();
+      g.arc(px, py, Math.max(1, p.s * (1 - u * 0.5)), 0, Math.PI * 2);
+      g.fill();
+    }
+  });
+  g.restore();
+
+  g.restore();
+
+  document.getElementById("stEmitted").textContent = "Emitted (1s): " + emittedDisplay;
+  document.getElementById("stActive").textContent = "Pool: " + active + "/220";
+  document.getElementById("stBuf").textContent = "Q: " + V.p.quenches + " | D-CD: " + V.p.dashCd.toFixed(2);
+}
+
+function loop(now) {
+  const realDt = Math.min(0.04, (now - lastNow) * 0.001);
+  lastNow = now;
+  const fixed = 1 / targetHz;
+  accum += realDt;
+  while (accum >= fixed) {
+    simStep(fixed);
+    accum -= fixed;
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+
+Where to call each function in your game
+ * pressDash(mx, my) — inside your Dash button / touch handler (replaces calling G.dash directly).
+ * pressQuench() — inside your Quench button / touch handler (replaces calling G.quench directly).
+ * stepBuffer() — once per frame inside your main update loop, after timers/cooldowns update (it skips automatically when paused).
+ * clearBuffer() — when the hero dies or transitions to a new zone.
+ * put({...}) — wherever an effect, hit, or loot burst spawns a particle.
+ * emitter(rate) — inside continuous effects (fire, smoke, trail, aura); loop for (let i = 0; i < emitter(rate); i++) put(...).
+ * stepParts(DT) — once per frame in your main update loop.
+ * forEachPart(fn) — in your render loop where particles are drawn (with sy(p.x, p.y) - p.z * Z).
+ * beamSprite(color) / barSprite(c1, c2, c3) — in your render loop inside g.drawImage(...) for loot beams, shrines, and life/heat bars.
+ * kick(dx, dy, strength) — on impacts, dashes, quenches, and boss hits.
+ * shakeOffset(DT) — once per frame at the top of your render pass, applying [ox, oy] to g.translate(...) before drawing the world.

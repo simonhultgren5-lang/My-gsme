@@ -16,6 +16,10 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
+/**
+ * The design tool's loot simulator, and the old legendary rolls that are saved for Act 2.
+ * Nothing here drops in the game: see LootRules.
+ */
 object GrindSimulatorEngine {
 
     fun simulate(params: GrindSimParams): GrindSimResult {
@@ -106,11 +110,10 @@ object GrindSimulatorEngine {
     private val slots = EquipmentSlot.entries
     private val baseNames = mapOf(
         EquipmentSlot.WEAPON to listOf("Emberblade", "War Axe", "Runestaff", "Sunhammer", "Reaver"),
-        EquipmentSlot.HELM to listOf("Cinderhelm", "Spirecrown", "Vanguard Visor", "Greathelm"),
         EquipmentSlot.CUIRASS to listOf("Forgeplate", "Rune Mantle", "Iron Brigandine", "Starweave"),
         EquipmentSlot.GLOVES to listOf("Anvil Grips", "Arcane Wraps", "Tempest Gauntlets", "Gilded Mitts"),
-        EquipmentSlot.RING to listOf("Signet", "Ember Band", "Void Loop", "Opal Coil"),
-        EquipmentSlot.AMULET to listOf("Talisman", "Core Pendant", "Solar Locket", "Shard Choker")
+        EquipmentSlot.AMULET to listOf("Talisman", "Core Pendant", "Solar Locket", "Shard Choker"),
+        EquipmentSlot.BOOTS to listOf("Forge Treads", "Ash Walkers")
     )
     private val epicNames = listOf(
         "Cinderwake Oath",
@@ -139,13 +142,17 @@ object GrindSimulatorEngine {
 
         val total = weightedLegendary + weightedEpic + weightedRare + weightedUncommon + weightedCommon
         val roll = Random.nextFloat() * total
-        val rarity = when {
+        val rolledRarity = when {
             roll < weightedLegendary -> RarityTier.MYTHIC
             roll < weightedLegendary + weightedEpic -> RarityTier.UNIQUE
             roll < weightedLegendary + weightedEpic + weightedRare -> RarityTier.RARE
             roll < weightedLegendary + weightedEpic + weightedRare + weightedUncommon -> RarityTier.MAGIC
             else -> RarityTier.COMMON
         }
+        // Nothing endgame early: levels 1-10 give only Common and Magic.
+        val rarity = if (clampedLevel <= 10 && rolledRarity.ordinal > RarityTier.MAGIC.ordinal) {
+            if (Random.nextFloat() < 0.25f) RarityTier.MAGIC else RarityTier.COMMON
+        } else rolledRarity
 
         if (rarity == RarityTier.MYTHIC) {
             return rollLegendary(LegendaryId.entries.random(), clampedLevel, smartLootEnabled)
@@ -219,7 +226,7 @@ object GrindSimulatorEngine {
         val baseStat = when (legendaryId.slot) {
             EquipmentSlot.WEAPON -> "Damage: $wMin–$wMax"
             EquipmentSlot.CUIRASS -> "Armor: ${((55f * LootBalanceConfig.weaponLevelScale(itemLevel)) * 1.4f).roundToInt()}"
-            EquipmentSlot.HELM, EquipmentSlot.GLOVES -> "Ward: ${((28f * LootBalanceConfig.weaponLevelScale(itemLevel)) * 1.35f).roundToInt()}"
+            EquipmentSlot.GLOVES -> "Ward: ${((28f * LootBalanceConfig.weaponLevelScale(itemLevel)) * 1.35f).roundToInt()}"
             else -> "Implicit: +${(6 + itemLevel / 6)}% All Resist"
         }
         val itemPower = computeItemPower(itemLevel, RarityTier.MYTHIC, wMin, wMax, stats)
@@ -305,7 +312,7 @@ object GrindSimulatorEngine {
         val baseStat = when (slot) {
             EquipmentSlot.WEAPON -> "Damage: $wMin–$wMax"
             EquipmentSlot.CUIRASS -> "Armor: ${((48f * LootBalanceConfig.weaponLevelScale(itemLevel)) * budget).roundToInt()}"
-            EquipmentSlot.HELM, EquipmentSlot.GLOVES -> "Ward: ${((22f * LootBalanceConfig.weaponLevelScale(itemLevel)) * budget).roundToInt()}"
+            EquipmentSlot.GLOVES -> "Ward: ${((22f * LootBalanceConfig.weaponLevelScale(itemLevel)) * budget).roundToInt()}"
             else -> "Implicit: +${(2 + itemLevel / 10 + rarity.ordinal * 2)}% All Resist"
         }
 

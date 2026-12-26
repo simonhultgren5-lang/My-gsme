@@ -1,0 +1,12 @@
+JUnit version 4.13.2
+.TURNS level 3 mix 0: 2.41 blows a second, closest 337 ms, 1% closer than 340, peak 2, turns each in 30 s: IMP 7.2, never got a turn 0 of 60
+TURNS level 3 mix 1: 1.84 blows a second, closest 206 ms, 2% closer than 340, peak 2, turns each in 30 s: IMP 2.3, BRUTE 9.4, WARLOCK 8.8, never got a turn 0 of 72
+TURNS level 3 mix 2: 1.97 blows a second, closest 220 ms, 1% closer than 340, peak 2, turns each in 30 s: IMP 3.0, BRUTE 7.4, SHIELDBEARER 5.0, TUGMUSSEL 7.0, never got a turn 0 of 72
+TURNS level 8 mix 0: 2.43 blows a second, closest 329 ms, 1% closer than 340, peak 3, turns each in 30 s: IMP 7.3, never got a turn 0 of 60
+TURNS level 8 mix 1: 1.88 blows a second, closest 307 ms, 2% closer than 340, peak 3, turns each in 30 s: IMP 2.3, BRUTE 9.5, WARLOCK 9.5, never got a turn 0 of 72
+TURNS level 8 mix 2: 2.08 blows a second, closest 269 ms, 2% closer than 340, peak 3, turns each in 30 s: IMP 3.2, BRUTE 8.3, SHIELDBEARER 4.8, TUGMUSSEL 7.7, never got a turn 1 of 72
+TURNS level 13 mix 0: 2.43 blows a second, closest 338 ms, 0% closer than 340, peak 3, turns each in 30 s: IMP 7.3, never got a turn 0 of 60
+TURNS level 13 mix 1: 2.01 blows a second, closest 220 ms, 2% closer than 340, peak 4, turns each in 30 s: IMP 2.6, BRUTE 9.6, WARLOCK 9.9, never got a turn 1 of 72
+TURNS level 13 mix 2: 2.11 blows a second, closest 273 ms, 2% closer than 340, peak 3, turns each in 30 s: IMP 3.4, BRUTE 7.5, SHIELDBEARER 5.3, TUGMUSSEL 7.8, never got a turn 0 of 72
+Time: 3.366
+OK (1 test)

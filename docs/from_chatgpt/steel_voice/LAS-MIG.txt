@@ -1,0 +1,54 @@
+EMBERFORGE  /  STÅLETS RÖST
+
+Öppna Lyssna.html i en webbläsare för att prova alla 19 ljuden utan nät.
+Glodprov.mp3 eller Glodprov.wav fungerar i vanliga ljudspelare.
+
+Provet går från vanliga hugg till röd och orange Quench. Sedan hörs Warden,
+vitglöd, fem stigande veck och vit Quench. Det är en ljuddemonstration.
+Stridsreglerna styr fortfarande när saker händer i spelet.
+
+Till Claude
+Paketet är fristående. Spelets filer har inte ändrats.
+wav/ innehåller redigerbara originalmixar, 44,1 kHz PCM 16-bit mono.
+mp3/ är lättare filer till webben. Ladda endast ett av formaten.
+manifest.json anger längd i sekunder per klipp och provets uppspelningsordning.
+
+Exempel mot web/index.html från claude/first-build
+1. Lägg forge-audio.js, manifest.json och mp3/ i web/resonance/.
+   Ladda forge-audio.js som ett vanligt skript före spelkoden.
+   Deklarera let forgeBank i spelkoden.
+2. Efter wake() och desk() när spelaren trycker första gången, kör en gång
+
+   forgeBank = forgeAudio(ac, mix)
+   fetch('resonance/manifest.json')
+     .then(r => r.json())
+     .then(m => forgeBank.load(Object.fromEntries(
+       Object.keys(m.clips).map(k => [k,'resonance/mp3/'+k+'.mp3'])
+     )))
+     .catch(console.warn)
+
+3. I sfx(n) efter kontroll av aktiverat ljud och existerande kontext men före
+   kontrollen av SOUND[n] och före uppspelning av syntljud, infoga
+
+   if (forgeBank?.event(n,V?.p)) return
+
+   Okända eller ännu oladdade ljud behåller spelets egen reservlösning.
+   Efter fresh() i aktiv strid, kör forgeBank?.track(V.p) för att signalera
+   inträde i vitglöd. Kör forgeBank?.reset() när zonen byts. Anropa bara
+   FOLD1 till FOLD5 en gång per veck. Högre antal återanvänder FOLD5.
+   Om hela ljudet stängs av, styr även forgeBank.volume(0) respektive (1).
+
+4. Skilj på händelser innan inkoppling. I den granskade koden använder
+   triggerFlameWave BOSS_SLAM. Skicka FLAME_WAVE där för att skilja den
+   från Wardens slag. Quench använder FROST_NOVA och V.p.lastQuench
+   (1 röd, 2 orange, 3 vit). Om den äldre frostförmågan används bör den få
+   behålla sitt eget ljud och Quench skicka QUENCH i stället. Den här
+   anpassningen stöder båda namnen för Quench. CLEAVE växlar tre varianter.
+   Testa på en riktig telefon och justera utgångsnivån mot musiken.
+
+Ljudkällor och redigering
+Åtta originaleffekter skapades med Sound för detta paket. Slag på stål,
+svärdssving, sten som spricker, eldstöt, vattenånga, klingdrag, hammarslag
+och sprakande eld. Mixarna har klippts, filtrerats, lagts i lager, fått
+justerad tonhöjd och nivå samt mjuka avslut. Ingen externt samplad musik.
+Omslagsbilden i Lyssna.html är Forge Depths från Emberforge.

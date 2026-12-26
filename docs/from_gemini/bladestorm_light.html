@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Emberforge — Bladestorm</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0d0b0a;
+    color: #e6d8c5;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #hud {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    font-size: 13px;
+    line-height: 1.4;
+    background: rgba(14, 11, 10, 0.78);
+    border: 1px solid #3a2d24;
+    border-radius: 8px;
+    padding: 8px 10px;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+  #hud .val {
+    color: #ffb86c;
+    font-weight: 700;
+  }
+  #controls {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(12, 10, 9, 0.92);
+    border-top: 1px solid #2e241d;
+  }
+  button {
+    min-height: 50px;
+    border: 1px solid #4d392b;
+    border-radius: 8px;
+    background: #1f1916;
+    color: #f0e3d1;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+  button:active {
+    background: #332721;
+  }
+  button.primary {
+    background: #472414;
+    border-color: #9e4e20;
+    color: #ffd7a8;
+  }
+  button.primary:active {
+    background: #613019;
+  }
+  button.stop {
+    background: #2b1815;
+    border-color: #703329;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div>drawBack + drawFront: <span id="perfVal" class="val">0.000</span> ms (1s avg)</div>
+  <div>State: <span id="stateVal" class="val">idle</span> | Radius: <span id="radVal" class="val">0.00</span></div>
+</div>
+
+<div id="controls">
+  <button id="btnHeat">Heat: Orange</button>
+  <button id="btnFolds">Folds: 2</button>
+  <button id="btnStart" class="primary">Start</button>
+  <button id="btnStop" class="stop">Stop</button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var ISO_Y = 0.56;
+  var BLADE_COUNT = 5;
+  var MAX_SPARKS = 30;
+  var MAX_SCORCH = 12;
+  var START_TIME = 0.15;
+  var END_TIME = 0.25;
+  var TWO_PI = Math.PI * 2;
+  var PI = Math.PI;
+
+  // Heat configurations: 0 = red, 1 = orange, 2 = white
+  var HEATS = [
+    {
+      name: "Red",
+      key: "red",
+      baseRadius: 1.55,
+      foldWidth: 0.16,
+      spinSpeed: 3.8,       // rad/s
+      bladeScale: 0.85,
+      bladeThick: 0.86,
+      hoverHeight: 1.0,
+      coreColor: "#b8441f",
+      midColor: "#7a2110",
+      edgeColor: "#e66e32",
+      tipColor: "#401008",
+      trailStart: "rgba(180, 52, 20, 0.52)",
+      trailMid: "rgba(120, 26, 10, 0.22)",
+      trailEnd: "rgba(50, 10, 4, 0)",
+      scorchColor: "#8a2910",
+      sparkColor: "#e06d2e",
+      sparkBright: "#ff9e5e",
+      ringColor: "rgba(165, 50, 22, 0.35)"
+    },
+    {
+      name: "Orange",
+      key: "orange",
+      baseRadius: 1.95,
+      foldWidth: 0.20,
+      spinSpeed: 6.2,
+      bladeScale: 1.05,
+      bladeThick: 1.0,
+      hoverHeight: 1.05,
+      coreColor: "#ff9d3b",
+      midColor: "#cc4e14",
+      edgeColor: "#ffd27a",
+      tipColor: "#6e2208",
+      trailStart: "rgba(245, 118, 28, 0.60)",
+      trailMid: "rgba(176, 54, 12, 0.26)",
+      trailEnd: "rgba(80, 20, 4, 0)",
+      scorchColor: "#c44d12",
+      sparkColor: "#ff8c24",
+      sparkBright: "#ffd88a",
+      ringColor: "rgba(235, 108, 28, 0.45)"
+    },
+    {
+      name: "White",
+      key: "white",
+      baseRadius: 2.35,
+      foldWidth: 0.24,
+      spinSpeed: 9.0,
+      bladeScale: 1.24,
+      bladeThick: 1.12,
+      hoverHeight: 1.1,
+      coreColor: "#ffcf73",
+      midColor: "#e6681e",
+      edgeColor: "#fff2c9",
+      tipColor: "#8f2e08",
+      trailStart: "rgba(255, 152, 46, 0.68)",
+      trailMid: "rgba(214, 78, 16, 0.30)",
+      trailEnd: "rgba(105, 24, 4, 0)",
+      scorchColor: "#e0701b",
+      sparkColor: "#ffae3d",
+      sparkBright: "#fff0bf",
+      ringColor: "rgba(255, 148, 48, 0.55)"
+    }
+  ];
+
+  // Offscreen cached sprites (one blade + one trail per heat)
+  var SPRITE_W = 128;
+  var SPRITE_H = 64;
+  var TRAIL_W = 160;
+  var TRAIL_H = 64;
+
+  var bladeSprites = [null, null, null];
+  var trailSprites = [null, null, null];
+
+  function createBladeSprite(cfg) {
+    var cv = document.createElement("canvas");
+    cv.width = SPRITE_W;
+    cv.height = SPRITE_H;
+    var g = cv.getContext("2d");
+
+    var cy = SPRITE_H * 0.5;
+    var grad = g.createLinearGradient(0, cy - 18, 0, cy + 16);
+    grad.addColorStop(0.0, cfg.edgeColor);
+    grad.addColorStop(0.28, cfg.coreColor);
+    grad.addColorStop(0.72, cfg.midColor);
+    grad.addColorStop(1.0, cfg.tipColor);
+
+    g.beginPath();
+    g.moveTo(8, cy + 6);
+    g.quadraticCurveTo(64, cy - 26, 122, cy - 4);
+    g.quadraticCurveTo(66, cy + 12, 8, cy + 6);
+    g.closePath();
+    g.fillStyle = grad;
+    g.fill();
+
+    g.beginPath();
+    g.moveTo(18, cy + 2);
+    g.quadraticCurveTo(65, cy - 23, 118, cy - 4);
+    g.lineWidth = 2.6;
+    g.lineCap = "round";
+    g.strokeStyle = cfg.edgeColor;
+    g.stroke();
+
+    g.beginPath();
+    g.moveTo(28, cy + 3);
+    g.quadraticCurveTo(66, cy - 6, 102, cy - 2);
+    g.lineWidth = 1.4;
+    g.strokeStyle = cfg.tipColor;
+    g.stroke();
+
+    return cv;
+  }
+
+  function createTrailSprite(cfg) {
+    var cv = document.createElement("canvas");
+    cv.width = TRAIL_W;
+    cv.height = TRAIL_H;
+    var g = cv.getContext("2d");
+
+    var cy = TRAIL_H * 0.5;
+    var grad = g.createLinearGradient(0, cy, TRAIL_W - 8, cy);
+    grad.addColorStop(0.0, cfg.trailEnd);
+    grad.addColorStop(0.55, cfg.trailMid);
+    grad.addColorStop(1.0, cfg.trailStart);
+
+    g.beginPath();
+    g.moveTo(4, cy + 2);
+    g.quadraticCurveTo(TRAIL_W * 0.55, cy - 20, TRAIL_W - 8, cy - 11);
+    g.lineTo(TRAIL_W - 12, cy + 6);
+    g.quadraticCurveTo(TRAIL_W * 0.52, cy + 4, 4, cy + 2);
+    g.closePath();
+    g.fillStyle = grad;
+    g.fill();
+
+    return cv;
+  }
+
+  for (var ci = 0; ci < 3; ci++) {
+    bladeSprites[ci] = createBladeSprite(HEATS[ci]);
+    trailSprites[ci] = createTrailSprite(HEATS[ci]);
+  }
+
+  function resolveHeatIndex(heat) {
+    if (typeof heat === "string") {
+      var s = heat.toLowerCase();
+      if (s === "red") return 0;
+      if (s === "white") return 2;
+      return 1;
+    }
+    if (heat === 0) return 0;
+    if (heat === 2) return 2;
+    return 1;
+  }
+
+  // Fixed pool of 30 sparks (pre-allocated, zero GC)
+  // mode: 0 = orbit spark (polar around hero), 1 = world hit spark (gx, gy)
+  var sparks = new Array(MAX_SPARKS);
+  for (var si = 0; si < MAX_SPARKS; si++) {
+    sparks[si] = {
+      active: false,
+      mode: 0,
+      angle: 0,
+      dist: 0,
+      height: 0,
+      velAngle: 0,
+      velDist: 0,
+      velHeight: 0,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      life: 0,
+      maxLife: 0.4,
+      size: 2,
+      bright: false
+    };
+  }
+
+  function spawnOrbitSpark(index, isInnerRing, stormRadius, spinSpeed, heatIdx) {
+    var sp = sparks[index];
+    sp.active = true;
+    sp.mode = 0;
+    sp.angle = Math.random() * TWO_PI;
+    if (isInnerRing) {
+      sp.dist = stormRadius * (0.48 + Math.random() * 0.08);
+      sp.height = 0.08 + Math.random() * 0.25;
+      sp.velAngle = spinSpeed * (1.25 + Math.random() * 0.4);
+      sp.velDist = (Math.random() - 0.5) * 0.25;
+      sp.velHeight = 0.35 + Math.random() * 0.5;
+      sp.maxLife = 0.22 + Math.random() * 0.22;
+      sp.size = 1.6 + Math.random() * 1.4;
+      sp.bright = true;
+    } else {
+      sp.dist = stormRadius * (0.72 + Math.random() * 0.32);
+      sp.height = 0.12 + Math.random() * 0.55;
+      sp.velAngle = spinSpeed * (0.85 + Math.random() * 0.5);
+      sp.velDist = 0.4 + Math.random() * 1.1;
+      sp.velHeight = 0.4 + Math.random() * 1.1;
+      sp.maxLife = 0.28 + Math.random() * 0.32;
+      sp.size = 1.8 + Math.random() * (heatIdx === 2 ? 2.2 : 1.6);
+      sp.bright = Math.random() > 0.45;
+    }
+    sp.life = sp.maxLife;
+  }
+
+  // Fixed pool of ground scorch arcs beneath the blades (pre-allocated, zero GC)
+  var scorches = new Array(MAX_SCORCH);
+  for (var sci = 0; sci < MAX_SCORCH; sci++) {
+    scorches[sci] = {
+      active: false,
+      startAngle: 0,
+      arcSpan: 0.45,
+      radius: 1.8,
+      life: 0,
+      maxLife: 0.55
+    };
+  }
+
+  // Main STORM object
+  var STATE_IDLE = 0;
+  var STATE_STARTING = 1;
+  var STATE_ACTIVE = 2;
+  var STATE_ENDING = 3;
+
+  var STORM = {
+    state: STATE_IDLE,
+    heatIndex: 1,
+    folds: 2,
+    angle: 0,
+    phaseTime: 0,
+    sparkTimer: 0,
+    scorchTimer: 0,
+    sparkCursor: 0,
+    scorchCursor: 0,
+    currentRadius: 0,
+    targetRadius: 0,
+    bladeAlpha: 1,
+    heroGX: 0,
+    heroGY: 0,
+
+    start: function (heat, folds) {
+      this.heatIndex = resolveHeatIndex(heat);
+      var f = typeof folds === "number" ? Math.round(folds) : 0;
+      if (f < 0) f = 0;
+      if (f > 5) f = 5;
+      this.folds = f;
+
+      var cfg = HEATS[this.heatIndex];
+      this.targetRadius = cfg.baseRadius + this.folds * cfg.foldWidth;
+      this.state = STATE_STARTING;
+      this.phaseTime = 0;
+      this.bladeAlpha = 1;
+      this.currentRadius = 0.05;
+      this.sparkTimer = 0;
+      this.scorchTimer = 0;
+    },
+
+    stop: function () {
+      if (this.state === STATE_IDLE || this.state === STATE_ENDING) return;
+      this.state = STATE_ENDING;
+      this.phaseTime = 0;
+    },
+
+    radius: function () {
+      if (this.state === STATE_IDLE) return 0;
+      return this.currentRadius;
+    },
+
+    // Optional: let game keep hero ground coords synced so hitSpark aligns cleanly
+    setOrigin: function (gx, gy) {
+      this.heroGX = gx;
+      this.heroGY = gy;
+    },
+
+    // Borrow 2–3 directional molten sparks from the fixed 30-spark pool
+    hitSpark: function (gx, gy, normalAngle) {
+      var count = 3;
+      var heatIdx = this.heatIndex;
+      for (var i = 0; i < count; i++) {
+        var sp = sparks[this.sparkCursor];
+        this.sparkCursor = (this.sparkCursor + 1) % MAX_SPARKS;
+
+        var spread = (Math.random() - 0.5) * 0.95;
+        var dir = normalAngle + spread;
+        var spd = 2.4 + Math.random() * 2.8;
+
+        sp.active = true;
+        sp.mode = 1;
+        sp.x = gx - this.heroGX;
+        sp.y = gy - this.heroGY;
+        sp.vx = Math.cos(dir) * spd;
+        sp.vy = Math.sin(dir) * spd;
+        sp.height = 0.25 + Math.random() * 0.35;
+        sp.velHeight = 1.6 + Math.random() * 1.4;
+        sp.maxLife = 0.22 + Math.random() * 0.18;
+        sp.life = sp.maxLife;
+        sp.size = 2.0 + Math.random() * (heatIdx === 2 ? 2.2 : 1.5);
+        sp.bright = i !== 0;
+      }
+    },
+
+    update: function (dt) {
+      if (dt <= 0) return;
+      if (dt > 0.1) dt = 0.1;
+
+      var cfg = HEATS[this.heatIndex];
+
+      if (this.state === STATE_STARTING) {
+        this.phaseTime += dt;
+        var t = this.phaseTime / START_TIME;
+        if (t >= 1) {
+          t = 1;
+          this.state = STATE_ACTIVE;
+          this.phaseTime = 0;
+        }
+        var ease = 1 - (1 - t) * (1 - t);
+        this.currentRadius = this.targetRadius * ease;
+        this.bladeAlpha = 0.3 + 0.7 * ease;
+        this.angle += cfg.spinSpeed * dt;
+      } else if (this.state === STATE_ACTIVE) {
+        this.currentRadius = this.targetRadius;
+        this.bladeAlpha = 1;
+        this.angle += cfg.spinSpeed * dt;
+      } else if (this.state === STATE_ENDING) {
+        this.phaseTime += dt;
+        var te = this.phaseTime / END_TIME;
+        if (te >= 1) {
+          te = 1;
+          this.state = STATE_IDLE;
+          this.currentRadius = 0;
+          this.bladeAlpha = 0;
+        } else {
+          this.currentRadius = this.targetRadius * (1 + te * 1.15);
+          this.bladeAlpha = 1 - te;
+          this.angle += cfg.spinSpeed * (1 - te * 0.4) * dt;
+        }
+      }
+
+      if (this.angle >= TWO_PI) this.angle -= TWO_PI;
+
+      // Spawn ground scorch arcs underneath the blades
+      if (this.state === STATE_ACTIVE || this.state === STATE_STARTING) {
+        this.scorchTimer += dt;
+        if (this.scorchTimer >= 0.085) {
+          this.scorchTimer = 0;
+          var sc = scorches[this.scorchCursor];
+          this.scorchCursor = (this.scorchCursor + 1) % MAX_SCORCH;
+          sc.active = true;
+          sc.startAngle = this.angle + (this.scorchCursor % BLADE_COUNT) * (TWO_PI / BLADE_COUNT) - 0.55;
+          sc.arcSpan = 0.42 + (this.heatIndex * 0.08);
+          sc.radius = this.currentRadius;
+          sc.maxLife = 0.45 + (this.heatIndex * 0.08);
+          sc.life = sc.maxLife;
+        }
+      }
+
+      // Update scorch arcs
+      for (var k = 0; k < MAX_SCORCH; k++) {
+        var sArc = scorches[k];
+        if (!sArc.active) continue;
+        sArc.life -= dt;
+        if (sArc.life <= 0) sArc.active = false;
+      }
+
+      // Spawn orbit sparks in fixed pool
+      if (this.state === STATE_STARTING || this.state === STATE_ACTIVE) {
+        this.sparkTimer += dt;
+        var spawnInterval = this.folds > 0 ? 0.028 : 0.048;
+        while (this.sparkTimer >= spawnInterval) {
+          this.sparkTimer -= spawnInterval;
+          var isInner = this.folds > 0 && (this.sparkCursor & 1) === 0;
+          spawnOrbitSpark(
+            this.sparkCursor,
+            isInner,
+            this.currentRadius,
+            cfg.spinSpeed,
+            this.heatIndex
+          );
+          this.sparkCursor = (this.sparkCursor + 1) % MAX_SPARKS;
+        }
+      }
+
+      // Update all sparks (orbit + hitSpark)
+      for (var i = 0; i < MAX_SPARKS; i++) {
+        var sp = sparks[i];
+        if (!sp.active) continue;
+        sp.life -= dt;
+        if (sp.life <= 0) {
+          sp.active = false;
+          continue;
+        }
+        if (sp.mode === 0) {
+          sp.angle += sp.velAngle * dt;
+          sp.dist += sp.velDist * dt;
+          sp.height += sp.velHeight * dt;
+          sp.velHeight -= 1.8 * dt;
+          if (sp.height < 0) sp.height = 0;
+        } else {
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vx *= 0.94;
+          sp.vy *= 0.94;
+          sp.height += sp.velHeight * dt;
+          sp.velHeight -= 6.0 * dt;
+          if (sp.height < 0) sp.height = 0;
+        }
+      }
+    },
+
+    _drawHalf: function (ctx, S, sx, sy, zoom, isFront) {
+      var hasActiveSparks = false;
+      for (var c = 0; c < MAX_SPARKS; c++) {
+        if (sparks[c].active) { hasActiveSparks = true; break; }
+      }
+      if (this.state === STATE_IDLE && !hasActiveSparks) return;
+
+      var cfg = HEATS[this.heatIndex];
+      var z = zoom || 1;
+      var scale = S * z;
+      var r = this.currentRadius;
+      var rx = r * scale;
+      var ry = r * scale * ISO_Y;
+      var bladeSprite = bladeSprites[this.heatIndex];
+      var trailSprite = trailSprites[this.heatIndex];
+      var bAlpha = this.bladeAlpha;
+      var baseLift = scale * 0.34 * cfg.hoverHeight;
+
+      ctx.save();
+
+      // Ground scorch arcs sitting flat on the floor (y=0 plane)
+      ctx.lineCap = "round";
+      ctx.lineWidth = Math.max(2.0, 3.6 * z);
+      for (var k = 0; k < MAX_SCORCH; k++) {
+        var sc = scorches[k];
+        if (!sc.active) continue;
+        var midA = sc.startAngle + sc.arcSpan * 0.5;
+        var sSinMid = Math.sin(midA);
+        if (isFront ? sSinMid < 0 : sSinMid >= 0) continue;
+
+        var sRatio = sc.life / sc.maxLife;
+        var srx = sc.radius * scale;
+        var sry = srx * ISO_Y;
+
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, srx, sry, 0, sc.startAngle, sc.startAngle + sc.arcSpan);
+        ctx.strokeStyle = cfg.scorchColor;
+        ctx.globalAlpha = sRatio * 0.32;
+        ctx.stroke();
+      }
+
+      if (this.state !== STATE_IDLE) {
+        // Subtle inner ring of sparks/glow when folds > 0
+        if (this.folds > 0 && bAlpha > 0.05) {
+          var innerRx = rx * 0.50;
+          var innerRy = ry * 0.50;
+          ctx.beginPath();
+          if (isFront) {
+            ctx.ellipse(sx, sy - baseLift * 0.55, innerRx, innerRy, 0, 0, PI);
+          } else {
+            ctx.ellipse(sx, sy - baseLift * 0.55, innerRx, innerRy, 0, PI, TWO_PI);
+          }
+          ctx.lineWidth = Math.max(1.2, (1.1 + this.folds * 0.25) * z);
+          ctx.strokeStyle = cfg.ringColor;
+          ctx.globalAlpha = bAlpha * 0.72;
+          ctx.stroke();
+        }
+
+        // Draw 5 blades and their trails
+        var bladeW = (0.98 * cfg.bladeScale) * scale * (0.45 + 0.55 * (bAlpha > 0.8 ? 1 : bAlpha));
+        var bladeH = (0.48 * cfg.bladeScale * cfg.bladeThick) * scale;
+        var trailW = bladeW * 1.35;
+        var trailH = bladeH * 0.92;
+
+        for (var i = 0; i < BLADE_COUNT; i++) {
+          var a = this.angle + i * (TWO_PI / BLADE_COUNT);
+          var sinA = Math.sin(a);
+          if (isFront ? sinA < 0 : sinA >= 0) continue;
+
+          var cosA = Math.cos(a);
+          var bx = sx + cosA * rx;
+          var by = sy + sinA * ry - baseLift;
+          var tx = -sinA;
+          var ty = cosA * ISO_Y;
+          var tAngle = Math.atan2(ty, tx);
+          var depthScale = 0.82 + 0.18 * Math.abs(sinA);
+
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(tAngle);
+          ctx.scale(1, depthScale);
+          ctx.globalAlpha = bAlpha * 0.82;
+          ctx.drawImage(trailSprite, -trailW * 0.96, -trailH * 0.5, trailW, trailH);
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(tAngle);
+          ctx.scale(1, depthScale);
+          ctx.globalAlpha = bAlpha;
+          ctx.drawImage(bladeSprite, -bladeW * 0.52, -bladeH * 0.5, bladeW, bladeH);
+          ctx.restore();
+        }
+      }
+
+      // Draw sparks from fixed pool (orbit + hitSpark)
+      for (var j = 0; j < MAX_SPARKS; j++) {
+        var sp = sparks[j];
+        if (!sp.active) continue;
+
+        var px = 0;
+        var py = 0;
+        if (sp.mode === 0) {
+          var sSin = Math.sin(sp.angle);
+          if (isFront ? sSin < 0 : sSin >= 0) continue;
+          var sCos = Math.cos(sp.angle);
+          px = sx + sCos * sp.dist * scale;
+          py = sy + sSin * sp.dist * scale * ISO_Y - sp.height * scale * 0.55;
+        } else {
+          // Isometric projection for world-space hit sparks relative to hero
+          var relSy = (sp.x + sp.y) * scale * ISO_Y;
+          if (isFront ? relSy < 0 : relSy >= 0) continue;
+          px = sx + (sp.x - sp.y) * scale;
+          py = sy + relSy - sp.height * scale * 0.55;
+        }
+
+        var lifeRatio = sp.life / sp.maxLife;
+        var sz = sp.size * z * (0.5 + 0.5 * lifeRatio);
+        ctx.globalAlpha = lifeRatio * (sp.mode === 0 && this.state === STATE_ENDING ? bAlpha : 1);
+        ctx.fillStyle = sp.bright ? cfg.sparkBright : cfg.sparkColor;
+        ctx.fillRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+      }
+
+      ctx.restore();
+    },
+
+    drawBack: function (ctx, S, sx, sy, zoom) {
+      this._drawHalf(ctx, S, sx, sy, zoom, false);
+    },
+
+    drawFront: function (ctx, S, sx, sy, zoom) {
+      this._drawHalf(ctx, S, sx, sy, zoom, true);
+    }
+  };
+
+  window.STORM = STORM;
+
+  // -------------------- Demo Scene --------------------
+  var canvas = document.getElementById("c");
+  var ctx = canvas.getContext("2d");
+  var perfEl = document.getElementById("perfVal");
+  var stateEl = document.getElementById("stateVal");
+  var radEl = document.getElementById("radVal");
+  var btnHeat = document.getElementById("btnHeat");
+  var btnFolds = document.getElementById("btnFolds");
+  var btnStart = document.getElementById("btnStart");
+  var btnStop = document.getElementById("btnStop");
+
+  var width = 0;
+  var height = 0;
+  var dpr = 1;
+  var S = 44;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    S = Math.min(width, height) * 0.105;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function toScreenX(gx, gy) {
+    return width * 0.5 + (gx - gy) * S;
+  }
+  function toScreenY(gx, gy) {
+    return height * 0.45 + (gx + gy) * S * ISO_Y;
+  }
+
+  // Inverse isometric helper so tapping the canvas fires a hitSpark there
+  function screenToGround(sx, sy, out) {
+    var dx = (sx - width * 0.5) / S;
+    var dy = (sy - height * 0.45) / (S * ISO_Y);
+    out.x = (dx + dy) * 0.5;
+    out.y = (dy - dx) * 0.5;
+  }
+  var tapGround = { x: 0, y: 0 };
+
+  canvas.addEventListener("pointerdown", function (e) {
+    screenToGround(e.clientX, e.clientY, tapGround);
+    var nAngle = Math.atan2(tapGround.y - heroY, tapGround.x - heroX);
+    STORM.hitSpark(tapGround.x, tapGround.y, nAngle);
+  });
+
+  // 12 dark dummies arranged around the arena
+  var dummies = [];
+  for (var di = 0; di < 12; di++) {
+    var da = di * (TWO_PI / 12) + 0.18;
+    var dr = 2.6 + (di % 3) * 0.95;
+    dummies.push({
+      x: Math.cos(da) * dr,
+      y: Math.sin(da) * dr,
+      hitCooldown: 0
+    });
+  }
+
+  var heroAngle = 0;
+  var heroWalkRadius = 1.25;
+  var heroX = heroWalkRadius;
+  var heroY = 0;
+
+  var uiHeat = 1;
+  var uiFolds = 2;
+
+  function updateButtons() {
+    btnHeat.textContent = "Heat: " + HEATS[uiHeat].name;
+    btnFolds.textContent = "Folds: " + uiFolds;
+  }
+  updateButtons();
+
+  btnHeat.addEventListener("click", function () {
+    uiHeat = (uiHeat + 1) % 3;
+    updateButtons();
+    if (STORM.state === STATE_ACTIVE || STORM.state === STATE_STARTING) {
+      STORM.heatIndex = uiHeat;
+      var cfg = HEATS[uiHeat];
+      STORM.targetRadius = cfg.baseRadius + STORM.folds * cfg.foldWidth;
+    }
+  });
+
+  btnFolds.addEventListener("click", function () {
+    uiFolds = (uiFolds + 1) % 6;
+    updateButtons();
+    STORM.folds = uiFolds;
+    var cfg = HEATS[STORM.heatIndex];
+    STORM.targetRadius = cfg.baseRadius + STORM.folds * cfg.foldWidth;
+  });
+
+  btnStart.addEventListener("click", function () {
+    STORM.start(uiHeat, uiFolds);
+  });
+
+  btnStop.addEventListener("click", function () {
+    STORM.stop();
+  });
+
+  function drawStoneFloor() {
+    ctx.fillStyle = "#120f0d";
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.strokeStyle = "#1f1916";
+    ctx.lineWidth = 1;
+    var range = 7;
+    ctx.beginPath();
+    for (var i = -range; i <= range; i++) {
+      ctx.moveTo(toScreenX(i, -range), toScreenY(i, -range));
+      ctx.lineTo(toScreenX(i, range), toScreenY(i, range));
+      ctx.moveTo(toScreenX(-range, i), toScreenY(-range, i));
+      ctx.lineTo(toScreenX(range, i), toScreenY(range, i));
+    }
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(width * 0.5, height * 0.45, S * 4.8, S * 4.8 * ISO_Y, 0, 0, TWO_PI);
+    ctx.strokeStyle = "#29201a";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function drawDummy(sx, sy) {
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, S * 0.24, S * 0.13, 0, 0, TWO_PI);
+    ctx.fill();
+
+    ctx.fillStyle = "#241d1a";
+    ctx.fillRect(sx - S * 0.14, sy - S * 0.72, S * 0.28, S * 0.68);
+    ctx.fillStyle = "#2e2521";
+    ctx.beginPath();
+    ctx.arc(sx, sy - S * 0.84, S * 0.15, 0, TWO_PI);
+    ctx.fill();
+  }
+
+  function drawHero(sx, sy) {
+    ctx.fillStyle = "rgba(0,0,0,0.55)";
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, S * 0.28, S * 0.15, 0, 0, TWO_PI);
+    ctx.fill();
+
+    ctx.fillStyle = "#1a1412";
+    ctx.strokeStyle = "#5c4333";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(sx - S * 0.18, sy - S * 0.82, S * 0.36, S * 0.76, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(sx, sy - S * 0.96, S * 0.17, 0, TWO_PI);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  var perfSum = 0;
+  var perfFrames = 0;
+  var perfElapsed = 0;
+  var lastTime = performance.now();
+
+  STORM.start(uiHeat, uiFolds);
+
+  function frame(now) {
+    var dt = (now - lastTime) * 0.001;
+    lastTime = now;
+    if (dt > 0.1) dt = 0.1;
+
+    heroAngle += dt * 0.65;
+    heroX = Math.cos(heroAngle) * heroWalkRadius;
+    heroY = Math.sin(heroAngle) * heroWalkRadius;
+
+    STORM.setOrigin(heroX, heroY);
+    STORM.update(dt);
+
+    // Demo: trigger hitSpark when spinning blades reach a dummy
+    var r = STORM.radius();
+    for (var hi = 0; hi < dummies.length; hi++) {
+      var dm = dummies[hi];
+      if (dm.hitCooldown > 0) dm.hitCooldown -= dt;
+      if (r > 0 && dm.hitCooldown <= 0) {
+        var dx = dm.x - heroX;
+        var dy = dm.y - heroY;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (Math.abs(dist - r) < 0.32) {
+          STORM.hitSpark(dm.x, dm.y, Math.atan2(dy, dx));
+          dm.hitCooldown = 0.35;
+        }
+      }
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawStoneFloor();
+
+    var heroSX = toScreenX(heroX, heroY);
+    var heroSY = toScreenY(heroX, heroY);
+
+    for (var i = 0; i < dummies.length; i++) {
+      var d = dummies[i];
+      var dsy = toScreenY(d.x, d.y);
+      if (dsy < heroSY) drawDummy(toScreenX(d.x, d.y), dsy);
+    }
+
+    var t0 = performance.now();
+    STORM.drawBack(ctx, S, heroSX, heroSY, 1);
+    var t1 = performance.now();
+
+    drawHero(heroSX, heroSY);
+
+    var t2 = performance.now();
+    STORM.drawFront(ctx, S, heroSX, heroSY, 1);
+    var t3 = performance.now();
+
+    var drawMs = (t1 - t0) + (t3 - t2);
+    perfSum += drawMs;
+    perfFrames++;
+    perfElapsed += dt;
+
+    if (perfElapsed >= 1.0) {
+      perfEl.textContent = (perfSum / perfFrames).toFixed(3);
+      perfSum = 0;
+      perfFrames = 0;
+      perfElapsed = 0;
+    }
+
+    for (var j = 0; j < dummies.length; j++) {
+      var df = dummies[j];
+      var dfsy = toScreenY(df.x, df.y);
+      if (dfsy >= heroSY) drawDummy(toScreenX(df.x, df.y), dfsy);
+    }
+
+    var stateLabel = "idle";
+    if (STORM.state === STATE_STARTING) stateLabel = "starting";
+    else if (STORM.state === STATE_ACTIVE) stateLabel = "active";
+    else if (STORM.state === STATE_ENDING) stateLabel = "ending";
+    stateEl.textContent = stateLabel;
+    radEl.textContent = r.toFixed(2);
+
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

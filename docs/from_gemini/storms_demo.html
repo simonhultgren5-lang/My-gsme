@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>STORMS VFX Demo — Dark Fantasy ARPG</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #08090c; color: #eae6df;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .wrap {
+    display: flex; flex-direction: column;
+    width: 100%; max-width: 440px; height: 100%;
+    margin: 0 auto; position: relative;
+    background: #0c0d10;
+  }
+  canvas {
+    flex: 1; width: 100%; display: block;
+    background: #121318; touch-action: none;
+  }
+  .hud {
+    background: #14161b; border-top: 1px solid #8c6a43;
+    padding: 8px 10px 12px; display: flex; flex-direction: column; gap: 7px;
+    font-size: 13px;
+  }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row label { width: 84px; color: #b8b0a2; font-weight: 600; }
+  .row input[type=range] { flex: 1; accent-color: #e87b2d; height: 28px; }
+  .row .val { width: 52px; text-align: right; font-weight: 700; color: #e87b2d; }
+  .actions {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  }
+  button {
+    appearance: none; border: 1px solid #4d3b26; background: #1c1f26;
+    color: #eae6df; font-size: 12px; font-weight: 600;
+    min-height: 42px; border-radius: 6px; cursor: pointer;
+    padding: 0 4px; touch-action: manipulation;
+  }
+  button.hold { border-color: #e87b2d; background: #2d1c11; color: #ffb978; }
+  button.hold.active { background: #e87b2d; color: #0c0d10; }
+  button.shock { border-color: #a86c3a; background: #261b12; color: #ffd9b0; }
+  button.dash { border-color: #6b88a8; background: #18212b; color: #d0e4f8; }
+  button.burst { border-color: #c95232; background: #2d1510; color: #ffb8a2; }
+  button:active { transform: scale(0.96); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <div class="row">
+      <label for="sHeat">Heat (0–3)</label>
+      <input id="sHeat" type="range" min="0" max="3" step="1" value="2">
+      <span class="val" id="vHeat">2 · Orn</span>
+    </div>
+    <div class="row">
+      <label for="sPower">Power (0–4)</label>
+      <input id="sPower" type="range" min="0" max="4" step="1" value="4">
+      <span class="val" id="vPower">4 · Max</span>
+    </div>
+    <div class="actions">
+      <button class="hold" id="btnSpin">HOLD Spin</button>
+      <button class="shock" id="btnShock">Shock</button>
+      <button class="dash" id="btnDash">Dash</button>
+      <button class="burst" id="btnBursts">25 Bursts</button>
+    </div>
+  </div>
+</div>
+
+<script id="storms">
+(function(global) {
+  "use strict";
+
+  const SQ = 0.56; // 56% perspective ground squash
+  const MAX_PARTICLES = 250;
+  const STAGE_COLORS = ["#9aa8ba", "#e8512c", "#f5942d", "#fff2d1"];
+  const STAGE_GLOW = ["steel", "red", "orange", "white"];
+
+  // Pre-allocated particle ring buffer (never allocates during frame)
+  const pool = new Array(MAX_PARTICLES);
+  for (let i = 0; i < MAX_PARTICLES; i++) {
+    pool[i] = { active: false, x: 0, y: 0, vx: 0, vy: 0, t: 0, dur: 1, sz: 8, spr: "ember", drag: 0.2, kind: 0, cx: 0, cy: 0, a: 0, rad: 0, vr: 0, va: 0 };
+  }
+  let poolIdx = 0;
+
+  function allocParticle() {
+    const p = pool[poolIdx];
+    poolIdx = (poolIdx + 1) % MAX_PARTICLES;
+    p.active = true;
+    p.t = 0;
+    return p;
+  }
+
+  function spawnLin(x, y, vx, vy, dur, sz, spr, drag) {
+    const p = allocParticle();
+    p.kind = 0;
+    p.x = x; p.y = y;
+    p.vx = vx; p.vy = vy;
+    p.dur = dur; p.sz = sz;
+    p.spr = spr; p.drag = drag;
+  }
+
+  function spawnPull(cx, cy, a, rad, vr, va, dur, sz, spr) {
+    const p = allocParticle();
+    p.kind = 1;
+    p.cx = cx; p.cy = cy;
+    p.a = a; p.rad = rad;
+    p.vr = vr; p.va = va;
+    p.dur = dur; p.sz = sz;
+    p.spr = spr;
+  }
+
+  const STORMS = {
+    _sprites: null,
+    _shocks: [],
+    _dashes: [],
+    _bursts: [],
+    _spinEmit: 0
+  };
+
+  function makeCanvas(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    return c;
+  }
+
+  function bakeRadial(size, stops) {
+    const c = makeCanvas(size, size);
+    const ctx = c.getContext("2d");
+    const r = size / 2;
+    const g = ctx.createRadialGradient(r, r, 0, r, r, r);
+    for (let i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  function ensureSprites() {
+    if (STORMS._sprites) return STORMS._sprites;
+    STORMS._sprites = {
+      steel:  bakeRadial(96, [[0,"rgba(180,205,235,0.55)"],[0.45,"rgba(95,125,160,0.22)"],[1,"rgba(0,0,0,0)"]]),
+      red:    bakeRadial(96, [[0,"rgba(255,95,45,0.68)"],[0.45,"rgba(195,42,15,0.28)"],[1,"rgba(0,0,0,0)"]]),
+      orange: bakeRadial(96, [[0,"rgba(255,165,65,0.75)"],[0.45,"rgba(225,85,18,0.30)"],[1,"rgba(0,0,0,0)"]]),
+      white:  bakeRadial(96, [[0,"rgba(255,248,225,0.82)"],[0.35,"rgba(255,185,95,0.38)"],[1,"rgba(0,0,0,0)"]]),
+      ember:  bakeRadial(24, [[0,"rgba(255,245,205,1)"],[0.45,"rgba(255,125,30,0.68)"],[1,"rgba(0,0,0,0)"]]),
+      dust:   bakeRadial(48, [[0,"rgba(165,152,135,0.42)"],[0.55,"rgba(110,100,90,0.18)"],[1,"rgba(0,0,0,0)"]]),
+      slag:   bakeRadial(28, [[0,"rgba(255,120,35,0.85)"],[0.55,"rgba(90,45,25,0.55)"],[1,"rgba(0,0,0,0)"]])
+    };
+    return STORMS._sprites;
+  }
+
+  // 1. STORMS.spin(g, x,y, r, stage, k, power, t, dt)
+  STORMS.spin = function(g, x, y, r, stage, k, power, t, dt) {
+    const S = ensureSprites();
+    const st = Math.max(0, Math.min(3, stage | 0));
+    const pw = Math.max(0, Math.min(4, power | 0));
+    const kk = Math.max(0, Math.min(1, k));
+    const speed = 5.5 + kk * 9.5;
+    const ang = t * speed;
+    const col = STAGE_COLORS[st];
+    const gKey = STAGE_GLOW[st];
+
+    g.save();
+    g.globalCompositeOperation = "lighter";
+
+    // Layer 0: thin steel whirl (center kept OPEN so hero & red danger circles stay visible)
+    g.save();
+    g.translate(x, y - 10);
+    g.scale(1, SQ);
+    g.strokeStyle = st === 0 ? "rgba(180,205,230,0.72)" : "rgba(210,220,235,0.55)";
+    g.lineWidth = (2.6 + kk * 1.4);
+    for (let i = 0; i < 2; i++) {
+      const a0 = ang + i * Math.PI;
+      g.beginPath();
+      g.arc(0, 0, r * 0.92, a0, a0 + 1.15);
+      g.stroke();
+    }
+    g.restore();
+
+    // Layer 1: trail of heat
+    if (pw >= 1) {
+      g.save();
+      g.translate(x, y - 10);
+      g.scale(1, SQ);
+      g.strokeStyle = col;
+      g.globalAlpha = 0.28 + kk * 0.42;
+      g.lineWidth = (9 + st * 2.5) * (0.65 + kk * 0.35);
+      g.lineCap = "round";
+      for (let i = 0; i < 2; i++) {
+        const a0 = ang + i * Math.PI - 1.5;
+        g.beginPath();
+        g.arc(0, 0, r * 0.86, a0, a0 + 1.45);
+        g.stroke();
+      }
+      g.restore();
+    }
+
+    // Layer 2: sparks fly off the edge
+    if (pw >= 2) {
+      STORMS._spinEmit += dt * (18 + kk * 28);
+      while (STORMS._spinEmit >= 1) {
+        STORMS._spinEmit -= 1;
+        const sa = ang + (Math.random() - 0.5) * 0.6 + (Math.random() < 0.5 ? Math.PI : 0);
+        const sx = x + Math.cos(sa) * r * 0.9;
+        const sy = y - 10 + Math.sin(sa) * r * 0.9 * SQ;
+        const tang = sa + Math.PI * 0.5;
+        const sp = (110 + Math.random() * 110) * (0.6 + kk * 0.5);
+        spawnLin(sx, sy, Math.cos(tang) * sp, Math.sin(tang) * sp * SQ - 18, 0.28 + Math.random() * 0.16, 8 + st, "ember", 0.22);
+      }
+    }
+
+    // Layer 3: pieces of slag circle around him
+    if (pw >= 3) {
+      g.globalCompositeOperation = "source-over";
+      const slagCount = 6;
+      for (let i = 0; i < slagCount; i++) {
+        const a = ang * 0.72 + i * (Math.PI * 2 / slagCount);
+        const rad = r * (1.02 + 0.08 * Math.sin(t * 4 + i));
+        const sx = x + Math.cos(a) * rad;
+        const sy = y - 10 + Math.sin(a) * rad * SQ;
+        g.fillStyle = "#26211e";
+        g.strokeStyle = col;
+        g.lineWidth = 1.6;
+        g.beginPath();
+        g.rect(sx - 4.5, sy - 4.5, 9, 9);
+        g.fill(); g.stroke();
+      }
+      g.globalCompositeOperation = "lighter";
+    }
+
+    // Layer 4: full storm of fire with dust pulled in from the floor (outer ring only, middle stays open)
+    if (pw >= 4) {
+      const fireCount = 5;
+      for (let i = 0; i < fireCount; i++) {
+        const a = ang * 0.9 + i * (Math.PI * 2 / fireCount);
+        const fx = x + Math.cos(a) * r * 0.94;
+        const fy = y - 10 + Math.sin(a) * r * 0.94 * SQ;
+        const fr = (22 + kk * 14);
+        g.globalAlpha = 0.42 + kk * 0.28;
+        g.drawImage(S[gKey], fx - fr, fy - fr * SQ, fr * 2, fr * 2 * SQ);
+      }
+      if (Math.random() < dt * 26) {
+        const a = Math.random() * Math.PI * 2;
+        spawnPull(x, y - 6, a, r * 1.48, -r * 0.85, 2.8, 0.48, 16, "dust");
+      }
+    }
+
+    g.restore();
+  };
+
+  // 2. STORMS.shock(x,y, r, stage, z)
+  STORMS.shock = function(x, y, r, stage, z) {
+    const zz = z || 1;
+    const rr = r || 110;
+    const st = Math.max(0, Math.min(3, stage | 0));
+    const cracks = [];
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI * 2 / n) * i + (Math.random() - 0.5) * 0.35;
+      cracks.push({ a, len: rr * (0.65 + Math.random() * 0.35), j: (Math.random() - 0.5) * 0.25 });
+    }
+    STORMS._shocks.push({
+      x, y, r: rr, stage: st, z: zz,
+      t: 0, dur: st === 3 ? 0.95 : 0.65,
+      secondBurst: st === 3, bursted: false, cracks
+    });
+    // Low wave of dust and stone chips
+    for (let i = 0; i < 16; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = rr * (1.2 + Math.random() * 0.9);
+      spawnLin(x, y, Math.cos(a) * sp, Math.sin(a) * sp * SQ, 0.48 + Math.random() * 0.22, (i % 3 === 0 ? 18 : 9) * zz, i % 3 === 0 ? "dust" : "ember", 0.16);
+    }
+  };
+
+  // 3. STORMS.dash(x1,y1, x2,y2, stage, z)
+  STORMS.dash = function(x1, y1, x2, y2, stage, z) {
+    const zz = z || 1;
+    const st = Math.max(0, Math.min(3, stage | 0));
+    STORMS._dashes.push({ x1, y1, x2, y2, stage: st, z: zz, t: 0, dur: 0.55 });
+    // Small burst where he stops
+    for (let i = 0; i < 10; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = (45 + Math.random() * 75) * zz;
+      spawnLin(x2, y2, Math.cos(a) * sp, Math.sin(a) * sp * SQ - 16 * zz, 0.32 + Math.random() * 0.16, 9 * zz, "ember", 0.2);
+    }
+  };
+
+  // 4. STORMS.burst(x,y, r, stage, z)
+  STORMS.burst = function(x, y, r, stage, z) {
+    const zz = z || 1;
+    const st = Math.max(0, Math.min(3, stage | 0));
+    const scale = 0.72 + Math.random() * 0.56;
+    const delay = Math.random() * 0.18;
+    const angle = Math.random() * Math.PI * 2;
+    if (STORMS._bursts.length >= 25) STORMS._bursts.shift();
+    STORMS._bursts.push({
+      x, y, r: (r || 42) * scale, stage: st, z: zz,
+      delay, t: -delay, dur: 0.38 + Math.random() * 0.16,
+      angle, spawned: false
+    });
+  };
+
+  // 5. STORMS.step(g, dt)
+  STORMS.step = function(g, dt) {
+    const S = ensureSprites();
+
+    // Update & draw shocks
+    for (let i = STORMS._shocks.length - 1; i >= 0; i--) {
+      const sh = STORMS._shocks[i];
+      sh.t += dt;
+      if (sh.t >= sh.dur) { STORMS._shocks.splice(i, 1); continue; }
+      const p = sh.t / sh.dur;
+      const inv = 1 - p;
+      const col = STAGE_COLORS[sh.stage];
+
+      // White stage second burst after 0.3 s
+      if (sh.secondBurst && !sh.bursted && sh.t >= 0.3) {
+        sh.bursted = true;
+        for (let k = 0; k < 14; k++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = sh.r * (1.1 + Math.random() * 0.8);
+          spawnLin(sh.x, sh.y, Math.cos(a) * sp, Math.sin(a) * sp * SQ, 0.38, 10 * sh.z, "ember", 0.18);
+        }
+      }
+
+      g.save();
+      g.globalCompositeOperation = "lighter";
+
+      // Glowing cracks
+      g.strokeStyle = col;
+      g.lineWidth = (2.8 * inv + 0.8) * sh.z;
+      g.globalAlpha = inv * 0.92;
+      g.beginPath();
+      for (let k = 0; k < sh.cracks.length; k++) {
+        const cr = sh.cracks[k];
+        const l = cr.len * Math.min(1, p * 3.5);
+        const mx = sh.x + Math.cos(cr.a + cr.j) * l * 0.52;
+        const my = sh.y + Math.sin(cr.a + cr.j) * l * 0.52 * SQ;
+        const ex = sh.x + Math.cos(cr.a) * l;
+        const ey = sh.y + Math.sin(cr.a) * l * SQ;
+        g.moveTo(sh.x, sh.y);
+        g.lineTo(mx, my);
+        g.lineTo(ex, ey);
+      }
+      g.stroke();
+
+      // Low rolling ring of dust/light
+      const wr = sh.r * (0.2 + p * 0.85);
+      g.strokeStyle = sh.stage === 3 ? "rgba(255,244,215,0.65)" : col;
+      g.lineWidth = (6 * inv + 1) * sh.z;
+      g.globalAlpha = inv * 0.45;
+      g.beginPath();
+      g.ellipse(sh.x, sh.y, wr, wr * SQ, 0, 0, Math.PI * 2);
+      g.stroke();
+      g.restore();
+    }
+
+    // Update & draw dashes
+    for (let i = STORMS._dashes.length - 1; i >= 0; i--) {
+      const d = STORMS._dashes[i];
+      d.t += dt;
+      if (d.t >= d.dur) { STORMS._dashes.splice(i, 1); continue; }
+      const p = d.t / d.dur;
+      const inv = 1 - p;
+      const col = STAGE_COLORS[d.stage];
+
+      g.save();
+      g.globalCompositeOperation = "lighter";
+
+      // Burning ground track
+      g.strokeStyle = col;
+      g.lineWidth = (12 * inv) * d.z;
+      g.lineCap = "round";
+      g.globalAlpha = inv * 0.55;
+      g.beginPath();
+      g.moveTo(d.x1, d.y1);
+      g.lineTo(d.x2, d.y2);
+      g.stroke();
+
+      // Fading hero afterimages in 3 steps
+      g.globalCompositeOperation = "source-over";
+      for (let s = 0; s < 3; s++) {
+        const u = s / 2.2;
+        const ax = d.x1 + (d.x2 - d.x1) * u;
+        const ay = d.y1 + (d.y2 - d.y1) * u;
+        g.globalAlpha = inv * (0.2 + s * 0.14);
+        g.fillStyle = "#262b36";
+        g.strokeStyle = col;
+        g.lineWidth = 1.2;
+        g.beginPath();
+        g.roundRect(ax - 9 * d.z, ay - 52 * d.z, 18 * d.z, 44 * d.z, 5 * d.z);
+        g.fill(); g.stroke();
+      }
+      g.restore();
+    }
+
+    // Update & draw bursts (chainable, distinct size/angle/delay)
+    for (let i = STORMS._bursts.length - 1; i >= 0; i--) {
+      const b = STORMS._bursts[i];
+      b.t += dt;
+      if (b.t < 0) continue;
+      if (!b.spawned) {
+        b.spawned = true;
+        for (let k = 0; k < 5; k++) {
+          const a = b.angle + k * (Math.PI * 2 / 5);
+          const sp = b.r * (1.8 + Math.random() * 0.9);
+          spawnLin(b.x, b.y - 12 * b.z, Math.cos(a) * sp, Math.sin(a) * sp * SQ - 20 * b.z, 0.28 + Math.random() * 0.12, 8 * b.z, "ember", 0.2);
+        }
+      }
+      if (b.t >= b.dur) { STORMS._bursts.splice(i, 1); continue; }
+      const p = b.t / b.dur;
+      const inv = 1 - p;
+      const gKey = STAGE_GLOW[b.stage];
+
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      g.globalAlpha = inv * 0.62;
+      const rr = b.r * (0.45 + p * 0.95);
+      g.drawImage(S[gKey], b.x - rr, b.y - 10 * b.z - rr * SQ, rr * 2, rr * 2 * SQ);
+
+      // Angled streak cross (distinct per burst, never one white blob)
+      g.strokeStyle = STAGE_COLORS[b.stage];
+      g.lineWidth = 2.4 * inv * b.z;
+      g.beginPath();
+      const l = b.r * (0.5 + p * 0.85);
+      g.moveTo(b.x + Math.cos(b.angle) * l, b.y - 10 * b.z + Math.sin(b.angle) * l * SQ);
+      g.lineTo(b.x - Math.cos(b.angle) * l, b.y - 10 * b.z - Math.sin(b.angle) * l * SQ);
+      g.stroke();
+      g.restore();
+    }
+
+    // Update & draw shared ring-buffer particles (dt + Math.pow friction)
+    g.save();
+    for (let i = 0; i < MAX_PARTICLES; i++) {
+      const p = pool[i];
+      if (!p.active) continue;
+      p.t += dt;
+      if (p.t >= p.dur) { p.active = false; continue; }
+      const k = p.t / p.dur;
+      const inv = 1 - k;
+
+      g.globalCompositeOperation = p.spr === "dust" ? "source-over" : "lighter";
+      g.globalAlpha = p.spr === "dust" ? inv * 0.42 : inv * 0.9;
+
+      if (p.kind === 1) {
+        p.a += p.va * dt;
+        p.rad = Math.max(24, p.rad + p.vr * dt);
+        const px = p.cx + Math.cos(p.a) * p.rad;
+        const py = p.cy + Math.sin(p.a) * p.rad * SQ;
+        g.drawImage(S[p.spr], px - p.sz * 0.5, py - p.sz * 0.5, p.sz, p.sz);
+      } else {
+        const damp = Math.pow(p.drag, dt);
+        p.vx *= damp;
+        p.vy *= damp;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        g.drawImage(S[p.spr], p.x - p.sz * 0.5, p.y - p.sz * 0.5, p.sz, p.sz);
+      }
+    }
+    g.restore();
+  };
+
+  global.STORMS = STORMS;
+})(window);
+</script>
+
+<script>
+(() => {
+  const canvas = document.getElementById("c");
+  const g = canvas.getContext("2d");
+
+  let W = 0, H = 0;
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.max(1, Math.floor(W * dpr));
+    canvas.height = Math.max(1, Math.floor(H * dpr));
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  let stage = 2;
+  let power = 4;
+  let spinning = false;
+  let spinK = 0;
+
+  let hx = 0.5, hy = 0.54;
+  const enemies = [];
+  for (let i = 0; i < 25; i++) {
+    const a = i * 2.39996;
+    const rad = 0.16 + ((i % 6) * 0.052);
+    enemies.push({ rx: 0.5 + Math.cos(a) * rad, ry: 0.52 + Math.sin(a) * rad * 0.72 });
+  }
+
+  // Controls
+  document.getElementById("sHeat").addEventListener("input", e => {
+    stage = Number(e.target.value);
+    const lbl = ["Cold", "Red", "Orn", "Wht"][stage];
+    document.getElementById("vHeat").textContent = `${stage} · ${lbl}`;
+  });
+  document.getElementById("sPower").addEventListener("input", e => {
+    power = Number(e.target.value);
+    document.getElementById("vPower").textContent = `${power} · ${power === 4 ? "Max" : "Lyr"}`;
+  });
+
+  const btnSpin = document.getElementById("btnSpin");
+  const startSpin = () => { spinning = true; btnSpin.classList.add("active"); };
+  const stopSpin = () => { spinning = false; btnSpin.classList.remove("active"); };
+  btnSpin.addEventListener("pointerdown", startSpin);
+  window.addEventListener("pointerup", stopSpin);
+  window.addEventListener("pointercancel", stopSpin);
+
+  document.getElementById("btnShock").addEventListener("click", () => {
+    STORMS.shock(hx * W, hy * H, 118, stage, 1.0);
+  });
+
+  document.getElementById("btnDash").addEventListener("click", () => {
+    const nx = 0.25 + Math.random() * 0.5;
+    const ny = 0.34 + Math.random() * 0.38;
+    STORMS.dash(hx * W, hy * H, nx * W, ny * H, stage, 1.0);
+    hx = nx; hy = ny;
+  });
+
+  document.getElementById("btnBursts").addEventListener("click", () => {
+    for (let i = 0; i < enemies.length; i++) {
+      STORMS.burst(enemies[i].rx * W, enemies[i].ry * H, 40, stage, 0.85);
+    }
+  });
+
+  function drawFloor() {
+    g.fillStyle = "#15161c";
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(255,255,255,0.04)";
+    g.lineWidth = 1;
+    const s = 46;
+    for (let x = 0; x < W; x += s) {
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
+    }
+    for (let y = 0; y < H; y += s * 0.56) {
+      g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+    }
+    // Red danger warning circle under hero feet (must always stay readable)
+    g.strokeStyle = "rgba(220,58,48,0.68)";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.ellipse(hx * W, hy * H, 34, 34 * 0.56, 0, 0, Math.PI * 2);
+    g.stroke();
+  }
+
+  function drawFigure(x, y, z, isHero) {
+    g.save();
+    g.fillStyle = "rgba(0,0,0,0.46)";
+    g.beginPath();
+    g.ellipse(x, y, 16 * z, 9 * z, 0, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = isHero ? "#2b303b" : "#1c1a20";
+    g.strokeStyle = isHero ? "#8c6a43" : "#443a48";
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.roundRect(x - 10 * z, y - 54 * z, 20 * z, 46 * z, 6 * z);
+    g.fill(); g.stroke();
+
+    g.fillStyle = isHero ? "#d9c8b4" : "#38303b";
+    g.beginPath();
+    g.arc(x, y - 64 * z, 9.5 * z, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const t = now / 1000;
+
+    drawFloor();
+
+    // Enemies
+    for (let i = 0; i < enemies.length; i++) {
+      drawFigure(enemies[i].rx * W, enemies[i].ry * H, 0.78, false);
+    }
+
+    // Spin ramp up / down using dt
+    if (spinning) spinK = Math.min(1, spinK + dt * 2.2);
+    else spinK = Math.max(0, spinK - dt * 3.5);
+
+    const px = hx * W, py = hy * H;
+    if (spinK > 0.02) {
+      STORMS.spin(g, px, py, 86, stage, spinK, power, t, dt);
+    }
+
+    drawFigure(px, py, 1.0, true);
+    STORMS.step(g, dt);
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

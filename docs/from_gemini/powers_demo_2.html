@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>POWERS VFX Demo — Dark Fantasy ARPG</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #090a0d; color: #eae6df;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .wrap {
+    display: flex; flex-direction: column;
+    width: 100%; max-width: 440px; height: 100%;
+    margin: 0 auto;
+  }
+  canvas {
+    flex: 1; width: 100%; display: block;
+    background: #121318; touch-action: none;
+  }
+  .hud {
+    background: #14161b; border-top: 1px solid #8c6a43;
+    padding: 8px 10px 12px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
+  button {
+    appearance: none; border: 1px solid #4d3b26; background: #1c1f26;
+    color: #eae6df; font-size: 12px; font-weight: 600;
+    min-height: 40px; border-radius: 6px; cursor: pointer;
+  }
+  button:active { border-color: #e87b2d; background: #2c1c12; color: #e87b2d; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <button id="bMill">Mill</button>
+    <button id="bUndertow">Undertow</button>
+    <button id="bValve">Valve</button>
+    <button id="bNail">Nail (Big)</button>
+    <button id="bShell">Shell</button>
+    <button id="bChain">Chain</button>
+    <button id="bKiln">Kiln Toggle</button>
+    <button id="bLevel">Level Up</button>
+    <button id="bAll">ALL AT ONCE</button>
+  </div>
+</div>
+
+<script id="powers">
+(function(global) {
+  "use strict";
+
+  const POWERS = {
+    _sprites: null,
+    _mills: [],
+    _undertows: [],
+    _valves: [],
+    _nails: [],
+    _shells: [],
+    _chains: [],
+    _levels: [],
+    _sparks: []
+  };
+
+  function makeCanvas(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    return c;
+  }
+
+  function bakeRadial(size, stops) {
+    const c = makeCanvas(size, size);
+    const ctx = c.getContext("2d");
+    const r = size / 2;
+    const g = ctx.createRadialGradient(r, r, 0, r, r, r);
+    for (let i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  function ensureSprites() {
+    if (POWERS._sprites) return POWERS._sprites;
+    POWERS._sprites = {
+      orange: bakeRadial(128, [[0,"rgba(255,155,55,0.75)"],[0.45,"rgba(220,75,15,0.28)"],[1,"rgba(0,0,0,0)"]]),
+      white:  bakeRadial(128, [[0,"rgba(255,250,230,0.92)"],[0.35,"rgba(255,185,95,0.42)"],[1,"rgba(0,0,0,0)"]]),
+      steam:  bakeRadial(96,  [[0,"rgba(235,240,245,0.42)"],[0.55,"rgba(180,190,200,0.16)"],[1,"rgba(0,0,0,0)"]]),
+      steel:  bakeRadial(96,  [[0,"rgba(180,215,255,0.75)"],[0.4,"rgba(90,145,210,0.22)"],[1,"rgba(0,0,0,0)"]]),
+      ember:  bakeRadial(28,  [[0,"rgba(255,245,205,1)"],[0.4,"rgba(255,130,35,0.65)"],[1,"rgba(0,0,0,0)"]])
+    };
+    return POWERS._sprites;
+  }
+
+  function spawnSpark(x, y, vx, vy, life, sz, hot) {
+    if (POWERS._sparks.length >= 220) POWERS._sparks.shift();
+    POWERS._sparks.push({ x, y, vx, vy, t: 0, dur: life, sz, hot: !!hot });
+  }
+
+  // 1. mill(x,y,z,r,stage)
+  POWERS.mill = function(x, y, z, r, stage) {
+    POWERS._mills.push({ x, y, z, r: r || 90, stage: stage || 2, t: 0, dur: 0.22 });
+  };
+
+  // 2. undertow(x,y,z,r)
+  POWERS.undertow = function(x, y, z, r) {
+    const pts = [];
+    for (let i = 0; i < 20; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const d = (0.45 + Math.random() * 0.6) * (r || 95);
+      pts.push({ a, d, sz: (7 + Math.random() * 8) * z });
+    }
+    POWERS._undertows.push({ x, y, z, r: r || 95, t: 0, dur: 0.45, flashed: false, pts });
+  };
+
+  // 3. valve(x,y,z,r,folds)
+  POWERS.valve = function(x, y, z, r, folds) {
+    const rr = r || 110;
+    for (let i = 0; i < 8; i++) {
+      const a = (Math.PI * 2 / 8) * i;
+      for (let j = 0; j < 4; j++) {
+        const sp = rr * (1.8 + j * 0.45);
+        spawnSpark(x, y - 16 * z, Math.cos(a) * sp, Math.sin(a) * sp * 0.56, 0.35 + j * 0.08, 12 * z, true);
+      }
+    }
+    POWERS._valves.push({ x, y, z, r: rr, folds: folds || 2, t: 0, dur: 0.55 });
+  };
+
+  // 4. nail(x,y,z,big)
+  POWERS.nail = function(x, y, z, big) {
+    for (let i = 0; i < (big ? 16 : 8); i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 70 + Math.random() * (big ? 140 : 80);
+      spawnSpark(x, y, Math.cos(a) * sp * z, Math.sin(a) * sp * 0.56 - 40 * z, 0.45 + Math.random() * 0.3, 10 * z, true);
+    }
+    POWERS._nails.push({ x, y, z, big: !!big, t: 0, dur: big ? 1.0 : 0.45 });
+  };
+
+  // 5. shell(x,y,z)
+  POWERS.shell = function(x, y, z) {
+    const n = 10 + Math.floor(Math.random() * 5);
+    const chips = [];
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = (60 + Math.random() * 95) * z;
+      chips.push({
+        x, y: y - 24 * z, vx: Math.cos(a) * sp, vy: -90 * z - Math.random() * 60 * z,
+        gz: y + Math.sin(a) * 28 * z, bounced: false, sz: (5 + Math.random() * 5) * z
+      });
+    }
+    POWERS._shells.push({ t: 0, dur: 0.9, chips });
+  };
+
+  // 6. chain(x1,y1,x2,y2,z)
+  POWERS.chain = function(x1, y1, x2, y2, z) {
+    if (POWERS._chains.length >= 30) POWERS._chains.shift();
+    POWERS._chains.push({ x1, y1, x2, y2, z, t: 0, dur: 0.12 });
+  };
+
+  // 7. kiln(x,y,z,k,t) — drawn every frame
+  POWERS.kiln = function(g, x, y, z, k, t) {
+    if (k <= 0.02) return;
+    const S = ensureSprites();
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    const r = (24 + k * 28) * z;
+    g.globalAlpha = 0.25 * k;
+    g.drawImage(S.orange, x - r, y - r * 0.56, r * 2, r * 1.12);
+    for (let i = 0; i < 4; i++) {
+      const life = (t * 2.2 + i * 0.25) % 1;
+      const px = x + Math.sin(t * 7 + i * 2) * 14 * z;
+      const py = y - life * 54 * z;
+      const sz = (1 - life * 0.5) * 12 * z * k;
+      g.globalAlpha = (1 - life) * 0.7 * k;
+      g.drawImage(S.ember, px - sz * 0.5, py - sz * 0.5, sz, sz);
+    }
+    g.restore();
+  };
+
+  // 8. level(x,y,z)
+  POWERS.level = function(x, y, z) {
+    for (let i = 0; i < 24; i++) {
+      const a = (Math.random() - 0.5) * Math.PI * 1.4 - Math.PI * 0.5;
+      const sp = (90 + Math.random() * 140) * z;
+      spawnSpark(x + (Math.random() - 0.5) * 18 * z, y - 10 * z, Math.cos(a) * sp * 0.55, Math.sin(a) * sp, 0.7 + Math.random() * 0.25, 11 * z, true);
+    }
+    POWERS._levels.push({ x, y, z, t: 0, dur: 0.9 });
+  };
+
+  // 9. drop(g,x,y,z,kind,t) — drawn every frame
+  POWERS.drop = function(g, x, y, z, kind, t) {
+    if (kind !== "marked" && kind !== "living") return;
+    const S = ensureSprites();
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    if (kind === "marked") {
+      g.globalAlpha = 0.55;
+      g.drawImage(S.steel, x - 20 * z, y - 48 * z, 40 * z, 54 * z);
+      g.fillStyle = "rgba(195,225,255,0.65)";
+      g.fillRect(x - 1.5 * z, y - 64 * z, 3 * z, 64 * z);
+    } else {
+      const b = 0.85 + 0.15 * Math.sin(t * 4.5);
+      g.globalAlpha = 0.65 * b;
+      g.drawImage(S.orange, x - 28 * z * b, y - 22 * z, 56 * z * b, 34 * z);
+      const py = y - ((t * 28) % 48) * z;
+      g.globalAlpha = 0.9;
+      g.drawImage(S.ember, x - 6 * z, py - 6 * z, 12 * z, 12 * z);
+    }
+    g.restore();
+  };
+
+  // step(g,dt)
+  POWERS.step = function(g, dt) {
+    const S = ensureSprites();
+    g.save();
+    g.globalCompositeOperation = "lighter";
+
+    // Mills
+    for (let i = POWERS._mills.length - 1; i >= 0; i--) {
+      const m = POWERS._mills[i];
+      m.t += dt;
+      if (m.t >= m.dur) { POWERS._mills.splice(i, 1); continue; }
+      const p = m.t / m.dur;
+      const ang = p * Math.PI * 2;
+      g.save();
+      g.translate(m.x, m.y - 14 * m.z);
+      g.scale(1, 0.56);
+      g.rotate(ang);
+      g.strokeStyle = m.stage >= 3 ? "rgba(255,245,210,0.92)" : "rgba(255,155,55,0.88)";
+      g.lineWidth = (10 * (1 - p * 0.45)) * m.z;
+      g.beginPath();
+      g.arc(0, 0, m.r, -1.25, 0);
+      g.stroke();
+      g.restore();
+    }
+
+    // Undertows
+    for (let i = POWERS._undertows.length - 1; i >= 0; i--) {
+      const u = POWERS._undertows[i];
+      u.t += dt;
+      if (u.t >= u.dur) {
+        if (!u.flashed) {
+          u.flashed = true;
+          const r = u.r * 0.85;
+          g.globalAlpha = 0.8;
+          g.drawImage(S.orange, u.x - r, u.y - r * 0.56, r * 2, r * 1.12);
+        }
+        POWERS._undertows.splice(i, 1);
+        continue;
+      }
+      const p = u.t / u.dur;
+      const pull = 1 - p * p;
+      for (let j = 0; j < u.pts.length; j++) {
+        const pt = u.pts[j];
+        const px = u.x + Math.cos(pt.a + p * 1.2) * pt.d * pull;
+        const py = u.y + Math.sin(pt.a + p * 1.2) * pt.d * pull * 0.56;
+        g.globalAlpha = 0.35 + p * 0.55;
+        g.drawImage(j % 3 === 0 ? S.steam : S.ember, px - pt.sz, py - pt.sz, pt.sz * 2, pt.sz * 2);
+      }
+    }
+
+    // Valves
+    for (let i = POWERS._valves.length - 1; i >= 0; i--) {
+      const v = POWERS._valves[i];
+      v.t += dt;
+      if (v.t >= v.dur) { POWERS._valves.splice(i, 1); continue; }
+      const p = v.t / v.dur;
+      const r = v.r * (0.25 + p * 1.15);
+      g.globalAlpha = (1 - p) * 0.72;
+      g.drawImage(S.white, v.x - r, v.y - r * 0.56, r * 2, r * 1.12);
+    }
+
+    // Nails
+    for (let i = POWERS._nails.length - 1; i >= 0; i--) {
+      const n = POWERS._nails[i];
+      n.t += dt;
+      if (n.t >= n.dur) { POWERS._nails.splice(i, 1); continue; }
+      const p = n.t / n.dur;
+      if (p < 0.25) {
+        const alpha = 1 - p / 0.25;
+        g.fillStyle = `rgba(255,250,235,${alpha})`;
+        g.fillRect(n.x - (n.big ? 10 : 5) * n.z, 0, (n.big ? 20 : 10) * n.z, n.y);
+      }
+      if (n.big) {
+        g.strokeStyle = `rgba(255,195,110,${1 - p})`;
+        g.lineWidth = (3 * (1 - p) + 1) * n.z;
+        g.beginPath();
+        for (let k = 0; k < 5; k++) {
+          const a = k * 1.25 + 0.3;
+          const len = (24 + k * 8) * n.z;
+          g.moveTo(n.x, n.y);
+          g.lineTo(n.x + Math.cos(a) * len, n.y + Math.sin(a) * len * 0.56);
+        }
+        g.stroke();
+      }
+    }
+
+    // Shells (slag chips)
+    g.globalCompositeOperation = "source-over";
+    for (let i = POWERS._shells.length - 1; i >= 0; i--) {
+      const s = POWERS._shells[i];
+      s.t += dt;
+      if (s.t >= s.dur) { POWERS._shells.splice(i, 1); continue; }
+      const p = s.t / s.dur;
+      const damp = Math.pow(0.4, dt);
+      for (let j = 0; j < s.chips.length; j++) {
+        const c = s.chips[j];
+        c.vx *= damp;
+        c.vy += 420 * dt;
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        if (c.y > c.gz && !c.bounced) {
+          c.y = c.gz;
+          c.vy *= -0.42;
+          c.bounced = true;
+        }
+        g.globalAlpha = 1 - p;
+        g.fillStyle = "#262320";
+        g.strokeStyle = "#e87b2d";
+        g.lineWidth = 1.5;
+        g.fillRect(c.x - c.sz * 0.5, c.y - c.sz * 0.5, c.sz, c.sz);
+        g.strokeRect(c.x - c.sz * 0.5, c.y - c.sz * 0.5, c.sz, c.sz);
+      }
+    }
+
+    g.globalCompositeOperation = "lighter";
+    // Chains
+    for (let i = POWERS._chains.length - 1; i >= 0; i--) {
+      const ch = POWERS._chains[i];
+      ch.t += dt;
+      if (ch.t >= ch.dur) { POWERS._chains.splice(i, 1); continue; }
+      const a = 1 - ch.t / ch.dur;
+      g.strokeStyle = `rgba(255,180,75,${a})`;
+      g.lineWidth = 3.5 * ch.z;
+      g.beginPath();
+      g.moveTo(ch.x1, ch.y1 - 24 * ch.z);
+      const mx = (ch.x1 + ch.x2) * 0.5 + (Math.random() - 0.5) * 18 * ch.z;
+      const my = (ch.y1 + ch.y2) * 0.5 - 32 * ch.z;
+      g.lineTo(mx, my);
+      g.lineTo(ch.x2, ch.y2 - 24 * ch.z);
+      g.stroke();
+    }
+
+    // Level up glow
+    for (let i = POWERS._levels.length - 1; i >= 0; i--) {
+      const lv = POWERS._levels[i];
+      lv.t += dt;
+      if (lv.t >= lv.dur) { POWERS._levels.splice(i, 1); continue; }
+      const p = lv.t / lv.dur;
+      const r = 75 * lv.z * (0.6 + p * 0.6);
+      g.globalAlpha = (1 - p) * 0.72;
+      g.drawImage(S.white, lv.x - r, lv.y - r * 0.56, r * 2, r * 1.12);
+    }
+
+    // Sparks (dt friction via Math.pow)
+    const damp = Math.pow(0.18, dt);
+    for (let i = POWERS._sparks.length - 1; i >= 0; i--) {
+      const sp = POWERS._sparks[i];
+      sp.t += dt;
+      if (sp.t >= sp.dur) { POWERS._sparks.splice(i, 1); continue; }
+      sp.vx *= damp;
+      sp.vy *= damp;
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      const a = 1 - sp.t / sp.dur;
+      g.globalAlpha = a;
+      g.drawImage(sp.hot ? S.ember : S.steam, sp.x - sp.sz * 0.5, sp.y - sp.sz * 0.5, sp.sz, sp.sz);
+    }
+
+    g.restore();
+  };
+
+  global.POWERS = POWERS;
+})(window);
+</script>
+
+<script>
+(() => {
+  const canvas = document.getElementById("c");
+  const g = canvas.getContext("2d");
+  let W = 0, H = 0;
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.max(1, Math.floor(W * dpr));
+    canvas.height = Math.max(1, Math.floor(H * dpr));
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  let kilnOn = true;
+  const hx = () => W * 0.5, hy = () => H * 0.52;
+
+  document.getElementById("bMill").onclick = () => POWERS.mill(hx(), hy(), 1, 95, 3);
+  document.getElementById("bUndertow").onclick = () => POWERS.undertow(hx(), hy(), 1, 105);
+  document.getElementById("bValve").onclick = () => POWERS.valve(hx(), hy(), 1, 120, 3);
+  document.getElementById("bNail").onclick = () => POWERS.nail(hx() + 45, hy() - 20, 1, true);
+  document.getElementById("bShell").onclick = () => POWERS.shell(hx() - 50, hy() - 10, 1);
+  document.getElementById("bChain").onclick = () => {
+    for (let i = 0; i < 6; i++) {
+      POWERS.chain(hx() + (Math.random() - 0.5) * 180, hy() + (Math.random() - 0.5) * 140,
+                   hx() + (Math.random() - 0.5) * 180, hy() + (Math.random() - 0.5) * 140, 1);
+    }
+  };
+  document.getElementById("bKiln").onclick = () => { kilnOn = !kilnOn; };
+  document.getElementById("bLevel").onclick = () => POWERS.level(hx(), hy(), 1);
+  document.getElementById("bAll").onclick = () => {
+    POWERS.mill(hx(), hy(), 1, 95, 3);
+    POWERS.undertow(hx(), hy(), 1, 105);
+    POWERS.valve(hx(), hy(), 1, 120, 4);
+    POWERS.nail(hx() + 50, hy() - 10, 1, true);
+    POWERS.shell(hx() - 50, hy(), 1);
+    POWERS.level(hx(), hy(), 1);
+    for (let i = 0; i < 5; i++) {
+      POWERS.chain(hx() + (i - 2) * 45, hy() - 30, hx() + (i - 1) * 45, hy() + 30, 1);
+    }
+  };
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const t = now / 1000;
+
+    g.fillStyle = "#15161c";
+    g.fillRect(0, 0, W, H);
+
+    // Loot drops
+    POWERS.drop(g, W * 0.24, H * 0.72, 1, "marked", t);
+    POWERS.drop(g, W * 0.76, H * 0.72, 1, "living", t);
+
+    // Hero
+    if (kilnOn) POWERS.kiln(g, hx(), hy(), 1, 0.85, t);
+    g.fillStyle = "#2c313c";
+    g.strokeStyle = "#8c6a43";
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.roundRect(hx() - 10, hy() - 56, 20, 48, 6);
+    g.fill(); g.stroke();
+    g.fillStyle = "#d9c8b4";
+    g.beginPath();
+    g.arc(hx(), hy() - 66, 10, 0, Math.PI * 2);
+    g.fill();
+
+    POWERS.step(g, dt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

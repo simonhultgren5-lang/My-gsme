@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emberforge — Act 2: The Salt Stair &amp; Old Hinge</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #1b2429 0%, #0e1316 100%);
+    color: #e2e9ec;
+    font-family: system-ui, -apple-system, sans-serif;
+    padding: 20px;
+  }
+  .card {
+    width: 100%;
+    max-width: 460px;
+    background: rgba(16, 22, 26, 0.9);
+    border: 1px solid #384952;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  }
+  h1 {
+    font-size: 20px;
+    letter-spacing: 0.04em;
+    color: #d8ecf2;
+    margin-bottom: 4px;
+  }
+  .sub {
+    font-size: 13px;
+    color: #8ba2ad;
+    margin-bottom: 20px;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  button {
+    min-height: 48px;
+    border: 1px solid #485e69;
+    border-radius: 8px;
+    background: #202d34;
+    color: #e8f1f5;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { background: #293a43; }
+  button.active {
+    background: #1f4f5c;
+    border-color: #6bc4d8;
+    color: #ffffff;
+  }
+  button.boss.active {
+    background: #4f251f;
+    border-color: #d47259;
+    color: #ffe8e0;
+  }
+  #stopBtn {
+    width: 100%;
+    background: #1a2126;
+    border-color: #3a474f;
+    color: #b7c6ce;
+    margin-bottom: 16px;
+  }
+  #stopBtn:hover { background: #252e35; }
+  .status {
+    font-size: 12px;
+    color: #93aab5;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #28353c;
+    padding-top: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Emberforge — Act 2</h1>
+    <div class="sub">Web Audio procedural loop sketch (no external assets)</div>
+
+    <div class="controls">
+      <button id="btnSalt">The Salt Stair (95 BPM)</button>
+      <button id="btnBoss" class="boss">Old Hinge (70 BPM)</button>
+    </div>
+    <button id="stopBtn">Stop</button>
+
+    <div class="status">
+      <span id="stateText">Stopped</span>
+      <span id="barText">Bar 1 / 8</span>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  var ctx = null;
+  var masterGain = null;
+  var windGain = null;
+  var timerId = null;
+  var isPlaying = false;
+  var currentMode = "salt"; // "salt" or "boss"
+  var stepIndex = 0;
+  var nextNoteTime = 0;
+  var noiseBuffer = null;
+
+  var btnSalt = document.getElementById("btnSalt");
+  var btnBoss = document.getElementById("btnBoss");
+  var stopBtn = document.getElementById("stopBtn");
+  var stateText = document.getElementById("stateText");
+  var barText = document.getElementById("barText");
+
+  // D Dorian frequencies (open, bright, cold)
+  // D4=293.66, E4=329.63, F4=349.23, G4=392.00, A4=440.00, B4=493.88, C5=523.25, D5=587.33
+  var NOTE = {
+    D2: 73.42, E2: 82.41, F2: 87.31, G2: 98.00, A2: 110.00, C3: 130.81,
+    D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94, C4: 261.63,
+    D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25
+  };
+
+  // 8-bar looping melody (64 eighth-note steps)
+  var MELODY = [
+    // Bar 1: D Dorian open fifth climb
+    NOTE.D4, 0, NOTE.A4, 0, NOTE.F4, NOTE.G4, NOTE.A4, 0,
+    // Bar 2: Cold bright peak
+    NOTE.C5, 0, NOTE.B4, 0, NOTE.A4, 0, NOTE.G4, NOTE.F4,
+    // Bar 3: High wind echo
+    NOTE.E4, 0, NOTE.G4, 0, NOTE.B4, 0, NOTE.A4, 0,
+    // Bar 4: Suspended resolve
+    NOTE.G4, 0, NOTE.F4, 0, NOTE.E4, 0, NOTE.D4, 0,
+    // Bar 5: Higher variation
+    NOTE.D4, 0, NOTE.A4, 0, NOTE.C5, 0, NOTE.D5, 0,
+    // Bar 6: Crisp descent
+    NOTE.E5, 0, NOTE.D5, 0, NOTE.C5, 0, NOTE.B4, NOTE.A4,
+    // Bar 7: Tension before repeat
+    NOTE.F4, 0, NOTE.A4, 0, NOTE.G4, 0, NOTE.E4, 0,
+    // Bar 8: Straight back into Bar 1
+    NOTE.G4, 0, NOTE.F4, 0, NOTE.E4, 0, NOTE.C4, 0
+  ];
+
+  // Bass / drone notes per bar
+  var BAR_BASS = [
+    NOTE.D3, NOTE.C3, NOTE.G3, NOTE.D3,
+    NOTE.D3, NOTE.F3, NOTE.E3, NOTE.A2
+  ];
+
+  function createNoiseBuffer(audioCtx) {
+    var len = audioCtx.sampleRate * 2;
+    var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    return buf;
+  }
+
+  function initAudio() {
+    if (ctx) return;
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    ctx = new AudioCtx();
+    noiseBuffer = createNoiseBuffer(ctx);
+
+    masterGain = ctx.createGain();
+    masterGain.gain.value = 0.72;
+    masterGain.connect(ctx.destination);
+
+    // Continuous cold mountain wind bed
+    var windSrc = ctx.createBufferSource();
+    windSrc.buffer = noiseBuffer;
+    windSrc.loop = true;
+
+    var windFilter = ctx.createBiquadFilter();
+    windFilter.type = "bandpass";
+    windFilter.frequency.value = 520;
+    windFilter.Q.value = 3.2;
+
+    windGain = ctx.createGain();
+    windGain.gain.value = 0.0;
+
+    windSrc.connect(windFilter);
+    windFilter.connect(windGain);
+    windGain.connect(masterGain);
+    windSrc.start();
+  }
+
+  // Hammered dulcimer / zither pluck
+  function playDulcimer(time, freq, boss) {
+    var f = boss ? freq * 0.5 : freq;
+    var osc1 = ctx.createOscillator();
+    var osc2 = ctx.createOscillator();
+    var gain = ctx.createGain();
+    var filter = ctx.createBiquadFilter();
+
+    osc1.type = "triangle";
+    osc1.frequency.setValueAtTime(f, time);
+
+    osc2.type = "sawtooth";
+    osc2.frequency.setValueAtTime(f * (boss ? 1.5 : 2.0), time);
+
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(boss ? f * 3.5 : f * 6.0, time);
+    filter.frequency.exponentialRampToValueAtTime(f * 1.2, time + (boss ? 0.55 : 0.42));
+
+    var peak = boss ? 0.22 : 0.16;
+    gain.gain.setValueAtTime(0.001, time);
+    gain.gain.linearRampToValueAtTime(peak, time + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + (boss ? 0.85 : 0.58));
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGain);
+
+    osc1.start(time);
+    osc2.start(time);
+    osc1.stop(time + 0.9);
+    osc2.stop(time + 0.9);
+  }
+
+  // Low frame drum (or big floodgate drum for Old Hinge)
+  function playDrum(time, accent, boss) {
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+
+    var startFreq = boss ? (accent ? 92 : 70) : (accent ? 132 : 98);
+    var endFreq = boss ? 34 : 52;
+    var dur = boss ? 0.46 : 0.24;
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(startFreq, time);
+    osc.frequency.exponentialRampToValueAtTime(endFreq, time + dur * 0.7);
+
+    var peak = boss ? (accent ? 0.48 : 0.28) : (accent ? 0.28 : 0.15);
+    gain.gain.setValueAtTime(0.001, time);
+    gain.gain.linearRampToValueAtTime(peak, time + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.start(time);
+    osc.stop(time + dur + 0.02);
+  }
+
+  // Small chains (or heavy iron floodgate chains for Old Hinge)
+  function playChain(time, boss) {
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+
+    var filter = ctx.createBiquadFilter();
+    filter.type = "highpass";
+    filter.frequency.value = boss ? 1800 : 3400;
+
+    var gain = ctx.createGain();
+    var peak = boss ? 0.15 : 0.055;
+    var dur = boss ? 0.22 : 0.09;
+    gain.gain.setValueAtTime(0.001, time);
+    gain.gain.linearRampToValueAtTime(peak, time + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGain);
+    src.start(time);
+    src.stop(time + dur + 0.02);
+  }
+
+  // Bowed metal / distant wordless voice swell
+  function playBowedMetal(time, freq, dur, boss) {
+    var f = boss ? freq * 0.5 : freq;
+    var osc = ctx.createOscillator();
+    var filter = ctx.createBiquadFilter();
+    var gain = ctx.createGain();
+
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(f, time);
+
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(boss ? f * 2.2 : f * 3.0, time);
+    filter.Q.value = boss ? 5.0 : 8.5;
+
+    gain.gain.setValueAtTime(0.001, time);
+    gain.gain.linearRampToValueAtTime(boss ? 0.11 : 0.065, time + dur * 0.35);
+    gain.gain.linearRampToValueAtTime(0.001, time + dur);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGain);
+    osc.start(time);
+    osc.stop(time + dur + 0.05);
+  }
+
+  function scheduleStep(step, time) {
+    var boss = currentMode === "boss";
+    var bar = Math.floor(step / 8);
+    var inBar = step % 8;
+
+    if (inBar === 0) {
+      barText.textContent = "Bar " + (bar + 1) + " / 8";
+      // Bowed metal / distant drone on bar start
+      playBowedMetal(time, BAR_BASS[bar], boss ? 3.2 : 2.3, boss);
+    }
+
+    // Melody (hammered dulcimer / zither)
+    var m = MELODY[step];
+    if (m > 0) {
+      playDulcimer(time, m, boss);
+    }
+
+    // Frame drum rhythm
+    if (inBar === 0 || inBar === 4) {
+      playDrum(time, inBar === 0, boss);
+    } else if (!boss && (inBar === 3 || inBar === 6)) {
+      playDrum(time, false, false);
+    } else if (boss && (inBar === 2 || inBar === 6)) {
+      playDrum(time, false, true);
+    }
+
+    // Chains
+    if (boss && (inBar === 4 || inBar === 7)) {
+      playChain(time, true);
+    } else if (!boss && inBar === 5) {
+      playChain(time, false);
+    }
+  }
+
+  function scheduler() {
+    var bpm = currentMode === "boss" ? 70 : 95;
+    var stepDur = (60 / bpm) * 0.5; // eighth notes
+
+    while (nextNoteTime < ctx.currentTime + 0.12) {
+      scheduleStep(stepIndex, nextNoteTime);
+      nextNoteTime += stepDur;
+      stepIndex = (stepIndex + 1) % MELODY.length;
+    }
+  }
+
+  function startTrack(mode) {
+    initAudio();
+    if (ctx.state === "suspended") ctx.resume();
+
+    currentMode = mode;
+    btnSalt.classList.toggle("active", mode === "salt");
+    btnBoss.classList.toggle("active", mode === "boss");
+    stateText.textContent = mode === "boss" ? "Playing: Old Hinge (70 BPM)" : "Playing: The Salt Stair (95 BPM)";
+
+    windGain.gain.setTargetAtTime(mode === "boss" ? 0.035 : 0.06, ctx.currentTime, 0.25);
+
+    if (!isPlaying) {
+      isPlaying = true;
+      stepIndex = 0;
+      nextNoteTime = ctx.currentTime + 0.05;
+      timerId = setInterval(scheduler, 25);
+    }
+  }
+
+  function stopTrack() {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    isPlaying = false;
+    if (windGain && ctx) {
+      windGain.gain.setTargetAtTime(0.0, ctx.currentTime, 0.15);
+    }
+    btnSalt.classList.remove("active");
+    btnBoss.classList.remove("active");
+    stateText.textContent = "Stopped";
+  }
+
+  btnSalt.addEventListener("click", function () { startTrack("salt"); });
+  btnBoss.addEventListener("click", function () { startTrack("boss"); });
+  stopBtn.addEventListener("click", stopTrack);
+})();
+</script>
+</body>
+</html>

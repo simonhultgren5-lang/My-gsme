@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Character Stats — Dark Fantasy ARPG</title>
+<style>
+  :root {
+    --bg: #0c0d10;
+    --panel: #14161b;
+    --panel-elev: #1a1d24;
+    --bronze: #8c6a43;
+    --bronze-dim: #4d3b26;
+    --orange: #e87b2d;
+    --orange-soft: rgba(232, 123, 45, 0.16);
+    --text: #eae6df;
+    --muted: #9e978b;
+    --up: #4ecb71;
+    --down: #e05252;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background: #060708;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  .phone-frame {
+    width: 100%;
+    max-width: 412px;
+    min-height: 892px;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(232, 123, 45, 0.08), transparent 45%),
+      linear-gradient(180deg, #111318 0%, var(--bg) 30%, #090a0d 100%);
+    border-left: 1px solid var(--bronze-dim);
+    border-right: 1px solid var(--bronze-dim);
+    position: relative;
+    overflow-x: hidden;
+    padding: 20px 16px 36px;
+  }
+
+  h1, h2, h3, .serif {
+    font-family: Georgia, "Times New Roman", serif;
+    letter-spacing: 0.03em;
+    margin: 0;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--bronze);
+    margin-bottom: 18px;
+  }
+
+  .hero-name {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .hero-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .level-badge {
+    min-width: 68px;
+    padding: 8px 12px;
+    border: 1px solid var(--bronze);
+    background: var(--panel);
+    text-align: center;
+    border-radius: 6px;
+  }
+
+  .level-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    display: block;
+  }
+
+  .level-value {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--orange);
+    line-height: 1.1;
+  }
+
+  .section-title {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--bronze);
+    margin: 18px 0 10px;
+  }
+
+  /* 2x2 Main Stats Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .main-stat-btn {
+    appearance: none;
+    background: var(--panel);
+    border: 1px solid var(--bronze-dim);
+    border-top: 2px solid var(--bronze);
+    border-radius: 6px;
+    padding: 14px 12px;
+    text-align: left;
+    color: var(--text);
+    cursor: pointer;
+    min-height: 102px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .main-stat-btn:active,
+  .main-stat-btn:focus-visible {
+    outline: none;
+    border-color: var(--orange);
+    background: var(--panel-elev);
+  }
+
+  .stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .stat-name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    color: var(--text);
+  }
+
+  .stat-num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--orange);
+    line-height: 1;
+    margin: 4px 0;
+  }
+
+  .stat-effect {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+
+  /* Secondary Stats List */
+  .sec-list {
+    border: 1px solid var(--bronze-dim);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--panel);
+  }
+
+  .sec-row-btn {
+    width: 100%;
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(140, 106, 67, 0.25);
+    padding: 12px 14px;
+    min-height: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 15px;
+    text-align: left;
+  }
+
+  .sec-row-btn:last-child {
+    border-bottom: none;
+  }
+
+  .sec-row-btn:active,
+  .sec-row-btn:focus-visible {
+    outline: none;
+    background: var(--orange-soft);
+  }
+
+  .sec-val-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sec-val {
+    font-weight: 700;
+    color: var(--text);
+    font-size: 16px;
+  }
+
+  .tap-hint {
+    font-size: 13px;
+    color: var(--bronze);
+  }
+
+  /* Item Comparison Card */
+  .item-card {
+    background: var(--panel);
+    border: 1px solid var(--bronze);
+    border-radius: 6px;
+    padding: 14px;
+    margin-top: 8px;
+  }
+
+  .item-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--bronze-dim);
+    margin-bottom: 10px;
+  }
+
+  .item-col {
+    flex: 1;
+  }
+
+  .item-tag {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .item-tag.new {
+    color: var(--orange);
+  }
+
+  .item-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .item-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .cmp-table tr {
+    border-bottom: 1px solid rgba(140, 106, 67, 0.2);
+  }
+
+  .cmp-table tr:last-child {
+    border-bottom: none;
+  }
+
+  .cmp-table td {
+    padding: 9px 2px;
+  }
+
+  .cmp-stat {
+    color: var(--muted);
+  }
+
+  .cmp-vals {
+    text-align: right;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .cmp-diff {
+    text-align: right;
+    font-weight: 700;
+    white-space: nowrap;
+    width: 82px;
+  }
+
+  .diff-up {
+    color: var(--up);
+  }
+
+  .diff-down {
+    color: var(--down);
+  }
+
+  .diff-same {
+    color: var(--muted);
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .action-btn {
+    flex: 1;
+    min-height: 46px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--bronze);
+    background: var(--panel-elev);
+    color: var(--text);
+  }
+
+  .action-btn.primary {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #0c0d10;
+  }
+
+  /* Bottom Sheet Modal */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.68);
+    display: none;
+    justify-content: center;
+    align-items: flex-end;
+    z-index: 50;
+  }
+
+  .backdrop.open {
+    display: flex;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 412px;
+    background: #14161c;
+    border-top: 2px solid var(--orange);
+    border-left: 1px solid var(--bronze);
+    border-right: 1px solid var(--bronze);
+    border-radius: 12px 12px 0 0;
+    padding: 18px 18px 26px;
+    transform: translateY(100%);
+    transition: transform 0.2s ease-out;
+  }
+
+  .backdrop.open .sheet {
+    transform: translateY(0);
+  }
+
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--bronze-dim);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+
+  .sheet-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 22px;
+    color: var(--orange);
+  }
+
+  .sheet-total {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .sheet-desc {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--text);
+    margin: 0 0 14px;
+  }
+
+  .source-list {
+    background: #0d0f13;
+    border: 1px solid var(--bronze-dim);
+    border-radius: 6px;
+    padding: 4px 12px;
+    margin-bottom: 16px;
+  }
+
+  .source-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(140, 106, 67, 0.2);
+    font-size: 15px;
+  }
+
+  .source-row:last-child {
+    border-bottom: none;
+  }
+
+  .source-label {
+    color: var(--muted);
+  }
+
+  .source-val {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .close-btn {
+    width: 100%;
+    min-height: 46px;
+    background: var(--panel-elev);
+    border: 1px solid var(--bronze);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+  <header class="header">
+    <div>
+      <h1 class="hero-name" id="heroName"></h1>
+      <div class="hero-sub" id="heroClass"></div>
+    </div>
+    <div class="level-badge">
+      <span class="level-label">Level</span>
+      <span class="level-value" id="heroLevel"></span>
+    </div>
+  </header>
+
+  <h2 class="section-title">Primary Attributes</h2>
+  <div class="main-grid" id="mainStatsGrid"></div>
+
+  <h2 class="section-title">Combat &amp; Heat Stats</h2>
+  <div class="sec-list" id="secStatsList"></div>
+
+  <h2 class="section-title">Item Comparison</h2>
+  <section class="item-card" id="itemCard">
+    <div class="item-header">
+      <div class="item-col">
+        <span class="item-tag">Worn</span>
+        <div class="item-title" id="wornName"></div>
+        <div class="item-sub" id="wornSlot"></div>
+      </div>
+      <div class="item-col" style="text-align:right;">
+        <span class="item-tag new">Found</span>
+        <div class="item-title" id="newName"></div>
+        <div class="item-sub" id="newSlot"></div>
+      </div>
+    </div>
+    <table class="cmp-table" id="cmpTable"></table>
+    <div class="card-actions">
+      <button class="action-btn" id="keepBtn" type="button">Keep Worn</button>
+      <button class="action-btn primary" id="equipBtn" type="button">Equip Found</button>
+    </div>
+  </section>
+</div>
+
+<div class="backdrop" id="backdrop" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title" id="sheetTitle"></div>
+      <div class="sheet-total" id="sheetTotal"></div>
+    </div>
+    <p class="sheet-desc" id="sheetDesc"></p>
+    <div class="source-list">
+      <div class="source-row"><span class="source-label">From Level</span><span class="source-val" id="srcLevel"></span></div>
+      <div class="source-row"><span class="source-label">From Items</span><span class="source-val" id="srcItems"></span></div>
+      <div class="source-row"><span class="source-label">From Tree</span><span class="source-val" id="srcTree"></span></div>
+    </div>
+    <button class="close-btn" id="closeSheetBtn" type="button">Close</button>
+  </div>
+</div>
+
+<script>
+// Replace these made-up numbers with live game data
+const HERO_DATA = {
+  name: "Ashwarden",
+  title: "Furnace Knight",
+  level: 24,
+  mainStats: [
+    {
+      id: "strength",
+      name: "Strength",
+      value: 42,
+      summary: "+14% Cleave damage",
+      description: "Increases heavy weapon damage and the force of melee strikes. Also boosts armor penetration against armored foes.",
+      sources: { level: "+24", items: "+12", tree: "+6" }
+    },
+    {
+      id: "focus",
+      name: "Focus",
+      value: 31,
+      summary: "+11% Heat buildup",
+      description: "Sharpens your control over the forge within your blade. Raises heat generated per strike and skill potency.",
+      sources: { level: "+16", items: "+9", tree: "+6" }
+    },
+    {
+      id: "stamina",
+      name: "Stamina",
+      value: 36,
+      summary: "+180 Max health",
+      description: "Determines how much punishment you can endure before falling. Slightly increases your dash recovery speed.",
+      sources: { level: "+20", items: "+11", tree: "+5" }
+    },
+    {
+      id: "resilience",
+      name: "Resilience",
+      value: 28,
+      summary: "+9% Fire & strike resist",
+      description: "Reduces incoming physical and burn damage. Lowers the duration of enemy stuns and slows.",
+      sources: { level: "+14", items: "+8", tree: "+6" }
+    }
+  ],
+  secondaryStats: [
+    {
+      id: "leech",
+      name: "Life leech",
+      value: "4.5%",
+      description: "Restores health equal to a portion of the melee damage you deal. Strongest when hitting multiple enemies at once.",
+      sources: { level: "0.0%", items: "3.0%", tree: "1.5%" }
+    },
+    {
+      id: "critChance",
+      name: "Critical chance",
+      value: "18%",
+      description: "The chance that any weapon hit strikes a weak point for critical damage. High heat slightly raises your odds.",
+      sources: { level: "5%", items: "9%", tree: "4%" }
+    },
+    {
+      id: "critDamage",
+      name: "Critical damage",
+      value: "165%",
+      description: "The total damage multiplier applied when you land a critical strike. Base critical hits deal 150% damage.",
+      sources: { level: "150%", items: "+10%", tree: "+5%" }
+    },
+    {
+      id: "heatPerHit",
+      name: "Heat per hit",
+      value: "12",
+      description: "How much heat each landed melee swing adds to your blade. Higher heat pushes your weapon into brighter stages.",
+      sources: { level: "6", items: "4", tree: "2" }
+    },
+    {
+      id: "attackSpeed",
+      name: "Attack speed",
+      value: "+14%",
+      description: "Shortens the wind-up and recovery of every swing. Lets you build heat faster during tight combat windows.",
+      sources: { level: "0%", items: "+8%", tree: "+6%" }
+    },
+    {
+      id: "cooldowns",
+      name: "Cooldowns",
+      value: "-12%",
+      description: "Reduces the waiting time before your active powers can be used again. Applies to Mill, Undertow, and Valve.",
+      sources: { level: "0%", items: "-7%", tree: "-5%" }
+    },
+    {
+      id: "movement",
+      name: "Movement",
+      value: "+9%",
+      description: "Increases your running speed across ash, stone, and mud. Makes it easier to dodge telegraphed heavy blows.",
+      sources: { level: "0%", items: "+5%", tree: "+4%" }
+    }
+  ],
+  comparison: {
+    worn: { name: "Ironbound Cleaver", slot: "Two-Handed Blade" },
+    found: { name: "Cinder-Etched Greatsword", slot: "Two-Handed Blade" },
+    rows: [
+      { stat: "Damage", worn: 68, found: 79, unit: "" },
+      { stat: "Strength", worn: 12, found: 16, unit: "" },
+      { stat: "Heat per hit", worn: 4, found: 6, unit: "" },
+      { stat: "Attack speed", worn: 8, found: 5, unit: "%" },
+      { stat: "Critical chance", worn: 9, found: 9, unit: "%" }
+    ]
+  }
+};
+
+function renderHero() {
+  document.getElementById("heroName").textContent = HERO_DATA.name;
+  document.getElementById("heroClass").textContent = HERO_DATA.title;
+  document.getElementById("heroLevel").textContent = HERO_DATA.level;
+
+  const mainGrid = document.getElementById("mainStatsGrid");
+  mainGrid.innerHTML = "";
+  HERO_DATA.mainStats.forEach(stat => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "main-stat-btn";
+    btn.innerHTML = `
+      <div class="stat-top">
+        <span class="stat-name">${stat.name}</span>
+        <span class="tap-hint" aria-hidden="true">i</span>
+      </div>
+      <div class="stat-num">${stat.value}</div>
+      <div class="stat-effect">${stat.summary}</div>
+    `;
+    btn.addEventListener("click", () => openSheet(stat.name, String(stat.value), stat.description, stat.sources));
+    mainGrid.appendChild(btn);
+  });
+
+  const secList = document.getElementById("secStatsList");
+  secList.innerHTML = "";
+  HERO_DATA.secondaryStats.forEach(stat => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sec-row-btn";
+    btn.innerHTML = `
+      <span>${stat.name}</span>
+      <span class="sec-val-wrap">
+        <span class="sec-val">${stat.value}</span>
+        <span class="tap-hint" aria-hidden="true">›</span>
+      </span>
+    `;
+    btn.addEventListener("click", () => openSheet(stat.name, stat.value, stat.description, stat.sources));
+    secList.appendChild(btn);
+  });
+}
+
+function renderComparison() {
+  const { worn, found, rows } = HERO_DATA.comparison;
+  document.getElementById("wornName").textContent = worn.name;
+  document.getElementById("wornSlot").textContent = worn.slot;
+  document.getElementById("newName").textContent = found.name;
+  document.getElementById("newSlot").textContent = found.slot;
+
+  const table = document.getElementById("cmpTable");
+  table.innerHTML = "";
+  rows.forEach(r => {
+    const diff = r.found - r.worn;
+    let cls = "diff-same";
+    let label = "= 0" + r.unit;
+    if (diff > 0) {
+      cls = "diff-up";
+      label = "▲ +" + diff + r.unit;
+    } else if (diff < 0) {
+      cls = "diff-down";
+      label = "▼ " + diff + r.unit;
+    }
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="cmp-stat">${r.stat}</td>
+      <td class="cmp-vals">${r.worn}${r.unit} → ${r.found}${r.unit}</td>
+      <td class="cmp-diff ${cls}">${label}</td>
+    `;
+    table.appendChild(tr);
+  });
+}
+
+const backdrop = document.getElementById("backdrop");
+function openSheet(title, total, desc, sources) {
+  document.getElementById("sheetTitle").textContent = title;
+  document.getElementById("sheetTotal").textContent = total;
+  document.getElementById("sheetDesc").textContent = desc;
+  document.getElementById("srcLevel").textContent = sources.level;
+  document.getElementById("srcItems").textContent = sources.items;
+  document.getElementById("srcTree").textContent = sources.tree;
+  backdrop.classList.add("open");
+}
+
+function closeSheet() {
+  backdrop.classList.remove("open");
+}
+
+document.getElementById("closeSheetBtn").addEventListener("click", closeSheet);
+backdrop.addEventListener("click", e => {
+  if (e.target === backdrop) closeSheet();
+});
+
+document.getElementById("keepBtn").addEventListener("click", () => {
+  const btn = document.getElementById("keepBtn");
+  btn.textContent = "Kept Worn";
+  document.getElementById("equipBtn").textContent = "Equip Found";
+});
+
+document.getElementById("equipBtn").addEventListener("click", () => {
+  const btn = document.getElementById("equipBtn");
+  btn.textContent = "Equipped";
+  document.getElementById("keepBtn").textContent = "Keep Worn";
+});
+
+renderHero();
+renderComparison();
+</script>
+</body>
+</html>

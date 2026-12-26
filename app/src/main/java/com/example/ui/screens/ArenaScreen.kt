@@ -3,8 +3,12 @@ package com.example.ui.screens
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -27,17 +31,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.BookmarkAdd
-import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Checkroom
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -65,31 +64,34 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.ForgeSoundSynth
-import com.example.data.models.ArenaBoon
-import com.example.data.models.ArenaEnemyType
+import com.example.data.models.ActOneZone
 import com.example.data.models.ArenaPhase
 import com.example.data.models.ArenaState
+import com.example.data.models.GemRules
 import com.example.data.models.KnowledgeCategory
 import com.example.data.models.KnowledgePhase
 import com.example.data.models.KnowledgeSource
 import com.example.data.models.ParticleColor
 import com.example.data.models.RarityTier
+import com.example.data.models.SkillGemId
 import com.example.data.models.VaultDraft
-import com.example.data.repository.GrindSimulatorEngine
 import com.example.data.repository.InventoryRepository
 import com.example.ui.components.ForgeCard
 import com.example.ui.components.ForgeTagPill
@@ -98,7 +100,6 @@ import com.example.ui.components.rarityColorFor
 import com.example.ui.theme.LocalForgeColors
 import com.example.ui.viewmodels.ArenaEngine
 import kotlinx.coroutines.launch
-import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -106,10 +107,18 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
+/**
+ * A circle on the arena floor becomes an oval that is this much wider than its radius times tileScaleX
+ * (the square root of 2, from the isometric view). Using it everywhere keeps what you see equal to what hits.
+ */
+private const val GROUND_CIRCLE = 1.41421f
+
+/** The first zone that is not cleared, or the last one again. */
+private fun enterNextZone(state: ArenaState): ArenaState =
+    ArenaEngine.startZone(state, ActOneZone.entries.firstOrNull { it !in state.act.clearedZones } ?: ActOneZone.entries.last())
+
 @Composable
 fun ArenaScreen(
-    playerLevel: Int,
-    magicFindPercent: Float,
     onExit: () -> Unit,
     onLogRunToVault: (VaultDraft) -> Unit
 ) {
@@ -118,11 +127,10 @@ fun ArenaScreen(
     val context = LocalContext.current
     val inventoryRepo = remember(context) { InventoryRepository(context.applicationContext) }
     var state by remember {
-        val savedLoadout = inventoryRepo.load()
-        mutableStateOf(ArenaState.initial(playerLevel, magicFindPercent, savedLoadout))
+        mutableStateOf(enterNextZone(ArenaState.initial(inventoryRepo.load())))
     }
     var inventoryOpen by remember { mutableStateOf(false) }
-    var adminOpen by remember { mutableStateOf(false) }
+    var gemsOpen by remember { mutableStateOf(false) }
     var joyX by remember { mutableFloatStateOf(0f) }
     var joyY by remember { mutableFloatStateOf(0f) }
     var joyActive by remember { mutableStateOf(false) }
@@ -179,13 +187,13 @@ fun ArenaScreen(
         }
     }
 
-    // Auto-save inventory, equipped gear, masteries, shards, and best score
-    LaunchedEffect(state.backpack, state.equipped, state.shards, state.lootItemLevel, state.mightLevel, state.arcanaLevel, state.fortuneLevel, state.bestScore) {
+    // Auto-save items, shards, act progress and best score
+    LaunchedEffect(state.backpack, state.equipped, state.shards, state.choice, state.act, state.bestScore, state.player.level, state.gems) {
         inventoryRepo.save(state.toLoadout())
     }
 
-    // 60fps simulation loop (pauses cleanly while Bag/Admin sheets are open)
-    val paused = inventoryOpen || adminOpen
+    // 60fps simulation loop (pauses cleanly while a sheet is open)
+    val paused = inventoryOpen || gemsOpen
     LaunchedEffect(state.phase, paused) {
         if (state.phase != ArenaPhase.PLAYING || paused) return@LaunchedEffect
         var prevNanos = 0L
@@ -257,8 +265,11 @@ fun ArenaScreen(
             val tileScaleX = minOf(w * 0.45f, h * 0.36f)
             val tileScaleY = tileScaleX * 0.56f
 
+            // The zones are larger than the screen, so the view follows the hero
+            val camX = state.player.x
+            val camY = state.player.y
             fun iso(wx: Float, wy: Float): Offset =
-                Offset(cx + (wx - wy) * tileScaleX, cy + (wx + wy) * tileScaleY)
+                Offset(cx + (wx - wy - camX + camY) * tileScaleX, cy + (wx + wy - camX - camY) * tileScaleY)
 
             // Dungeon-themed environment, beveled flagstones, rotating rune circle, & 4 animated corner braziers
             val dungeonAccent = Color(state.dungeon.accentHex)
@@ -285,7 +296,7 @@ fun ArenaScreen(
             // Expanding boss slam telegraphs
             state.enemies.filter { it.telegraphTimer > 0f }.forEach { boss ->
                 val center = iso(boss.x, boss.y)
-                val rx = boss.telegraphRadius * tileScaleX * 1.15f
+                val rx = boss.telegraphRadius * tileScaleX * GROUND_CIRCLE
                 val ry = rx * 0.56f
                 val progress = 1f - (boss.telegraphTimer / boss.telegraphDuration).coerceIn(0f, 1f)
                 drawOval(
@@ -310,7 +321,7 @@ fun ArenaScreen(
             state.voidRifts.forEach { rift ->
                 val center = iso(rift.x, rift.y)
                 val alpha = (rift.life / rift.maxLife).coerceIn(0f, 1f)
-                val rx = rift.radius * tileScaleX * 0.92f
+                val rx = rift.radius * tileScaleX * GROUND_CIRCLE
                 val ry = rx * 0.56f
                 drawOval(
                     brush = Brush.radialGradient(
@@ -329,11 +340,23 @@ fun ArenaScreen(
                 )
             }
 
+            // Flame Wave rolls over the floor, under the characters
+            state.flameWaves.forEach { wave ->
+                val dx = cos(wave.angleRad)
+                val dy = sin(wave.angleRad)
+                drawFlameWave(
+                    center = iso(wave.x, wave.y),
+                    screenAngleDeg = Math.toDegrees(atan2((dx + dy).toDouble(), (dx - dy).toDouble())).toFloat(),
+                    radiusPx = wave.range * tileScaleX * GROUND_CIRCLE,
+                    progress = 1f - (wave.life / wave.maxLife).coerceIn(0f, 1f)
+                )
+            }
+
             // Slash arcs & nova rings (color-coded by element / Legendary)
             state.slashArcs.forEach { arc ->
                 val alpha = (arc.life / arc.maxLife).coerceIn(0f, 1f)
                 val center = iso(arc.x, arc.y)
-                val r = arc.range * tileScaleX * 0.96f
+                val r = arc.range * tileScaleX * GROUND_CIRCLE
                 val arcColor = when (arc.colorKey) {
                     ParticleColor.FROST -> Color(0xFF4CC9FF)
                     ParticleColor.VIOLET -> violet
@@ -361,8 +384,8 @@ fun ArenaScreen(
                         startAngle = screenAngleDeg - 62f,
                         sweepAngle = 124f,
                         useCenter = false,
-                        topLeft = Offset(center.x - r, center.y - r * 0.62f),
-                        size = Size(r * 2f, r * 1.24f),
+                        topLeft = Offset(center.x - r, center.y - r * 0.56f),
+                        size = Size(r * 2f, r * 1.12f),
                         style = Stroke(width = 16f * alpha, cap = StrokeCap.Round)
                     )
                 }
@@ -374,20 +397,20 @@ fun ArenaScreen(
             // Ground Loot with tapered light pillars, shimmering sparks, gem relics & nameplates
             state.groundLoot.forEach { drop ->
                 val depth = drop.x + drop.y
-                val col = rarityPalette[drop.item.rarity] ?: rarityCommon
-                val isLeg = drop.item.rarity == RarityTier.MYTHIC
+                val col = rarityPalette[drop.rarity] ?: rarityCommon
+                val isLeg = drop.item?.living == true
                 renderItems.add(depth to {
                     val pos = iso(drop.x, drop.y)
                     drawArenaLootDrop(
                         pos = pos,
                         col = col,
                         gold = gold,
-                        rarity = drop.item.rarity,
+                        rarity = drop.rarity,
                         age = drop.age
                     )
 
                     // Floating item nameplate near the drop
-                    val label = drop.item.name.take(20)
+                    val label = drop.name.take(20)
                     textPaint.textSize = if (isLeg) 25f else 21f
                     val tw = textPaint.measureText(label) + 18f
                     val th = if (isLeg) 30f else 25f
@@ -424,6 +447,9 @@ fun ArenaScreen(
                         gold = gold,
                         danger = danger
                     )
+                    if (e.burnTimer > 0f) {
+                        drawBurning(iso(e.x, e.y), e.type.radius * tileScaleX * 1.1f, state.elapsedSeconds + e.id * 0.37f)
+                    }
                 })
             }
 
@@ -578,15 +604,6 @@ fun ArenaScreen(
                         Icon(Icons.Rounded.Checkroom, contentDescription = "Open Inventory & Equipment", tint = gold)
                     }
                     IconButton(
-                        onClick = { adminOpen = true },
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(surfaceColor.copy(alpha = 0.84f))
-                            .testTag("arena_admin_button")
-                    ) {
-                        Icon(Icons.Rounded.Build, contentDescription = "Open Admin Tools", tint = cyan)
-                    }
-                    IconButton(
                         onClick = { soundEnabled = !soundEnabled },
                         modifier = Modifier
                             .clip(CircleShape)
@@ -663,7 +680,7 @@ fun ArenaScreen(
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
                     Text(
-                        text = if (state.wave == state.maxWaves) "BOSS WAVE · FORGE WARDEN" else "WAVE ${state.wave} INCOMING",
+                        text = (state.actRun?.zone?.title ?: "").uppercase(),
                         style = MaterialTheme.typography.labelLarge,
                         color = if (state.wave == state.maxWaves) violet else amber,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
@@ -671,7 +688,7 @@ fun ArenaScreen(
                 }
             } else if (state.pickupBannerTimer > 0f && state.latestPickup != null) {
                 val drop = state.latestPickup!!
-                val c = rarityColorFor(drop.rarity)
+                val c = rarityColorFor(drop.kind.rarity)
                 Surface(
                     color = surfaceColor.copy(alpha = 0.9f),
                     shape = RoundedCornerShape(10.dp),
@@ -679,7 +696,7 @@ fun ArenaScreen(
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
                     Text(
-                        text = "Looted ${drop.rarity.label}: ${drop.name}",
+                        text = "Found ${drop.name}",
                         style = MaterialTheme.typography.labelSmall,
                         color = c,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -698,17 +715,20 @@ fun ArenaScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom
         ) {
-            Surface(
-                color = surfaceColor.copy(alpha = 0.68f),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, outlineColor.copy(alpha = 0.45f))
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f, fill = false)
             ) {
-                Text(
-                    text = "Drag anywhere\nto move",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = forge.mutedText,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                if (state.wave == 1 && state.elapsedSeconds < 12f) {
+                    Text(
+                        text = "Drag anywhere to move",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = forge.mutedText
+                    )
+                }
+                GemMenuButton(
+                    hasNew = GemRules.hasSomethingToPlace(state.gems, state.player.level),
+                    onClick = { gemsOpen = true }
                 )
             }
 
@@ -718,7 +738,7 @@ fun ArenaScreen(
             ) {
                 SkillPadButton(
                     label = "Dash",
-                    icon = Icons.Rounded.DirectionsRun,
+                    iconRes = R.drawable.gem_dash,
                     accent = violet,
                     cooldownRemaining = state.player.dashCd,
                     cooldownMax = state.player.dashMaxCd / state.player.attackSpeedMult.coerceAtLeast(1f),
@@ -729,76 +749,34 @@ fun ArenaScreen(
                         state = ArenaEngine.triggerDash(state, (joyX + joyY), (joyY - joyX))
                     }
                 )
-                SkillPadButton(
-                    label = "Bolt",
-                    icon = Icons.Rounded.Bolt,
-                    accent = cyan,
-                    cooldownRemaining = state.player.boltCd,
-                    cooldownMax = state.player.boltMaxCd / state.player.attackSpeedMult.coerceAtLeast(1f),
-                    sizeDp = 64,
-                    tag = "arena_skill_bolt",
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        state = ArenaEngine.triggerBolt(state)
+                // The first skill sits closest to the thumb
+                state.gems.skills.reversed().forEach { skill ->
+                    val p = state.player
+                    val first = skill == state.gems.skills.first()
+                    val (left, max) = when (skill) {
+                        SkillGemId.CLEAVE -> p.cleaveCd to p.cleaveMaxCd
+                        SkillGemId.BOLT -> p.boltCd to p.boltMaxCd
+                        SkillGemId.FLAME_WAVE -> p.flameCd to p.flameMaxCd
+                        SkillGemId.SHOCKWAVE -> p.shockCd to p.shockMaxCd
+                        SkillGemId.BRINEHOOK -> p.hookCd to p.hookMaxCd
                     }
-                )
-                SkillPadButton(
-                    label = "Cleave",
-                    icon = Icons.Rounded.Whatshot,
-                    accent = amber,
-                    cooldownRemaining = state.player.cleaveCd,
-                    cooldownMax = state.player.cleaveMaxCd / state.player.attackSpeedMult.coerceAtLeast(1f),
-                    sizeDp = 74,
-                    tag = "arena_skill_cleave",
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        state = ArenaEngine.triggerCleave(state)
-                    }
-                )
-            }
-        }
-
-        // Level-Up Boon Selection Overlay
-        if (state.phase == ArenaPhase.LEVEL_UP) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.72f))
-                    .padding(20.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    modifier = Modifier.widthIn(max = 460.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    ForgeTagPill("LEVEL ${state.player.level} UNLOCKED", gold)
-                    Text("Choose a Forge Boon", style = MaterialTheme.typography.headlineSmall)
-                    state.boonChoices.forEach { boon ->
-                        ForgeCard(
-                            borderColor = amber.copy(alpha = 0.6f),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.medium)
-                                .clickable {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    state = ArenaEngine.chooseBoon(state, boon)
-                                }
-                                .testTag("boon_${boon.name.lowercase()}")
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                ForgeTagPill(boon.shortTag, cyan)
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(boon.title, style = MaterialTheme.typography.titleMedium)
-                                    Text(boon.description, style = MaterialTheme.typography.bodySmall, color = forge.mutedText)
-                                }
-                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = amber)
-                            }
+                    SkillPadButton(
+                        label = skill.shortLabel(),
+                        iconRes = skill.iconRes(),
+                        accent = when (skill) {
+                            SkillGemId.CLEAVE -> amber
+                            SkillGemId.BOLT -> cyan
+                            SkillGemId.FLAME_WAVE, SkillGemId.SHOCKWAVE, SkillGemId.BRINEHOOK -> danger
+                        },
+                        cooldownRemaining = left,
+                        cooldownMax = max / p.attackSpeedMult.coerceAtLeast(1f),
+                        sizeDp = if (first) 74 else 62,
+                        tag = "arena_skill_${skill.name.lowercase()}",
+                        onClick = {
+                            haptics.performHapticFeedback(if (first) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove)
+                            state = ArenaEngine.castSkill(state, skill)
                         }
-                    }
+                    )
                 }
             }
         }
@@ -806,7 +784,7 @@ fun ArenaScreen(
         // Victory / Defeat Summary Overlay
         if (state.phase == ArenaPhase.VICTORY || state.phase == ArenaPhase.DEFEAT) {
             val isWin = state.phase == ArenaPhase.VICTORY
-            val best = state.bestDrop
+            val best = state.collectedLoot.maxByOrNull { it.kind }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -823,13 +801,13 @@ fun ArenaScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        ForgeTagPill(if (isWin) "ARENA CLEARED" else "FORGE FALLEN", if (isWin) gold else danger)
+                        ForgeTagPill(if (isWin) "ZONE CLEARED" else "DEFEATED", if (isWin) gold else danger)
                         IconButton(onClick = onExit) {
                             Icon(Icons.Rounded.Close, contentDescription = "Close arena summary")
                         }
                     }
                     Text(
-                        text = if (isWin) "Forge Warden Defeated!" else "Try Again, Forger",
+                        text = if (isWin) "${state.actRun?.zone?.title} cleared" else "You fell",
                         style = MaterialTheme.typography.headlineSmall
                     )
                     Spacer(Modifier.height(6.dp))
@@ -840,7 +818,7 @@ fun ArenaScreen(
                     )
                     if (best != null) {
                         Spacer(Modifier.height(10.dp))
-                        val bc = rarityColorFor(best.rarity)
+                        val bc = rarityColorFor(best.kind.rarity)
                         Surface(
                             color = bc.copy(alpha = 0.12f),
                             shape = RoundedCornerShape(10.dp),
@@ -853,9 +831,9 @@ fun ArenaScreen(
                             ) {
                                 ItemArtBadge(item = best, size = 56.dp)
                                 Column {
-                                    Text("BEST DROP · ${best.rarity.label.uppercase()} (iLvl ${best.itemLevel})", style = MaterialTheme.typography.labelSmall, color = bc)
+                                    Text("BEST FIND", style = MaterialTheme.typography.labelSmall, color = bc)
                                     Text(best.name, style = MaterialTheme.typography.titleMedium, color = bc)
-                                    Text("${best.slot} · Chase ${best.chaseScore}/100", style = MaterialTheme.typography.bodySmall, color = forge.mutedText)
+                                    Text(best.slot.label, style = MaterialTheme.typography.bodySmall, color = forge.mutedText)
                                 }
                             }
                         }
@@ -870,12 +848,10 @@ fun ArenaScreen(
                                 val body = buildString {
                                     appendLine("Outcome: ${if (isWin) "Victory (Wave ${state.wave}/${state.maxWaves})" else "Defeat (Wave ${state.wave}/${state.maxWaves})"}")
                                     appendLine("Score: ${state.score}  |  Kills: ${state.kills}  |  Time: ${state.elapsedSeconds.roundToInt()}s")
-                                    appendLine("Configured iLvl: ${state.lootItemLevel}  |  Magic Find: +${state.magicFindPercent.roundToInt()}%")
                                     appendLine("Total Drops Looted: ${state.collectedLoot.size}")
                                     if (best != null) {
                                         appendLine()
-                                        appendLine("Best Drop: ${best.name} (${best.rarity.label} ${best.slot}, Chase ${best.chaseScore}/100)")
-                                        best.affixes.forEach { appendLine("• [${it.tierLabel}] ${it.statText}") }
+                                        appendLine("Best find: ${best.name}")
                                     }
                                 }.trim()
                                 onLogRunToVault(
@@ -883,7 +859,7 @@ fun ArenaScreen(
                                         title = "Arena Run: ${if (isWin) "Victory" else "Wave ${state.wave}"} · ${state.score} pts",
                                         phase = KnowledgePhase.ENDGAME,
                                         category = KnowledgeCategory.COMBAT,
-                                        promptText = "Playable 2.5D Arena run telemetry (Lv ${state.lootItemLevel})",
+                                        promptText = "Playable 2.5D Arena run telemetry (Lv ${state.player.level})",
                                         content = body,
                                         inspirationTags = listOf("Arena Run", if (isWin) "Victory" else "Playtest", "2.5D"),
                                         sourceType = KnowledgeSource.MANUAL
@@ -901,7 +877,7 @@ fun ArenaScreen(
                         }
 
                         Button(
-                            onClick = { state = ArenaState.initial(state.lootItemLevel, state.magicFindPercent, state.toLoadout(), state.dungeon) },
+                            onClick = { state = if (isWin) enterNextZone(state) else ArenaEngine.retryZone(state) },
                             colors = ButtonDefaults.buttonColors(containerColor = amber, contentColor = MaterialTheme.colorScheme.onPrimary),
                             modifier = Modifier
                                 .weight(1f)
@@ -917,67 +893,25 @@ fun ArenaScreen(
             }
         }
 
-        // Inventory, Equipment & Forge Crafting Sheet
         if (inventoryOpen) {
             ArenaInventorySheet(
                 state = state,
                 onDismiss = { inventoryOpen = false },
-                onEquip = { itemId -> state = ArenaEngine.equipItem(state, itemId) },
-                onUnequip = { slot -> state = ArenaEngine.unequipSlot(state, slot) },
-                onSalvage = { itemId -> state = ArenaEngine.salvageItem(state, itemId) },
-                onEquipBest = { state = ArenaEngine.equipBestGear(state) },
-                onReforge = { itemId -> state = ArenaEngine.reforgeItem(state, itemId) },
-                onTemper = { itemId -> state = ArenaEngine.temperItem(state, itemId) },
-                onUpgradeRarity = { itemId -> state = ArenaEngine.upgradeItemRarity(state, itemId) },
-                onCraftSlot = { slot -> state = ArenaEngine.craftItemForSlot(state, slot) },
-                onUpgradeMastery = { kind -> state = ArenaEngine.upgradeMastery(state, kind) },
-                onLogItemToVault = { item ->
-                    inventoryOpen = false
-                    val body = buildString {
-                        appendLine("Slot: ${item.slot}  |  Rarity: ${item.rarity.label}  |  iLvl: ${item.itemLevel}  |  Power: ${item.itemPower}")
-                        appendLine("Primary: ${item.baseStat}")
-                        if (!item.stats.isEmpty()) {
-                            appendLine("Attributes: STR +${item.stats.strength}, INT +${item.stats.intelligence}, DEX +${item.stats.dexterity}, VIT +${item.stats.vitality}, HASTE +${item.stats.haste}")
-                        }
-                        if (!item.legendaryEffectName.isNullOrBlank()) {
-                            appendLine("Legendary Effect (${item.legendaryEffectName}): ${item.legendaryEffectDesc.orEmpty()}")
-                        }
-                    }.trim()
-                    onLogRunToVault(
-                        VaultDraft(
-                            title = "${item.rarity.label}: ${item.name}",
-                            phase = KnowledgePhase.ENDGAME,
-                            category = KnowledgeCategory.LOOT,
-                            promptText = "Equipped/looted item snapshot from Emberforge Arena",
-                            content = body,
-                            inspirationTags = listOf(item.rarity.label, item.slot, "Loot"),
-                            sourceType = KnowledgeSource.MANUAL
-                        )
-                    )
-                }
+                onTake = { id -> state = ArenaEngine.takeItem(state, id) },
+                onWear = { id -> state = ArenaEngine.wearItem(state, id) },
+                onMelt = { id -> state = ArenaEngine.meltItem(state, id) },
+                onLock = { id -> state = ArenaEngine.toggleLock(state, id) }
             )
         }
 
-        // Admin Item Browser & Test Sheet
-        if (adminOpen) {
-            ArenaAdminSheet(
-                state = state,
-                onDismiss = { adminOpen = false },
-                onGrantLegendary = { legId, equipNow ->
-                    val rolled = GrindSimulatorEngine.rollLegendary(legId, state.lootItemLevel)
-                    state = ArenaEngine.grantItem(state, rolled, autoEquip = equipNow)
-                },
-                onRollCustomItem = { rarity, slot ->
-                    val rolled = GrindSimulatorEngine.rollSpecific(rarity, slot, state.lootItemLevel)
-                    state = ArenaEngine.grantItem(state, rolled, autoEquip = false)
-                },
-                onLootLevelChange = { lvl -> state = ArenaEngine.setLootLevel(state, lvl) },
-                onMagicFindChange = { mf -> state = ArenaEngine.setMagicFind(state, mf) },
-                onSelectDungeon = { d -> state = ArenaEngine.switchDungeon(state, d) },
-                onTriggerBladestorm = { state = ArenaEngine.triggerBladestormNow(state) },
-                onSpawnLootShower = { state = ArenaEngine.spawnLootShower(state, 5) },
-                onSpawnBoss = { state = ArenaEngine.spawnBossNow(state) },
-                onClearBag = { state = ArenaEngine.clearBackpack(state) }
+        // Skill & support gems
+        if (gemsOpen) {
+            ArenaGemSheet(
+                gems = state.gems,
+                level = state.player.level,
+                onDismiss = { gemsOpen = false },
+                onToggleSkill = { skill -> state = ArenaEngine.toggleSkillGem(state, skill) },
+                onToggleSupport = { skill, support -> state = ArenaEngine.toggleSupportGem(state, skill, support) }
             )
         }
     }
@@ -986,7 +920,7 @@ fun ArenaScreen(
 @Composable
 private fun SkillPadButton(
     label: String,
-    icon: ImageVector,
+    @DrawableRes iconRes: Int,
     accent: Color,
     cooldownRemaining: Float,
     cooldownMax: Float,
@@ -995,43 +929,62 @@ private fun SkillPadButton(
     onClick: () -> Unit
 ) {
     val ready = cooldownRemaining <= 0.01f
-    val progress = if (cooldownMax > 0f) (cooldownRemaining / cooldownMax).coerceIn(0f, 1f) else 0f
+    val fractionLeft = if (!ready && cooldownMax > 0f) (cooldownRemaining / cooldownMax).coerceIn(0f, 1f) else 0f
+
+    // A short flash when the cooldown ends, softer for skills that come back several times a second
+    val flash = remember { Animatable(0f) }
+    var wasCooling by remember { mutableStateOf(false) }
+    val flashPeak = if (cooldownMax < 1f) 0.4f else 1f
+    LaunchedEffect(ready) {
+        if (!ready) {
+            wasCooling = true
+            flash.snapTo(0f)
+        } else if (wasCooling) {
+            wasCooling = false
+            flash.snapTo(flashPeak)
+            flash.animateTo(0f, tween(durationMillis = 300))
+        }
+    }
+    val textShadow = Shadow(color = Color.Black, offset = Offset(0f, 2f), blurRadius = 8f)
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(sizeDp.dp)
             .clip(CircleShape)
-            .background(if (ready) accent.copy(alpha = 0.24f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.72f))
+            .background(Color(0xFF0B0C12))
             .clickable(enabled = ready, onClick = onClick)
             .testTag(tag)
     ) {
+        Image(
+            painter = painterResource(iconRes),
+            contentDescription = label,
+            alpha = if (ready) 1f else 0.7f,
+            modifier = Modifier.fillMaxSize()
+        )
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawCircle(
-                color = if (ready) accent else accent.copy(alpha = 0.35f),
-                style = Stroke(width = 3.dp.toPx())
-            )
-            if (!ready) {
-                drawArc(
-                    color = accent,
-                    startAngle = -90f,
-                    sweepAngle = 360f * (1f - progress),
-                    useCenter = false,
-                    style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
-                )
-            }
+            drawSkillCooldown(accent = accent, fractionLeft = fractionLeft, flash = flash.value)
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = if (ready) Color.White else accent.copy(alpha = 0.5f),
-                modifier = Modifier.size((sizeDp * 0.36f).dp)
-            )
+        if (ready) {
             Text(
-                text = if (ready) label else String.format("%.1f", cooldownRemaining),
-                style = MaterialTheme.typography.labelSmall,
-                color = if (ready) Color.White else accent.copy(alpha = 0.75f)
+                text = label,
+                style = MaterialTheme.typography.labelSmall.copy(shadow = textShadow),
+                color = Color.White,
+                maxLines = 1,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = (sizeDp * 0.12f).dp)
+            )
+        } else {
+            Text(
+                text = String.format("%.1f", cooldownRemaining.coerceAtLeast(0.1f)),
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontSize = (sizeDp * 0.28f).sp,
+                    fontWeight = FontWeight.Bold,
+                    shadow = textShadow
+                ),
+                color = Color.White,
+                maxLines = 1
             )
         }
     }

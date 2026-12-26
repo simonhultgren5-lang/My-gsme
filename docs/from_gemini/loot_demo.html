@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dark Fantasy Loot VFX</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#0a090c;color:#e8dfd1;font-family:Georgia,serif;overflow:hidden;display:flex;justify-content:center;align-items:center}
+  #wrap{position:relative;width:100%;max-width:440px;height:100%;max-height:920px;background:#111015;box-shadow:0 0 40px rgba(0,0,0,.9);overflow:hidden;display:flex;flex-direction:column}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #hud{position:absolute;left:0;right:0;bottom:0;padding:10px 8px 14px;background:linear-gradient(to top,rgba(8,7,10,.96) 55%,rgba(8,7,10,0));pointer-events:none}
+  .row{display:flex;gap:5px;justify-content:center;margin-bottom:6px;pointer-events:auto}
+  .row:last-child{margin-bottom:0}
+  button{flex:1;min-width:0;padding:9px 2px;font-family:Georgia,serif;font-size:11px;font-weight:bold;letter-spacing:.2px;border-radius:4px;border:1px solid #443d35;background:#1b181f;color:#e4dccf;cursor:pointer;transition:transform .08s,background .12s;text-shadow:0 1px 2px #000}
+  button:active{transform:scale(.94)}
+  button[data-r="0"]{border-color:#78746e;color:#d6d2cb}
+  button[data-r="1"]{border-color:#3d8a4b;color:#7de08b}
+  button[data-r="2"]{border-color:#3569b8;color:#79b2ff}
+  button[data-r="3"]{border-color:#7e3db8;color:#cf8dff}
+  button[data-r="4"]{border-color:#c96a1c;color:#ffaa4c}
+  button[data-r="5"]{border-color:#c42b38;color:#ff8a92}
+  #boss{background:#2c1417;border-color:#a83842;color:#ffdede;font-size:12px;padding:10px 8px;letter-spacing:.8px;text-transform:uppercase}
+  #top{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#9f9587;pointer-events:none;text-shadow:0 1px 2px #000}
+  #top span{background:rgba(12,10,14,.68);padding:3px 7px;border-radius:3px;border:1px solid rgba(255,255,255,.06)}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="top">
+    <span id="stat">Items: 0 | Particles: 0</span>
+    <span>Tap item to take</span>
+  </div>
+  <div id="hud">
+    <div class="row">
+      <button data-r="0">Common</button>
+      <button data-r="1">Uncommon</button>
+      <button data-r="2">Rare</button>
+    </div>
+    <div class="row">
+      <button data-r="3">Epic</button>
+      <button data-r="4">Legendary</button>
+      <button data-r="5">Unique</button>
+    </div>
+    <div class="row">
+      <button id="boss">Boss Dies</button>
+    </div>
+  </div>
+</div>
+
+<script id="loot">
+(function(){
+  "use strict";
+
+  var SQUASH = 0.56;
+  var MAX_PARTICLES = 220;
+  var SLOTS = ["weapon", "gloves", "cuirass", "amulet", "gem", "currency"];
+
+  var RARITIES = [
+    { name: "Common",    rgb: "205,200,192", core: "235,230,220", hex: "#d2cdc4", dark: "#6f6a62" },
+    { name: "Uncommon",  rgb: "78,214,104",  core: "190,248,195", hex: "#54dc6e", dark: "#226630" },
+    { name: "Rare",      rgb: "70,148,255",  core: "195,224,255", hex: "#4d9aff", dark: "#1c4385" },
+    { name: "Epic",      rgb: "184,88,255",  core: "232,195,255", hex: "#ba5eff", dark: "#572185" },
+    { name: "Legendary", rgb: "255,138,28",  core: "255,222,155", hex: "#ff922b", dark: "#8c3d09" },
+    { name: "Unique",    rgb: "230,44,62",   core: "255,212,216", hex: "#ff4858", dark: "#6e0f1c" }
+  ];
+
+  // Offscreen sprite banks (baked ONCE, reused with drawImage + 'lighter')
+  var sprites = {
+    glow: [],       // 64x64 soft radial glow per rarity
+    ring: [],       // 96x96 soft ground halo ring per rarity
+    beam: [],       // 48x160 vertical tapered beam per rarity
+    glint: [],      // 48x48 4-point sparkle glint per rarity
+    smoke: [],      // 48x48 soft smoke puff per rarity
+    crack: null,    // 128x128 radial floor crack texture (orange-dark)
+    runeRing: null, // 128x128 subtle arcane ring for Unique
+    spark: [],      // 16x16 tiny ember/spark per rarity
+    icons: {}       // 36x36 crisp silhouette icon per slot
+  };
+  var baked = false;
+
+  function makeCanvas(w, h) {
+    var cv = document.createElement("canvas");
+    cv.width = w;
+    cv.height = h;
+    return cv;
+  }
+
+  function bakeSprites() {
+    if (baked) return;
+    baked = true;
+
+    for (var r = 0; r < 6; r++) {
+      var col = RARITIES[r];
+
+      // Soft radial glow
+      var gc = makeCanvas(64, 64), gx = gc.getContext("2d");
+      var gr = gx.createRadialGradient(32, 32, 1, 32, 32, 31);
+      gr.addColorStop(0, "rgba(" + col.core + ",0.58)");
+      gr.addColorStop(0.32, "rgba(" + col.rgb + ",0.34)");
+      gr.addColorStop(0.7, "rgba(" + col.rgb + ",0.08)");
+      gr.addColorStop(1, "rgba(" + col.rgb + ",0)");
+      gx.fillStyle = gr;
+      gx.fillRect(0, 0, 64, 64);
+      sprites.glow.push(gc);
+
+      // Soft oval ground ring
+      var rc = makeCanvas(96, 96), rx = rc.getContext("2d");
+      var rr = rx.createRadialGradient(48, 48, 12, 48, 48, 46);
+      rr.addColorStop(0, "rgba(" + col.rgb + ",0.10)");
+      rr.addColorStop(0.62, "rgba(" + col.rgb + ",0.42)");
+      rr.addColorStop(0.80, "rgba(" + col.core + ",0.22)");
+      rr.addColorStop(1, "rgba(" + col.rgb + ",0)");
+      rx.fillStyle = rr;
+      rx.fillRect(0, 0, 96, 96);
+      sprites.ring.push(rc);
+
+      // Tapered vertical beam
+      var bc = makeCanvas(48, 160), bx = bc.getContext("2d");
+      var bg = bx.createLinearGradient(0, 160, 0, 0);
+      bg.addColorStop(0, "rgba(" + col.core + ",0.72)");
+      bg.addColorStop(0.18, "rgba(" + col.rgb + ",0.52)");
+      bg.addColorStop(0.62, "rgba(" + col.rgb + ",0.18)");
+      bg.addColorStop(1, "rgba(" + col.rgb + ",0)");
+      bx.fillStyle = bg;
+      bx.beginPath();
+      bx.moveTo(10, 160);
+      bx.lineTo(38, 160);
+      bx.lineTo(29, 0);
+      bx.lineTo(19, 0);
+      bx.closePath();
+      bx.fill();
+      // Narrow inner sheen
+      var bg2 = bx.createLinearGradient(0, 160, 0, 12);
+      bg2.addColorStop(0, "rgba(" + col.core + ",0.65)");
+      bg2.addColorStop(0.5, "rgba(" + col.core + ",0.18)");
+      bg2.addColorStop(1, "rgba(" + col.core + ",0)");
+      bx.fillStyle = bg2;
+      bx.fillRect(22, 12, 4, 148);
+      sprites.beam.push(bc);
+
+      // 4-point glint star
+      var sc = makeCanvas(48, 48), sx = sc.getContext("2d");
+      var sr = sx.createRadialGradient(24, 24, 0, 24, 24, 14);
+      sr.addColorStop(0, "rgba(" + col.core + ",0.85)");
+      sr.addColorStop(0.5, "rgba(" + col.rgb + ",0.25)");
+      sr.addColorStop(1, "rgba(" + col.rgb + ",0)");
+      sx.fillStyle = sr;
+      sx.beginPath();
+      sx.arc(24, 24, 14, 0, Math.PI * 2);
+      sx.fill();
+      sx.fillStyle = "rgba(" + col.core + ",0.85)";
+      sx.beginPath();
+      sx.moveTo(24, 3); sx.lineTo(26.2, 21.8); sx.lineTo(45, 24); sx.lineTo(26.2, 26.2);
+      sx.lineTo(24, 45); sx.lineTo(21.8, 26.2); sx.lineTo(3, 24); sx.lineTo(21.8, 21.8);
+      sx.closePath();
+      sx.fill();
+      sprites.glint.push(sc);
+
+      // Smoke puff
+      var mc = makeCanvas(48, 48), mx = mc.getContext("2d");
+      var mr = mx.createRadialGradient(24, 24, 2, 24, 24, 22);
+      mr.addColorStop(0, "rgba(" + col.rgb + ",0.34)");
+      mr.addColorStop(0.55, "rgba(" + col.rgb + ",0.16)");
+      mr.addColorStop(1, "rgba(" + col.rgb + ",0)");
+      mx.fillStyle = mr;
+      mx.fillRect(0, 0, 48, 48);
+      sprites.smoke.push(mc);
+
+      // Spark / ember dot
+      var ec = makeCanvas(16, 16), ex = ec.getContext("2d");
+      var er = ex.createRadialGradient(8, 8, 0.5, 8, 8, 7.5);
+      er.addColorStop(0, "rgba(" + col.core + ",0.92)");
+      er.addColorStop(0.45, "rgba(" + col.rgb + ",0.65)");
+      er.addColorStop(1, "rgba(" + col.rgb + ",0)");
+      ex.fillStyle = er;
+      ex.fillRect(0, 0, 16, 16);
+      sprites.spark.push(ec);
+    }
+
+    // Legendary floor crack ring
+    var cc = makeCanvas(128, 128), cx = cc.getContext("2d");
+    cx.translate(64, 64);
+    cx.strokeStyle = "rgba(255,148,40,0.75)";
+    cx.lineWidth = 2;
+    for (var i = 0; i < 10; i++) {
+      var a = (i / 10) * Math.PI * 2 + (i % 2) * 0.14;
+      cx.beginPath();
+      cx.moveTo(Math.cos(a) * 14, Math.sin(a) * 14);
+      var r1 = 28 + (i % 3) * 6;
+      var a1 = a + (i % 2 ? 0.18 : -0.16);
+      cx.lineTo(Math.cos(a1) * r1, Math.sin(a1) * r1);
+      var r2 = 46 + (i % 2) * 10;
+      var a2 = a1 + (i % 3 === 0 ? -0.14 : 0.12);
+      cx.lineTo(Math.cos(a2) * r2, Math.sin(a2) * r2);
+      cx.stroke();
+    }
+    cx.strokeStyle = "rgba(255,212,135,0.52)";
+    cx.lineWidth = 1.5;
+    cx.beginPath();
+    cx.arc(0, 0, 32, 0, Math.PI * 2);
+    cx.stroke();
+    sprites.crack = cc;
+
+    // Unique rune ring
+    var uc = makeCanvas(128, 128), ux = uc.getContext("2d");
+    ux.translate(64, 64);
+    ux.strokeStyle = "rgba(255,72,88,0.68)";
+    ux.lineWidth = 2;
+    ux.beginPath();
+    ux.arc(0, 0, 40, 0, Math.PI * 2);
+    ux.stroke();
+    ux.strokeStyle = "rgba(255,190,198,0.45)";
+    ux.lineWidth = 1.2;
+    ux.beginPath();
+    ux.arc(0, 0, 30, 0, Math.PI * 2);
+    ux.stroke();
+    for (var j = 0; j < 8; j++) {
+      var ua = (j / 8) * Math.PI * 2;
+      ux.beginPath();
+      ux.moveTo(Math.cos(ua) * 30, Math.sin(ua) * 30);
+      ux.lineTo(Math.cos(ua) * 46, Math.sin(ua) * 46);
+      ux.stroke();
+    }
+    sprites.runeRing = uc;
+
+    bakeIcons();
+  }
+
+  function bakeIcons() {
+    var specs = ["weapon", "gloves", "cuirass", "amulet", "gem", "currency"];
+    for (var i = 0; i < specs.length; i++) {
+      var name = specs[i];
+      var cv = makeCanvas(36, 36);
+      var ctx = cv.getContext("2d");
+      ctx.translate(18, 18);
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.fillStyle = "#d8d1c5";
+      ctx.strokeStyle = "#141114";
+      ctx.lineWidth = 2.2;
+
+      ctx.beginPath();
+      if (name === "weapon") {
+        // Forged blade diagonal
+        ctx.moveTo(11, -12);
+        ctx.lineTo(13, -7);
+        ctx.lineTo(-1, 6);
+        ctx.lineTo(-4, 3);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#9b7a4a";
+        ctx.beginPath();
+        ctx.moveTo(-7, 0); ctx.lineTo(1, 8); ctx.lineTo(-1, 10); ctx.lineTo(-9, 2);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-5, 6); ctx.lineTo(-11, 12);
+        ctx.strokeStyle = "#6e4e2a"; ctx.lineWidth = 3.2; ctx.stroke();
+      } else if (name === "gloves") {
+        // Gauntlet
+        ctx.moveTo(-8, 11); ctx.lineTo(-7, -3); ctx.lineTo(-4, -10);
+        ctx.lineTo(-1, -10); ctx.lineTo(0, -4); ctx.lineTo(2, -11);
+        ctx.lineTo(5, -10); ctx.lineTo(6, -3); ctx.lineTo(9, -6);
+        ctx.lineTo(11, -3); ctx.lineTo(7, 4); ctx.lineTo(6, 11);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (name === "cuirass") {
+        // Chest armor
+        ctx.moveTo(-10, -10); ctx.lineTo(-4, -12); ctx.lineTo(0, -8);
+        ctx.lineTo(4, -12); ctx.lineTo(10, -10); ctx.lineTo(12, -3);
+        ctx.lineTo(8, 2); ctx.lineTo(7, 11); ctx.lineTo(0, 13);
+        ctx.lineTo(-7, 11); ctx.lineTo(-8, 2); ctx.lineTo(-12, -3);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (name === "amulet") {
+        // Chain + pendant
+        ctx.strokeStyle = "#c9b37c"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(0, -3, 9, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, 1); ctx.lineTo(6, 7); ctx.lineTo(0, 13); ctx.lineTo(-6, 7);
+        ctx.closePath(); ctx.fillStyle = "#e6dfd3"; ctx.fill();
+        ctx.strokeStyle = "#141114"; ctx.lineWidth = 2; ctx.stroke();
+      } else if (name === "gem") {
+        // Faceted crystal
+        ctx.moveTo(0, -13); ctx.lineTo(9, -3); ctx.lineTo(5, 11);
+        ctx.lineTo(-5, 11); ctx.lineTo(-9, -3);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(0, 11);
+        ctx.moveTo(-9, -3); ctx.lineTo(9, -3); ctx.stroke();
+      } else {
+        // Coin / currency
+        ctx.fillStyle = "#e2b857";
+        ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#8a621c"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, 0, 6.2, 0, Math.PI * 2); ctx.stroke();
+      }
+      sprites.icons[name] = cv;
+    }
+  }
+
+  // Particle ring buffer (max 220, reused)
+  var particles = new Array(MAX_PARTICLES);
+  for (var pi = 0; pi < MAX_PARTICLES; pi++) {
+    particles[pi] = { active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1, size: 8, r: 0, kind: 0 };
+  }
+  var pCursor = 0;
+  var activeParticleCount = 0;
+
+  // kind: 0=spark, 1=smoke, 2=inward ember, 3=flash glow
+  function spawnParticle(x, y, z, vx, vy, vz, maxLife, size, rarity, kind) {
+    var p = particles[pCursor];
+    pCursor = (pCursor + 1) % MAX_PARTICLES;
+    p.active = true;
+    p.x = x; p.y = y; p.z = z;
+    p.vx = vx; p.vy = vy; p.vz = vz;
+    p.life = 0;
+    p.maxLife = maxLife;
+    p.size = size;
+    p.r = rarity;
+    p.kind = kind;
+  }
+
+  // Active flying drops & takes
+  var drops = [];
+  var takes = [];
+  var flashes = [];
+  var timeNow = 0;
+
+  // WebAudio forge synthesizer (no external files)
+  var audioCtx = null;
+  function getAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(function(){});
+    }
+    return audioCtx;
+  }
+
+  function playMetalStrike(ctx, t, baseFreq, dur, gainVal, bellMode) {
+    // Warm struck forge metal: fundamental + low harmonic + damped metallic ring (never shrill)
+    var ratios = bellMode ? [1, 1.498, 2.0, 2.41] : [1, 1.62, 2.18];
+    var amps = bellMode ? [0.55, 0.28, 0.22, 0.12] : [0.5, 0.25, 0.14];
+    for (var i = 0; i < ratios.length; i++) {
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = i === 0 ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(baseFreq * ratios[i], t);
+      var d = dur * (1 - i * 0.18);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gainVal * amps[i], t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.08, d));
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + d + 0.05);
+    }
+  }
+
+  function playHeartbeat(ctx, t, vol) {
+    // Double low thump: lub-dub
+    var beats = [0, 0.28];
+    var freqs = [56, 48];
+    for (var i = 0; i < beats.length; i++) {
+      var bt = t + beats[i];
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freqs[i] * 1.35, bt);
+      osc.frequency.exponentialRampToValueAtTime(30, bt + 0.18);
+      g.gain.setValueAtTime(0.0001, bt);
+      g.gain.linearRampToValueAtTime(vol * (i === 0 ? 1 : 0.78), bt + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, bt + 0.28);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(bt);
+      osc.stop(bt + 0.3);
+    }
+  }
+
+  function sound(rarity, kind) {
+    var ctx = getAudio();
+    if (!ctx) return;
+    var r = Math.max(0, Math.min(5, rarity | 0));
+    var t = ctx.currentTime + 0.005;
+
+    // Rarer sounds are deeper and longer, never shrill
+    var dropFreqs = [620, 480, 360, 265, 196, 174];
+    var dropDurs  = [0.16, 0.30, 0.48, 0.78, 1.85, 2.25];
+    var takeFreqs = [740, 560, 430, 320, 240, 215];
+    var takeDurs  = [0.12, 0.22, 0.34, 0.52, 0.95, 1.25];
+
+    if (kind === "take") {
+      playMetalStrike(ctx, t, takeFreqs[r], takeDurs[r], 0.16 + r * 0.02, r >= 4);
+      if (r === 5) playHeartbeat(ctx, t + 0.06, 0.24);
+    } else {
+      playMetalStrike(ctx, t, dropFreqs[r], dropDurs[r], 0.15 + r * 0.025, r >= 4);
+      if (r === 5) {
+        playHeartbeat(ctx, t + 0.08, 0.32);
+        playHeartbeat(ctx, t + 1.05, 0.22);
+      }
+    }
+  }
+
+  function drop(x, y, rarity, slot, z) {
+    bakeSprites();
+    var r = Math.max(0, Math.min(5, rarity | 0));
+    var s = SLOTS.indexOf(slot) >= 0 ? slot : SLOTS[0];
+    var angle = Math.random() * Math.PI * 2;
+    var speed = 42 + Math.random() * 48;
+    var d = {
+      x: x,
+      y: y,
+      z: z || 0,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed * SQUASH,
+      vz: 210 + r * 18 + Math.random() * 35,
+      rot: 0,
+      vrot: (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 5),
+      bounced: false,
+      rarity: r,
+      slot: s,
+      age: 0
+    };
+    drops.push(d);
+    sound(r, "drop");
+
+    // Burst sparks from dead enemy
+    var count = 3 + r * 2;
+    for (var i = 0; i < count; i++) {
+      var pa = Math.random() * Math.PI * 2;
+      var ps = 35 + Math.random() * 65;
+      spawnParticle(x, y, (z || 0) + 10, Math.cos(pa) * ps, Math.sin(pa) * ps * SQUASH, 70 + Math.random() * 90, 0.35 + Math.random() * 0.3, 10 + r * 1.5, r, 0);
+    }
+    return d;
+  }
+
+  function take(x1, y1, x2, y2, rarity, z) {
+    bakeSprites();
+    var r = Math.max(0, Math.min(5, rarity | 0));
+    var mx = (x1 + x2) * 0.5 + (Math.random() < 0.5 ? -1 : 1) * (55 + Math.random() * 35);
+    var my = Math.min(y1, y2) - (50 + Math.random() * 45);
+    takes.push({
+      x1: x1, y1: y1, z1: z || 0,
+      cx: mx, cy: my,
+      x2: x2, y2: y2,
+      t: 0,
+      dur: 0.34 + r * 0.04,
+      rarity: r,
+      trailAccum: 0
+    });
+    sound(r, "take");
+  }
+
+  function drawItemIcon(g, x, y, z, slot, rarity, rot) {
+    var col = RARITIES[rarity];
+    var ic = sprites.icons[slot] || sprites.icons.currency;
+    g.save();
+    g.translate(x, y - z);
+    if (rot) g.rotate(rot);
+    // Soft rarity under-glow via additive sprite
+    g.globalCompositeOperation = "lighter";
+    g.globalAlpha = 0.28 + rarity * 0.08;
+    g.drawImage(sprites.glow[rarity], -20, -20, 40, 40);
+    g.globalCompositeOperation = "source-over";
+    g.globalAlpha = 1;
+    g.drawImage(ic, -16, -16, 32, 32);
+    // Tiny rarity dot badge on item corner
+    g.fillStyle = col.hex;
+    g.beginPath();
+    g.arc(9, -9, 2.6, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+
+  // Heartbeat curve (lub-dub) for Unique
+  function heartbeat(t) {
+    var p = t % 1.15;
+    var a = Math.exp(-Math.pow((p - 0.14) / 0.075, 2));
+    var b = 0.72 * Math.exp(-Math.pow((p - 0.38) / 0.085, 2));
+    return a + b;
+  }
+
+  function lie(g, x, y, rarity, z, t) {
+    bakeSprites();
+    var r = Math.max(0, Math.min(5, rarity | 0));
+    var zz = z || 0;
+    var baseY = y - zz;
+    var pulse = 0.5 + 0.5 * Math.sin(t * 3.0 + x * 0.05);
+
+    g.save();
+
+    // Ground shadow (squeezed to 56%)
+    g.fillStyle = "rgba(0,0,0,0.48)";
+    g.beginPath();
+    g.ellipse(x, y + 2, 13 + r * 2.2, (13 + r * 2.2) * SQUASH, 0, 0, Math.PI * 2);
+    g.fill();
+
+    // 0: Common - only a small glint (4-point diamond star)
+    if (r === 0) {
+      var gp = 0.3 + 0.5 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.6 + y), 2);
+      g.globalCompositeOperation = "lighter";
+      g.globalAlpha = gp * 0.75;
+      g.drawImage(sprites.glint[0], x - 14, baseY - 14, 28, 28);
+    }
+    // 1: Uncommon - soft green shine (low wide oval ring + soft glow)
+    else if (r === 1) {
+      g.globalCompositeOperation = "lighter";
+      g.save();
+      g.translate(x, y);
+      g.scale(1, SQUASH);
+      g.globalAlpha = 0.45 + pulse * 0.25;
+      g.drawImage(sprites.ring[1], -28, -28, 56, 56);
+      g.restore();
+      g.globalAlpha = 0.35 + pulse * 0.2;
+      g.drawImage(sprites.glow[1], x - 24, baseY - 26, 48, 48);
+    }
+    // 2: Rare - thin blue beam (sharp narrow spire + crisp diamond base)
+    else if (r === 2) {
+      g.globalCompositeOperation = "lighter";
+      g.save();
+      g.translate(x, y);
+      g.scale(1, SQUASH);
+      g.globalAlpha = 0.52 + pulse * 0.18;
+      g.drawImage(sprites.ring[2], -30, -30, 60, 60);
+      g.restore();
+      g.globalAlpha = 0.72 + pulse * 0.18;
+      g.drawImage(sprites.beam[2], x - 11, baseY - 108, 22, 114);
+      g.globalAlpha = 0.55;
+      g.drawImage(sprites.glint[2], x - 16, baseY - 18, 32, 32);
+    }
+    // 3: Epic - wide violet beam with slow smoke
+    else if (r === 3) {
+      g.globalCompositeOperation = "lighter";
+      g.save();
+      g.translate(x, y);
+      g.scale(1, SQUASH);
+      g.globalAlpha = 0.62 + pulse * 0.2;
+      g.drawImage(sprites.ring[3], -38, -38, 76, 76);
+      g.restore();
+      g.globalAlpha = 0.78 + pulse * 0.16;
+      g.drawImage(sprites.beam[3], x - 24, baseY - 140, 48, 148);
+      // Soft rising smoke wisps (cheap deterministic silhouettes, no per-frame spawn needed)
+      for (var s = 0; s < 2; s++) {
+        var st = ((t * 0.38 + s * 0.5 + x * 0.01) % 1);
+        var sy = baseY - st * 108;
+        var sx = x + Math.sin(st * 5 + s * 3.1) * (8 + st * 10);
+        g.globalAlpha = (1 - st) * 0.38;
+        var ms = 32 + st * 26;
+        g.drawImage(sprites.smoke[3], sx - ms * 0.5, sy - ms * 0.5, ms, ms);
+      }
+    }
+    // 4: Legendary - tall orange pillar, sparks and ring of cracks in floor
+    else if (r === 4) {
+      // Floor cracks (squeezed to 56%)
+      g.save();
+      g.translate(x, y);
+      g.scale(1, SQUASH);
+      g.globalAlpha = 0.78 + pulse * 0.2;
+      g.drawImage(sprites.crack, -52, -52, 104, 104);
+      g.restore();
+
+      g.globalCompositeOperation = "lighter";
+      g.save();
+      g.translate(x, y);
+      g.scale(1, SQUASH);
+      g.globalAlpha = 0.72 + pulse * 0.22;
+      g.drawImage(sprites.ring[4], -48, -48, 96, 96);
+      g.restore();
+
+      // Tall orange pillar
+      g.globalAlpha = 0.88 + pulse * 0.12;
+      g.drawImage(sprites.beam[4], x - 28, baseY - 196, 56, 206);
+      g.globalAlpha = 0.58;
+      g.drawImage(sprites.beam[4], x - 14, baseY - 220, 28, 228);
+
+      // Deterministic rising sparks
+      for (var k = 0; k < 4; k++) {
+        var kt = ((t * 0.72 + k * 0.25 + x * 0.007) % 1);
+        var ky = baseY - kt * 165;
+        var kx = x + Math.sin(kt * 8 + k * 1.9) * (10 + kt * 16);
+        g.globalAlpha = (1 - kt) * 0.9;
+        g.drawImage(sprites.spark[4], kx - 7, ky - 7, 14, 14);
+      }
+    }
+    // 5: Unique - red-white pillar pulsing like a heart, embers pulled IN from all around
+    else if (r === 5) {
+      var hb = heartbeat(t);
+      var scaleW = 1 + hb * 0.32;
+
+      // Rune ring on floor (squeezed to 56%)
+      g.save();
+      g.translate(x, y);
+      g.scale(1, SQUASH);
+      g.rotate(t * 0.28);
+      g.globalAlpha = 0.65 + hb * 0.35;
+      g.drawImage(sprites.runeRing, -54, -54, 108, 108);
+      g.restore();
+
+      g.globalCompositeOperation = "lighter";
+      g.save();
+      g.translate(x, y);
+      g.scale(1, SQUASH);
+      g.globalAlpha = 0.68 + hb * 0.32;
+      var rr = 52 + hb * 14;
+      g.drawImage(sprites.ring[5], -rr, -rr, rr * 2, rr * 2);
+      g.restore();
+
+      // Pulsing tall crimson-white pillar
+      var bw = 54 * scaleW;
+      var bh = 216 + hb * 34;
+      g.globalAlpha = 0.85 + hb * 0.15;
+      g.drawImage(sprites.beam[5], x - bw * 0.5, baseY - bh, bw, bh + 10);
+      // Inner heartbeat glint core
+      var gs = 34 + hb * 18;
+      g.globalAlpha = 0.6 + hb * 0.4;
+      g.drawImage(sprites.glint[5], x - gs * 0.5, baseY - gs * 0.5, gs, gs);
+
+      // Embers pulled IN from all around
+      for (var e = 0; e < 6; e++) {
+        var et = ((t * 0.68 + e * 0.1667 + x * 0.004) % 1);
+        var dist = (1 - et) * 72 + 4;
+        var ang = e * (Math.PI * 2 / 6) + et * 2.2 + t * 0.4;
+        var ex = x + Math.cos(ang) * dist;
+        var ey = y + Math.sin(ang) * dist * SQUASH - et * 22;
+        g.globalAlpha = Math.sin(et * Math.PI) * 0.95;
+        g.drawImage(sprites.spark[5], ex - 6, ey - 6, 12, 12);
+      }
+    }
+
+    g.restore();
+  }
+
+  function step(g, dt) {
+    bakeSprites();
+    if (dt > 0.05) dt = 0.05;
+    timeNow += dt;
+
+    var friction = Math.pow(0.06, dt); // dt-independent friction
+
+    // 1. Update & draw drops
+    for (var i = drops.length - 1; i >= 0; i--) {
+      var d = drops[i];
+      d.age += dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.vz -= 640 * dt;
+      d.z += d.vz * dt;
+      d.rot += d.vrot * dt;
+
+      if (d.z <= 0) {
+        d.z = 0;
+        if (!d.bounced) {
+          d.bounced = true;
+          d.vz = Math.abs(d.vz) * 0.42;
+          d.vx *= 0.48;
+          d.vy *= 0.48;
+          d.vrot *= 0.55;
+        } else {
+          // Landed! Notify demo if hooked
+          drops.splice(i, 1);
+          if (LOOT.onLand) LOOT.onLand(d.x, d.y, d.rarity, d.slot, 0);
+          continue;
+        }
+      } else {
+        d.vx *= friction;
+        d.vy *= friction;
+      }
+
+      // Shadow
+      g.save();
+      var sc = Math.max(0.35, 1 - d.z / 260);
+      g.fillStyle = "rgba(0,0,0,0.45)";
+      g.beginPath();
+      g.ellipse(d.x, d.y + 2, 13 * sc, 13 * sc * SQUASH, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+
+      drawItemIcon(g, d.x, d.y, d.z, d.slot, d.rarity, d.rot);
+    }
+
+    // 2. Update & draw takes (curved flight with tail)
+    for (var ti = takes.length - 1; ti >= 0; ti--) {
+      var tk = takes[ti];
+      tk.t += dt;
+      var u = Math.min(1, tk.t / tk.dur);
+      var ease = u * u * (3 - 2 * u);
+      var inv = 1 - ease;
+      var px = inv * inv * tk.x1 + 2 * inv * ease * tk.cx + ease * ease * tk.x2;
+      var py = inv * inv * tk.y1 + 2 * inv * ease * tk.cy + ease * ease * tk.y2;
+
+      tk.trailAccum += dt;
+      if (tk.trailAccum >= 0.016) {
+        tk.trailAccum = 0;
+        spawnParticle(px, py, 0, (Math.random() - 0.5) * 18, (Math.random() - 0.5) * 18, 0, 0.24, 14 + tk.rarity * 2, tk.rarity, 0);
+      }
+
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      g.globalAlpha = 0.85;
+      g.drawImage(sprites.glow[tk.rarity], px - 18, py - 18, 36, 36);
+      g.globalAlpha = 0.9;
+      g.drawImage(sprites.glint[tk.rarity], px - 14, py - 14, 28, 28);
+      g.restore();
+
+      if (u >= 1) {
+        flashes.push({ x: tk.x2, y: tk.y2, r: tk.rarity, t: 0, dur: 0.28 });
+        takes.splice(ti, 1);
+      }
+    }
+
+    // 3. Draw arrival flashes
+    for (var fi = flashes.length - 1; fi >= 0; fi--) {
+      var fl = flashes[fi];
+      fl.t += dt;
+      var fu = fl.t / fl.dur;
+      if (fu >= 1) { flashes.splice(fi, 1); continue; }
+      var sz = 36 + fu * (54 + fl.r * 10);
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      g.globalAlpha = (1 - fu) * 0.85;
+      g.drawImage(sprites.glow[fl.r], fl.x - sz * 0.5, fl.y - sz * 0.5, sz, sz);
+      g.drawImage(sprites.glint[fl.r], fl.x - sz * 0.4, fl.y - sz * 0.4, sz * 0.8, sz * 0.8);
+      g.restore();
+    }
+
+    // 4. Update & draw pooled particles
+    var alive = 0;
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    for (var k = 0; k < MAX_PARTICLES; k++) {
+      var p = particles[k];
+      if (!p.active) continue;
+      p.life += dt;
+      if (p.life >= p.maxLife) { p.active = false; continue; }
+      alive++;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vz -= 240 * dt;
+      p.z = Math.max(0, p.z + p.vz * dt);
+      p.vx *= friction;
+      p.vy *= friction;
+
+      var alpha = 1 - p.life / p.maxLife;
+      g.globalAlpha = alpha * 0.85;
+      var sprite = p.kind === 1 ? sprites.smoke[p.r] : sprites.spark[p.r];
+      g.drawImage(sprite, p.x - p.size * 0.5, p.y - p.z - p.size * 0.5, p.size, p.size);
+    }
+    g.restore();
+    activeParticleCount = alive;
+  }
+
+  window.LOOT = {
+    drop: drop,
+    lie: lie,
+    take: take,
+    sound: sound,
+    step: step,
+    onLand: null,
+    _drawItemIcon: drawItemIcon,
+    _getParticleCount: function() { return activeParticleCount; },
+    _rarities: RARITIES,
+    _slots: SLOTS
+  };
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  var canvas = document.getElementById("c");
+  var g = canvas.getContext("2d");
+  var statEl = document.getElementById("stat");
+  var floorCanvas = document.createElement("canvas");
+  var W = 390, H = 760, DPR = 1;
+  var SQUASH = 0.56;
+
+  var hero = { x: 195, y: 610 };
+  var items = []; // { x, y, rarity, slot, z }
+  var pendingTimers = [];
+
+  function bakeFloor() {
+    floorCanvas.width = W;
+    floorCanvas.height = H;
+    var fx = floorCanvas.getContext("2d");
+
+    // Dark stone base
+    fx.fillStyle = "#16141a";
+    fx.fillRect(0, 0, W, H);
+
+    // Flagstone grid (squeezed perspective)
+    var tileW = 68, tileH = Math.round(68 * SQUASH);
+    for (var row = -1; row < Math.ceil(H / tileH) + 1; row++) {
+      var offset = (row % 2) * (tileW * 0.5);
+      for (var col = -1; col < Math.ceil(W / tileW) + 2; col++) {
+        var x = col * tileW + offset;
+        var y = row * tileH;
+        var shade = 20 + ((row * 17 + col * 31) & 15);
+        fx.fillStyle = "rgb(" + shade + "," + (shade - 1) + "," + (shade + 3) + ")";
+        fx.fillRect(x + 2, y + 2, tileW - 4, tileH - 4);
+        fx.strokeStyle = "rgba(0,0,0,0.45)";
+        fx.lineWidth = 2;
+        fx.strokeRect(x + 1, y + 1, tileW - 2, tileH - 2);
+      }
+    }
+
+    // Subtle vignette (baked once, zero cost per frame)
+    var vg = fx.createRadialGradient(W * 0.5, H * 0.42, W * 0.15, W * 0.5, H * 0.48, H * 0.68);
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, "rgba(4,3,6,0.78)");
+    fx.fillStyle = vg;
+    fx.fillRect(0, 0, W, H);
+  }
+
+  function resize() {
+    var rect = canvas.parentElement.getBoundingClientRect();
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(240, Math.round(rect.width));
+    H = Math.max(360, Math.round(rect.height));
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    hero.x = W * 0.5;
+    hero.y = H - 150;
+    bakeFloor();
+  }
+
+  function randomSlot() {
+    var slots = LOOT._slots;
+    return slots[(Math.random() * slots.length) | 0];
+  }
+
+  function spawnAt(rarity, originX, originY) {
+    var ox = originX !== undefined ? originX : W * 0.5 + (Math.random() - 0.5) * (W * 0.46);
+    var oy = originY !== undefined ? originY : H * 0.34 + (Math.random() - 0.5) * (H * 0.24);
+    LOOT.drop(ox, oy, rarity, randomSlot(), 0);
+  }
+
+  LOOT.onLand = function(x, y, rarity, slot, z) {
+    // Clamp inside visible floor
+    var cx = Math.max(34, Math.min(W - 34, x));
+    var cy = Math.max(96, Math.min(H - 190, y));
+    items.push({ x: cx, y: cy, rarity: rarity, slot: slot, z: z });
+    if (items.length > 36) items.shift();
+  };
+
+  // Buttons for rarities 0-5
+  var rButtons = document.querySelectorAll("button[data-r]");
+  for (var i = 0; i < rButtons.length; i++) {
+    rButtons[i].addEventListener("click", function(ev) {
+      var r = parseInt(ev.currentTarget.getAttribute("data-r"), 10);
+      spawnAt(r);
+    });
+  }
+
+  // Boss dies: 12 mixed items in a fan with the best one last
+  document.getElementById("boss").addEventListener("click", function() {
+    for (var ti = 0; ti < pendingTimers.length; ti++) clearTimeout(pendingTimers[ti]);
+    pendingTimers.length = 0;
+
+    var bag = [0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5];
+    // Shuffle the first 11, keep best (Unique = 5) last
+    for (var j = bag.length - 2; j > 0; j--) {
+      var k = (Math.random() * (j + 1)) | 0;
+      var tmp = bag[j]; bag[j] = bag[k]; bag[k] = tmp;
+    }
+
+    var cx = W * 0.5;
+    var cy = H * 0.28;
+    for (var n = 0; n < bag.length; n++) {
+      (function(idx, rar) {
+        var id = setTimeout(function() {
+          var a = -Math.PI * 0.85 + (idx / 11) * Math.PI * 0.7;
+          var dist = 30 + (idx % 3) * 18;
+          spawnAt(rar, cx + Math.cos(a) * dist, cy + Math.sin(a) * dist * SQUASH + 40);
+        }, idx * 85);
+        pendingTimers.push(id);
+      })(n, bag[n]);
+    }
+  });
+
+  // Tap an item to take it
+  canvas.addEventListener("pointerdown", function(ev) {
+    var rect = canvas.getBoundingClientRect();
+    var px = ev.clientX - rect.left;
+    var py = ev.clientY - rect.top;
+
+    var bestIdx = -1, bestDist = 42;
+    for (var i = items.length - 1; i >= 0; i--) {
+      var it = items[i];
+      var dx = px - it.x;
+      var dy = py - (it.y - it.z);
+      var d = Math.hypot(dx, dy);
+      if (d < bestDist) { bestDist = d; bestIdx = i; }
+    }
+    if (bestIdx >= 0) {
+      var picked = items.splice(bestIdx, 1)[0];
+      LOOT.take(picked.x, picked.y, hero.x, hero.y, picked.rarity, picked.z);
+    }
+  });
+
+  function drawHeroMarker(ctx) {
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,0.5)";
+    ctx.beginPath();
+    ctx.ellipse(hero.x, hero.y + 4, 16, 16 * SQUASH, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(218,195,148,0.5)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(hero.x, hero.y + 2, 14, 14 * SQUASH, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#b8aa92";
+    ctx.font = "bold 10px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText("HERO", hero.x, hero.y + 18);
+    ctx.restore();
+  }
+
+  var last = performance.now();
+  var statTimer = 0;
+
+  function frame(now) {
+    var dt = (now - last) * 0.001;
+    last = now;
+    if (dt > 0.05) dt = 0.05;
+    var t = now * 0.001;
+
+    g.save();
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    // Baked stone floor
+    g.drawImage(floorCanvas, 0, 0);
+
+    // Sort lying items back-to-front
+    items.sort(function(a, b) { return a.y - b.y; });
+
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      LOOT.lie(g, it.x, it.y, it.rarity, it.z, t);
+      LOOT._drawItemIcon(g, it.x, it.y, it.z, it.slot, it.rarity, 0);
+    }
+
+    drawHeroMarker(g);
+
+    // Drops, takes, arrival flashes & pooled particles
+    LOOT.step(g, dt);
+
+    g.restore();
+
+    statTimer += dt;
+    if (statTimer > 0.2) {
+      statTimer = 0;
+      statEl.textContent = "Items: " + items.length + " | Particles: " + LOOT._getParticleCount() + "/220";
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

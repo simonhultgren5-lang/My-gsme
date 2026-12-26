@@ -1,0 +1,174 @@
+{
+  "big": [
+    {
+      "id": "bare_anvil",
+      "name": "Bare Anvil",
+      "arm": "Blows",
+      "text": "Cleave gains 6 extra heat when it hits exactly 1 enemy."
+    },
+    {
+      "id": "hooked_heel",
+      "name": "Hooked Heel",
+      "arm": "Blows",
+      "text": "When Cleave hits at least 3 enemies, it reverses its knockback and pulls them toward you."
+    },
+    {
+      "id": "twice_turned",
+      "name": "Twice Turned",
+      "arm": "Blows",
+      "text": "A white Cleave that hits exactly 1 enemy adds 1 extra fold."
+    },
+    {
+      "id": "back_teeth",
+      "name": "Back Teeth",
+      "arm": "Blows",
+      "text": "At white heat, Cleave deals 50% more damage to enemies within half its reach."
+    },
+    {
+      "id": "spark_toll",
+      "name": "Spark Toll",
+      "arm": "Fire and Bolts",
+      "text": "The first enemy hit by the centre Bolt of each cast gives 8 heat."
+    },
+    {
+      "id": "dry_kindling",
+      "name": "Dry Kindling",
+      "arm": "Fire and Bolts",
+      "text": "Flame Wave gives 10 extra heat if it hits at least 1 enemy already burning."
+    },
+    {
+      "id": "copper_tips",
+      "name": "Copper Tips",
+      "arm": "Fire and Bolts",
+      "text": "At orange or white heat, each Bolt deals 35% more damage to the first enemy it hits."
+    },
+    {
+      "id": "wide_flue",
+      "name": "Wide Flue",
+      "arm": "Fire and Bolts",
+      "text": "At orange or white heat, Flame Wave covers a 180-degree arc."
+    },
+    {
+      "id": "quick_dip",
+      "name": "Quick Dip",
+      "arm": "Quench",
+      "text": "Red Quench resets both Cleave and Bolt cooldowns to 0 seconds."
+    },
+    {
+      "id": "heat_rebate",
+      "name": "Heat Rebate",
+      "arm": "Quench",
+      "text": "Orange Quench leaves 15 heat if it breaks at least 1 shell."
+    },
+    {
+      "id": "empty_ladle",
+      "name": "Empty Ladle",
+      "arm": "Quench",
+      "text": "White Quench reaches 35% farther when it spends 0 folds."
+    },
+    {
+      "id": "crack_line",
+      "name": "Crack Line",
+      "arm": "Quench",
+      "text": "Orange Quench deals 60% more damage to enemies whose shells it breaks."
+    },
+    {
+      "id": "braced_boots",
+      "name": "Braced Boots",
+      "arm": "Endurance",
+      "text": "Take 15% less damage while dash is unavailable."
+    },
+    {
+      "id": "low_apron",
+      "name": "Low Apron",
+      "arm": "Endurance",
+      "text": "Below 50% life, enemy spells steal 0 heat."
+    },
+    {
+      "id": "last_crease",
+      "name": "Last Crease",
+      "arm": "Endurance",
+      "text": "A heavy hit leaves you 1 fold if you held at least 3."
+    },
+    {
+      "id": "steam_jacket",
+      "name": "Steam Jacket",
+      "arm": "Endurance",
+      "text": "An automatic white burst that hits an enemy restores 6% of maximum life."
+    },
+    {
+      "id": "market_feet",
+      "name": "Market Feet",
+      "arm": "Speed and hordes",
+      "text": "Move 20% faster at 5 or more kills in a row."
+    },
+    {
+      "id": "hot_crossing",
+      "name": "Hot Crossing",
+      "arm": "Speed and hordes",
+      "text": "Dashing through a warning or hostile shot grants 12 heat once per dash."
+    },
+    {
+      "id": "open_road",
+      "name": "Open Road",
+      "arm": "Speed and hordes",
+      "text": "Reaching 5, 10 or 15 kills in a row makes dash ready immediately."
+    },
+    {
+      "id": "bell_runner",
+      "name": "Bell Runner",
+      "arm": "Speed and hordes",
+      "text": "At 8 or more kills in a row, Cleave and Flame Wave gain 30% more reach."
+    }
+  ],
+  "keystones": [
+    {
+      "id": "one_good_nail",
+      "name": "One Good Nail",
+      "arm": "Blows",
+      "text": "White Quench deals 100% more damage if it hits 1 enemy but deals 75% less if it hits more."
+    },
+    {
+      "id": "mill_of_blades",
+      "name": "Mill of Blades",
+      "arm": "Blows",
+      "text": "Cleave swings through 360 degrees for 60% more damage but loses 35% of its reach."
+    },
+    {
+      "id": "scatter_rivets",
+      "name": "Scatter Rivets",
+      "arm": "Fire and Bolts",
+      "text": "Bolt fires 2 extra projectiles but every projectile stops at the first enemy."
+    },
+    {
+      "id": "slow_roast",
+      "name": "Slow Roast",
+      "arm": "Fire and Bolts",
+      "text": "Flame Wave inflicts 3 times its normal burn but deals 0 direct damage."
+    },
+    {
+      "id": "shallow_bucket",
+      "name": "Shallow Bucket",
+      "arm": "Quench",
+      "text": "A manual red Quench leaves 18 heat but you can hold 0 folds."
+    },
+    {
+      "id": "undertow_trough",
+      "name": "Undertow Trough",
+      "arm": "Quench",
+      "text": "Orange Quench pulls enemies inward and deals 100% more damage but white Quench deals 0 damage."
+    },
+    {
+      "id": "shut_the_valve",
+      "name": "Shut the Valve",
+      "arm": "Endurance",
+      "text": "Automatic white bursts deal 120% more damage but you cannot Quench by hand."
+    },
+    {
+      "id": "running_the_kiln",
+      "name": "Running the Kiln",
+      "arm": "Speed and hordes",
+      "text": "At 5 or more kills in a row your skills deal 100% more damage but below 5 they deal 30% less."
+    }
+  ]
+}

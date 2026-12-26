@@ -170,7 +170,7 @@ fun GrindLabScreen(
                     Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "Play 2.5D Arena (Lv ${state.playerLevel} · +${state.magicFindPercent.roundToInt()}% MF)",
+                        text = "Play Emberforge",
                         style = MaterialTheme.typography.labelLarge
                     )
                 }

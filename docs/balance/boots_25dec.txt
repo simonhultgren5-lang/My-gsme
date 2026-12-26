@@ -1,0 +1,89 @@
+mixed
+  none   ordinary  100% clumsy  100% time   +0% life lost   1% | Nail +0 Wheel +0 Nails +0 Bake +0 Dips +0 Yard +0 Kiln +0 Body +0
+  WET    ordinary  100% clumsy  100% time   +9% life lost   3% | Nail +25 Wheel +0 Nails +0 Bake +50 Dips -25 Yard +0 Kiln +0 Body +25
+  COAL   ordinary  100% clumsy  100% time   +6% life lost   4% | Nail +25 Wheel +0 Nails -25 Bake +50 Dips +0 Yard +0 Kiln +0 Body +0
+  LAST   ordinary  100% clumsy  100% time   +6% life lost   2% | Nail +0 Wheel +0 Nails +0 Bake +50 Dips +0 Yard +0 Kiln +0 Body +0
+elite
+  none   ordinary  100% clumsy   99% time   +0% life lost   7% | Nail +0 Wheel +0 Nails +0 Bake +0 Dips +0 Yard +0 Kiln +0 Body +0
+  WET    ordinary   99% clumsy   92% time   -5% life lost   9% | Nail -8 Wheel -8 Nails -20 Bake +0 Dips -7 Yard +0 Kiln +0 Body +0
+  COAL   ordinary  100% clumsy   91% time   -6% life lost   5% | Nail -15 Wheel -8 Nails -15 Bake -6 Dips -7 Yard +0 Kiln +8 Body -5
+  LAST   ordinary   98% clumsy   90% time   -5% life lost  13% | Nail -15 Wheel -17 Nails -10 Bake -6 Dips +0 Yard +0 Kiln +8 Body +0
+Warden
+  none   ordinary   98% clumsy   80% time   +0% life lost  25% | Nail +0 Wheel +0 Nails +0 Bake +0 Dips +0 Yard +0 Kiln +0 Body +0
+  WET    ordinary   99% clumsy   89% time   -0% life lost  25% | Nail +0 Wheel +5 Nails -3 Bake +4 Dips -4 Yard +0 Kiln +0 Body -2
+  COAL   ordinary   98% clumsy   86% time   -0% life lost  24% | Nail +0 Wheel -5 Nails +0 Bake +8 Dips +4 Yard +0 Kiln +0 Body -7
+  LAST   ordinary  100% clumsy   85% time   +1% life lost  26% | Nail +10 Wheel +0 Nails +3 Bake +8 Dips -4 Yard -6 Kiln +0 Body -2
+Hinge
+  none   ordinary   94% clumsy   79% time   +0% life lost  38% | Nail +0 Wheel +0 Nails +0 Bake +0 Dips +0 Yard +0 Kiln +0 Body +0
+  WET    ordinary  100% clumsy   80% time   -0% life lost  30% | Nail +3 Wheel +0 Nails -4 Bake -5 Dips +0 Yard +2 Kiln +3 Body -3
+  COAL   ordinary  100% clumsy   76% time   -0% life lost  33% | Nail -3 Wheel +7 Nails -4 Bake -5 Dips +2 Yard +0 Kiln +0 Body +0
+  LAST   ordinary  100% clumsy   82% time   +2% life lost  31% | Nail +0 Wheel +11 Nails -6 Bake +2 Dips +2 Yard +2 Kiln +3 Body -1
+
+== none
+.SURVIVE 13 points, level 14, ROPE_MILE. Won by an ordinary / a clumsy player, median seconds, life lost / won back in a fight
+SURVIVE The Last Nail      imps 100/100% ORANGE 1 s -3%/+0% | mixed 100/100% ORANGE 4 s -0%/+0% | shooters 100/100% ORANGE 3 s -5%/+0% | elite 100/100% FOLDS3 far 13 s -14%/+0% | Warden 100/100% WHITE far 21 s -18%/+0% | Hinge 100/100% FOLDS3 far 33 s -36%/+0%
+SURVIVE Inside the Wheel   imps 100/100% WHITE far 1 s -0%/+0% | mixed 100/100% WHITE 3 s -0%/+0% | shooters 100/100% WHITE 2 s -0%/+0% | elite 100/100% ORANGE far 12 s -0%/+0% | Warden 100/100% FOLDS3 far 21 s -26%/+0% | Hinge 100/100% FOLDS3 28 s -16%/+0%
+SURVIVE Five Hot Nails     imps 100/100% WHITE far 1 s -0%/+0% | mixed 100/100% FOLDS3 4 s -0%/+0% | shooters 100/100% WHITE far 2 s -0%/+0% | elite 100/90% ORANGE far 20 s -14%/+0% | Warden 90/90% FOLDS3 far 32 s -24%/+0% | Hinge 100/70% FOLDS5 far 53 s -39%/+0%
+SURVIVE The Long Bake      imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% FOLDS3 2 s -6%/+0% | shooters 100/100% WHITE far 2 s -0%/+0% | elite 100/100% WHITE far 16 s -0%/+0% | Warden 100/90% FOLDS3 far 26 s -26%/+0% | Hinge 100/80% FOLDS5 far 42 s -29%/+0%
+SURVIVE Three Quick Dips   imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% WHITE far 4 s -0%/+0% | shooters 100/100% WHITE far 2 s -0%/+0% | elite 100/100% RED far 14 s -7%/+0% | Warden 100/80% RED far 28 s -16%/+0% | Hinge 100/100% RED far 40 s -40%/+0%
+SURVIVE The Shell Yard     imps 100/100% FOLDS5 1 s -0%/+0% | mixed 100/100% ORANGE 3 s -0%/+0% | shooters 100/100% ORANGE 2 s -0%/+0% | elite 100/100% ORANGE far 15 s -0%/+0% | Warden 100/40% ORANGE far 33 s -34%/+0% | Hinge 100/80% ORANGE far 45 s -38%/+0%
+SURVIVE The Walking Kiln   imps 100/100% FOLDS5 2 s -0%/+0% | mixed 100/100% ORANGE far 5 s -4%/+1% | shooters 100/100% ORANGE far 4 s -3%/+1% | elite 100/100% RED 13 s -18%/+4% | Warden 100/100% ORANGE far 24 s -17%/+13% | Hinge 100/100% NEVER 38 s -24%/+19%
+SURVIVE The Fifth Body     imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% WHITE far 4 s -0%/+0% | shooters 100/100% WHITE far 5 s -0%/+0% | elite 100/100% FOLDS5 far 22 s -0%/+0% | Warden 90/40% FOLDS5 far 44 s -38%/+0% | Hinge 50/0% FOLDS5 68 s -83%/+0%
+SURVIVE quenches red 39% orange 27% white 32% of 2580
+SURVIVE time imps, median 1.2 s: The Last Nail +27%, Inside the Wheel +3%, Five Hot Nails -4%, The Long Bake -35%, Three Quick Dips -3%, The Shell Yard +15%, The Walking Kiln +29%, The Fifth Body -16%
+SURVIVE time mixed, median 3.7 s: The Last Nail +19%, Inside the Wheel -22%, Five Hot Nails -2%, The Long Bake -35%, Three Quick Dips +6%, The Shell Yard -30%, The Walking Kiln +37%, The Fifth Body +2%
+SURVIVE time shooters, median 2.1 s: The Last Nail +63%, Inside the Wheel +6%, Five Hot Nails -6%, The Long Bake -7%, Three Quick Dips -9%, The Shell Yard -17%, The Walking Kiln +100%, The Fifth Body +125%
+SURVIVE time elite, median 14.9 s: The Last Nail -11%, Inside the Wheel -17%, Five Hot Nails +36%, The Long Bake +7%, Three Quick Dips -2%, The Shell Yard +2%, The Walking Kiln -10%, The Fifth Body +49%
+SURVIVE time Warden, median 26.8 s: The Last Nail -21%, Inside the Wheel -20%, Five Hot Nails +21%, The Long Bake -4%, Three Quick Dips +4%, The Shell Yard +23%, The Walking Kiln -11%, The Fifth Body +63%
+SURVIVE time Hinge, median 40.9 s: The Last Nail -19%, Inside the Wheel -33%, Five Hot Nails +29%, The Long Bake +2%, Three Quick Dips -2%, The Shell Yard +11%, The Walking Kiln -6%, The Fifth Body +66%
+== WET
+.SURVIVE 13 points, level 14, ROPE_MILE. Won by an ordinary / a clumsy player, median seconds, life lost / won back in a fight
+SURVIVE The Last Nail      imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% ORANGE far 5 s -8%/+0% | shooters 100/100% ORANGE 4 s -8%/+0% | elite 100/100% FOLDS3 far 12 s -6%/+0% | Warden 100/100% WHITE 21 s -20%/+0% | Hinge 100/90% FOLDS3 34 s -29%/+0%
+SURVIVE Inside the Wheel   imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% WHITE 3 s -0%/+0% | shooters 100/100% WHITE 2 s -0%/+0% | elite 100/100% WHITE far 11 s -0%/+0% | Warden 100/100% FOLDS5 far 22 s -15%/+0% | Hinge 100/100% FOLDS3 28 s -16%/+0%
+SURVIVE Five Hot Nails     imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% WHITE far 4 s -0%/+0% | shooters 100/100% WHITE far 2 s -0%/+0% | elite 90/50% FOLDS5 far 16 s -22%/+0% | Warden 100/100% FOLDS5 far 31 s -17%/+0% | Hinge 100/70% FOLDS5 far 51 s -30%/+0%
+SURVIVE The Long Bake      imps 100/100% ORANGE far 1 s -0%/+0% | mixed 100/100% FOLDS3 3 s -0%/+0% | shooters 100/100% WHITE far 2 s -0%/+0% | elite 100/100% WHITE far 16 s -0%/+0% | Warden 100/90% FOLDS3 far 27 s -22%/+0% | Hinge 100/80% FOLDS5 far 40 s -26%/+0%
+SURVIVE Three Quick Dips   imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% WHITE far 3 s -0%/+0% | shooters 100/100% WHITE far 2 s -0%/+0% | elite 100/100% RED far 13 s -6%/+0% | Warden 100/90% RED 27 s -22%/+0% | Hinge 100/90% RED 40 s -36%/+0%
+SURVIVE The Shell Yard     imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% ORANGE 3 s -0%/+0% | shooters 100/100% ORANGE 2 s -0%/+0% | elite 100/100% ORANGE far 15 s -0%/+0% | Warden 100/80% ORANGE far 33 s -45%/+0% | Hinge 100/90% ORANGE far 46 s -38%/+0%
+SURVIVE The Walking Kiln   imps 100/100% RED far 1 s -0%/+0% | mixed 100/100% FOLDS5 far 5 s -9%/+2% | shooters 100/100% ORANGE far 4 s -5%/+0% | elite 100/90% FOLDS3 13 s -23%/+7% | Warden 100/100% FOLDS5 far 24 s -12%/+10% | Hinge 100/100% FOLDS5 far 39 s -27%/+21%
+SURVIVE The Fifth Body     imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% FOLDS5 5 s -4%/+0% | shooters 100/100% RED 5 s -4%/+0% | elite 100/100% FOLDS5 far 22 s -12%/+0% | Warden 90/50% FOLDS3 far 43 s -47%/+0% | Hinge 100/20% FOLDS5 far 66 s -38%/+0%
+SURVIVE quenches red 42% orange 23% white 33% of 2539
+SURVIVE time imps, median 1.1 s: The Last Nail +27%, Inside the Wheel -15%, Five Hot Nails +10%, The Long Bake -13%, Three Quick Dips -2%, The Shell Yard +2%, The Walking Kiln +28%, The Fifth Body -14%
+SURVIVE time mixed, median 3.5 s: The Last Nail +35%, Inside the Wheel -21%, Five Hot Nails +6%, The Long Bake -19%, Three Quick Dips -6%, The Shell Yard -26%, The Walking Kiln +44%, The Fifth Body +31%
+SURVIVE time shooters, median 2.2 s: The Last Nail +77%, Inside the Wheel +3%, Five Hot Nails -3%, The Long Bake -8%, Three Quick Dips -15%, The Shell Yard -11%, The Walking Kiln +78%, The Fifth Body +132%
+SURVIVE time elite, median 14.3 s: The Last Nail -19%, Inside the Wheel -22%, Five Hot Nails +13%, The Long Bake +11%, Three Quick Dips -7%, The Shell Yard +6%, The Walking Kiln -6%, The Fifth Body +54%
+SURVIVE time Warden, median 27.2 s: The Last Nail -21%, Inside the Wheel -19%, Five Hot Nails +16%, The Long Bake +1%, Three Quick Dips -1%, The Shell Yard +21%, The Walking Kiln -11%, The Fifth Body +59%
+SURVIVE time Hinge, median 39.7 s: The Last Nail -15%, Inside the Wheel -30%, Five Hot Nails +28%, The Long Bake +0%, Three Quick Dips -0%, The Shell Yard +15%, The Walking Kiln -1%, The Fifth Body +65%
+== COAL
+SURVIVE 13 points, level 14, ROPE_MILE. Won by an ordinary / a clumsy player, median seconds, life lost / won back in a fight
+SURVIVE The Last Nail      imps 100/100% ORANGE 1 s -2%/+0% | mixed 100/100% ORANGE far 5 s -0%/+0% | shooters 100/100% WHITE 5 s -4%/+0% | elite 100/100% WHITE far 11 s -0%/+0% | Warden 100/100% WHITE far 21 s -23%/+0% | Hinge 100/100% WHITE 32 s -24%/+0%
+SURVIVE Inside the Wheel   imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% WHITE 3 s -0%/+0% | shooters 100/100% WHITE far 2 s -0%/+0% | elite 100/100% WHITE far 11 s -0%/+0% | Warden 100/90% FOLDS5 far 20 s -18%/+0% | Hinge 100/80% FOLDS5 30 s -31%/+0%
+SURVIVE Five Hot Nails     imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% FOLDS3 3 s -13%/+0% | shooters 100/100% WHITE far 2 s -0%/+0% | elite 100/50% FOLDS3 far 17 s -17%/+0% | Warden 100/80% FOLDS5 far 32 s -21%/+0% | Hinge 100/80% FOLDS5 far 51 s -34%/+0%
+SURVIVE The Long Bake      imps 100/100% ORANGE far 1 s -0%/+0% | mixed 100/100% FOLDS3 3 s -5%/+0% | shooters 100/100% WHITE 2 s -0%/+0% | elite 100/100% WHITE far 15 s -0%/+0% | Warden 100/90% FOLDS3 far 28 s -17%/+0% | Hinge 100/90% FOLDS5 far 40 s -27%/+0%
+SURVIVE Three Quick Dips   imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% WHITE 4 s -4%/+0% | shooters 100/100% WHITE 2 s -0%/+0% | elite 100/100% RED far 13 s -6%/+0% | Warden 100/100% RED far 29 s -13%/+0% | Hinge 100/90% RED 41 s -36%/+0%
+SURVIVE The Shell Yard     imps 100/100% NEVER 1 s -0%/+0% | mixed 100/100% ORANGE far 3 s -0%/+0% | shooters 100/100% ORANGE far 2 s -0%/+0% | elite 100/100% ORANGE far 15 s -0%/+0% | Warden 90/60% ORANGE far 33 s -41%/+0% | Hinge 100/70% ORANGE far 45 s -32%/+0%
+SURVIVE The Walking Kiln   imps 100/100% RED 1 s -0%/+0% | mixed 100/100% ORANGE far 5 s -6%/+1% | shooters 100/100% FOLDS3 far 4 s -2%/+0% | elite 100/90% ORANGE far 14 s -16%/+4% | Warden 100/100% ORANGE far 24 s -20%/+14% | Hinge 100/100% WHITE 38 s -29%/+21%
+SURVIVE The Fifth Body     imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% FOLDS3 4 s -7%/+0% | shooters 100/100% WHITE far 5 s -5%/+0% | elite 100/90% FOLDS5 far 21 s -0%/+0% | Warden 90/70% FOLDS5 far 41 s -35%/+0% | Hinge 100/0% FOLDS5 far 68 s -52%/+0%
+SURVIVE quenches red 40% orange 22% white 37% of 2530
+SURVIVE time imps, median 1.1 s: The Last Nail +31%, Inside the Wheel -6%, Five Hot Nails +12%, The Long Bake -23%, Three Quick Dips -8%, The Shell Yard +6%, The Walking Kiln +27%, The Fifth Body -13%
+SURVIVE time mixed, median 3.4 s: The Last Nail +34%, Inside the Wheel -7%, Five Hot Nails -7%, The Long Bake -15%, Three Quick Dips +7%, The Shell Yard -12%, The Walking Kiln +49%, The Fifth Body +22%
+SURVIVE time shooters, median 2.2 s: The Last Nail +114%, Inside the Wheel -8%, Five Hot Nails -6%, The Long Bake +6%, Three Quick Dips -16%, The Shell Yard -16%, The Walking Kiln +91%, The Fifth Body +127%
+SURVIVE time elite, median 14.7 s: The Last Nail -23%, Inside the Wheel -24%, Five Hot Nails +18%, The Long Bake +4%, Three Quick Dips -8%, The Shell Yard +5%, The Walking Kiln -4%, The Fifth Body +42%
+SURVIVE time Warden, median 28.4 s: The Last Nail -24%, Inside the Wheel -28%, Five Hot Nails +11%, The Long Bake -1%, Three Quick Dips +1%, The Shell Yard +15%, The Walking Kiln -15%, The Fifth Body +45%
+SURVIVE time Hinge, median 40.6 s: The Last Nail -22%, Inside the Wheel -25%, Five Hot Nails +25%, The Long Bake -1%, Three Quick Dips +1%, The Shell Yard +12%, The Walking Kiln -6%, The Fifth Body +67%
+== LAST
+SURVIVE 13 points, level 14, ROPE_MILE. Won by an ordinary / a clumsy player, median seconds, life lost / won back in a fight
+SURVIVE The Last Nail      imps 100/100% ORANGE far 2 s -0%/+0% | mixed 100/100% ORANGE far 4 s -0%/+0% | shooters 100/100% ORANGE 3 s -0%/+0% | elite 90/80% FOLDS5 11 s -27%/+0% | Warden 100/100% WHITE far 23 s -15%/+0% | Hinge 100/100% FOLDS3 far 33 s -20%/+0%
+SURVIVE Inside the Wheel   imps 100/100% WHITE 1 s -0%/+0% | mixed 100/100% WHITE 3 s -0%/+0% | shooters 100/100% WHITE 2 s -0%/+0% | elite 100/100% WHITE 10 s -6%/+0% | Warden 100/100% FOLDS3 far 21 s -19%/+0% | Hinge 100/90% WHITE 31 s -12%/+0%
+SURVIVE Five Hot Nails     imps 100/100% ORANGE 1 s -2%/+0% | mixed 100/100% WHITE 4 s -0%/+0% | shooters 100/100% WHITE far 2 s -0%/+0% | elite 90/70% FOLDS3 far 18 s -22%/+0% | Warden 100/90% FOLDS3 far 33 s -19%/+0% | Hinge 100/80% FOLDS5 far 50 s -28%/+0%
+SURVIVE The Long Bake      imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% FOLDS3 3 s -9%/+0% | shooters 100/100% WHITE 2 s -0%/+0% | elite 100/80% FOLDS5 far 15 s -23%/+0% | Warden 100/90% FOLDS5 far 28 s -29%/+0% | Hinge 100/80% FOLDS5 43 s -30%/+0%
+SURVIVE Three Quick Dips   imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% WHITE far 4 s -0%/+0% | shooters 100/100% WHITE far 2 s -0%/+0% | elite 100/100% RED far 14 s -6%/+0% | Warden 100/90% RED far 27 s -20%/+0% | Hinge 100/100% RED far 41 s -27%/+0%
+SURVIVE The Shell Yard     imps 100/100% NEVER far 1 s -0%/+0% | mixed 100/100% ORANGE 3 s -0%/+0% | shooters 100/100% ORANGE far 2 s -0%/+0% | elite 100/100% ORANGE far 15 s -0%/+0% | Warden 100/90% ORANGE far 31 s -39%/+0% | Hinge 100/70% ORANGE 46 s -50%/+0%
+SURVIVE The Walking Kiln   imps 100/100% FOLDS5 far 1 s -0%/+0% | mixed 100/100% NEVER far 5 s -6%/+2% | shooters 100/100% FOLDS5 far 4 s -0%/+0% | elite 100/90% FOLDS3 far 14 s -12%/+3% | Warden 100/100% NEVER far 24 s -9%/+7% | Hinge 100/100% FOLDS5 far 39 s -24%/+19%
+SURVIVE The Fifth Body     imps 100/100% ORANGE 1 s -0%/+0% | mixed 100/100% WHITE 4 s -0%/+0% | shooters 100/100% WHITE far 5 s -5%/+0% | elite 100/100% FOLDS5 far 22 s -6%/+0% | Warden 100/20% FOLDS5 43 s -55%/+0% | Hinge 100/40% FOLDS5 far 67 s -57%/+0%
+SURVIVE quenches red 40% orange 23% white 36% of 2537
+SURVIVE time imps, median 1.2 s: The Last Nail +46%, Inside the Wheel +11%, Five Hot Nails -11%, The Long Bake -26%, Three Quick Dips -11%, The Shell Yard +18%, The Walking Kiln +20%, The Fifth Body -20%
+SURVIVE time mixed, median 4.0 s: The Last Nail +10%, Inside the Wheel -28%, Five Hot Nails +0%, The Long Bake -21%, Three Quick Dips -0%, The Shell Yard -34%, The Walking Kiln +34%, The Fifth Body +9%
+SURVIVE time shooters, median 2.3 s: The Last Nail +47%, Inside the Wheel +2%, Five Hot Nails -11%, The Long Bake -2%, Three Quick Dips -21%, The Shell Yard -23%, The Walking Kiln +63%, The Fifth Body +123%
+SURVIVE time elite, median 14.3 s: The Last Nail -24%, Inside the Wheel -27%, Five Hot Nails +27%, The Long Bake +6%, Three Quick Dips -4%, The Shell Yard +4%, The Walking Kiln -5%, The Fifth Body +54%
+SURVIVE time Warden, median 27.8 s: The Last Nail -18%, Inside the Wheel -24%, Five Hot Nails +20%, The Long Bake +2%, Three Quick Dips -2%, The Shell Yard +12%, The Walking Kiln -15%, The Fifth Body +56%
+SURVIVE time Hinge, median 42.0 s: The Last Nail -21%, Inside the Wheel -27%, Five Hot Nails +19%, The Long Bake +3%, Three Quick Dips -3%, The Shell Yard +9%, The Walking Kiln -8%, The Fifth Body +60%

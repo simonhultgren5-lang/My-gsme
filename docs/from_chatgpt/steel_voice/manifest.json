@@ -1,0 +1,85 @@
+{
+  "events": [
+    [
+      0.06,
+      "cleave_1"
+    ],
+    [
+      0.53,
+      "cleave_2"
+    ],
+    [
+      1.05,
+      "quench_red"
+    ],
+    [
+      1.92,
+      "dash"
+    ],
+    [
+      2.34,
+      "crit"
+    ],
+    [
+      2.95,
+      "quench_orange"
+    ],
+    [
+      4.14,
+      "warden_slam"
+    ],
+    [
+      5.15,
+      "cleave_3"
+    ],
+    [
+      5.66,
+      "white_ready"
+    ],
+    [
+      6.63,
+      "fold_1"
+    ],
+    [
+      6.95,
+      "fold_2"
+    ],
+    [
+      7.27,
+      "fold_3"
+    ],
+    [
+      7.59,
+      "fold_4"
+    ],
+    [
+      7.91,
+      "fold_5"
+    ],
+    [
+      8.34,
+      "quench_white"
+    ]
+  ],
+  "clips": {
+    "cleave_1": 0.43,
+    "cleave_2": 0.43,
+    "cleave_3": 0.43,
+    "crit": 0.57,
+    "dash": 0.4,
+    "bolt": 0.51,
+    "flame_wave": 0.98,
+    "fold_1": 0.33,
+    "fold_2": 0.33,
+    "fold_3": 0.33,
+    "fold_4": 0.33,
+    "fold_5": 0.33,
+    "fold_lost": 0.57,
+    "white_ready": 1.0,
+    "quench_red": 0.63,
+    "quench_orange": 0.91,
+    "quench_white": 1.72,
+    "warden_slam": 1.3,
+    "forge_light": 1.94
+  }
+}

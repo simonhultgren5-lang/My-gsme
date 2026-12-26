@@ -1,0 +1,152 @@
+Emberforge — Act 2: The Salt Stair
+
+I would make Act 2 feel beautiful, unsettling and dangerous. The player leaves the burning darkness of Act 1 and enters a world so bright that it almost hurts.
+
+1. New environmental mechanics
+
+Mechanic	Gameplay
+
+Silver Rain	Temporary rainfall cools the blade faster but increases steam damage.
+Brittle Salt	Heavy attacks fracture salt platforms, exposing hidden paths and enemies.
+Turquoise Pools	Using Quench inside a pool creates an expanding steam explosion.
+Yellow Paths	Yellow cloth marks safe routes. Sometimes enemies have moved the markers.
+Rising Water	Certain encounters gradually flood, reducing available fighting space.
+Salt Armour	Enemies standing in dry salt slowly develop protective shells.
+Chain Bridges	Large enemies can damage bridges during combat.
+Mirage Pools	Reflections reveal hidden enemies, treasure and entrances.
+
+
+2. Act 2 locations
+
+Location	Identity
+
+The Drowned Orchard	Dead apple trees, shallow water and abandoned carts.
+The White Ascent	Enormous salt terraces disappearing into clouds.
+Nell's Sluice	A small settlement built around ancient water machinery.
+The Rope Roads	Suspended wooden paths above deep turquoise ravines.
+The Mirror Pans	Perfectly reflective pools hiding Underwings.
+The Needle Marsh	Tall reeds, silver rain and hunting Needlewives.
+The Broken Aqueduct	Ruined stone channels with powerful currents.
+The Last Floodgate	Old Hinge's boss arena.
+
+
+3. Give every enemy a memorable mechanic
+
+- Tugmussel — catches the hero with its rope tongue. Dash breaks the connection.
+- Panback — charges into walls, shedding its salt armour and becoming vulnerable.
+- Underwing — appears first as a reflection before emerging from the pool.
+- Needlewife — inflates its red throat before firing a piercing needle attack.
+- Old Hinge — physically changes the arena by opening and closing floodgates.
+
+4. Old Hinge — Three-phase boss fight
+
+Phase 1 — The Gate Stands
+
+100–70% health.
+
+- Massive salt-claw slams.
+- Chain sweeps.
+- Protective floodgate shell.
+- Breakable salt deposits.
+
+Phase 2 — The Water Rises
+
+70–35% health.
+
+- The waterfall becomes stronger.
+- Parts of the arena flood.
+- Tugmussels emerge from drainage channels.
+- The player can operate two emergency sluices.
+
+Phase 3 — Nothing Holds
+
+35–0% health.
+
+- The wooden floodgate breaks apart.
+- Old Hinge becomes faster and more aggressive.
+- Broken chains drag across the arena.
+- Water periodically washes across the battlefield.
+- Exposed weak point underneath the destroyed shell.
+
+5. New ability gems
+
+Ability	Effect
+
+Brinehook	Throw a heated hook that pulls enemies toward you.
+Saltburst	Grow brittle salt crystals beneath enemies and shatter them.
+Steamstep	Leave a delayed steam explosion at your previous position.
+Undertow	Create a current that draws enemies into one location.
+Iron Tide	Release a rolling wall of molten metal.
+Bellows Breath	Hold to release a widening stream of superheated steam.
+
+
+6. Six new unique items
+
+Item	Power	Downside
+
+The Broken Hinge	Quench releases a sweeping chain.	Reduced Quench radius.
+Nell's Last Wrench	Heavy attacks dismantle enemy armour.	Slower attacks.
+The Drowned Apple	Healing creates a protective steam cloud.	Reduced healing.
+Whiteback	Standing still builds salt armour.	Moving removes accumulated armour.
+The Silver Throat	Projectiles pierce enemies and return.	Reduced initial damage.
+Ropekeeper's Hands	Every fifth melee hit pulls nearby enemies closer.	Reduced attack reach.
+
+
+7. A new crafting system — Salt Tempering
+
+Nell teaches the hero to temper equipment using different salts.
+
+- White Salt — defensive properties.
+- Blue Salt — ability modifications.
+- Red Salt — offensive properties.
+- Black Salt — powerful bonuses with dangerous drawbacks.
+- Golden Salt — rare crafting material that preserves a chosen modifier during reforging.
+
+Equipment should never be destroyed during crafting.
+
+8. Visual effects that would make Act 2 stand out
+
+- Steam rising from the hero's boots when walking through shallow water.
+- Silver raindrops evaporating against white-hot armour.
+- Turquoise reflections beneath enemies.
+- Salt crystals exploding into hundreds of tiny fragments.
+- Yellow cloth reacting to boss attacks.
+- White-hot weapons leaving temporary glowing footprints.
+- Water ripples expanding with every heavy attack.
+- Distant waterfalls disappearing into clouds.
+- Salt accumulating on defeated enemies.
+- A brief rainbow in the waterfall mist after defeating Old Hinge.
+
+9. A secret boss — The Man Beneath the Water
+
+Throughout Act 2, the player occasionally sees a second reflection beneath their character.
+
+It gradually becomes more independent.
+
+Eventually, it stops following them.
+
+At a hidden location, the reflection climbs out of the water carrying a cold, silver version of the hero's weapon.
+
+It copies the player's equipped abilities but uses cold instead of heat.
+
+Defeating it unlocks a secret ability gem called Stillwater.
+
+10. The ending of Act 2
+
+After Old Hinge dies, the ancient floodgate finally opens.
+
+The water drains away.
+
+Beneath the salt terraces, hundreds of enormous iron chains descend into a dark, bottomless opening.
+
+Every chain is glowing red.
+
+Nell looks down and says:
+
+> “Well. That explains why the water was warm.”
+
+
+
+ACT III — THE HANGING FURNACE
+
+An entire underground industrial kingdom suspended by chains above a sea of molten iron.

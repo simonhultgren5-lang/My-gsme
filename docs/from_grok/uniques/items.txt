@@ -1,0 +1,89 @@
+Row 1 — Boots
+
+1. Anvil-Heel Greaves — Boots
+
+- Rule: Standing still for one second turns your next Dash into a short slam that breaks shells in place.
+- Drawback: You cannot Dash twice without stopping first.
+- Who it is for: For patient bruisers who plant their feet to crack armored packs instead of zipping across the room.
+- What it looks like: Heavy blackened-iron greaves with flat anvil-shaped bronze heels scarred by white-hot hammer blows.
+
+2. Bellows-Step Treads — Boots
+
+- Rule: Walking without Dashing builds blade heat slowly; Dashing dumps half your current heat to double Dash distance.
+- Drawback: Dashing at white heat drops you straight to red.
+- Who it is for: For players who prefer steady footwork to feed their blade and save Dash as an emergency escape.
+- What it looks like: Ribbed dark-leather boots bound in soot-stained bronze straps with tiny copper air vents along the soles.
+
+3. Backdraft Sabatons — Boots
+
+- Rule: Dashing snaps you backward from where you aim and fires a Shockwave forward from the spot you left.
+- Drawback: Your Dash can no longer pass through enemies.
+- Who it is for: For kiting players who control space by aiming at threats while leaping out of reach.
+- What it looks like: Curved charcoal-iron sabatons with flared bronze heel spurs glowing faintly with trapped ember dust.
+
+***
+
+Row 2 — Helmets
+
+4. Cinder-Cage Helm — Helmet
+
+- Rule: Taking a heavy hit does not waste your folds; it triggers a red Quench around you using them up.
+- Drawback: Your blade cools twice as fast when you stop swinging.
+- Who it is for: For aggressive brawlers who stay in melee range and want an automatic pushback when a heavy swing lands.
+- What it looks like: A barred blackened-iron face-cage helmet lined with scorched bronze rivets and dull orange ash inside the grate.
+
+5. Temper-Crown Visor — Helmet
+
+- Rule: You can stack up to 8 folds instead of 5, and each fold above 5 widens Quench and Bladestorm.
+- Drawback: Even a light hit strips all your folds at once.
+- Who it is for: For high-risk players who dodge cleanly at white heat to unleash one massive room-ending burst.
+- What it looks like: A tall, narrow tarnished-bronze visor hammered with eight notched ridges along the brow like tally marks.
+
+6. Cold-Iron Hood — Helmet
+
+- Rule: Your blade never cools while you are moving, and Quench heals a sliver of health for each fold spent.
+- Drawback: Standing still drains your heat to zero within two seconds.
+- Who it is for: For restless players who keep circling between packs and want sustain tied to relentless movement.
+- What it looks like: A weathered dark-iron coif draped in ash-grey oiled leather with a cold blue-steel nose guard.
+
+***
+
+Row 3 — Rings
+
+7. The Third-Blow Band — Ring
+
+- Rule: Every third strike in a row without missing skips straight up one heat tier; missing resets the count.
+- Drawback: Your first two strikes generate no heat at all.
+- Who it is for: For disciplined fighters who time clean three-hit combos instead of swinging wildly at empty air.
+- What it looks like: A thick hammered-iron ring set with three tiny recessed bronze studs, the third glowing faint orange.
+
+8. Slag-Chain Signet — Ring
+
+- Rule: Killing three enemies within two seconds refreshes Brinehook and Flame Wave immediately, once per heat cycle.
+- Drawback: Abilities cool down half as fast if you fail to kill.
+- Who it is for: For fast pack-clearers who pull enemies together and chain abilities off multi-kills.
+- What it looks like: A heavy blackened-bronze signet linked with three miniature forged chain rings around a dark slag stone.
+
+9. Quench-Bell Ring — Ring
+
+- Rule: Quenching within one second of killing an enemy doubles its push, shell-break, or clear radius.
+- Drawback: Quenching without a recent kill has half its normal reach.
+- Who it is for: For players who finish one weak foe first to set up a huge follow-up Quench on the pack.
+- What it looks like: A cracked miniature foundry-bell ring cast in dark worn bronze with a tiny iron clapper inside the hoop.
+
+***
+
+Weakest Item & Fix: Bellows-Step Treads
+
+Why it's the weakest: Building heat by walking encourages pacing in circles before a fight instead of swinging, and dumping heat on Dash punishes using Dash in combat rather than making movement fun.
+
+Improved version — Forge-Vault Treads — Boots
+
+- Rule: Dashing within one second of a Quench pulls nearby enemies toward where you started and cools Dash in half.
+- Drawback: Dashing while your blade is hot deals no Dash damage.
+- Who it is for: For combo players who erupt with Quench and snap out immediately while clumping survivors for the next Cleave.
+- What it looks like: Ribbed dark-leather boots bound in soot-stained bronze straps with curved iron hooks along the insteps.
+
+***
+
+Image check: "unique_items_3x3.png" is "1536×1536" (nine "512×512" squares, pure "#000000" outer borders on all 9 cells, no text or frames). Pass 1 fixed a stray sliver in cell 2, the 3-stud ring, and the anvil-heel placement; Pass 2 cleaned the pale grey halo patches behind both Backdraft Sabatons heel spurs. Not tested: on your Samsung phone or inside the game inventory (note that at 48 px the three boot pairs share a tall silhouette, and Temper-Crown Visor's brow ridges read as notched slots).

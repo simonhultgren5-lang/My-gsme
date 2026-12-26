@@ -1,0 +1,85 @@
+EMBERFORGE   /   THE FIVE ARMS
+
+This is a proposed replacement for the small tree. The game has not been changed.
+
+1. MAP
+
+Ember is free. Buy at most 35 of the 88 paid nodes at one point each. Use min(level - 1, 35) for the total. Only one keystone can be active. A refund must leave every remaining node connected to Ember. On migration, return all spent points up to the new cap. Do not silently keep obsolete node effects.
+
+Clockwise from the top, B is Blows, F is Fire and Bolts, Q is Quench, E is Endurance and S is Speed and hordes. Every arm has 12 small nodes and four big ones, plus the outer keystones. The letter and digit are map references. The stable game IDs are in passives.json.
+
+On each arm, spend two small points to enter. Two parallel paths lead to big nodes 1 and 2, each costing two small nodes and the big node. Either path opens two more small points in a row. The second of those is the junction. Five free links connect the junctions in a ring. From a junction take either outer path to 3 or 4, again two small nodes and one big one. A star is attached to the matching outer node, so B3K hangs off B3. All edges work both ways, including the ring. You may work back down a neighbouring arm.
+
+layout.json contains all 89 nodes, their positions, small passive gains, undirected links and purchase order for every preset. Each small node adds one TreeGain stat. Planner.html works offline. Passives and presets are proposals only.
+
+2 AND 3. See passives.json for the 20 big nodes and 8 keystones. In each arm the big nodes appear in order 1 through 4.
+
+RULES TO KEEP
+Use actual blade colour for skill checks. Use the resolved Quench colour after Three Strikes for Quench effects. A promoted white does not reset dash or leave 18 heat. Auto bursts cannot chain. Keep the existing Quench and Flint Step cooldowns. Hot Crossing and Flint Step share the same qualifying dash and cooldown, giving 42 base heat together with ordinary gloves. Echo never pays heat, folds or refunds. Spark Toll is for the original middle projectile only, on its first hit. Check the Bolt colour at cast. Skill damage and reach bonuses apply at cast. Hooked Heel and Undertow Trough reverse ordinary knockback without moving immovable enemies. Slow Roast computes the strongest normal burn, including Kindle, before zeroing direct damage. Burns refresh without stacking. Last Crease never overrides Brittle Steel or restores folds consumed by an automatic burst. Shut the Valve needs Boil Over or Held Breath for automatic bursts. Do not invent a free burst for that keystone. Use the existing kill combo, not all kills in the room. Open Road triggers once for each threshold crossed, never once per frame. Quench is not a skill for Running the Kiln.
+
+4. EIGHT BUILDS
+
+Each route uses two main arms with 13 points each. Buy both entrance nodes, the three listed branches and both junction nodes on each. Enter the third arm via the indicated ring link, buy both junction nodes and both listed branches, for 8 points. Take the matching star for 1 more. For example B123 means B1, B2 and B3 with their small nodes. In each build the skill named first is the main skill. These are ordinary traits. Omitted slots are flexible.
+
+1. The Last Nail — B123 E123 S12 (bridge from B)
+Bare Anvil / Hooked Heel / Twice Turned / Braced Boots / Low Apron / Last Crease / Market Feet / Hot Crossing
+Keystone — One Good Nail
+Cleave: Swift, Force, Chill
+Cold Bite / Flint Step / Boil Over / Far Quench
+Clear the small fry first. Stand off to one side so the white circle catches only the boss. Hold Cleave for 3 white swings, then tap Quench before the next heavy hit.
+
+2. Inside the Wheel — B124 S124 E14 (bridge from S)
+Bare Anvil / Hooked Heel / Back Teeth / Market Feet / Hot Crossing / Bell Runner / Braced Boots / Steam Jacket
+Keystone — Mill of Blades
+Cleave: Widen, Swift, Kindle
+Sledge Rhythm / Flint Step / Held Breath / Three Strikes
+Dash through a warning into the middle. Hold Cleave without turning. Stay close for Back Teeth and tap white Quench before a big hit.
+
+3. Five Hot Nails — F123 S123 Q13 (bridge from F)
+Spark Toll / Dry Kindling / Copper Tips / Market Feet / Hot Crossing / Open Road / Quick Dip / Empty Ladle
+Keystone — Scatter Rivets
+Bolt: Split, Force, Swift. Flame Wave: Chill, Widen
+Flint Step / Boil Over / Far Quench
+Walk sideways to spread the five shots. Use Flame Wave to slow the front rank. Step close to a large enemy at orange so several shots land, then dash back and fire a white Quench over the front row.
+
+4. The Long Bake — F124 E124 S12 (bridge from E)
+Spark Toll / Dry Kindling / Wide Flue / Braced Boots / Low Apron / Steam Jacket / Market Feet / Hot Crossing
+Keystone — Slow Roast
+Flame Wave: Kindle, Widen, Force. Bolt: Swift, Chill
+Flint Step / Boil Over / Far Quench
+Run a half circle, slow the leaders with Bolt, then sweep the pack with Flame Wave. Leave them burning while you circle. Refresh with a hotter wave or let white expire in the next pack.
+
+5. Three Quick Dips — Q123 S123 B12 (bridge from S)
+Quick Dip / Heat Rebate / Empty Ladle / Market Feet / Hot Crossing / Open Road / Bare Anvil / Hooked Heel
+Keystone — Shallow Bucket
+Cleave: Swift, Force, Widen. Bolt: Chill
+Cold Bite / Last Coal / Boil Over / Three Strikes
+Hold Cleave to red. Tap Quench, strike once, then tap again when ready. Dash between packs. After 3 red releases, step into the biggest group for the promoted white one.
+
+6. The Shell Yard — Q124 F124 B12 (bridge from F)
+Quick Dip / Heat Rebate / Crack Line / Spark Toll / Dry Kindling / Wide Flue / Bare Anvil / Hooked Heel
+Keystone — Undertow Trough
+Cleave: Force, Widen. Bolt: Swift, Chill. Flame Wave: Kindle, Echo
+Sledge Rhythm / Last Coal / Boil Over / Far Quench
+Use Bolt to line up the pack and a slow Cleave to reach orange. Stop swinging. Face the shell, tap Quench to pull the group together, then send Flame Wave through the pile.
+
+7. The Walking Kiln — E134 B134 S12 (bridge from E)
+Braced Boots / Last Crease / Steam Jacket / Bare Anvil / Twice Turned / Back Teeth / Market Feet / Hot Crossing
+Keystone — Shut the Valve
+Cleave: Swift, Widen, Force
+Sledge Rhythm / Flint Step / Boil Over / Far Quench
+Build white on the front line. Keep swinging for folds, then steer toward the next group and face its centre as white expires. Save your right thumb for dash.
+
+8. The Fifth Body — S134 B124 F24 (bridge from B)
+Market Feet / Open Road / Bell Runner / Bare Anvil / Hooked Heel / Back Teeth / Dry Kindling / Wide Flue
+Keystone — Running the Kiln
+Flame Wave: Widen, Kindle, Chill. Cleave: Swift, Force, Echo
+Cold Bite / Flint Step / Held Breath / Three Strikes
+Circle the weakest enemies and open with Flame Wave. At kill 5, dash to the next group. Hold Cleave for the finish, then use the resets at 10 and 15 to keep moving. Save a white Quench for the leader.
+
+5. FIRST BALANCE TEST
+
+Three Quick Dips is my first suspect. Shallow Bucket leaves 18 heat and a single ordinary Cleave adds 8, reaching 26 before other bonuses. Red starts at 25. Cold Bite guarantees a crit, Quick Dip resets Cleave, and red resets dash. Three Strikes turns every fourth manual release white after three reds. The promoted white still empties the weapon, and the 0.6-second Quench cooldown still applies. Compare against the same route at 10 retained heat over one crowded room and one Warden fight. Check the ordinary and Living amulets separately. Ten heat stops the unaided one-hit refill but Bare Anvil or other bonuses can still earn it.
+
+SOURCE CHECK
+The linked SkillHeat.kt returned HTTP 404. The claude/first-build tree showed no file by that name. Used FOR_CHATGPT.md, PassiveTree.kt, TraitRules.kt, HeatRules.kt, GemModels.kt, FiringRules.kt, ArenaEngine.kt and the browser controls on that branch. The current level limit would otherwise allow 99 points. Recheck against any newer unpublished skill rules before merging.

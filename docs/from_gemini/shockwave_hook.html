@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Emberforge — SHOCKWAVE & HOOK</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #0a090c; color: #e8dfd1;
+    font-family: Georgia, serif;
+    overflow: hidden; display: flex; justify-content: center; align-items: center;
+  }
+  #wrap {
+    position: relative; width: 100%; max-width: 390px; height: 100%; max-height: 780px;
+    background: #141216; overflow: hidden;
+    box-shadow: 0 0 40px rgba(0,0,0,0.9); border: 1px solid #2e2624;
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #top {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none; font-size: 12px; text-shadow: 0 1px 2px #000;
+  }
+  .badge {
+    background: rgba(12,10,13,0.84); padding: 5px 9px; border-radius: 4px;
+    border: 1px solid rgba(255,210,150,0.18); color: #e6d8c3;
+    font-variant-numeric: tabular-nums;
+  }
+  #hud {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 8px 8px 12px;
+    background: linear-gradient(to top, rgba(8,7,9,0.97) 72%, rgba(8,7,9,0));
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .lbl {
+    font-size: 10px; letter-spacing: 0.8px; color: #b9aa96;
+    text-transform: uppercase; margin: 2px 2px 0;
+  }
+  .row { display: flex; gap: 4px; }
+  button {
+    flex: 1; min-height: 36px; padding: 3px 2px;
+    font-family: Georgia, serif; font-size: 11px; font-weight: bold;
+    border-radius: 4px; border: 1px solid #4a3b32;
+    background: #1c1718; color: #eadcc7; cursor: pointer;
+    text-shadow: 0 1px 2px #000;
+  }
+  button:active { transform: scale(0.95); }
+  .h0 { border-color: #7d8690; color: #b8c2cc; }
+  .h1 { border-color: #b83227; color: #f06d60; }
+  .h2 { border-color: #e87a24; color: #ffb266; }
+  .h3 { border-color: #ffe9a0; color: #fff6d6; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="390" height="780"></canvas>
+  <div id="top">
+    <span class="badge" id="ms">FX: 0.00 ms</span>
+    <span class="badge" id="cnt">SW: 0 · HK: 0</span>
+  </div>
+  <div id="hud">
+    <div class="lbl">Shockwave (Heat 0–3)</div>
+    <div class="row">
+      <button class="h0" data-sw="0">0 Cold</button>
+      <button class="h1" data-sw="1">1 Red</button>
+      <button class="h2" data-sw="2">2 Orange</button>
+      <button class="h3" data-sw="3">3 White</button>
+    </div>
+    <div class="lbl">Hook (Heat 0–3)</div>
+    <div class="row">
+      <button class="h0" data-hk="0">0 Cold</button>
+      <button class="h1" data-hk="1">1 Red</button>
+      <button class="h2" data-hk="2">2 Orange</button>
+      <button class="h3" data-hk="3">3 White</button>
+    </div>
+    <div class="row">
+      <button id="btn5">5 of Each</button>
+      <button id="btnCatch">Hook Catch</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var W = 390, H = 780;
+  var S = 168;
+  var SQUASH = 0.56;
+  var ORIGIN_X = W * 0.5;
+  var ORIGIN_Y = 390;
+
+  // Floor (x, y) -> Screen (sx, sy)
+  // Exact spec: sx = (x - y) * S, sy = (x + y) * S * 0.56
+  function floorToScreenX(x, y) { return ORIGIN_X + (x - y) * S; }
+  function floorToScreenY(x, y) { return ORIGIN_Y + (x + y) * S * SQUASH; }
+
+  // Heat palette: 0=cold steel, 1=red, 2=orange, 3=white (larger)
+  var HEAT = [
+    { name: "cold",   rgb: "150,165,180", core: "#d8e0e8", glowAlpha: 0.45, scale: 1.00 },
+    { name: "red",    rgb: "225,62,48",   core: "#ff8575", glowAlpha: 0.65, scale: 1.00 },
+    { name: "orange", rgb: "245,140,42",  core: "#ffd085", glowAlpha: 0.80, scale: 1.00 },
+    { name: "white",  rgb: "255,244,200", core: "#ffffff", glowAlpha: 0.95, scale: 1.24 }
+  ];
+
+  // Offscreen sprite caches (baked once; zero gradients/shadowBlur/filters per frame)
+  var sp = {
+    glow: new Array(4),
+    crack: new Array(4),
+    slab: new Array(4),
+    flash: new Array(4)
+  };
+  var baked = false;
+
+  function makeCanvas(w, h) {
+    var cv = document.createElement("canvas");
+    cv.width = w;
+    cv.height = h;
+    return cv;
+  }
+
+  function bakeSprites() {
+    if (baked) return;
+    baked = true;
+
+    for (var h = 0; h < 4; h++) {
+      var ht = HEAT[h];
+
+      // 1. Floor glow blob
+      var gc = makeCanvas(64, 64), gx = gc.getContext("2d");
+      var gr = gx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      gr.addColorStop(0.0, "rgba(" + ht.rgb + ",0.78)");
+      gr.addColorStop(0.45, "rgba(" + ht.rgb + ",0.28)");
+      gr.addColorStop(1.0, "rgba(" + ht.rgb + ",0)");
+      gx.fillStyle = gr;
+      gx.fillRect(0, 0, 64, 64);
+      sp.glow[h] = gc;
+
+      // 2. Jagged crack strip sprite (oriented along +X in floor space)
+      var cc = makeCanvas(128, 48), cx = cc.getContext("2d");
+      cx.lineCap = "round";
+      cx.lineJoin = "round";
+      // Outer molten bleed
+      cx.strokeStyle = "rgba(" + ht.rgb + ",0.55)";
+      cx.lineWidth = 6;
+      cx.beginPath();
+      cx.moveTo(4, 24); cx.lineTo(28, 17); cx.lineTo(54, 28);
+      cx.lineTo(82, 18); cx.lineTo(106, 26); cx.lineTo(124, 23);
+      cx.stroke();
+      // Branch cracks
+      cx.lineWidth = 2.6;
+      cx.beginPath();
+      cx.moveTo(28, 17); cx.lineTo(42, 7);
+      cx.moveTo(54, 28); cx.lineTo(68, 39);
+      cx.moveTo(82, 18); cx.lineTo(95, 8);
+      cx.stroke();
+      // Bright inner fissure core
+      cx.strokeStyle = ht.core;
+      cx.lineWidth = 1.6;
+      cx.beginPath();
+      cx.moveTo(6, 24); cx.lineTo(28, 17); cx.lineTo(54, 28);
+      cx.lineTo(82, 18); cx.lineTo(106, 26); cx.lineTo(124, 23);
+      cx.stroke();
+      sp.crack[h] = cc;
+
+      // 3. Stone slab sprite with heated rim
+      var sc = makeCanvas(32, 24), sx = sc.getContext("2d");
+      sx.fillStyle = "#2b2624";
+      sx.beginPath();
+      sx.moveTo(4, 5); sx.lineTo(26, 3); sx.lineTo(30, 14);
+      sx.lineTo(22, 21); sx.lineTo(5, 19); sx.lineTo(2, 11);
+      sx.closePath();
+      sx.fill();
+      sx.strokeStyle = "rgba(" + ht.rgb + ",0.85)";
+      sx.lineWidth = 1.8;
+      sx.stroke();
+      // Subtle top bevel
+      sx.fillStyle = "#3c3532";
+      sx.beginPath();
+      sx.moveTo(6, 7); sx.lineTo(24, 5); sx.lineTo(25, 12); sx.lineTo(8, 13);
+      sx.closePath();
+      sx.fill();
+      sp.slab[h] = sc;
+
+      // 4. Bite flash star (for HOOK.catches)
+      var fc = makeCanvas(64, 64), fx = fc.getContext("2d");
+      fx.translate(32, 32);
+      var fr = fx.createRadialGradient(0, 0, 1, 0, 0, 28);
+      fr.addColorStop(0.0, "#ffffff");
+      fr.addColorStop(0.35, "rgba(" + ht.rgb + ",0.85)");
+      fr.addColorStop(1.0, "rgba(" + ht.rgb + ",0)");
+      fx.fillStyle = fr;
+      fx.fillRect(-32, -32, 64, 64);
+      fx.strokeStyle = ht.core;
+      fx.lineWidth = 2.4;
+      fx.beginPath();
+      fx.moveTo(-26, 0); fx.lineTo(26, 0);
+      fx.moveTo(0, -26); fx.lineTo(0, 26);
+      fx.stroke();
+      sp.flash[h] = fc;
+    }
+  }
+
+  // Helper: set transform so drawing occurs directly in floor space (x, y)
+  // Screen transform: sx = ORIGIN_X + (x - y)*S, sy = ORIGIN_Y + (x + y)*S*0.56
+  function setFloorTransform(ctx) {
+    ctx.setTransform(S, S * SQUASH, -S, S * SQUASH, ORIGIN_X, ORIGIN_Y);
+  }
+
+  // =========================================================================
+  // 1. SHOCKWAVE
+  // =========================================================================
+  var MAX_SW = 16;
+  var swPool = new Array(MAX_SW);
+  var swSlabs = new Array(MAX_SW);
+  for (var i = 0; i < MAX_SW; i++) {
+    swPool[i] = {
+      active: false, x: 0, y: 0, angle: 0,
+      length: 0.9, width: 0.3, heat: 0,
+      t: 0, cos: 1, sin: 0
+    };
+    var row = new Array(10);
+    for (var s = 0; s < 10; s++) {
+      row[s] = { u: 0, v: 0, size: 0.08, seed: 0 };
+    }
+    swSlabs[i] = row;
+  }
+  var swCursor = 0;
+
+  function swStart(x, y, angle, length, width, heat) {
+    bakeSprites();
+    var h = heat < 0 ? 0 : (heat > 3 ? 3 : heat | 0);
+    var scale = HEAT[h].scale;
+    var sw = swPool[swCursor];
+    var slabs = swSlabs[swCursor];
+    swCursor = (swCursor + 1) % MAX_SW;
+
+    sw.active = true;
+    sw.x = x;
+    sw.y = y;
+    sw.angle = angle;
+    sw.length = length * scale;
+    sw.width = width * scale;
+    sw.heat = h;
+    sw.t = 0;
+    sw.cos = Math.cos(angle);
+    sw.sin = Math.sin(angle);
+
+    for (var k = 0; k < 10; k++) {
+      slabs[k].u = 0.1 + (k / 10) * 0.86 + (Math.random() - 0.5) * 0.06;
+      slabs[k].v = (Math.random() - 0.5) * 0.82;
+      slabs[k].size = 0.09 + Math.random() * 0.055;
+      slabs[k].seed = Math.random() * 6.283;
+    }
+  }
+
+  function swDraw(ctx, dt, time) {
+    bakeSprites();
+    var step = dt > 0.05 ? 0.05 : (dt < 0 ? 0 : dt);
+    var active = 0;
+    var totalLife = 0.45 + 0.8; // 0.45s wave roll + 0.8s cooling cracks
+
+    ctx.save();
+    for (var i = 0; i < MAX_SW; i++) {
+      var sw = swPool[i];
+      if (!sw.active) continue;
+
+      sw.t += step;
+      if (sw.t >= totalLife) { sw.active = false; continue; }
+      active++;
+
+      var waveT = sw.t < 0.45 ? sw.t / 0.45 : 1;
+      var coolAlpha = sw.t <= 0.45 ? 1 : (1 - (sw.t - 0.45) / 0.8);
+      var h = sw.heat;
+      var ht = HEAT[h];
+      var reach = sw.length * waveT;
+
+      // Draw glowing cracks & floor wave flat in floor space
+      ctx.save();
+      setFloorTransform(ctx);
+      ctx.translate(sw.x, sw.y);
+      ctx.rotate(sw.angle);
+
+      // Floor crack strip stretched to exact length and width
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = coolAlpha * ht.glowAlpha;
+      ctx.drawImage(sp.crack[h], 0, -sw.width * 0.65, reach, sw.width * 1.3);
+
+      // Rolling wave front glow while t < 0.45
+      if (sw.t < 0.45) {
+        var frontAlpha = (1 - waveT * 0.35) * ht.glowAlpha;
+        ctx.globalAlpha = frontAlpha;
+        ctx.drawImage(sp.glow[h], reach - sw.width * 0.55, -sw.width * 0.72, sw.width * 1.1, sw.width * 1.44);
+      }
+      ctx.restore();
+
+      // Draw tilting stone slabs above floor plane (mapped from floor coords)
+      var slabs = swSlabs[i];
+      ctx.globalCompositeOperation = "source-over";
+      for (var k = 0; k < 10; k++) {
+        var sl = slabs[k];
+        var hitTime = sl.u * 0.45;
+        var localT = sw.t - hitTime;
+        if (localT < 0 || localT > 0.65) continue;
+
+        var uLife = localT / 0.65;
+        var lift = Math.sin(uLife * Math.PI) * (0.09 + h * 0.028) * S;
+        var fx = sw.x + sw.cos * (sl.u * sw.length) - sw.sin * (sl.v * sw.width);
+        var fy = sw.y + sw.sin * (sl.u * sw.length) + sw.cos * (sl.v * sw.width);
+        var sx = floorToScreenX(fx, fy);
+        var sy = floorToScreenY(fx, fy) - lift;
+        var tilt = (uLife < 0.5 ? uLife : 1 - uLife) * (sl.v >= 0 ? 1.1 : -1.1);
+        var sz = sl.size * S * (sw.t < 0.45 ? 1 : 0.92);
+
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(tilt);
+        ctx.globalAlpha = localT > 0.45 ? (1 - (localT - 0.45) / 0.2) : 1;
+        ctx.drawImage(sp.slab[h], -sz * 0.6, -sz * 0.45, sz * 1.2, sz * 0.9);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+    return active;
+  }
+
+  window.SHOCKWAVE = {
+    start: swStart,
+    draw: swDraw
+  };
+
+  // =========================================================================
+  // 2. HOOK
+  // =========================================================================
+  var MAX_HK = 16;
+  var hkPool = new Array(MAX_HK);
+  for (var j = 0; j < MAX_HK; j++) {
+    hkPool[j] = {
+      active: false, x: 0, y: 0, angle: 0,
+      length: 0.9, heat: 0, t: 0,
+      cos: 1, sin: 0
+    };
+  }
+  var hkCursor = 0;
+
+  var MAX_CATCH = 12;
+  var catchPool = new Array(MAX_CATCH);
+  for (var c = 0; c < MAX_CATCH; c++) {
+    catchPool[c] = { active: false, x: 0, y: 0, t: 0, heat: 2 };
+  }
+  var catchCursor = 0;
+  var lastHookHeat = 2;
+
+  function hkStart(x, y, angle, length, heat) {
+    bakeSprites();
+    var h = heat < 0 ? 0 : (heat > 3 ? 3 : heat | 0);
+    lastHookHeat = h;
+    var hk = hkPool[hkCursor];
+    hkCursor = (hkCursor + 1) % MAX_HK;
+    hk.active = true;
+    hk.x = x;
+    hk.y = y;
+    hk.angle = angle;
+    hk.length = length * HEAT[h].scale;
+    hk.heat = h;
+    hk.t = 0;
+    hk.cos = Math.cos(angle);
+    hk.sin = Math.sin(angle);
+  }
+
+  function hkCatches(x, y) {
+    bakeSprites();
+    var cf = catchPool[catchCursor];
+    catchCursor = (catchCursor + 1) % MAX_CATCH;
+    cf.active = true;
+    cf.x = x;
+    cf.y = y;
+    cf.t = 0;
+    cf.heat = lastHookHeat;
+  }
+
+  function hkDraw(ctx, dt, time) {
+    bakeSprites();
+    var step = dt > 0.05 ? 0.05 : (dt < 0 ? 0 : dt);
+    var active = 0;
+    var outDur = 0.16;
+    var retDur = 0.30;
+    var total = outDur + retDur;
+
+    ctx.save();
+    for (var i = 0; i < MAX_HK; i++) {
+      var hk = hkPool[i];
+      if (!hk.active) continue;
+
+      hk.t += step;
+      if (hk.t >= total) { hk.active = false; continue; }
+      active++;
+
+      var returning = hk.t > outDur;
+      var frac = returning
+        ? 1 - (hk.t - outDur) / retDur
+        : hk.t / outDur;
+      if (frac < 0) frac = 0;
+
+      var curLen = hk.length * frac;
+      var h = hk.heat;
+      var ht = HEAT[h];
+      var tipX = hk.x + hk.cos * curLen;
+      var tipY = hk.y + hk.sin * curLen;
+
+      // Chain with real links in floor space (slack wave outbound, tight on return)
+      var links = 12;
+      ctx.save();
+      setFloorTransform(ctx);
+      ctx.translate(hk.x, hk.y);
+      ctx.rotate(hk.angle);
+
+      for (var l = 1; l <= links; l++) {
+        var u = l / links;
+        var lx = curLen * u;
+        var ly = returning ? 0 : Math.sin(u * Math.PI) * Math.sin(hk.t * 42) * 0.045;
+        ctx.strokeStyle = (l & 1) ? ht.core : "#665c58";
+        ctx.lineWidth = 0.014;
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, 0.036, 0.016, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Hook head (curved barbed claw) at tip
+      ctx.fillStyle = ht.core;
+      ctx.strokeStyle = "rgba(" + ht.rgb + ",0.95)";
+      ctx.lineWidth = 0.022;
+      ctx.beginPath();
+      ctx.moveTo(curLen - 0.02, 0);
+      ctx.lineTo(curLen + 0.09, 0);
+      ctx.quadraticCurveTo(curLen + 0.14, 0.08, curLen + 0.05, 0.11);
+      ctx.lineTo(curLen + 0.07, 0.05);
+      ctx.stroke();
+      ctx.restore();
+
+      // Tip glow
+      var tsx = floorToScreenX(tipX, tipY);
+      var tsy = floorToScreenY(tipX, tipY);
+      var gr = 20 + h * 5;
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = ht.glowAlpha;
+      ctx.drawImage(sp.glow[h], tsx - gr, tsy - gr * SQUASH, gr * 2, gr * 2 * SQUASH);
+    }
+
+    // Bite flash effects (HOOK.catches)
+    for (var c = 0; c < MAX_CATCH; c++) {
+      var cf = catchPool[c];
+      if (!cf.active) continue;
+      cf.t += step;
+      if (cf.t >= 0.22) { cf.active = false; continue; }
+      var cu = cf.t / 0.22;
+      var fsx = floorToScreenX(cf.x, cf.y);
+      var fsy = floorToScreenY(cf.x, cf.y);
+      var fr = (22 + cu * 24) * HEAT[cf.heat].scale;
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 1 - cu;
+      ctx.drawImage(sp.flash[cf.heat], fsx - fr, fsy - fr, fr * 2, fr * 2);
+    }
+
+    ctx.restore();
+    return active;
+  }
+
+  window.HOOK = {
+    start: hkStart,
+    catches: hkCatches,
+    draw: hkDraw
+  };
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var canvas = document.getElementById("c");
+  var ctx = canvas.getContext("2d");
+  var msEl = document.getElementById("ms");
+  var cntEl = document.getElementById("cnt");
+  var W = 390, H = 780, S = 168, SQUASH = 0.56;
+  var OX = W * 0.5, OY = 390;
+
+  var swBtns = document.querySelectorAll("button[data-sw]");
+  for (var i = 0; i < swBtns.length; i++) {
+    swBtns[i].addEventListener("click", function (ev) {
+      var h = parseInt(ev.currentTarget.getAttribute("data-sw"), 10);
+      var angle = (Math.random() - 0.5) * 1.1;
+      window.SHOCKWAVE.start(0, 0, angle, 0.9, 0.3, h);
+    });
+  }
+
+  var hkBtns = document.querySelectorAll("button[data-hk]");
+  for (var j = 0; j < hkBtns.length; j++) {
+    hkBtns[j].addEventListener("click", function (ev) {
+      var h = parseInt(ev.currentTarget.getAttribute("data-hk"), 10);
+      var angle = (Math.random() - 0.5) * 1.1;
+      window.HOOK.start(0, 0, angle, 0.95, h);
+    });
+  }
+
+  document.getElementById("btn5").addEventListener("click", function () {
+    for (var k = 0; k < 5; k++) {
+      var a = (k / 5) * Math.PI * 2;
+      var h = k % 4;
+      window.SHOCKWAVE.start(0, 0, a, 0.9, 0.3, h);
+      window.HOOK.start(0, 0, a + 0.3, 0.95, h);
+    }
+  });
+
+  document.getElementById("btnCatch").addEventListener("click", function () {
+    window.HOOK.catches(0.55, 0.2);
+    window.HOOK.catches(-0.4, 0.45);
+  });
+
+  // Trigger initial demo
+  window.SHOCKWAVE.start(0, 0, 0.35, 0.9, 0.3, 2);
+  window.HOOK.start(0, 0, -0.45, 0.95, 3);
+
+  var last = performance.now();
+  var t = 0, acc = 0, frames = 0;
+
+  function drawGrid() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#161419";
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle isometric floor grid
+    ctx.save();
+    ctx.setTransform(S, S * SQUASH, -S, S * SQUASH, OX, OY);
+    ctx.strokeStyle = "rgba(255,215,175,0.06)";
+    ctx.lineWidth = 0.008;
+    for (var g = -1.5; g <= 1.5; g += 0.3) {
+      ctx.beginPath(); ctx.moveTo(g, -1.5); ctx.lineTo(g, 1.5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-1.5, g); ctx.lineTo(1.5, g); ctx.stroke();
+    }
+    // Hero floor marker at (0, 0)
+    ctx.fillStyle = "rgba(232,122,36,0.28)";
+    ctx.beginPath(); ctx.arc(0, 0, 0.09, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#e87a24";
+    ctx.lineWidth = 0.015;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function loop(now) {
+    var dt = Math.min(0.05, (now - last) * 0.001);
+    last = now;
+    t += dt;
+
+    drawGrid();
+
+    var t0 = performance.now();
+    var swCount = window.SHOCKWAVE.draw(ctx, dt, t);
+    var hkCount = window.HOOK.draw(ctx, dt, t);
+    var cost = performance.now() - t0;
+
+    acc += cost;
+    frames++;
+    if (frames >= 20) {
+      msEl.textContent = "FX: " + (acc / frames).toFixed(2) + " ms";
+      cntEl.textContent = "SW: " + swCount + " · HK: " + hkCount;
+      acc = 0;
+      frames = 0;
+    }
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

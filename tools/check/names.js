@@ -1,0 +1,4 @@
+// Two things with the same name on the page: the later one silently takes the place of the first. It emptied every item box once. names.js <index.html>
+const ts=require(require('child_process').execSync('npm root -g').toString().trim()+'/typescript'),s=require('fs').readFileSync(process.argv[2],'utf8');const seen={},bad=new Set();let n=0;
+for(const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g)){const f=ts.createSourceFile('p.js',m[1],99,false,1),add=(k)=>{n++;if(seen[k])bad.add(k);seen[k]=1};for(const q of f.statements){if(q.kind===ts.SyntaxKind.FunctionDeclaration)add(q.name.text);else if(q.kind===ts.SyntaxKind.VariableStatement)for(const d of q.declarationList.declarations)if(d.name.text)add(d.name.text)}}
+console.log(bad.size?'SAME NAME TWICE: '+[...bad].join(', '):'NAMES OK ('+n+')');process.exit(bad.size?1:0)

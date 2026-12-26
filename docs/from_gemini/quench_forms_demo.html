@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Emberforge — QuenchFX Demo</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#0a090b;color:#e6dccb;font-family:Georgia,serif;overflow:hidden;display:flex;justify-content:center;align-items:center}
+  #wrap{position:relative;width:100%;max-width:440px;height:100%;max-height:920px;background:#121014;overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.9)}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;font-size:12px;text-shadow:0 1px 2px #000}
+  .badge{background:rgba(12,10,13,.78);padding:5px 9px;border-radius:4px;border:1px solid rgba(255,190,120,.14);color:#dfd3be}
+  #hud{position:absolute;left:0;right:0;bottom:0;padding:10px 8px 14px;background:linear-gradient(to top,rgba(8,7,9,.96) 62%,rgba(8,7,9,0));display:flex;flex-direction:column;gap:8px}
+  .row{display:flex;gap:6px}
+  button{flex:1;min-height:48px;padding:6px 4px;font-family:Georgia,serif;font-size:12px;font-weight:bold;letter-spacing:.2px;border-radius:6px;border:1px solid #493a30;background:#1d1715;color:#e8dac6;cursor:pointer;text-shadow:0 1px 2px #000}
+  button:active{transform:scale(.95)}
+  #btnHeat[data-h="red"]{border-color:#9e2a20;color:#ff8b7d;background:#2a1412}
+  #btnHeat[data-h="orange"]{border-color:#c96818;color:#ffb45e;background:#2e1a0e}
+  #btnHeat[data-h="white"]{border-color:#e6c88a;color:#fff4d1;background:#362818}
+  #btnFolds{border-color:#7d6246;color:#f0d8b2}
+  .formBtn{border-color:#5a3c28;color:#ebd8be;background:#211917}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="top">
+    <span class="badge" id="fps">FPS: --</span>
+    <span class="badge" id="info">Pool: 0/150</span>
+  </div>
+  <div id="hud">
+    <div class="row">
+      <button class="formBtn" data-form="ring">Iron Ring</button>
+      <button class="formBtn" data-form="crack">Lava Crack</button>
+    </div>
+    <div class="row">
+      <button class="formBtn" data-form="anvil">Anvil Drop</button>
+      <button class="formBtn" data-form="chain">Chain Spark</button>
+    </div>
+    <div class="row">
+      <button id="btnHeat" data-h="orange">Heat: ORANGE</button>
+      <button id="btnFolds">Folds: 2</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var MAX_PARTICLES = 150;
+  var HEAT_INFO = {
+    red:    { idx: 0, scale: 0.78, rgb: "196,42,30",  core: "255,140,86",  edge: "130,22,16",  jumps: 3, hex: "#d63b2b", coreHex: "#ff9d66" },
+    orange: { idx: 1, scale: 1.00, rgb: "242,118,22", core: "255,204,110", edge: "178,60,12",  jumps: 5, hex: "#f5821f", coreHex: "#ffd078" },
+    white:  { idx: 2, scale: 1.24, rgb: "255,152,38", core: "255,244,204", edge: "230,96,18",  jumps: 8, hex: "#ff9e2c", coreHex: "#fff5d2" }
+  };
+
+  // Pre-baked offscreen glow canvases (no gradients/shadowBlur/filter per frame)
+  var glows = { red: null, orange: null, white: null, stain: {}, spark: {} };
+  var baked = false;
+
+  function makeCanvas(w, h) {
+    var cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    return cv;
+  }
+
+  function bakeGlows() {
+    if (baked) return;
+    baked = true;
+    var keys = ["red", "orange", "white"];
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var h = HEAT_INFO[k];
+
+      // Soft additive glow (never a solid white blob)
+      var gc = makeCanvas(64, 64), gx = gc.getContext("2d");
+      var gr = gx.createRadialGradient(32, 32, 1, 32, 32, 31);
+      gr.addColorStop(0.0, "rgba(" + h.core + ",0.55)");
+      gr.addColorStop(0.32, "rgba(" + h.rgb + ",0.34)");
+      gr.addColorStop(0.7, "rgba(" + h.edge + ",0.10)");
+      gr.addColorStop(1.0, "rgba(" + h.edge + ",0)");
+      gx.fillStyle = gr;
+      gx.fillRect(0, 0, 64, 64);
+      glows[k] = gc;
+
+      // Ground heat stain (soft elliptical wash, drawn flat at 0.56)
+      var sc = makeCanvas(96, 96), sx = sc.getContext("2d");
+      var sr = sx.createRadialGradient(48, 48, 4, 48, 48, 46);
+      sr.addColorStop(0.0, "rgba(" + h.rgb + ",0.32)");
+      sr.addColorStop(0.55, "rgba(" + h.edge + ",0.16)");
+      sr.addColorStop(1.0, "rgba(" + h.edge + ",0)");
+      sx.fillStyle = sr;
+      sx.fillRect(0, 0, 96, 96);
+      glows.stain[k] = sc;
+
+      // Tiny spark dot
+      var ec = makeCanvas(16, 16), ex = ec.getContext("2d");
+      var er = ex.createRadialGradient(8, 8, 0.5, 8, 8, 7.5);
+      er.addColorStop(0.0, "rgba(" + h.core + ",0.90)");
+      er.addColorStop(0.45, "rgba(" + h.rgb + ",0.55)");
+      er.addColorStop(1.0, "rgba(" + h.edge + ",0)");
+      ex.fillStyle = er;
+      ex.fillRect(0, 0, 16, 16);
+      glows.spark[k] = ec;
+    }
+  }
+
+  // Projection: (x, y) on ground -> screen (sx, sy)
+  function projX(x, y, S, camX) { return (x - y) * S - camX; }
+  function projY(x, y, S, camY) { return (x + y) * S * 0.56 - camY; }
+
+  // Fixed particle pool (max 150)
+  var pool = new Array(MAX_PARTICLES);
+  for (var pi = 0; pi < MAX_PARTICLES; pi++) {
+    pool[pi] = {
+      active: false, x: 0, y: 0, z: 0,
+      vx: 0, vy: 0, vz: 0,
+      life: 0, maxLife: 1,
+      size: 6, kind: 0, heat: "orange"
+    };
+  }
+  var poolCursor = 0;
+  var activeParticles = 0;
+
+  // kind: 0=spark, 1=stone, 2=ember
+  function spawnP(x, y, z, vx, vy, vz, maxLife, size, kind, heat) {
+    var p = pool[poolCursor];
+    poolCursor = (poolCursor + 1) % MAX_PARTICLES;
+    p.active = true;
+    p.x = x; p.y = y; p.z = z;
+    p.vx = vx; p.vy = vy; p.vz = vz;
+    p.life = 0; p.maxLife = maxLife;
+    p.size = size; p.kind = kind; p.heat = heat;
+  }
+
+  var effects = [];
+  var stains = []; // ground heat coloration
+  var shakeTime = 0, shakeAmp = 0;
+
+  function addStain(x, y, radius, heat, dur) {
+    stains.push({ x: x, y: y, r: radius, h: heat, t: 0, dur: dur });
+  }
+
+  function start(form, x, y, dirX, dirY, heat, folds, targets) {
+    bakeGlows();
+    var hKey = HEAT_INFO[heat] ? heat : "orange";
+    var hi = HEAT_INFO[hKey];
+    var f = Math.max(0, Math.min(5, folds | 0));
+    var sizeMul = hi.scale * (1 + f * 0.11);
+
+    var dLen = Math.hypot(dirX || 0, dirY || 0);
+    var nx = dLen > 0.001 ? dirX / dLen : 1;
+    var ny = dLen > 0.001 ? dirY / dLen : 1;
+
+    if (form === "ring") {
+      var r = 1.9 * sizeMul;
+      var stakes = [];
+      for (var i = 0; i < 8; i++) {
+        var a = (i / 8) * Math.PI * 2;
+        stakes.push({
+          ax: Math.cos(a), ay: Math.sin(a),
+          rise: 0, fall: 0
+        });
+      }
+      effects.push({
+        form: "ring", x: x, y: y, r: r, h: hKey, f: f,
+        t: 0, dur: hKey === "white" ? 3.55 : 3.25,
+        stakes: stakes, exploded: false, flashT: 0.13
+      });
+      addStain(x, y, r * 1.35, hKey, 1.4);
+      for (var s = 0; s < 10 + f * 2; s++) {
+        var sa = Math.random() * Math.PI * 2;
+        var sr = r * (0.85 + Math.random() * 0.3);
+        spawnP(x + Math.cos(sa) * sr, y + Math.sin(sa) * sr, 0.2, Math.cos(sa) * 1.4, Math.sin(sa) * 1.4, 3.2 + Math.random() * 2.5, 0.45 + Math.random() * 0.25, 10, 0, hKey);
+      }
+    }
+    else if (form === "crack") {
+      var len = 5.4 * sizeMul;
+      var segs = 14;
+      var pts = [];
+      var px = -ny, py = nx; // perpendicular
+      for (var j = 0; j <= segs; j++) {
+        var u = j / segs;
+        var jitter = (j === 0 || j === segs) ? 0 : (Math.random() - 0.5) * 0.52;
+        pts.push({
+          x: x + nx * len * u + px * jitter,
+          y: y + ny * len * u + py * jitter,
+          u: u, bursted: false
+        });
+      }
+      effects.push({
+        form: "crack", x: x, y: y, nx: nx, ny: ny, px: px, py: py,
+        len: len, h: hKey, f: f, t: 0, dur: 2.35,
+        pts: pts, head: 0
+      });
+      addStain(x + nx * len * 0.45, y + ny * len * 0.45, 2.2 * sizeMul, hKey, 1.8);
+    }
+    else if (form === "anvil") {
+      effects.push({
+        form: "anvil", x: x, y: y, h: hKey, f: f,
+        t: 0, dropDur: 0.34, dur: 1.05,
+        r: 1.45 * sizeMul, impacted: false, flashT: 0
+      });
+    }
+    else if (form === "chain") {
+      var list = Array.isArray(targets) ? targets.slice() : [];
+      var hops = [];
+      var curX = x, curY = y;
+      var used = {};
+      var maxJumps = hi.jumps;
+      for (var hop = 0; hop < maxJumps; hop++) {
+        var bestIdx = -1, bestD = 1e9;
+        for (var ti = 0; ti < list.length; ti++) {
+          if (used[ti]) continue;
+          var dx = list[ti].x - curX, dy = list[ti].y - curY;
+          var d = dx * dx + dy * dy;
+          if (d < bestD) { bestD = d; bestIdx = ti; }
+        }
+        if (bestIdx < 0) {
+          // If fewer enemies than jumps, allow revisiting another target
+          if (list.length > 0 && hop > 0) {
+            bestIdx = (hop) % list.length;
+          } else break;
+        }
+        used[bestIdx] = true;
+        var tgt = list[bestIdx];
+        hops.push({ x1: curX, y1: curY, x2: tgt.x, y2: tgt.y, delay: hop * 0.085, flashDone: false });
+        curX = tgt.x; curY = tgt.y;
+      }
+      effects.push({
+        form: "chain", h: hKey, f: f, t: 0,
+        dur: Math.max(0.45, hops.length * 0.085 + 0.32),
+        hops: hops
+      });
+    }
+  }
+
+  function update(dt) {
+    if (dt > 0.05) dt = 0.05;
+
+    if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+
+    // Update ground stains
+    for (var si = stains.length - 1; si >= 0; si--) {
+      stains[si].t += dt;
+      if (stains[si].t >= stains[si].dur) stains.splice(si, 1);
+    }
+
+    // Update effects
+    for (var i = effects.length - 1; i >= 0; i--) {
+      var ef = effects[i];
+      ef.t += dt;
+
+      if (ef.form === "ring") {
+        if (ef.flashT > 0) ef.flashT = Math.max(0, ef.flashT - dt);
+        // Rise fast in 0.16s, stand until 3.0s, at white fall inward
+        for (var k = 0; k < ef.stakes.length; k++) {
+          var st = ef.stakes[k];
+          if (ef.t < 0.16) st.rise = Math.min(1, ef.t / 0.16);
+          else if (ef.t > 3.0) {
+            st.fall = Math.min(1, (ef.t - 3.0) / 0.25);
+          } else {
+            st.rise = 1;
+          }
+        }
+        if (ef.h === "white" && !ef.exploded && ef.t >= 3.22) {
+          ef.exploded = true;
+          ef.flashT = 0.14;
+          shakeTime = 0.16; shakeAmp = 6;
+          addStain(ef.x, ef.y, ef.r * 1.5, "white", 1.1);
+          for (var ep = 0; ep < 20; ep++) {
+            var ea = (ep / 20) * Math.PI * 2;
+            spawnP(ef.x, ef.y, 0.4, Math.cos(ea) * 4.5, Math.sin(ea) * 4.5, 2.5 + Math.random() * 2.5, 0.42, 12, 0, "white");
+          }
+        }
+        // Subtle rising embers
+        if (ef.t < 3.0 && Math.random() < dt * 10) {
+          var ek = ef.stakes[(Math.random() * 8) | 0];
+          spawnP(ef.x + ek.ax * ef.r, ef.y + ek.ay * ef.r, 0.7, (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.5, 1.8 + Math.random() * 1.2, 0.48, 8, 2, ef.h);
+        }
+      }
+      else if (ef.form === "crack") {
+        ef.head = Math.min(1, ef.t / 0.28);
+        if (ef.h === "white" && ef.t > 0.24) {
+          for (var ci = 1; ci < ef.pts.length - 1; ci++) {
+            var pt = ef.pts[ci];
+            if (!pt.bursted && ef.t >= 0.26 + pt.u * 0.42) {
+              pt.bursted = true;
+              addStain(pt.x, pt.y, 0.85, "white", 0.65);
+              for (var bp = 0; bp < 3; bp++) {
+                spawnP(pt.x, pt.y, 0.1, (Math.random() - 0.5) * 2.2, (Math.random() - 0.5) * 2.2, 3.2 + Math.random() * 2.0, 0.35, 10, 0, "white");
+              }
+            }
+          }
+        }
+      }
+      else if (ef.form === "anvil") {
+        if (!ef.impacted && ef.t >= ef.dropDur) {
+          ef.impacted = true;
+          ef.flashT = 0.14;
+          shakeTime = 0.22; shakeAmp = 7 + ef.f * 1.1;
+          addStain(ef.x, ef.y, ef.r * 1.65, ef.h, 1.4);
+          // Flying stones + sparks
+          var stones = 8 + ef.f * 2;
+          for (var stn = 0; stn < stones; stn++) {
+            var sa2 = Math.random() * Math.PI * 2;
+            var spd = 2.6 + Math.random() * 3.8;
+            spawnP(ef.x, ef.y, 0.15, Math.cos(sa2) * spd, Math.sin(sa2) * spd, 4.2 + Math.random() * 3.4, 0.55 + Math.random() * 0.25, 6 + Math.random() * 4, 1, ef.h);
+          }
+          for (var sp = 0; sp < 10; sp++) {
+            var spa = Math.random() * Math.PI * 2;
+            spawnP(ef.x, ef.y, 0.25, Math.cos(spa) * 4.2, Math.sin(spa) * 4.2, 3.0 + Math.random() * 2.6, 0.32, 11, 0, ef.h);
+          }
+        } else if (ef.flashT > 0) {
+          ef.flashT = Math.max(0, ef.flashT - dt);
+        }
+      }
+      else if (ef.form === "chain") {
+        for (var hi = 0; hi < ef.hops.length; hi++) {
+          var hp = ef.hops[hi];
+          if (!hp.flashDone && ef.t >= hp.delay) {
+            hp.flashDone = true;
+            addStain(hp.x2, hp.y2, 0.9, ef.h, 0.55);
+            for (var cp = 0; cp < 3; cp++) {
+              spawnP(hp.x2, hp.y2, 0.45, (Math.random() - 0.5) * 3.2, (Math.random() - 0.5) * 3.2, 2.0 + Math.random() * 1.8, 0.26, 9, 0, ef.h);
+            }
+          }
+        }
+      }
+
+      if (ef.t >= ef.dur) effects.splice(i, 1);
+    }
+
+    // Update particle pool
+    var alive = 0;
+    var drag = Math.pow(0.2, dt);
+    for (var pIdx = 0; pIdx < MAX_PARTICLES; pIdx++) {
+      var p = pool[pIdx];
+      if (!p.active) continue;
+      p.life += dt;
+      if (p.life >= p.maxLife) { p.active = false; continue; }
+      alive++;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vz -= (p.kind === 1 ? 14 : 6) * dt;
+      p.z = Math.max(0, p.z + p.vz * dt);
+      p.vx *= drag; p.vy *= drag;
+    }
+    activeParticles = alive;
+  }
+
+  function draw(ctx, S, camX, camY) {
+    bakeGlows();
+    var shX = 0, shY = 0;
+    if (shakeTime > 0) {
+      var amp = shakeAmp * (shakeTime / 0.22);
+      shX = (Math.random() - 0.5) * amp * 2;
+      shY = (Math.random() - 0.5) * amp * 2;
+    }
+    var ox = camX - shX;
+    var oy = camY - shY;
+
+    ctx.save();
+
+    // 1. Ground heat stains (drawn flat at 0.56)
+    ctx.globalCompositeOperation = "lighter";
+    for (var si = 0; si < stains.length; si++) {
+      var sn = stains[si];
+      var su = sn.t / sn.dur;
+      var alpha = (1 - su) * 0.72;
+      var sx = projX(sn.x, sn.y, S, ox);
+      var sy = projY(sn.x, sn.y, S, oy);
+      var rad = sn.r * S * 1.1;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(glows.stain[sn.h], sx - rad, sy - rad * 0.56, rad * 2, rad * 1.12);
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+
+    // 2. Effects
+    for (var i = 0; i < effects.length; i++) {
+      var ef = effects[i];
+      var h = HEAT_INFO[ef.h];
+
+      if (ef.form === "ring") {
+        var cx = projX(ef.x, ef.y, S, ox);
+        var cy = projY(ef.x, ef.y, S, oy);
+
+        // Soft center ring flash (max 0.15s)
+        if (ef.flashT > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = (ef.flashT / 0.14) * 0.65;
+          var fg = ef.r * S * 1.4;
+          ctx.drawImage(glows[ef.h], cx - fg, cy - fg * 0.56, fg * 2, fg * 1.12);
+          ctx.restore();
+        }
+
+        // 8 burning iron stakes
+        for (var k = 0; k < ef.stakes.length; k++) {
+          var st = ef.stakes[k];
+          var wx = ef.x + st.ax * ef.r;
+          var wy = ef.y + st.ay * ef.r;
+          var bsx = projX(wx, wy, S, ox);
+          var bsy = projY(wx, wy, S, oy);
+          var hPx = (48 + ef.f * 4) * (S / 36) * st.rise;
+          var tipX = bsx + (ef.h === "white" ? (cx - bsx) * st.fall * 0.72 : 0);
+          var tipY = bsy - hPx * (1 - st.fall * 0.45) + (ef.h === "white" ? (cy - bsy) * st.fall * 0.72 : 0);
+
+          // Fade out at end if not white
+          var fade = ef.t > 3.0 && ef.h !== "white" ? Math.max(0, 1 - (ef.t - 3.0) / 0.25) : 1;
+          ctx.save();
+          ctx.globalAlpha = fade;
+          // Black iron spike
+          ctx.strokeStyle = "#171416";
+          ctx.lineWidth = 7;
+          ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(bsx, bsy); ctx.lineTo(tipX, tipY); ctx.stroke();
+          // Burning edge
+          ctx.strokeStyle = h.hex;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(bsx, bsy - 2); ctx.lineTo(tipX, tipY); ctx.stroke();
+          // Hot tip glow
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = fade * 0.65;
+          ctx.drawImage(glows.spark[ef.h], tipX - 9, tipY - 9, 18, 18);
+          ctx.restore();
+        }
+      }
+      else if (ef.form === "crack") {
+        var cool = Math.max(0, Math.min(1, (ef.t - 0.55) / 1.55));
+        var fadeC = ef.t > 1.85 ? Math.max(0, 1 - (ef.t - 1.85) / 0.5) : 1;
+        var visPts = Math.max(2, Math.floor(ef.pts.length * ef.head));
+
+        ctx.save();
+        ctx.globalAlpha = fadeC;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        // Lifted dark rock edges
+        ctx.strokeStyle = "#1c181a";
+        ctx.lineWidth = 14 + ef.f * 1.4;
+        ctx.beginPath();
+        for (var j = 0; j < visPts; j++) {
+          var sx1 = projX(ef.pts[j].x, ef.pts[j].y, S, ox);
+          var sy1 = projY(ef.pts[j].x, ef.pts[j].y, S, oy);
+          if (j === 0) ctx.moveTo(sx1, sy1); else ctx.lineTo(sx1, sy1);
+        }
+        ctx.stroke();
+
+        // Lava inside cooling to black stone
+        if (cool < 0.98) {
+          ctx.strokeStyle = cool < 0.5 ? h.hex : "#4a1c12";
+          ctx.lineWidth = (7 + ef.f * 0.7) * (1 - cool * 0.45);
+          ctx.stroke();
+
+          ctx.strokeStyle = h.coreHex;
+          ctx.globalAlpha = fadeC * (1 - cool) * 0.85;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      else if (ef.form === "anvil") {
+        var ax = projX(ef.x, ef.y, S, ox);
+        var ay = projY(ef.x, ef.y, S, oy);
+
+        if (ef.t < ef.dropDur) {
+          var p = ef.t / ef.dropDur;
+          var e = p * p; // accelerating fall
+          // Growing ground shadow
+          var shR = (10 + p * 26) * (S / 36);
+          ctx.fillStyle = "rgba(0,0,0,0.58)";
+          ctx.beginPath();
+          ctx.ellipse(ax, ay, shR, shR * 0.56, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Falling black iron anvil
+          var dropY = ay - (1 - e) * 240;
+          drawAnvilShape(ctx, ax, dropY, 1 + ef.f * 0.06, h.hex);
+        } else {
+          var after = ef.t - ef.dropDur;
+          var fadeA = Math.max(0, 1 - after / (ef.dur - ef.dropDur));
+          // Impact flash (max 0.15s)
+          if (ef.flashT > 0) {
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            ctx.globalAlpha = (ef.flashT / 0.14) * 0.72;
+            var ar = ef.r * S * 1.45;
+            ctx.drawImage(glows[ef.h], ax - ar, ay - ar * 0.56, ar * 2, ar * 1.12);
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.globalAlpha = fadeA;
+          // Ground crack ellipse
+          ctx.strokeStyle = h.hex;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(ax, ay, ef.r * S * (0.45 + Math.min(1, after * 5) * 0.55), ef.r * S * 0.56 * (0.45 + Math.min(1, after * 5) * 0.55), 0, 0, Math.PI * 2);
+          ctx.stroke();
+          drawAnvilShape(ctx, ax, ay - 6, 1 + ef.f * 0.06, h.hex);
+          ctx.restore();
+        }
+      }
+      else if (ef.form === "chain") {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (var hi = 0; hi < ef.hops.length; hi++) {
+          var hp = ef.hops[hi];
+          var age = ef.t - hp.delay;
+          if (age < 0 || age > 0.24) continue;
+          var u = age / 0.24;
+          var x1 = projX(hp.x1, hp.y1, S, ox);
+          var y1 = projY(hp.x1, hp.y1, S, oy) - 14;
+          var x2 = projX(hp.x2, hp.y2, S, ox);
+          var y2 = projY(hp.x2, hp.y2, S, oy) - 14;
+          var mx = (x1 + x2) * 0.5 + (Math.random() - 0.5) * 14;
+          var my = (y1 + y2) * 0.5 - 12 + (Math.random() - 0.5) * 10;
+
+          ctx.globalAlpha = (1 - u) * 0.9;
+          ctx.strokeStyle = h.hex;
+          ctx.lineWidth = 4 * (1 - u * 0.5);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(mx, my); ctx.lineTo(x2, y2); ctx.stroke();
+
+          ctx.strokeStyle = h.coreHex;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          // Short bright flash at hit (<= 0.15s)
+          if (age < 0.14) {
+            ctx.globalAlpha = (1 - age / 0.14) * 0.85;
+            ctx.drawImage(glows[ef.h], x2 - 20, y2 - 20, 40, 40);
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // 3. Pooled particles
+    for (var pi = 0; pi < MAX_PARTICLES; pi++) {
+      var p = pool[pi];
+      if (!p.active) continue;
+      var sx = projX(p.x, p.y, S, ox);
+      var sy = projY(p.x, p.y, S, oy) - p.z * S * 0.85;
+      var a = 1 - p.life / p.maxLife;
+      if (p.kind === 1) {
+        // Dark flying stone
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.fillStyle = "#2b2524";
+        ctx.fillRect(sx - p.size * 0.5, sy - p.size * 0.5, p.size, p.size);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = a * 0.82;
+        ctx.drawImage(glows.spark[p.heat], sx - p.size, sy - p.size, p.size * 2, p.size * 2);
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawAnvilShape(ctx, x, y, sc, edgeCol) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
+    ctx.fillStyle = "#161416";
+    ctx.strokeStyle = edgeCol;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-18, -14); ctx.lineTo(14, -14); ctx.lineTo(24, -8);
+    ctx.lineTo(12, -3); ctx.lineTo(10, 6); ctx.lineTo(15, 11);
+    ctx.lineTo(-15, 11); ctx.lineTo(-10, 6); ctx.lineTo(-12, -3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  window.QuenchFX = {
+    start: start,
+    update: update,
+    draw: draw,
+    _poolCount: function() { return activeParticles; }
+  };
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  var canvas = document.getElementById("c");
+  var ctx = canvas.getContext("2d");
+  var fpsEl = document.getElementById("fps");
+  var infoEl = document.getElementById("info");
+  var W = 390, H = 760, DPR = 1;
+  var S = 34;
+
+  var heats = ["red", "orange", "white"];
+  var heatIdx = 1;
+  var folds = 2;
+
+  // Simple hero marker on ground
+  var hero = { x: -1.6, y: 1.6 };
+
+  // 12 dark dummies on the stone floor
+  var dummies = [];
+  for (var i = 0; i < 12; i++) {
+    var col = i % 4;
+    var row = (i / 4) | 0;
+    dummies.push({
+      x: -2.2 + col * 1.45 + (row % 2) * 0.45,
+      y: -2.4 + row * 1.65
+    });
+  }
+
+  function resize() {
+    var r = canvas.parentElement.getBoundingClientRect();
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(240, Math.round(r.width));
+    H = Math.max(360, Math.round(r.height));
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    S = Math.min(W, H) / 10.5;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function projX(x, y, camX) { return (x - y) * S - camX; }
+  function projY(x, y, camY) { return (x + y) * S * 0.56 - camY; }
+
+  function drawFloor(camX, camY) {
+    ctx.strokeStyle = "rgba(255,215,175,0.05)";
+    ctx.lineWidth = 1;
+    for (var g = -6; g <= 6; g++) {
+      ctx.beginPath();
+      ctx.moveTo(projX(g, -6, camX), projY(g, -6, camY));
+      ctx.lineTo(projX(g, 6, camX), projY(g, 6, camY));
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(projX(-6, g, camX), projY(-6, g, camY));
+      ctx.lineTo(projX(6, g, camX), projY(6, g, camY));
+      ctx.stroke();
+    }
+  }
+
+  function drawDummy(x, y, camX, camY) {
+    var sx = projX(x, y, camX), sy = projY(x, y, camY);
+    ctx.fillStyle = "rgba(0,0,0,0.48)";
+    ctx.beginPath();
+    ctx.ellipse(sx, sy + 2, 12, 12 * 0.56, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#262225";
+    ctx.strokeStyle = "#4d4440";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.rect(sx - 7, sy - 22, 14, 22);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(sx, sy - 26, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function drawHeroMarker(camX, camY) {
+    var sx = projX(hero.x, hero.y, camX), sy = projY(hero.x, hero.y, camY);
+    ctx.fillStyle = "rgba(0,0,0,0.52)";
+    ctx.beginPath();
+    ctx.ellipse(sx, sy + 2, 15, 15 * 0.56, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#d9c29c";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 12, 12 * 0.56, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#1a1719";
+    ctx.beginPath();
+    ctx.arc(sx, sy - 14, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Controls
+  var formBtns = document.querySelectorAll(".formBtn");
+  for (var i = 0; i < formBtns.length; i++) {
+    formBtns[i].addEventListener("click", function(ev) {
+      var f = ev.currentTarget.getAttribute("data-form");
+      var h = heats[heatIdx];
+      var tx = 0.2, ty = -0.3;
+      if (f === "crack") {
+        window.QuenchFX.start(f, hero.x, hero.y, tx - hero.x, ty - hero.y, h, folds, dummies);
+      } else if (f === "chain") {
+        window.QuenchFX.start(f, hero.x, hero.y, 1, -1, h, folds, dummies);
+      } else {
+        window.QuenchFX.start(f, tx, ty, 1, 0, h, folds, dummies);
+      }
+    });
+  }
+
+  var btnHeat = document.getElementById("btnHeat");
+  btnHeat.addEventListener("click", function() {
+    heatIdx = (heatIdx + 1) % heats.length;
+    var h = heats[heatIdx];
+    btnHeat.setAttribute("data-h", h);
+    btnHeat.textContent = "Heat: " + h.toUpperCase();
+  });
+
+  var btnFolds = document.getElementById("btnFolds");
+  btnFolds.addEventListener("click", function() {
+    folds = (folds + 1) % 6;
+    btnFolds.textContent = "Folds: " + folds;
+  });
+
+  // Main loop
+  var last = performance.now();
+  var fpsAccum = 0, fpsFrames = 0;
+
+  function frame(now) {
+    var dt = (now - last) * 0.001;
+    last = now;
+    if (dt > 0.05) dt = 0.05;
+
+    window.QuenchFX.update(dt);
+
+    var camX = -W * 0.5;
+    var camY = -H * 0.42;
+
+    ctx.save();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = "#141216";
+    ctx.fillRect(0, 0, W, H);
+
+    drawFloor(camX, camY);
+
+    for (var i = 0; i < dummies.length; i++) {
+      drawDummy(dummies[i].x, dummies[i].y, camX, camY);
+    }
+    drawHeroMarker(camX, camY);
+
+    window.QuenchFX.draw(ctx, S, camX, camY);
+    ctx.restore();
+
+    fpsAccum += dt;
+    fpsFrames++;
+    if (fpsAccum >= 0.4) {
+      fpsEl.textContent = "FPS: " + Math.round(fpsFrames / fpsAccum);
+      infoEl.textContent = "Pool: " + window.QuenchFX._poolCount() + "/150";
+      fpsAccum = 0; fpsFrames = 0;
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
