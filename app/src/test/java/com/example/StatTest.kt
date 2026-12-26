@@ -123,8 +123,8 @@ class StatTest {
             assertTrue(LootRules.find(LootRules.act(8), true, Random(n)).lines.all { it.tier == 2 })
             assertTrue(LootRules.find(LootRules.act(9), true, Random(n)).lines.all { it.tier == StatRules.TOP_TIER })
             assertTrue(LootRules.greatPair(emptySet(), LootRules.act(12), 9, Random(n)).all { c -> c.item.lines.all { it.tier == StatRules.TOP_TIER } })
-            assertTrue(FiringRules.livingPair(emptySet(), 9, Random(n)).all { c -> c.item.lines.all { it.tier == StatRules.TOP_TIER } })
-            assertTrue(FiringRules.livingPair(emptySet(), 8, Random(n)).all { c -> c.item.lines.all { it.tier == 2 } })
+            assertTrue(FiringRules.livingPair(emptySet(), LootRules.act(9), Random(n)).all { c -> c.item.lines.all { it.tier == StatRules.TOP_TIER } })
+            assertTrue(FiringRules.livingPair(emptySet(), LootRules.act(8), Random(n)).all { c -> c.item.lines.all { it.tier == 2 } })
         }
         assertFalse(InventoryRepository.decodeLoadout("""{"v":2,"characterLevel":13}""").hingeGiven)
     }

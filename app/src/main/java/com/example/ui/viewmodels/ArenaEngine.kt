@@ -1961,7 +1961,7 @@ object ArenaEngine {
         val firing = run.firing
         val planned = ActMap.build(zone)
         val map = HordeRules.crowd(planned, HordeRules.extra(zone, firing), MobBrain.dice)
-        val level = if (firing != null) FiringRules.level(state.player.level, state.act) else zone.enemyLevel(state.player.level)
+        val level = if (firing != null) FiringRules.level(state.player.level, state.act, firing.step) else zone.enemyLevel(state.player.level)
         val base = ArenaState.initial(state.toLoadout(), zone.theme).let {
             // Whoever leaves the beams behind gets the shards for them
             melted(it.copy(choice = emptyList(), shards = it.shards + it.choice.sumOf { c -> c.item.kind.melt }, enemyLevel = level, levelUps = state.levelUps, pickups = state.pickups), it.choice.size)

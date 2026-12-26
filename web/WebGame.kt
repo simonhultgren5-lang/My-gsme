@@ -373,7 +373,7 @@ object Game {
             },
             "actDone" to s.act.isComplete,
             "firing" to obj("open" to FiringRules.isOpen(s.act), "done" to s.firing.done, "steps" to FiringRules.STEPS,
-                "level" to FiringRules.level(s.player.level, s.act), "far" to FiringRules.far((s.firing.done + 1).coerceAtMost(FiringRules.STEPS), s.act), "better" to FiringRules.better((s.firing.done + 1).coerceAtMost(FiringRules.STEPS), s.act),
+                "level" to FiringRules.level(s.player.level, s.act, (s.firing.done + 1).coerceAtMost(FiringRules.STEPS)), "far" to FiringRules.far((s.firing.done + 1).coerceAtMost(FiringRules.STEPS), s.act), "better" to FiringRules.better((s.firing.done + 1).coerceAtMost(FiringRules.STEPS), s.act),
                 "now" to s.actRun?.firing?.let { card(it) }, "cards" to s.firing.cards.js { card(it) }),
             "merchant" to ShopRules.merchantOpen(s.act), "smith" to ShopRules.forgeOpen(s.act),
             "whetstones" to s.whetstones, "marks" to s.marks, "markOpen" to SmithRules.markOpen(s.act),

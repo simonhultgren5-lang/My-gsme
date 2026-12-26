@@ -54,8 +54,11 @@ object FiringRules {
 
     /** Which act the finds of [step] come from, 4 is the best there is. A hero in Act 3 must not carry home less than from his own road. */
     fun far(step: Int, act: ActOneProgress): Int = maxOf(LootRules.act(if (pastAct3(act)) step + AHEAD else step), LootRules.campaign(act))
-    /** Follows the hero, between the Forge Depths and the act he has reached. */
-    fun level(hero: Int, act: ActOneProgress): Int = hero.coerceIn(LEVEL, if (pastAct3(act)) LEVEL_AFTER else if (LootRules.campaign(act) >= 3) LEVEL_ACT_3 else LEVEL)
+    /** Follows the hero, between the Forge Depths and the act he has reached. The steps bring heat of their own, so the lift fades towards the last. */
+    fun level(hero: Int, act: ActOneProgress, step: Int): Int {
+        val top = if (pastAct3(act)) LEVEL_AFTER else if (LootRules.campaign(act) >= 3) LEVEL_ACT_3 else LEVEL
+        return hero.coerceIn(LEVEL, LEVEL + kotlin.math.round((top - LEVEL) * (STEPS - step) / (STEPS - 1f)).toInt())
+    }
     /** The next step whose finds are better than those of [step], if there is one. */
     fun better(step: Int, act: ActOneProgress): Int? = (step + 1..STEPS).firstOrNull { far(it, act) > far(step, act) }
     fun flawCount(step: Int): Int = if (step < 5) 1 else if (step < 9) 2 else 3

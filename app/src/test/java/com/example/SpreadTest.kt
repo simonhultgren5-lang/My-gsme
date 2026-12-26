@@ -28,7 +28,12 @@ class SpreadTest {
         assertEquals("After it the best comes sooner", listOf(3, 3, 4, 4, 4, 4), steps.map { FiringRules.far(it, after(3)) })
         assertEquals(listOf(5, 9, 5), (1..3).map { FiringRules.better(1, after(it)) })
         assertEquals(null, FiringRules.better(9, after(1)))
-        assertEquals("The enemies follow him, and no further than his act", listOf(10, 10, 10, 14, 12, 17), listOf(8 to 1, 24 to 1, 9 to 2, 24 to 2, 12 to 3, 24 to 3).map { (l, n) -> FiringRules.level(l, after(n)) })
+        assertEquals("The enemies follow him, and no further than his act", listOf(10, 10, 10, 14, 12, 17), listOf(8 to 1, 24 to 1, 9 to 2, 24 to 2, 12 to 3, 24 to 3).map { (l, n) -> FiringRules.level(l, after(n), 1) })
+        for (n in 1..3) {
+            val hot = (1..12).map { st -> val l = FiringRules.level(30, after(n), st); LootBalanceConfig.enemyHpScale(l) * Math.pow(FiringRules.LIFE_PER_STEP.toDouble(), st.toDouble()) to LootBalanceConfig.enemyDamageScale(l) * Math.pow(FiringRules.DAMAGE_PER_STEP.toDouble(), st.toDouble()) }
+            assertTrue("Every step is hotter than the one before", hot.zipWithNext().all { (a, b) -> b.first > a.first && b.second > a.second })
+            assertEquals("The last step is as hard as it always was", FiringRules.LEVEL, FiringRules.level(30, after(n), 12))
+        }
         // and it reaches the floor of the zone, not only the numbers
         val f = Firing(1, ActOneZone.OLD_MINE, emptySet(), FiringPrize.PURSE)
         val s = com.example.ui.viewmodels.ArenaEngine.startFiring(ArenaState.initial(com.example.data.repository.HeroLoadout(heroLevel = 18, act = after(2), firing = FiringProgress(0, listOf(f, f, f)))), 0)

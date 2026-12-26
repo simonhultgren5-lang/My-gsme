@@ -1,4 +1,12 @@
 # Diary, newest first
+## 26 December, 04:40, live `1798256343-ff59`: The great forge keeps up with him
+- **Finds** (`FiringRules.far`): by the step as before, but never below the act he has reached. In Act 3: act 3 from step 1, the best from step 9. When Act 3 is done: the best from step 5.
+- **Enemies** (`FiringRules.level`): follow the hero up to level 14 in Act 3 and 17 after it at step 1, and the lift fades to level 10 at step 12, so the last step is as hard as it always was. Each step is still hotter than the one before (test).
+- Hilda shows the traits of the act he is in, not only those of the steps he has burned.
+- The page says which finds, which level and when it gets better. Upright the first card can be seen at once. Sideways the names of the cards could not be scrolled to: mended.
+- **Measured**, one run each. Level 16, Act 2 done, Old Mine: step 1, 4, 8, 12 without a fall, 74 to 90 s. Level 18, all done: The Black Belfry step 1, 5, 9: 1, 1, 5 falls. Step 12: 8 falls, 269 s. With the full lift on every step, step 12 could not be won (31 falls), so the lift fades.
+- New: `tools/check/forge_page.js`, `forge_strength.js`. **Not checked:** a person, a phone. To go back: 1798250973-6cd8.
+
 ## 26 December, 03:10, live `1798250973-6cd8`: The Black Belfry and the Bellmother
 - **Third zone of Act 3 and its boss**, level 16 to 20 (`Mother.kt`, `MotherTest.kt`, `web/mother.js`). Every other room has one channel of bronze, every other has cranes, her room has two channels and cranes.
 - **She:** Gemini's figure with the chest covered, modelled as `bellmother` and `bellmother_bare` in `tools/sprites/bells.py` (sheets `mother`, `mother_bare`, packed at .846 so that a phone can hold them). The bell is her shell: an orange or white quench cracks it (down 1.9 s), and so does a mould that falls on her (2 % of her life). It closes after 8 s.

@@ -16,14 +16,14 @@ White Heat is the heart: strike, heat, choose when to let go. A new thing belong
 | Tree | Blows, Fire, Quench, Endurance, Speed | half: written before Shockwave, Brinehook, Bladestorm and boots |
 | Ways to play | eight ready ways | no: none names Shockwave, Brinehook, Bladestorm, boots, passive gems or a unique |
 | Favours | six, each changes how one zone is played, each gives a tree point | only Act 1 |
-| Great forge | twelve hotter visits | Act 1, and each Act 2 zone once it is cleared. Loot follows the step |
+| Great forge | twelve hotter visits | Act 1, and each later zone once it is cleared. Loot follows the step and the act he has reached |
 | Shards | Hilda's five steps, change of trait, Bram | whetstone and mark are in the game |
 
 ## Loose ends, worst first
 **25 December, 1, 2 and the wrong text in 7 are live since 09:45** (`docs/balance/dash_25dec.txt`).
 1. **Ways to play are older than half the game.** `PassiveTree.builds`.
 2. **Dash has no home.** Its gem places close as soon as he has four abilities (`PassiveGems.open`), while tree and gear have eight things about Dash: Hot Crossing, Open Road, Braced Boots, Flint Step, Tongs Grip, Gatekeeper, Coal Walker, Last Step. The plan (GAME_PLAN, "Fler platser för gear") says that Dash moves into the boots with places of its own. That was not done when the boots were built.
-3. **The great forge still pays by the step.** A cleared Act 2 zone can be a card, with its waters and, in the Empty Sluice, Old Hinge. Items of act 3 still come from step 5, and of the endgame from step 9.
+3. Done 26 December: the great forge pays by the step, but never less than the act he has reached (`FiringRules.far`).
 4. **Fire is two different things.** Fed Flame in the tree makes burning stronger, but not the fire that lies on the floor: Slag Edge and Coal Walker (`HeroPool.perSecond`).
 5. **Nobody in Ashford asks for anything in Act 2**, although every zone there has something of its own to play with.
 6. **Shards end.** 700 brings one item to the top. Whetstone and Hilda's Mark are in the game. Trait Brand and the later stones are not built.
