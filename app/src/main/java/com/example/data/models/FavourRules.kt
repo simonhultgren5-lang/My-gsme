@@ -1,7 +1,7 @@
 package com.example.data.models
 
 /** What a favour counts. All of them are counted within one visit to the zone. */
-enum class FavourKind { ROW, UNHURT, CRACK, BIG_QUENCH, MENDER_FIRST, DASH_THROUGH, ROPE_SNAP, POOL_WHITE, FEW_DASHES, DEEP_BOSS, STOPPED_BELL }
+enum class FavourKind { ROW, UNHURT, CRACK, BIG_QUENCH, MENDER_FIRST, DASH_THROUGH, ROPE_SNAP, POOL_WHITE, FEW_DASHES, DEEP_BOSS, STOPPED_BELL, UNDER_MOULD }
 
 /**
  * Small things the neighbours in Ashford ask for. Each one makes the next visit to a zone play differently, and pays with a point for the tree in Act 1,
@@ -45,7 +45,10 @@ enum class Favour(val title: String, val giver: String, val zone: ActOneZone, va
     // Act 3
     QUIET_HOURS("Quiet Hours", "Signe", ActOneZone.BELL_FOUNDRY, FavourKind.STOPPED_BELL, 5,
         "Nobody in this house has slept since the ringing began. He lifts his arm before every stroke. That is when you hit him.",
-        "Stop 5 Bell Ringers before they strike", "I heard the silence from here. Three of my patients are snoring.", PassiveId.FOCUS);
+        "Stop 5 Bell Ringers before they strike", "I heard the silence from here. Three of my patients are snoring.", PassiveId.FOCUS),
+    HEAVY_HELP("Heavy Help", "Knut", ActOneZone.CHAIN_WALK, FavourKind.UNDER_MOULD, 12,
+        "Forty years I lifted stone, and not once did I think of dropping it on somebody. The cranes up there do the lifting for you. Stand in the right place, then stop standing there.",
+        "Let falling moulds hit 12 enemies", "Twelve! And your back is fine. I should have been a crane.", PassiveId.CRIT);
 
     val reward: ActReward get() = ActReward(shards = 25, xp = 40 + 60 * zone.ordinal)
     companion object { fun fromId(raw: String?): Favour? = entries.firstOrNull { it.name == raw } }
@@ -111,6 +114,7 @@ object FavourRules {
                 FavourKind.FEW_DASHES -> if (dashing && !old.dashing) before + 1 else before
                 FavourKind.DEEP_BOSS -> if (released && FloodRules.deep(was) && was.enemies.any { it.type == ArenaEnemyType.BOSS && it.awake && (left[it.id]?.hp ?: 0f) < it.hp }) before + 1 else before
                 FavourKind.STOPPED_BELL -> before + was.enemies.count { r -> r.move == MobMove.TOLL && r.telegraphTimer > 0.05f && left[r.id].let { it == null || it.hp <= 0f || it.move != MobMove.TOLL } }
+                FavourKind.UNDER_MOULD -> before + now.moulds.filter { m -> m.landed && was.moulds.any { it.id == m.id && !it.landed } }.sumOf { m -> was.enemies.count { e -> e.awake && e.hp > 0f && kotlin.math.hypot(e.x - m.x, e.y - m.y) <= ChainRules.R + e.type.radius * 0.4f } }
                 FavourKind.DASH_THROUGH -> if (through) before + 1 else before
             }.coerceAtMost(if (f.kind == FavourKind.FEW_DASHES) f.need + 1 else f.need)
         }

@@ -1,6 +1,6 @@
 /* The Salt Stair: rain, rings in the water, still water that mirrors, the rope of the Tugmussel, rays under the surface,
    hot pools and salt that breaks. Everything here only draws and listens. Rain, rings and shards follow Gemini's sketch (docs/from_gemini/salt_effects.html). */
-const SALT=(()=>{const ZONE={WHITE_FORD:{mirror:.15,rain:1},MIRROR_PANS:{mirror:.36,rain:0},ROPE_MILE:{mirror:0,rain:1},EMPTY_SLUICE:{mirror:0,rain:1},/* no salt here, but lumps that hide something all the same: clay moulds */BELL_FOUNDRY:{mirror:0,rain:0,dry:1}};
+const SALT=(()=>{const ZONE={WHITE_FORD:{mirror:.15,rain:1},MIRROR_PANS:{mirror:.36,rain:0},ROPE_MILE:{mirror:0,rain:1},EMPTY_SLUICE:{mirror:0,rain:1},/* no salt here, but lumps that hide something all the same: clay moulds */BELL_FOUNDRY:{mirror:0,rain:0,dry:1},CHAIN_WALK:{mirror:0,rain:0,dry:1}};
 const rings=[],shards=[],drops=[],clouds=[];let told={},lump={},bath={},key='',pulled=0,held=-9;
 const here=()=>V&&ZONE[V.zone],lumps=()=>!!here(),dry=()=>!!(here()&&here().dry),wet=()=>lumps()&&!dry();
 for(let i=0;i<60;i++)drops.push([Math.random(),Math.random(),.8+Math.random()*.5]);

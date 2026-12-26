@@ -769,7 +769,8 @@ const FOUNDRY_FX = (function () {
   }
 
   function mould(x, y, r) {
-    effects.push({
+    var made;
+    effects.push(made = {
       type: "mould",
       x: x, y: y, r: r,
       age: 0,
@@ -779,6 +780,7 @@ const FOUNDRY_FX = (function () {
       seed: nextSeed(),
       impactDone: false
     });
+    return made;
   }
 
   function steam(x, y, angle, half, len) {
@@ -1598,6 +1600,8 @@ const FOUNDRY_FX = (function () {
   }
 
   function drawMouldAir(g, toScreen, e, spr) {
+    // once it has landed the page draws it among everything else that stands on the floor
+    if (e.age >= e.warnDur && e.stands) return;
     var scale = measureScale(toScreen, e.x, e.y);
     var center = toScreen(e.x, e.y);
 
@@ -1919,13 +1923,16 @@ const FOUNDRY_FX = (function () {
 })();
 /* The Bell Foundry: channels that bronze runs through, crucibles at their heads, bells that call it, and clay moulds (those are drawn by SALT).
    The bronze and the shards are Grok's (docs/from_grok/act3/bell_foundry_fx.html). Everything only draws and listens; the rules are in FoundryRules.kt. */
-const FOUNDRY=(()=>{let key='',lane={},arm={},rings=[],bursts=[];const here=()=>V&&V.zone==='BELL_FOUNDRY',say=(...a)=>VOICES.say(...a),ts=(x,y)=>[sx(x,y),sy(x,y)],learn=()=>SALT.learn;
+const FOUNDRY=(()=>{let key='',lane={},arm={},cast={},rings=[],bursts=[];const here=()=>V&&(V.zone==='BELL_FOUNDRY'||V.zone==='CHAIN_WALK'),say=(...a)=>VOICES.say(...a),ts=(x,y)=>[sx(x,y),sy(x,y)],learn=()=>SALT.learn;
 const P=(m,d,q)=>[m.x+Math.cos(m.a)*d-Math.sin(m.a)*q,m.y+Math.sin(m.a)*d+Math.cos(m.a)*q],pt=(m,d,q)=>ts(...P(m,d,q)),strip=(m,q,a=0,b=m.len)=>{g.beginPath();[pt(m,a,-q),pt(m,b,-q),pt(m,b,q),pt(m,a,q)].forEach((c,i)=>g[i?'lineTo':'moveTo'](...c));g.closePath()};
 const beside=(m,p,w)=>{const dx=p.x-m.x,dy=p.y-m.y,u=dx*Math.cos(m.a)+dy*Math.sin(m.a);return u>-.05&&u<m.len+.05&&Math.abs(-dx*Math.sin(m.a)+dy*Math.cos(m.a))<w};
 const inRoom=m=>onScreen(LV.rooms[m.room]);
 /** The quench would reach this bronze now, and the whole channel goes up. */
 const ripe=m=>m.glow>0&&V.p.stage>0&&V.p.quenchX!==undefined&&beside(m,{x:V.p.quenchX,y:V.p.quenchY},V.p.quenchR);
-function watch(){if(!here()){if(key){key='';FOUNDRY_FX.clear();rings.length=bursts.length=0}return}if(key!==V.zone+runNo){key=V.zone+runNo;lane={};arm={};rings.length=bursts.length=0;FOUNDRY_FX.clear();FOUNDRY_FX.ready()}
+function watch(){if(!here()){if(key){key='';FOUNDRY_FX.clear();rings.length=bursts.length=0}return}if(key!==V.zone+runNo){key=V.zone+runNo;lane={};arm={};cast={};rings.length=bursts.length=0;FOUNDRY_FX.clear();FOUNDRY_FX.ready()}
+// moulds: the crane lets go, it lands, and it goes cold or he bursts it
+const live={};for(const m of V.moulds||[]){live[m.id]=1;let o=cast[m.id];if(!o){o=cast[m.id]={fx:FOUNDRY_FX.mould(m.x,m.y,m.r),x:m.x,y:m.y,t:m.t};o.fx.stands=1;say('mould_fall',.8,.12)}o.fx.age=Math.min(m.t,o.fx.totalDur-.02);if(m.landed&&!o.landed){o.at=T;say('mould_land',1.1,.06)}o.landed=m.landed;o.t=m.t}
+for(const id in cast)if(!live[id]){const o=cast[id];FOUNDRY_FX.drop(o.fx);if(o.landed&&o.t<5.9){FOUNDRY_FX.crack(o.x,o.y);FOUNDRY_FX.crack(o.x+.05,o.y-.04);rings.push({x:o.x,y:o.y,t:0,r:.42,c:'#ff9a3c'});say('mould_break',1,.06);say('bronze_burst',.6,.2);learn().did('cast')}delete cast[id]}
 for(const m of V.pours||[]){const o=lane[m.id]=lane[m.id]||{age:0,fx:null};
 if(m.age>0&&!(o.age>0)&&inRoom(m)){o.fx=FOUNDRY_FX.pour(m.x,m.y,m.a,m.len);if(m.room===V.room)say('pour_warn',.8,.3)}
 if(o.fx)o.fx.age=m.age>0?Math.min(m.age,5.58):9;
@@ -1944,12 +1951,15 @@ g.globalAlpha=.42+.2*Math.sin(T*8);strip(m,.30+m.half*.4);g.strokeStyle='#fff2c8
 for(let i=bursts.length;i--;){const b=bursts[i];b.t+=DT;const k=b.t/.55;if(k>=1){bursts.splice(i,1);continue}g.globalCompositeOperation='lighter';for(const[q,c,a]of[[.36,'#ff6a18',.5],[.24,'#ffb648',.6],[.1,'#fff4d0',.85]]){strip(b.m,q*(.35+.65*Math.sqrt(k)));g.globalAlpha=a*(1-k);g.fillStyle=c;g.fill()}g.globalCompositeOperation='source-over';g.globalAlpha=1}
 // a bell that is being lifted: the ring draws in, and when it closes it rings
 for(const e of V.enemies)if(e.type==='BELL_RINGER'&&e.move==='TOLL'&&e.tel>0){const k=1-e.tel/e.telMax,r=S*Q*(.62-.47*k),X=sx(e.x,e.y),Y=sy(e.x,e.y);g.globalAlpha=.35+.6*k;g.strokeStyle='#ffd27a';g.lineWidth=2+2*k;g.beginPath();g.ellipse(X,Y,r,r*K,0,0,TAU);g.stroke();g.globalAlpha=1}
-for(let i=rings.length;i--;){const q=rings[i];q.t+=DT;const k=q.t/.95;if(k>=1){rings.splice(i,1);continue}for(const d of[0,.14,.28]){const u=k-d;if(u<=0)continue;const r=S*Q*1.0*Math.sqrt(u);g.globalAlpha=.75*(1-k)*(1-d*2);g.strokeStyle='#ffcf7c';g.lineWidth=3.4*(1-u*.6);g.beginPath();g.ellipse(sx(q.x,q.y),sy(q.x,q.y),r,r*K,0,0,TAU);g.stroke()}g.globalAlpha=1}}
+for(let i=rings.length;i--;){const q=rings[i];q.t+=DT;const k=q.t/.95;if(k>=1){rings.splice(i,1);continue}for(const d of[0,.14,.28]){const u=k-d;if(u<=0)continue;const r=S*Q*(q.r||1)*Math.sqrt(u);g.globalAlpha=.75*(1-k)*(1-d*2);g.strokeStyle=q.c||'#ffcf7c';g.lineWidth=3.4*(1-u*.6);g.beginPath();g.ellipse(sx(q.x,q.y),sy(q.x,q.y),r,r*K,0,0,TAU);g.stroke()}g.globalAlpha=1}}
 function pot(m){WORLD.shot('cruc',...P(m,.045,0),.92);if(m.age>0&&m.age<1.7){const[X,Y]=pt(m,.045,0);g.globalCompositeOperation='lighter';g.globalAlpha=.5+.3*Math.sin(T*18);g.drawImage(glowOf('#ffa030'),X-40*Z,Y-86*Z,80*Z,62*Z);g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
-const items=()=>here()&&WORLD.ready()?(V.pours||[]).filter(inRoom).map(m=>{const[x,y]=P(m,.045,0);return[x+y,()=>pot(m)]}):[];
+/** A mould that has landed. The casting glows through its seams until it is cold. */
+function stand(m){const o=cast[m.id]||{at:-9},k=Math.min(1,(T-o.at)/.12),end=Math.min(1,(6.2-m.t)/.5),X=sx(m.x,m.y),Y=sy(m.x,m.y),hot=Math.max(0,Math.min(1,(6.2-m.t)/5));g.globalAlpha=Math.max(0,end);WORLD.shot('s0',m.x,m.y,1.02*(1+.06*(1-k)));g.globalCompositeOperation='lighter';g.globalAlpha=(.35+.45*hot+.12*Math.sin(T*7+m.id))*Math.max(0,end);g.drawImage(glowOf('#ff8a28'),X-34*Z,Y-62*Z,68*Z,66*Z);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+const items=()=>here()&&WORLD.ready()?(V.pours||[]).filter(inRoom).map(m=>{const[x,y]=P(m,.045,0);return[x+y,()=>pot(m)]}).concat((V.moulds||[]).filter(m=>m.landed).map(m=>[m.x+m.y,()=>stand(m)])):[];
 const above=()=>{if(here())FOUNDRY_FX.drawAir(g,ts)};
-function lights(L){if(!here())return;for(const m of V.pours||[]){if(!inRoom(m))continue;const h=P(m,.05,0);L('#ff9a3c',sx(...h),sy(...h)-30*Z,S*.5,.7);const k=m.age>=1.1?Math.max(.25,m.glow||1):0;if(k)for(let d=.15;d<m.len*(m.age<1.6?(m.age-1.1)*2:1);d+=.32)L('#ff8a30',...pt(m,d,0),S*.55,.62*k)}for(const b of bursts)L('#ffd08a',...pt(b.m,b.m.len/2,0),S*1.5,1-b.t/.55)}
+function lights(L){if(!here())return;for(const m of V.pours||[]){if(!inRoom(m))continue;const h=P(m,.05,0);L('#ff9a3c',sx(...h),sy(...h)-30*Z,S*.5,.7);const k=m.age>=1.1?Math.max(.25,m.glow||1):0;if(k)for(let d=.15;d<m.len*(m.age<1.6?(m.age-1.1)*2:1);d+=.32)L('#ff8a30',...pt(m,d,0),S*.55,.62*k)}for(const m of V.moulds||[])if(m.landed)L('#ff9a3c',sx(m.x,m.y),sy(m.x,m.y)-20*Z,S*.5,.7);for(const b of bursts)L('#ffd08a',...pt(b.m,b.m.len/2,0),S*1.5,1-b.t/.55)}
 function tip(){if(!here()||V.phase!=='PLAYING')return null;const p=V.p,n=learn().n,near=(q,d)=>Math.hypot(q.x-p.x,q.y-p.y)<d;if((V.pours||[]).some(m=>m.age>0&&m.age<1.1&&beside(m,p,.2)))return'Bronze is coming. Step out of the channel';
+{const M=V.moulds||[],foe=q=>V.enemies.some(e=>!e.sleep&&Math.hypot(e.x-q.x,e.y-q.y)<.5);if(M.some(m=>!m.landed&&m.t>.15&&near(m,m.r)))return n('cast')<4&&M.some(m=>!m.landed&&foe(m))?'Step aside. Let it fall on them':'Step out of the shadow';if(n('cast')<3&&M.some(m=>m.landed&&near(m,.6)&&foe(m)))return'Strike the mould while it glows: it bursts over them'}
 if(n('bell')<3&&V.enemies.some(e=>e.type==='BELL_RINGER'&&e.move==='TOLL'&&e.tel>0&&near(e,1.1)))return'He is about to ring. Hit him!';if(n('bronze')<3&&(V.pours||[]).some(ripe)&&V.enemies.some(e=>!e.sleep&&near(e,1)))return'Quench now: the whole channel bursts';
 if(n('warm')<2&&p.stage<2&&(V.pours||[]).some(m=>m.glow>.3&&beside(m,p,.24)&&!beside(m,p,.13)))return'Beside hot bronze your blade grows warm';return null}
 return{watch,floor,items,above,lights,tip,here}})();

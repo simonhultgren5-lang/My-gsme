@@ -39,6 +39,16 @@ elif name == 'slab':  # black forge floor
 elif name == 'lava':  # crust over the melt
     e, i, d = t.cells(8, .95, .3); e2, i2, d2 = t.cells(22, .9, .12); h = sm(0, .3, e) * .22 + t.r.uniform(-.1, .12, 64)[i] * sm(0, .15, e) + sm(0, .06, e2) * .035 + mid * .04 + fine * .01; c = mix(base('1d1817'), base('45393a'), sm(-1, 1.6, mid + fine * .4))
     hot = np.clip(1 - e / (.075 + .05 * np.clip(big, -1, 1.4)), 0, 1) ** 1.5 + .35 * np.clip(1 - e2 / .03, 0, 1) * sm(.35, .0, e); emit = np.clip(hot, 0, 1)
+elif name == 'plate':  # iron plates on girders, and gratings with the melt far below
+    P = 2.; gx, gy = (t.x // P).astype(int) % 5, (t.y // P).astype(int) % 5; k = gx + gy * 5; u, v = t.x % P, t.y % P; e = np.minimum(np.minimum(u, P - u), np.minimum(v, P - v))
+    grate = np.isin(k, [3, 11, 19, 22]); inn = e > .17; bar = np.minimum((u % .23), .23 - (u % .23)); cross = np.minimum((v % .61), .61 - (v % .61)); hole = grate & inn & (bar > .040) & (cross > .035)
+    tilt = t.r.uniform(-.012, .012, 25)[k]; h = sm(0, .035, e) * .05 + tilt + mid * .005 + fine * .0022 + big * .006; dent = sm(1.1, 2, t.noise(2.6, 5, 60)); h -= dent * .02
+    dx, dy = np.minimum(u, P - u), np.minimum(v, P - v)
+    for a, b in ((dx, v), (dy, u)):  # rivets along every edge
+        q = np.hypot(a - .10, (b + .125) % .25 - .125); h = h + np.where((q < .036) & (e > .05), np.sqrt(np.clip(1 - (q / .036) ** 2, 0, 1)) * .022, 0)
+    tread = (~grate) & inn & (np.isin(k % 3, [0, 1])); d1 = (u + v) % .26; d2 = (u - v) % .26; rib = tread & (((d1 < .035) & ((u - v) % .52 < .30)) | ((d2 < .035) & ((u + v) % .52 > .26))); h = h + rib * .010
+    c = base('4b4d54') * t.r.uniform(.72, 1.14, 25)[k][..., None] * (1 + mid * .09 + fine * .05)[..., None]; c = mix(c, base('6f4a35'), sm(.35, 1.7, big + mid * .35) * .62); c = mix(c, base('9a9ca4'), rib * .30); c = mix(c, base('131217'), 1 - sm(0, .04, e)); c = mix(c, base('23201f'), dent * .5)
+    h = np.where(hole, -.22, h); c = mix(c, base('0d0807'), hole * 1.); emit = np.where(hole, .16 + .20 * sm(-1, 1.6, t.noise(2.6, 2, 24)), 0) + .05 * (1 - sm(0, .02, e))
 me = bpy.data.meshes.new('g'); a = np.arange(n + 1) * 10 / n; X, Y = np.meshgrid(a, a); wrap = lambda q: np.pad(q, ((0, 1), (0, 1)) + ((0, 0),) * (q.ndim - 2), mode='wrap')
 h = h - np.median(h); H = wrap(h); me.vertices.add((n + 1) ** 2); me.vertices.foreach_set('co', np.stack([X, -Y, H], -1).astype('f4').ravel())
 q = (np.arange(n)[:, None] * (n + 1) + np.arange(n)); F = np.stack([q, q + n + 1, q + n + 2, q + 1], -1).reshape(-1, 4); me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.ravel().astype('i4')); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, 4, dtype='i4')); me.update(calc_edges=True)

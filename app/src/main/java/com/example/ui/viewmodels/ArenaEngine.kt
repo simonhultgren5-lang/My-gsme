@@ -21,6 +21,7 @@ import com.example.data.models.Hook
 import com.example.data.models.Shock
 import com.example.data.models.LeechRules
 import com.example.data.models.FloodRules
+import com.example.data.models.ChainRules
 import com.example.data.models.FoundryRules
 import com.example.data.models.Hinge
 import com.example.data.models.MireRules
@@ -155,7 +156,7 @@ object ArenaEngine {
             ),
             nextId = nextId
         )
-        next = FoundryRules.step(Hinge.step(LeechRules.step(FloodRules.step(MireRules.step(stepHooks(stepShocks(dashThrough(next), dt), dt), dt), dt), dt), dt), dt)
+        next = ChainRules.step(FoundryRules.step(Hinge.step(LeechRules.step(FloodRules.step(MireRules.step(stepHooks(stepShocks(dashThrough(next), dt), dt), dt), dt), dt), dt), dt), dt)
         echoes.filter { it.timer <= 0f }.forEach { next = castSkill(next, it.skill, it) }
         return next
     }
@@ -1011,7 +1012,7 @@ object ArenaEngine {
         ).let { s ->
             var out = s
             if (mobs.rammed.isNotEmpty()) out = SaltRules.struck(out, SaltRules.TOUGH) { it.id in mobs.rammed }
-            if (mobs.bells.isNotEmpty()) out = FoundryRules.tolled(out, mobs.bells)
+            if (mobs.bells.isNotEmpty()) out = ChainRules.tolled(FoundryRules.tolled(out, mobs.bells), mobs.bells)
             for ((id, force) in chipped) out = SaltRules.struck(out, force) { it.id == id }
             out
         }
@@ -1941,6 +1942,8 @@ object ArenaEngine {
             wheels = state.wheels.map { it.copy(turned = 0, open = 0f) },
             mouths = state.mouths.map { it.copy(t = 0f) },
             pours = state.pours.map { it.copy(t = 0f, bites = 0f) },
+            moulds = emptyList(),
+            mouldIn = ChainRules.FIRST,
             water = emptyMap(),
             walls = null,
             comboCount = 0
@@ -1974,6 +1977,8 @@ object ArenaEngine {
             poles = poles,
             wheels = wheels,
             mouths = mouths,
+            moulds = emptyList(),
+            mouldIn = ChainRules.FIRST,
             pours = FoundryRules.make(zone, map, crusts.map { it.x to it.y }, MobBrain.dice),
             wave = 1,
             maxWaves = map.fightRooms.size,

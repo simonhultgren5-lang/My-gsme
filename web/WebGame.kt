@@ -153,6 +153,7 @@ object Game {
             "wheels" to s.wheels.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "room" to q.room, "turned" to q.turned.toFloat() / FloodRules.TURNS, "open" to q.open / FloodRules.OPEN_SECONDS) },
             "mouths" to s.mouths.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "a" to q.a, "room" to q.room, "len" to FloodRules.LANE, "half" to FloodRules.HALF, "warn" to (if (q.warns) (q.t - FloodRules.REST) / FloodRules.WARN else 0f), "run" to (if (q.runs) (q.t - FloodRules.REST - FloodRules.WARN) / FloodRules.RUNS else 0f)) },
             "walls" to s.walls?.let { q -> obj("x" to q.x, "y" to q.y, "a" to q.a, "scale" to q.scale, "gaps" to q.gaps.toTypedArray(), "t" to q.t) },
+            "moulds" to s.moulds.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "t" to q.t, "landed" to q.landed, "r" to ChainRules.R) },
             "pours" to s.pours.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "a" to q.a, "len" to q.len, "half" to FoundryRules.HALF, "room" to q.room, "age" to (q.t - FoundryRules.REST).coerceAtLeast(0f), "glow" to q.glow) },
             "water" to s.water.entries.toList().js { q -> obj("room" to q.key, "k" to q.value) }, "deep" to FloodRules.deep(s),
             "baths" to s.hotPools.js { q -> obj("id" to q.id, "x" to q.x, "y" to q.y, "r" to q.r, "dry" to q.dry / SaltRules.DRY) },

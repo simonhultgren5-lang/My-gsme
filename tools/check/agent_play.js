@@ -16,6 +16,9 @@ if(!t){const q=way();if(q){const h=LV.rooms[V.room],c=h&&{x:(h.x0+h.x1)/2,y:(h.y
 if(t){x=t.x-V.p.x;y=t.y-V.p.y;const q=Math.hypot(x,y)||1;if(t===e&&q<.2)x=y=0;else{x/=q;y/=q}}
 const hot=aw.find(e=>e.tel>0&&e.tel<e.telMax-.3&&Math.hypot(V.p.x-(e.telShape?e.telX:e.x),V.p.y-(e.telShape?e.telY:e.y))<(e.telLen||e.telR)+.05);
 if(hot){const a=Math.atan2(V.p.y-hot.y,V.p.x-hot.x);x=Math.cos(a);y=Math.sin(a);if(V.p.dashCd<=0&&i%5===0)G.dash(x,y)}
+// moulds that fall and channels that fill: he sees the mark like anybody else
+const mo=!hot&&(V.moulds||[]).find(m=>!m.landed&&m.t>.3&&d(m)<m.r+.06);if(mo){const a=d(mo)>.03?Math.atan2(V.p.y-mo.y,V.p.x-mo.x):Math.atan2(y,x);x=Math.cos(a);y=Math.sin(a);if(V.p.dashCd<=0&&mo.t>.95)G.dash(x,y)}
+const po=!hot&&!mo&&(V.pours||[]).find(m=>{if(!(m.age>.25)||m.room!==V.room)return 0;const u=-(V.p.x-m.x)*Math.sin(m.a)+(V.p.y-m.y)*Math.cos(m.a);return Math.abs(u)<m.half+.04});if(po){const u=-(V.p.x-po.x)*Math.sin(po.a)+(V.p.y-po.y)*Math.cos(po.a),s=u<0?-1:1;x=-Math.sin(po.a)*s;y=Math.cos(po.a)*s}
 const near=aw.filter(e=>d(e)<V.p.quenchR);if(near.length&&(V.p.stage===3&&(V.p.folds>1||V.p.white<.4)||V.p.stage===2&&near.some(e=>e.shell)))G.quench();
 if(i%3===0&&e&&d(e)<.7)for(const s of V.skills)use(s.id);A.tick(x,y)}return (i/50).toFixed(1)+' seconds played'};
 A.state=()=>{V=G.view();const p=V.p,o={screen:kind||(inHub()?'ashford':'fight'),level:p.level};if(kind){o.words=menu.innerText.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,60);o.canTap=[...menu.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>(b.innerText||b.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,60)}

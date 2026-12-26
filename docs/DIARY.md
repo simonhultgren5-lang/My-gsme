@@ -1,4 +1,14 @@
 # Diary, newest first
+## 26 December, 03:00: The Chain Walk
+- **Second zone of Act 3**, level 15 to 19 (`ChainRules.kt`, `ChainTest.kt`). Iron walks in chains, no walls (`tools/world/chains.py`, floor `plate` in `ground.py`).
+- **New:** in a fight a crane drops a mould where he stands, every 4.4 s, 3.4 s in the last room, not in the first. 1.2 s warning. It takes 14 % of his life, never the last of it, and 40 % of an enemy's (leaders 5 %). It then stands 5 s and glows. A blow bursts it over everybody within 0.42: 8 % of their life for each step of force (cold 1, red and orange 2, white 4; a quench from orange 4), leaders a tenth, and the blade gains 8 heat, not past 80. A bell calls three at once.
+- Shieldbearers walk with the four of the foundry. Quest from Hilda (What Holds It Up), side quest from Knut (Heavy Help, pays Crit chance).
+- **Measured**, level 16, three runs each: 96, 122, 113 s and 0, 4, 1 falls. The Bell Foundry: 93, 96, 111 s and 1, 0, 3. The test player now steps out of shadows and channels.
+- **A black screen no test saw:** a missing pillar picture stopped the drawing. `tools/check/every_zone.js` now goes into every zone on every build and looks at the page.
+- The level test used an old curve (steep after level 10, the game has been gentler since 23 December). It now asks the game. He enters The Bell Foundry at 15 and The Chain Walk at 16.
+- The build now says TESTS FAILED instead of TESTED when a rule test fails.
+- Loading picture: ChatGPT's bell foundry. One with hanging walks would fit better.
+
 ## 26 December, 01:20: The Bell Foundry is live
 - He left the choice to Claude ("you're the professional coder"). Live with the numbers below, version 1798244369-c4fc. To go back: 1798226522-1fca.
 

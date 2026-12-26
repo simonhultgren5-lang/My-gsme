@@ -402,6 +402,9 @@ data class ArenaState(
     val mouths: List<WaterMouth> = emptyList(),
     /** The Bell Foundry: channels in the floor that bronze runs through. */
     val pours: List<BronzePour> = emptyList(),
+    /** The Chain Walk: moulds that fall or stand, and how long until the crane lets go of the next. */
+    val moulds: List<FallingMould> = emptyList(),
+    val mouldIn: Float = ChainRules.FIRST,
     val water: Map<Int, Float> = emptyMap(),
     /** Old Hinge has let the water loose. */
     val walls: BrineWalls? = null,

@@ -13,7 +13,7 @@ s.paint=paint;if(n.endsWith('_hot')){s.heat=HEATCOL.map((c,j)=>j?paint(c,1):null
 function dropSheet(n){const s=SHEETS[n];if(!s||!s.asked)return;s.asked=0;for(const c of[...(s.heat||[]),s.open,s.deep,s.rim,s.img])if(c){if(c.close)c.close();else if(c.getContext)c.width=c.height=0}if(s.from){s.from.onload=null;s.from.src=''}s.from=s.img=s.heat=s.open=s.deep=s.rim=s.paint=null;for(const[k,c]of SHAPES)if(k.startsWith(n)){c.width=0;SHAPES.delete(k)}}
 /** What the place he stands in needs. Called while the picture of the road covers the screen. */
 function tidySheets(){const keep=new Set([...suit(),suit()[1]+'_hot',...(V.zone==='ASHFORD'?FOLK.filter(f=>!f.chest).map(f=>f.id):foes())]);for(const n in SHEETS)if(!keep.has(n))dropSheet(n)}
-const foes=()=>FOUNDRY.here()?Object.values(BELLFIG).map(q=>q[0]):SALT.wet()?Object.values(SALTFIG).map(q=>q[0]).filter(n=>n!=='hinge'||V.zone==='EMPTY_SLUICE').concat(V.zone==='EMPTY_SLUICE'?['hinge_bare']:[]):Object.values(FIG);
+const foes=()=>FOUNDRY.here()?Object.values(BELLFIG).map(q=>q[0]).concat(V.zone==='CHAIN_WALK'?skin('SHIELDBEARER')[0]:[]):SALT.wet()?Object.values(SALTFIG).map(q=>q[0]).filter(n=>n!=='hinge'||V.zone==='EMPTY_SLUICE').concat(V.zone==='EMPTY_SLUICE'?['hinge_bare']:[]):Object.values(FIG);
 const suit=()=>['hero_'+(V.p.body||1),'weapon_'+(V.p.arms||1)];// weapon_n_hot: the same pictures, but only the part of the steel that glows
 /** Asks for the hero's own sheets first, then the enemies. True when a fight can be drawn. */
 function sheetsReady(){const own=[...suit(),suit()[1]+'_hot'].map(fetchSheet),all=(V?foes():Object.values(FIG)).map(fetchSheet);return[...own,...all].every(s=>!s||s.img)}

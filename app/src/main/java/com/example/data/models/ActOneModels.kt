@@ -34,8 +34,8 @@ private fun salt(shoats: Int, panbacks: Int = 0, needles: Int = 0, mussels: Int 
 )
 
 /** The same for the Bell Foundry: Slag Hounds, Bellows Brutes, the Ash Choir and Bell Ringers. */
-private fun bronze(hounds: Int, brutes: Int = 0, choirs: Int = 0, ringers: Int = 0, kind: PackKind = PackKind.PACK) = ActWave(
-    mapOf(ArenaEnemyType.IMP to hounds, ArenaEnemyType.BRUTE to brutes, ArenaEnemyType.WARLOCK to choirs, ArenaEnemyType.BELL_RINGER to ringers).filterValues { it > 0 }, kind
+private fun bronze(hounds: Int, brutes: Int = 0, choirs: Int = 0, ringers: Int = 0, shields: Int = 0, kind: PackKind = PackKind.PACK) = ActWave(
+    mapOf(ArenaEnemyType.SHIELDBEARER to shields, ArenaEnemyType.IMP to hounds, ArenaEnemyType.BRUTE to brutes, ArenaEnemyType.WARLOCK to choirs, ArenaEnemyType.BELL_RINGER to ringers).filterValues { it > 0 }, kind
 )
 
 private fun swarm(imps: Int, warlocks: Int = 0) = wave(imps = imps, warlocks = warlocks, kind = PackKind.SWARM)
@@ -207,6 +207,22 @@ enum class ActOneZone(
             bronze(14, brutes = 1, choirs = 2, ringers = 1, kind = PackKind.HORDE), bronze(10, brutes = 2, choirs = 2, ringers = 2)
         ),
         firstClearReward = ActReward(shards = 150)
+    ),
+    CHAIN_WALK(
+        title = "The Chain Walk",
+        levels = 15..19,
+        theme = ArenaDungeon.MOLTEN_FOUNDRY,
+        goalType = ActGoalType.CLEAR,
+        goalText = "Cross the hanging walks. Watch the cranes.",
+        // Tight groups, so that a mould has something to fall on
+        waves = listOf(
+            bronze(10), bronze(9, shields = 2), bronze(15, kind = PackKind.SWARM),
+            bronze(9, choirs = 2, shields = 1), bronze(9, brutes = 1, ringers = 1), bronze(15, choirs = 1, ringers = 1, kind = PackKind.SWARM),
+            bronze(9, brutes = 2, shields = 2), bronze(11, choirs = 3, kind = PackKind.AMBUSH), bronze(14, brutes = 1, ringers = 1, shields = 2, kind = PackKind.HORDE),
+            bronze(9, choirs = 2, ringers = 2), bronze(16, brutes = 1, ringers = 1, kind = PackKind.SWARM), bronze(9, brutes = 2, choirs = 1, shields = 2),
+            bronze(15, choirs = 2, ringers = 1, shields = 1, kind = PackKind.HORDE), bronze(11, brutes = 2, choirs = 2, ringers = 1, shields = 2)
+        ),
+        firstClearReward = ActReward(shards = 160)
     );
 
     /** Which act the zone belongs to. */
@@ -295,6 +311,13 @@ enum class ActOneQuest(
         text = "The basin ran dry, and there are chains at the bottom. They go down into the dark, and it is warm there, and something is ringing. Nobody casts bells under a mountain for people. Mind the channels in the floor when it rings. That is no water.",
         zone = ActOneZone.BELL_FOUNDRY,
         reward = ActReward(shards = 150, xp = 640)
+    ),
+    WHAT_HOLDS_IT_UP(
+        title = "What Holds It Up",
+        giver = "Hilda the Smith",
+        text = "Past the foundry there is no ground at all, only iron walks in chains as thick as you are. The cranes above still work, and nobody is holding the levers. When a shadow grows around your boots, move. Better yet, let something else stand there. And strike the moulds before they cool. Good bronze should not go to waste.",
+        zone = ActOneZone.CHAIN_WALK,
+        reward = ActReward(shards = 160, xp = 700)
     );
 
     companion object {
@@ -385,10 +408,10 @@ object ActOneRules {
      * The first zone teaches, the others ask for more each time: how hard enemies hit and how much they take.
      * Imps only hit harder, because a horde should still fall like grass.
      */
-    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f, 2.8f, 2.9f, 3.0f, 3.1f, 3.2f)
+    val HARDER_HITS = listOf(1f, 1.65f, 2.2f, 2.35f, 2.8f, 2.9f, 3.0f, 3.1f, 3.2f, 3.3f)
     /** Resistance that each zone takes away. */
-    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f, 0.20f, 0.22f, 0.25f, 0.27f, 0.29f)
-    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f, 2.3f, 2.4f, 2.5f, 2.6f, 2.75f)
+    val PRESSURE = listOf(0f, 0.05f, 0.10f, 0.15f, 0.20f, 0.22f, 0.25f, 0.27f, 0.29f, 0.31f)
+    val MORE_LIFE = listOf(1f, 1.2f, 1.4f, 1.55f, 2.3f, 2.4f, 2.5f, 2.6f, 2.75f, 2.9f)
     const val BOSS_HARDER = 1.2f
     const val BOSS_LONGER = 1.5f
     const val FORGE_HARDER = 2.2f

@@ -278,6 +278,8 @@ if zone == 'chest':  # shared by all zones
 if zone == 'rope': exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rope.py')).read())
 if zone == 'sluice': exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sluice.py')).read())
 if zone == 'bells': exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bells.py')).read())
+if zone == 'chains':
+    for f_ in ('bells.py', 'chains.py'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f_)).read())
 if zone == 'pans': exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pans.py')).read())
 if place == 'ashford': exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ashford.py')).read())
 def shoot(n):
