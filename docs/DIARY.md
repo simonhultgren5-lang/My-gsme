@@ -1,4 +1,7 @@
 # Diary, newest first
+## 26 December, 01:20: The Bell Foundry is live
+- He left the choice to Claude ("you're the professional coder"). Live with the numbers below, version 1798244369-c4fc. To go back: 1798226522-1fca.
+
 ## 25 December, 21:30: The Bell Foundry can be played (not live yet)
 - **Rules** (`FoundryRules.kt`, `FoundryTest.kt`): channels from wall to wall. 6.5 s rest, 1.1 s warning, 0.5 s pour, 4 s hot. He loses 10 % when it is poured over him, 5 % each 0.6 s that he stands in it, never his last life. Enemies burn 11 % of their life each second, leaders 1.2 %. Within 0.24 the blade warms 14 a second, up to 80 (white is his own work). A quench that reaches hot bronze bursts the whole channel (75 % of the quench) and hardens it.
 - **Four enemies**: Slag Hound, Bellows Brute and Ash Choir over the old minds, and the Bell Ringer with a move of his own (`TOLL`): the nearest channel starts and those who hear it are wild for 2.5 s. Any blow stops his arm, also right after another blow. A leader is only stopped by a quench.
