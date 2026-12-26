@@ -1,7 +1,11 @@
 package com.example.data.models
 
 /** What a favour counts. All of them are counted within one visit to the zone. */
-enum class FavourKind { ROW, UNHURT, CRACK, BIG_QUENCH, MENDER_FIRST, DASH_THROUGH, ROPE_SNAP, POOL_WHITE, FEW_DASHES, DEEP_BOSS, STOPPED_BELL, UNDER_MOULD, BOSS_MOULD, LIDDED_BELL }
+enum class FavourKind { ROW, UNHURT, CRACK, BIG_QUENCH, MENDER_FIRST, DASH_THROUGH, ROPE_SNAP, POOL_WHITE, FEW_DASHES, DEEP_BOSS, STOPPED_BELL, UNDER_MOULD, BOSS_MOULD, LIDDED_BELL, FEW_SINKS, STILL_QUENCH;
+
+    /** Something he must not do too often. It can only be judged when the zone is behind him. */
+    val limit: Boolean get() = this == FEW_DASHES || this == FEW_SINKS
+}
 
 /**
  * Small things the neighbours in Ashford ask for. Each one makes the next visit to a zone play differently, and pays with a point for the tree in Act 1,
@@ -54,7 +58,15 @@ enum class Favour(val title: String, val giver: String, val zone: ActOneZone, va
         "Crack her bell with 2 falling moulds", "I heard it in my teeth! Twice! Edric says I owe you supper for a year.", PassiveId.LEECH),
     FIRST_LID("First Lid", "Edric", ActOneZone.BELL_FOUNDRY, FavourKind.LIDDED_BELL, 3,
         "My father kept his helmet on a nail by the door, and that is where it was when he needed it. If you find one down there, put it on. Then go and make somebody stop ringing.",
-        "Wear a helmet and stop 3 Bell Ringers", "It has a dent already. Good. That one was meant for you.", PassiveId.RESISTANCE);
+        "Wear a helmet and stop 3 Bell Ringers", "It has a dent already. Good. That one was meant for you.", PassiveId.RESISTANCE),
+
+    // A second one for two zones of Act 2, from Grok's text of 26 December
+    CLEAR_REFLECTION("Clear Reflection", "Signe", ActOneZone.MIRROR_PANS, FavourKind.STILL_QUENCH, 3,
+        "The pans show what is not there. Stand until your reflection stops moving, even if something is running at you, and then quench. I need to know if the water lies.",
+        "Stand still 2 seconds near an enemy, then quench, 3 times", "It held. Good. Now I can sleep.", PassiveId.FOCUS),
+    STEADY_LINE("Steady Line", "Knut", ActOneZone.ROPE_MILE, FavourKind.FEW_SINKS, 3,
+        "The yellow cloth marks the firm ground, and somebody has moved some of it. Walk the whole mile and keep your boots out of the mire. I lay stone. I know what soft ground does to a man.",
+        "Clear the mile and step into the mire 3 times at most", "Dry to the ankles. You read the ground like a mason.", PassiveId.STAMINA);
 
     val reward: ActReward get() = ActReward(shards = 25, xp = 40 + 60 * zone.ordinal)
     companion object { fun fromId(raw: String?): Favour? = entries.firstOrNull { it.name == raw } }
@@ -63,10 +75,12 @@ enum class Favour(val title: String, val giver: String, val zone: ActOneZone, va
 enum class FavourState { TAKEN, MET, DONE }
 
 /** What has been counted on this visit. [hurt] is since the last cleared place, [dashed] is the dash that already counted. */
-data class FavourCount(val counts: Map<Favour, Int> = emptyMap(), val hurt: Boolean = false, val dashed: Boolean = false, /** He was in the middle of a dash. */ val dashing: Boolean = false)
+data class FavourCount(val counts: Map<Favour, Int> = emptyMap(), val hurt: Boolean = false, val dashed: Boolean = false, /** He was in the middle of a dash. */ val dashing: Boolean = false, /** Seconds he has stood on the same spot. */ val still: Float = 0f)
 
 object FavourRules {
     const val MENDER_OTHERS = 4
+    const val STILL = 2f
+    const val STILL_NEAR = 0.6f
     /** Points for the tree. */
     const val POINTS = 1
 
@@ -82,13 +96,14 @@ object FavourRules {
 
     /** What can only be judged when the zone is behind him: that he did not do something too often. */
     fun arrived(s: ArenaState, act: ActOneProgress): ActOneProgress =
-        here(s).filter { it.kind == FavourKind.FEW_DASHES && (s.favour.counts[it] ?: 0) <= it.need }.fold(act) { a, f -> a.copy(favours = a.favours + (f to FavourState.MET)) }
+        here(s).filter { it.kind.limit && (s.favour.counts[it] ?: 0) <= it.need }.fold(act) { a, f -> a.copy(favours = a.favours + (f to FavourState.MET)) }
 
     /** What the fight shows: the name, and for a limit how much is left of it. */
     fun title(s: ArenaState, f: Favour): String {
-        if (f.kind != FavourKind.FEW_DASHES) return f.title
+        if (!f.kind.limit) return f.title
         val left = f.need - (s.favour.counts[f] ?: 0)
-        return if (left < 0) "${f.title}: too many dashes" else "${f.title}: $left ${if (left == 1) "dash" else "dashes"} left"
+        val (one, many) = if (f.kind == FavourKind.FEW_DASHES) "dash" to "dashes" else "step" to "steps"
+        return if (left < 0) "${f.title}: too many $many" else "${f.title}: $left ${if (left == 1) one else many} left"
     }
 
     /** Compares the fight before and after one step or one release, and counts what the neighbours asked for. */
@@ -105,6 +120,8 @@ object FavourRules {
         val dashing = now.player.dashTimer > 0f
         // A shot is gone the moment it meets him, so what counts is what was there just before
         val through = dashing && !old.dashed && TraitRules.crosses(now.player, was.enemies, was.projectiles, was.hazards)
+        val stands = kotlin.math.hypot(now.player.x - was.player.x, now.player.y - was.player.y) < 0.0005f && !dashing
+        val still = if (!stands || released) 0f else old.still + (now.elapsedSeconds - was.elapsedSeconds).coerceAtLeast(0f)
         val counts = old.counts.toMutableMap()
         for (f in asked) {
             val before = counts[f] ?: 0
@@ -117,6 +134,8 @@ object FavourRules {
                 // One rope at a time holds him, and any quench snaps it
                 FavourKind.ROPE_SNAP -> if (released && was.player.pull != null) before + 1 else before
                 FavourKind.POOL_WHITE -> if ((released || storm != null) && now.player.lastQuench == HeatStage.WHITE) before + was.hotPools.count { q -> q.dry <= 0f && now.hotPools.any { it.id == q.id && it.dry > 0f } } else before
+                FavourKind.FEW_SINKS -> if (was.player.sunk <= 0f && now.player.sunk > 0f) before + 1 else before
+                FavourKind.STILL_QUENCH -> if (released && old.still >= STILL && was.enemies.any { it.awake && it.hp > 0f && kotlin.math.hypot(it.x - was.player.x, it.y - was.player.y) <= STILL_NEAR }) before + 1 else before
                 FavourKind.FEW_DASHES -> if (dashing && !old.dashing) before + 1 else before
                 FavourKind.DEEP_BOSS -> if (released && FloodRules.deep(was) && was.enemies.any { it.type == ArenaEnemyType.BOSS && it.awake && (left[it.id]?.hp ?: 0f) < it.hp }) before + 1 else before
                 FavourKind.STOPPED_BELL -> before + was.enemies.count { r -> r.move == MobMove.TOLL && r.telegraphTimer > 0.05f && left[r.id].let { it == null || it.hp <= 0f || it.move != MobMove.TOLL } }
@@ -124,10 +143,10 @@ object FavourRules {
                 FavourKind.UNDER_MOULD -> before + now.moulds.filter { m -> m.landed && was.moulds.any { it.id == m.id && !it.landed } }.sumOf { m -> was.enemies.count { e -> e.awake && e.hp > 0f && kotlin.math.hypot(e.x - m.x, e.y - m.y) <= ChainRules.R + e.type.radius * 0.4f } }
                 FavourKind.BOSS_MOULD -> before + now.moulds.count { m -> m.landed && was.moulds.any { it.id == m.id && !it.landed } && was.enemies.any { e -> Mother.isIt(e) && e.shell && left[e.id]?.shell == false && kotlin.math.hypot(e.x - m.x, e.y - m.y) <= ChainRules.R + e.type.radius * 0.4f } }
                 FavourKind.DASH_THROUGH -> if (through) before + 1 else before
-            }.coerceAtMost(if (f.kind == FavourKind.FEW_DASHES) f.need + 1 else f.need)
+            }.coerceAtMost(if (f.kind.limit) f.need + 1 else f.need)
         }
-        val met = asked.filter { it.kind != FavourKind.FEW_DASHES && (counts[it] ?: 0) >= it.need }
-        val next = now.copy(favour = FavourCount(counts, if (cleared > 0) false else hurt, dashing && (old.dashed || through), dashing))
+        val met = asked.filter { !it.kind.limit && (counts[it] ?: 0) >= it.need }
+        val next = now.copy(favour = FavourCount(counts, if (cleared > 0) false else hurt, dashing && (old.dashed || through), dashing, still))
         return if (met.isEmpty()) next else next.copy(
             act = next.act.copy(favours = next.act.favours + met.associateWith { FavourState.MET }),
             activeBannerText = met.first().title.uppercase() + ": DONE", activeBannerTimer = 2f

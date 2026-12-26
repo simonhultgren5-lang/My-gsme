@@ -25,7 +25,7 @@ White Heat is the heart: strike, heat, choose when to let go. A new thing belong
 2. **Dash has no home.** Its gem places close as soon as he has four abilities (`PassiveGems.open`), while tree and gear have eight things about Dash: Hot Crossing, Open Road, Braced Boots, Flint Step, Tongs Grip, Gatekeeper, Coal Walker, Last Step. The plan (GAME_PLAN, "Fler platser för gear") says that Dash moves into the boots with places of its own. That was not done when the boots were built.
 3. Done 26 December: the great forge pays by the step, but never less than the act he has reached (`FiringRules.far`).
 4. **Fire is two different things.** Fed Flame in the tree makes burning stronger, but not the fire that lies on the floor: Slag Edge and Coal Walker (`HeroPool.perSecond`).
-5. **Nobody in Ashford asks for anything in Act 2**, although every zone there has something of its own to play with.
+5. Done: every zone of Act 2 and 3 has a side quest, and The Mirror Pans, The Rope Mile and The Bell Foundry have two.
 6. **Shards end.** 700 brings one item to the top. Whetstone and Hilda's Mark are in the game. Trait Brand and the later stones are not built.
 7. Done: the text of Bell Runner says what the rule does.
 8. Coal Walker and Last Step sleep while Bladestorm runs, because he cannot Dash then. Wet Soles still works. Fine as a choice, but the cards should say so.

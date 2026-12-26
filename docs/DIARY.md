@@ -1,4 +1,10 @@
 # Diary, newest first
+## 26 December, 07:30: two more side quests in Act 2
+- Grok wrote four, from an old note that said Act 2 had none. **Clear Reflection** (Signe, The Mirror Pans, pays Focus): stand still 2 seconds with an enemy within 0.6, then quench, three times. **Steady Line** (Knut, The Rope Mile, pays Stamina): step into the mire three times at most.
+- Left out: Salt Apples (there are no apples in the game) and Last Drain (the same as Nell's High-Water Strike). His text: `docs/from_grok/favours`. The old note in `SYSTEMS.md` is mended.
+- Upright, two side quests at once are written as short lines on the left. They lay over the hero.
+- **Not checked:** a person. Whether three steps is fair is a guess. To go back: 1798264728-bf31.
+
 ## 26 December, morning: Helmets and rings
 - **Two new places on the body**, from Act 3 on. The first helmet and the first ring come as ordinary finds as soon as he lacks one. The helmet's own number is Resistance, the ring's is all damage, 3 to 6 % each before grade.
 - **Six traits and four uniques** (`TraitRules.kt`, `HeadHandTest.kt`, effects in `web/headhand.js`). Pictures and first ideas by Grok (`docs/from_grok/head_and_hand`, cut out with `tools/check/cut_head_hand.py`).

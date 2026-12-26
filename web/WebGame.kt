@@ -184,7 +184,7 @@ object Game {
                 val cut = if (GemTag.SPELL !in k.tags) 1f else 1f - StatRules.cooldownCut(p.stats, s.gems.modsFor(k).cooled)
                 obj("id" to k.name, "cd" to left, "max" to max * s.gems.modsFor(k).cooldownMult * cut / p.attackSpeedMult)
             },
-            "favours" to FavourRules.here(s).js { f -> obj("title" to FavourRules.title(s, f), "goal" to f.goal, "n" to (s.favour.counts[f] ?: 0), "need" to f.need) },
+            "favours" to FavourRules.here(s).js { f -> obj("title" to FavourRules.title(s, f), "limit" to f.kind.limit, "goal" to f.goal, "n" to (s.favour.counts[f] ?: 0), "need" to f.need) },
             "treeDot" to (PassiveTree.points(p.level, s.passives, FavourRules.points(s.act)) > 0), "maxFolds" to HeatRules.maxFolds(p),
             "gemDot" to GemRules.hasSomethingToPlace(s.gems, p.level, GemRules.formSockets(s.act)),
             "enemies" to s.enemies.filter { s.map == null || kotlin.math.abs(it.x - p.x) + kotlin.math.abs(it.y - p.y) < 3.2f }.js { e ->

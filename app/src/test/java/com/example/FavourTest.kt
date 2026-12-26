@@ -83,7 +83,7 @@ class FavourTest {
             assertEquals(0, FavourRules.points(paid.act))
             assertEquals(listOf(f.gem to ItemKind.MARKED), paid.gems.passives.filter { it !in s.gems.passives }.map { it.type to it.kind })
         }
-        assertEquals("One for each zone", ActOneZone.entries.filter { it.act > 1 }.toSet(), Favour.entries.filter { it.gem != null }.map { it.zone }.toSet())
+        assertEquals("At least one for each zone", ActOneZone.entries.filter { it.act > 1 }.toSet(), Favour.entries.filter { it.gem != null }.map { it.zone }.toSet())
     }
     @Test fun onlyAQuenchSnapsTobysRope() {
         val f = Favour.KEEP_YOUR_FEET
@@ -116,5 +116,26 @@ class FavourTest {
         fun at(deep: Float) = z.copy(enemies = listOf(boss), water = mapOf(room to deep), player = z.player.copy(x = r.cx, y = r.cy, heat = 70f))
         assertEquals(1, ArenaEngine.triggerQuench(at(1f)).count(f))
         assertEquals(0, ArenaEngine.triggerQuench(at(.1f)).count(f))
+    }
+
+    @Test fun signeWantsHimToStandStillWithSomebodyNear() {
+        val f = Favour.CLEAR_REFLECTION
+        fun wait(s: ArenaState, t: Float, x: Float = 0f): ArenaState { var q = s; repeat((t / .05f).toInt() + 1) { q = FavourRules.watch(q, q.copy(elapsedSeconds = q.elapsedSeconds + .05f, player = q.player.copy(x = q.player.x + x))) }; return q }
+        fun quench(s: ArenaState) = FavourRules.watch(s, s.copy(player = s.player.copy(quenches = s.player.quenches + 1))).count(f)
+        val s = asked(f, 65f, foe(1, ArenaEnemyType.IMP, .3f))
+        assertEquals(1, quench(wait(s, 2.1f)))
+        assertEquals("Too soon", 0, quench(wait(s, 1.5f)))
+        assertEquals("He walks", 0, quench(wait(s, 2.5f, .01f)))
+        assertEquals("Nobody near", 0, quench(wait(s.copy(enemies = listOf(foe(1, ArenaEnemyType.IMP, 2f))), 2.5f)))
+    }
+
+    @Test fun knutCountsStepsIntoTheMire() {
+        val f = Favour.STEADY_LINE
+        fun after(n: Int): ArenaState { var s = asked(f, 0f); repeat(n) { val wet = s.copy(player = s.player.copy(sunk = .1f)); s = FavourRules.watch(s, wet); s = FavourRules.watch(s, s.copy(player = s.player.copy(sunk = 0f))) }; return s }
+        assertEquals(FavourState.TAKEN, after(3).act.favours[f])
+        assertEquals(FavourState.MET, FavourRules.arrived(after(3), after(3).act).favours[f])
+        assertEquals(FavourState.TAKEN, FavourRules.arrived(after(4), after(4).act).favours[f])
+        assertEquals("Steady Line: 1 step left", FavourRules.title(after(2), f))
+        assertEquals("Steady Line: too many steps", FavourRules.title(after(5), f))
     }
 }
