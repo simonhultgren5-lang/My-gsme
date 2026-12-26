@@ -27,7 +27,7 @@ White Heat is the heart: strike, heat, choose when to let go. A new thing belong
 4. **Fire is two different things.** Fed Flame in the tree makes burning stronger, but not the fire that lies on the floor: Slag Edge and Coal Walker (`HeroPool.perSecond`).
 5. **Nobody in Ashford asks for anything in Act 2**, although every zone there has something of its own to play with.
 6. **Shards end.** 700 brings one item to the top. Whetstone and Hilda's Mark are in the game. Trait Brand and the later stones are not built.
-7. **A text is wrong:** Bell Runner says Cleave and Flame Wave, but the rule also gives Shockwave and Brinehook the longer reach.
+7. Done: the text of Bell Runner says what the rule does.
 8. Coal Walker and Last Step sleep while Bladestorm runs, because he cannot Dash then. Wet Soles still works. Fine as a choice, but the cards should say so.
 
 **Live since 25 December 10:19:** 4 (fire on the floor follows the tree: The Long Bake with Slag Edge and Coal Walker needs 28 s for the Warden and 43 s for Old Hinge both before and after) and 5 (four side quests for Act 2, words by Grok, pay with a rare passive gem).

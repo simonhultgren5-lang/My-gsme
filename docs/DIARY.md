@@ -1,4 +1,9 @@
 # Diary, newest first
+## 26 December, 05:15: the boots stand on the board
+- Upright, the gear page had places for four items. With four abilities Dash lost its seat, and the boots he wore lay loose in the bag. Now the boots stand below the others, with Dash and its two gem places (`MOULDS`, `FEET` in `web/cast.js`). Dash always lies there, and the cuirass keeps the fourth ability.
+- On a short phone the frame of the page is lower, so that the bag still shows more than a row.
+- **Not checked:** dragging boots with a real finger. To go back: 1798256343-ff59.
+
 ## 26 December, 04:40, live `1798256343-ff59`: The great forge keeps up with him
 - **Finds** (`FiringRules.far`): by the step as before, but never below the act he has reached. In Act 3: act 3 from step 1, the best from step 9. When Act 3 is done: the best from step 5.
 - **Enemies** (`FiringRules.level`): follow the hero up to level 14 in Act 3 and 17 after it at step 1, and the lift fades to level 10 at step 12, so the last step is as hard as it always was. Each step is still hotter than the one before (test).
