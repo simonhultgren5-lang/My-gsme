@@ -66,6 +66,11 @@ class MobTurn(
     /** A blow on the hero. Returns false when it did not land. */
     fun hurt(amount: Float, thief: Boolean = false, heavy: Boolean = false): Boolean {
         if (player.invulnTimer > 0f) return false
+        if (player.lid) {
+            texts.add(ArenaFloatingText(nextId++, player.x, player.y - 0.14f, "Held", isCrit = false, isHeal = true))
+            player = player.copy(lid = false, invulnTimer = 0.45f)
+            return false
+        }
         val dmg = (amount * TreeRules.takes(player)).roundToInt().coerceAtLeast(1)
         val heat = if (thief && !TreeRules.keepsHeat(player)) (player.heat - MobRules.THIEF_STEALS).coerceAtLeast(0f) else player.heat
         texts.add(ArenaFloatingText(nextId++, player.x, player.y - 0.1f, "-$dmg", isCrit = false))

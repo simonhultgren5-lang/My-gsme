@@ -96,7 +96,7 @@ object SkillHeat {
 
     /** The colour a skill acts as. A repeat is as hot as the blade was when it was set off. */
     fun stage(p: ArenaPlayer, mods: SkillMods, echo: PendingEcho? = null): HeatStage =
-        if (mods.coldCore) HeatStage.COLD else echo?.stage ?: HeatRules.stage(p.heat)
+        if (mods.coldCore) HeatStage.COLD else echo?.stage ?: TraitRules.hotter(p, HeatRules.stage(p.heat))
 
     fun waveHeat(hits: Int): Float = hits.coerceAtMost(WAVE_HITS_THAT_HEAT) * HEAT_PER_HIT
 

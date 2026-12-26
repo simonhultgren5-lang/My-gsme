@@ -47,7 +47,7 @@ A new thing belongs in the game when it touches at least two of these: heat, Que
 1. ~~Drops in the great forge that follow how far he has come.~~ Done 26 December (`FiringRules.far`).
 2. **New look for the menus** when Gemini's picture comes. A better small map, vault and road.
 3. **Act 3, The Hanging Furnace.** Three zones and the boss, The Bellmother. No person has judged the numbers yet. Could still be added: one zone more between the Chain Walk and her.
-4. Helmet after Act 2, ring in Act 3. Endgame: maps, sets, legendary gems, lava wings.
+4. Helmet and ring are in, from Act 3 on (26 December). Endgame: maps, sets, legendary gems, lava wings.
 
 5. **Before it can be sold** (he asked on 26 December; idea: Act 1 free, the rest 2 to 3 dollars on Google Play): a new name, because a smithing game called Emberforge is on itch.io and a developer of that name is on Steam; the repository made private; twelve testers for fourteen days; the page wrapped as a real app; Grok named as source of its pictures.
 

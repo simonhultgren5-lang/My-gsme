@@ -62,11 +62,13 @@ object ItemRules {
         EquipmentSlot.GLOVES to listOf("Wraps", "Grips", "Gauntlets", "Mitts", "Studded Grips", "Chain Gloves", "Ember Gauntlets"),
         EquipmentSlot.CUIRASS to listOf("Vest", "Mail", "Plate", "Apron", "Coat", "Jerkin", "Ember Plate"),
         EquipmentSlot.AMULET to listOf("Pendant", "Charm", "Locket", "Loop", "Seal", "Cog", "Glass", "Rune", "Ember Sun"),
-        EquipmentSlot.BOOTS to listOf("Boots", "Ironshoes", "Low Boots", "Tall Boots", "Strapped Boots", "Chain Boots", "Greaves", "Ember Greaves")
+        EquipmentSlot.BOOTS to listOf("Boots", "Ironshoes", "Low Boots", "Tall Boots", "Strapped Boots", "Chain Boots", "Greaves", "Ember Greaves"),
+        EquipmentSlot.HELMET to listOf("Hood", "Visor", "Kettle Hat", "Smith's Mask", "Miner's Cap", "Rope Coif", "Bell Helm", "Ember Helm"),
+        EquipmentSlot.RING to listOf("Nail Ring", "Seal Ring", "Rivet Band", "Chain Ring", "Salt Ring", "Square Nut", "Clapper Ring", "Ember Ring")
     )
 
     /** The one look of each place that glows. Only legendary items have it. */
-    val glows: Map<EquipmentSlot, Int> = mapOf(EquipmentSlot.WEAPON to 9, EquipmentSlot.GLOVES to 7, EquipmentSlot.CUIRASS to 7, EquipmentSlot.AMULET to 9, EquipmentSlot.BOOTS to 8)
+    val glows: Map<EquipmentSlot, Int> = mapOf(EquipmentSlot.WEAPON to 9, EquipmentSlot.GLOVES to 7, EquipmentSlot.CUIRASS to 7, EquipmentSlot.AMULET to 9, EquipmentSlot.BOOTS to 8, EquipmentSlot.HELMET to 8, EquipmentSlot.RING to 8)
 
     /** What the hero is seen holding: 1 a blade, 2 an axe, 3 a hammer. */
     private val held = listOf(1, 2, 3, 1, 2, 1, 2, 3, 1)
@@ -98,6 +100,7 @@ object ItemRules {
         EquipmentSlot.CUIRASS -> (24f + 4f * (level - 1)) * (1f + 0.10f * quality)
         EquipmentSlot.AMULET -> 12f + level + 3f * quality
         EquipmentSlot.BOOTS -> 4f + quality
+        EquipmentSlot.HELMET, EquipmentSlot.RING -> 3f + quality
     }.roundToInt()
 
     fun number(item: Item?, level: Int): Int = if (item == null) 0 else (number(item.slot, item.quality, level) * item.kind.more).roundToInt()
@@ -108,6 +111,8 @@ object ItemRules {
         EquipmentSlot.CUIRASS -> "Health"
         EquipmentSlot.AMULET -> "Quench power"
         EquipmentSlot.BOOTS -> "Walking speed"
+        EquipmentSlot.HELMET -> "Resistance"
+        EquipmentSlot.RING -> "All damage"
     }
 
     fun text(item: Item, level: Int): String = when (item.slot) {

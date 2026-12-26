@@ -94,9 +94,45 @@ enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String,
     BANKED_COAL("Banked Coal", EquipmentSlot.AMULET, "A white quench leaves your blade red instead of cold."),
     NIGHT_LEDGER("Night Ledger", EquipmentSlot.AMULET, "A white quench that hits only one enemy strikes it again for 35%."),
     ANVIL_HEEL("Anvil-Heel Greaves", EquipmentSlot.BOOTS, "Stand still 1s: next Dash slams and breaks shells. Stop before you Dash again."),
-    BACKDRAFT_SABATONS("Backdraft Sabatons", EquipmentSlot.BOOTS, "Dash leaps back and fires a Shockwave from where you stood. Cannot pass enemies.");
+    BACKDRAFT_SABATONS("Backdraft Sabatons", EquipmentSlot.BOOTS, "Dash leaps back and fires a Shockwave from where you stood. Cannot pass enemies."),
 
-    constructor(title: String, slot: EquipmentSlot, rule: String) : this(title, slot, rule, rule, 2, true)
+    // Helmets and rings, from Act 3 on. Pictures and first ideas by Grok (docs/from_grok/head_and_hand). The page shows them with web/headhand.js.
+    NEAR_COAL(
+        "Near Coal", EquipmentSlot.HELMET,
+        "Unhurt for three seconds, your blows give 40% more heat.",
+        "Unhurt for two seconds, your blows give 80% more heat.", act = 3
+    ),
+    REBOUND_QUENCH(
+        "Rebound", EquipmentSlot.HELMET,
+        "A quench within 1.5 seconds of being hurt reaches 30% further.",
+        "A quench within two seconds of being hurt reaches 50% further.", act = 3
+    ),
+    CROWD_STRIKE(
+        "Crowd Strike", EquipmentSlot.HELMET,
+        "With four or more enemies close, your abilities strike again for 25%.",
+        "With three or more enemies close, your abilities strike again for 40%.", act = 3
+    ),
+    NEXT_TEMPER(
+        "Next Temper", EquipmentSlot.RING,
+        "The first ability after a dash acts one color hotter.",
+        "The first two abilities after a dash act one color hotter.", act = 3
+    ),
+    RED_CHAIN(
+        "Red Chain", EquipmentSlot.RING,
+        "A red quench gives back 3 heat for each enemy it reaches, 15 at most.",
+        "A red quench gives back 5 heat for each enemy it reaches, 24 at most.", act = 3
+    ),
+    WHITE_HOLD(
+        "White Hold", EquipmentSlot.RING,
+        "Each second at white without a blow adds 15% to the next quench. A hit takes it.",
+        "Each second at white without a blow adds 25% to the next quench. A hit takes it.", act = 3
+    ),
+    TEMPER_CROWN("Temper-Crown Visor", EquipmentSlot.HELMET, "Two more folds, and they widen your quench. Any hit takes every fold.", 3),
+    STEADY_LID("Steady Lid", EquipmentSlot.HELMET, "After an orange or white quench the next blow does nothing. White lasts 3 seconds.", 3),
+    THIRD_BLOW("The Third-Blow Band", EquipmentSlot.RING, "Every third Cleave in a row that hits jumps one color. The first two give no heat.", 3),
+    QUENCH_BELL("Quench-Bell Ring", EquipmentSlot.RING, "Within a second of a kill your quench reaches 50% further. Otherwise 30% less.", 3);
+
+    constructor(title: String, slot: EquipmentSlot, rule: String, act: Int = 2) : this(title, slot, rule, rule, act, true)
 
     fun describe(living: Boolean): String = if (living) livingText else text
 
@@ -105,6 +141,7 @@ enum class TraitId(val title: String, val slot: EquipmentSlot, val text: String,
         val common: List<TraitId> get() = pool(1)
         fun pool(act: Int): List<TraitId> = entries.filter { !it.unique && it.act <= act }
         val uniques: List<TraitId> get() = entries.filter { it.unique }
+        fun uniques(act: Int): List<TraitId> = uniques.filter { it.act <= act }
         fun fromId(raw: String?): TraitId? = entries.firstOrNull { it.name == raw }
     }
 }
@@ -172,7 +209,7 @@ object TraitRules {
         return SwingRules(
             more = if (sledge) SLEDGE_MORE else 1f,
             cooldown = if (sledge) SLEDGE_COOLDOWN else 1f,
-            heat = (if (sledge) SLEDGE_HEAT else 1f) * coal * if (p.kilnReady) KILN_HEAT else 1f,
+            heat = (if (sledge) SLEDGE_HEAT else 1f) * coal * nearCoal(p) * (if (p.kilnReady) KILN_HEAT else 1f) * if (p.has(TraitId.THIRD_BLOW) && p.studs < STUDS - 1) 0f else 1f,
             alwaysCrits = p.coldBlows > 0,
             knocksBrutes = p.living(TraitId.SLEDGE_RHYTHM)
         )
@@ -182,7 +219,67 @@ object TraitRules {
 
     /** Cold Bite is only used up by a blow that hits something. */
     fun afterSwing(p: ArenaPlayer, hits: Int): ArenaPlayer =
-        if (hits > 0 && (p.coldBlows > 0 || p.kilnReady)) p.copy(coldBlows = (p.coldBlows - 1).coerceAtLeast(0), kilnReady = false) else p
+        thirdBlow(if (hits > 0 && (p.coldBlows > 0 || p.kilnReady)) p.copy(coldBlows = (p.coldBlows - 1).coerceAtLeast(0), kilnReady = false) else p, hits)
+
+    // --- Helmets and rings ---
+    const val COAL_NEAR_AFTER = 3f
+    const val COAL_NEAR_AFTER_LIVING = 2f
+    const val REBOUND_TIME = 1.5f
+    const val REBOUND_TIME_LIVING = 2f
+    const val CROWD_REACH = 0.5f
+    const val RED_CHAIN_MOST = 15f
+    /** Below red, or the next red quench would be there at once. */
+    const val RED_CHAIN_MOST_LIVING = 24f
+    const val HOLD_AFTER = 0.35f
+    const val HOLD_MOST = 0.75f
+    const val CROWN_FOLDS = 2
+    const val CROWN_WIDE = 0.12f
+    const val LID_WHITE = 3f
+    const val STUDS = 3
+    const val BELL_FRESH = 1f
+    const val BELL_WIDE = 1.5f
+    const val BELL_NARROW = 0.7f
+
+    fun nearCoal(p: ArenaPlayer): Float = when {
+        !p.has(TraitId.NEAR_COAL) -> 1f
+        p.living(TraitId.NEAR_COAL) -> if (p.sinceHurt >= COAL_NEAR_AFTER_LIVING) 1.8f else 1f
+        else -> if (p.sinceHurt >= COAL_NEAR_AFTER) 1.4f else 1f
+    }
+    fun rebounds(p: ArenaPlayer): Boolean = p.has(TraitId.REBOUND_QUENCH) && p.sinceHurt <= if (p.living(TraitId.REBOUND_QUENCH)) REBOUND_TIME_LIVING else REBOUND_TIME
+    fun crowned(p: ArenaPlayer): Boolean = p.has(TraitId.TEMPER_CROWN)
+    fun moreFolds(p: ArenaPlayer): Int = if (crowned(p)) CROWN_FOLDS else 0
+    fun lidded(p: ArenaPlayer): Boolean = p.has(TraitId.STEADY_LID)
+    /** How the head and the hand change the reach of a quench. */
+    private fun worn(p: ArenaPlayer): Float =
+        (if (!rebounds(p)) 1f else if (p.living(TraitId.REBOUND_QUENCH)) 1.5f else 1.3f) *
+            (if (crowned(p)) 1f + CROWN_WIDE * (p.folds - HeatRules.MAX_FOLDS).coerceAtLeast(0) else 1f) *
+            (if (!p.has(TraitId.QUENCH_BELL)) 1f else if (p.sinceKill <= BELL_FRESH) BELL_WIDE else BELL_NARROW)
+    /** The strength of the second strike, or 0 for none. */
+    fun crowdStrike(p: ArenaPlayer, enemies: List<ArenaEnemy>): Float {
+        if (!p.has(TraitId.CROWD_STRIKE)) return 0f
+        val best = p.living(TraitId.CROWD_STRIKE)
+        val near = enemies.count { it.awake && it.hp > 0f && !it.under && hypot(it.x - p.x, it.y - p.y) <= CROWD_REACH }
+        return if (near < if (best) 3 else 4) 0f else if (best) 0.40f else 0.25f
+    }
+    fun hotter(p: ArenaPlayer, stage: HeatStage): HeatStage = if (p.temper <= 0) stage else HeatStage.entries[(stage.ordinal + 1).coerceAtMost(HeatStage.WHITE.ordinal)]
+    fun afterDash(p: ArenaPlayer): ArenaPlayer = if (!p.has(TraitId.NEXT_TEMPER)) p else p.copy(temper = if (p.living(TraitId.NEXT_TEMPER)) 2 else 1)
+    fun redBack(p: ArenaPlayer, stage: HeatStage, caught: Int): ArenaPlayer {
+        if (stage != HeatStage.RED || caught == 0 || !p.has(TraitId.RED_CHAIN)) return p
+        val best = p.living(TraitId.RED_CHAIN)
+        return p.copy(heat = p.heat + (caught * if (best) 5f else 3f).coerceAtMost(if (best) RED_CHAIN_MOST_LIVING else RED_CHAIN_MOST))
+    }
+    private fun thirdBlow(p: ArenaPlayer, hits: Int): ArenaPlayer = when {
+        !p.has(TraitId.THIRD_BLOW) -> p
+        hits == 0 -> p.copy(studs = 0)
+        p.studs < STUDS - 1 -> p.copy(studs = p.studs + 1)
+        else -> p.copy(studs = 0, heat = maxOf(p.heat, HeatStage.entries[(HeatRules.stage(p.heat).ordinal + 1).coerceAtMost(HeatStage.WHITE.ordinal)].from))
+    }
+    /** Time passes for the head and the hand. [was] is how he stood before the step. */
+    fun aging(p: ArenaPlayer, dt: Float): ArenaPlayer {
+        val white = HeatRules.stage(p.heat) == HeatStage.WHITE && p.storm == null
+        val hold = if (!p.has(TraitId.WHITE_HOLD) || !white) 0f else if (p.heatIdle < HOLD_AFTER) p.hold else (p.hold + dt * if (p.living(TraitId.WHITE_HOLD)) 0.25f else 0.15f).coerceAtMost(HOLD_MOST)
+        return p.copy(sinceHurt = p.sinceHurt + dt, sinceKill = p.sinceKill + dt, hold = hold)
+    }
 
     // --- White heat ---
 
@@ -214,7 +311,7 @@ object TraitRules {
     }
 
     fun quenchRadius(p: ArenaPlayer): Float =
-        quenchStage(p).quenchRadius * (1f + p.tree.quenchArea) * TreeRules.quenchReach(p, quenchStage(p)) * if (p.living(TraitId.FAR_QUENCH)) FAR_WIDE else 1f
+        quenchStage(p).quenchRadius * worn(p) * (1f + p.tree.quenchArea) * TreeRules.quenchReach(p, quenchStage(p)) * if (p.living(TraitId.FAR_QUENCH)) FAR_WIDE else 1f
 
     fun throwsQuench(p: ArenaPlayer): Boolean = p.has(TraitId.FAR_QUENCH)
 
@@ -245,6 +342,8 @@ object TraitRules {
             else -> p.redQuenches
         },
         kilnReady = p.has(TraitId.KILNFIST),
+        hold = 0f,
+        lid = p.lid || lidded(p) && countedAs >= HeatStage.ORANGE,
         heat = if (auto && p.living(TraitId.BOIL_OVER)) HeatRules.AFTER_OVERHEAT else if (countedAs == HeatStage.WHITE && p.has(TraitId.BANKED_COAL)) BANKED_HEAT else 0f
     )
 

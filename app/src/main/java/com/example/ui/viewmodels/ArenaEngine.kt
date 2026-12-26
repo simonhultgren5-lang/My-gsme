@@ -194,12 +194,14 @@ object ArenaEngine {
         val again = listOfNotNull(
             // An orange Cleave cuts twice by itself
             if (skill == SkillGemId.CLEAVE && stage == HeatStage.ORANGE) PendingEcho(skill, SkillHeat.SECOND_CUT_DELAY, stage, SkillHeat.SECOND_CUT) else null,
-            if (mods.echo) PendingEcho(skill, GemRules.ECHO_DELAY, stage, mods.echoPower) else null
+            if (mods.echo) PendingEcho(skill, GemRules.ECHO_DELAY, stage, mods.echoPower) else null,
+            TraitRules.crowdStrike(state.player, state.enemies).let { if (it > 0f) PendingEcho(skill, GemRules.ECHO_DELAY * 0.6f, stage, it) else null }
         )
         return state.copy(
             pendingEchoes = state.pendingEchoes + again, lastSkill = skill,
             player = state.player.let { p ->
                 p.copy(
+                    temper = (p.temper - 1).coerceAtLeast(0),
                     cleaveCd = if (skill == SkillGemId.CLEAVE) p.cleaveCd else maxOf(p.cleaveCd, SkillHeat.HANDS),
                     boltCd = if (skill == SkillGemId.BOLT) p.boltCd else maxOf(p.boltCd, SkillHeat.HANDS),
                     flameCd = if (skill == SkillGemId.FLAME_WAVE) p.flameCd else maxOf(p.flameCd, SkillHeat.HANDS),
@@ -526,7 +528,7 @@ object ArenaEngine {
         var burstPower = if (HeatRules.whiteEnds(player, dt)) TraitRules.burstWhenWhiteEnds(player) else 0f
         val burstFrom = player
         if (HeatRules.whiteEnds(player, dt)) TreeRules.jacket(player).let { if (it > 0f) player = player.copy(hp = (player.hp + it).coerceAtMost(player.maxHp)) }
-        player = HeatRules.cooled(player, dt)
+        player = TraitRules.aging(HeatRules.cooled(player, dt), dt)
 
         // Move player
         // On a rope: it reels him in until he is close, it runs out, or its owner falls
@@ -957,10 +959,12 @@ object ArenaEngine {
 
         val wasHurt = player.hurtFlash > state.player.hurtFlash
         if (wasHurt) burstPower = maxOf(burstPower, TraitRules.burstWhenHit(burstFrom))
+        if (wasHurt) player = player.copy(sinceHurt = 0f, hold = 0f)
+        if (kills > state.kills) player = player.copy(sinceKill = 0f)
         // Folds that go into a burst are used, not lost
         // A heavy blow shakes out every fold, any other takes one
         val foldsBefore = player.folds
-        if (wasHurt && player.folds > 0 && (burstPower > 0f || !TraitRules.keepsFolds(player))) player = player.copy(folds = if (burstPower > 0f) 0 else if (mobs.heavyHit || FiringFlaw.BRITTLE_STEEL in player.flaws) TreeRules.foldsAfterHeavy(player) else player.folds - 1, foldsLost = player.foldsLost + if (burstPower > 0f) 0 else 1)
+        if (wasHurt && player.folds > 0 && (burstPower > 0f || TraitRules.crowned(player) || !TraitRules.keepsFolds(player))) player = player.copy(folds = if (burstPower > 0f || TraitRules.crowned(player)) 0 else if (mobs.heavyHit || FiringFlaw.BRITTLE_STEEL in player.flaws) TreeRules.foldsAfterHeavy(player) else player.folds - 1, foldsLost = player.foldsLost + if (burstPower > 0f) 0 else 1)
 
         val wave2 = if (burstPower > 0f) 0f else TraitRules.bellows(player) * (foldsBefore - player.folds)
         if (wave2 > 0f) {
@@ -1515,7 +1519,7 @@ object ArenaEngine {
             player = TreeRules.afterQuench(TraitRules.afterQuench(p, stage, auto), stage, cracked, auto).copy(
                 // Red is the way out: it pushes everyone back and the dash is ready again
                 dashCd = if (HeatRules.readiesDash(p, stage)) 0f else p.dashCd,
-                heatIdle = 0f, whiteTimer = 0f, folds = 0, lastFolds = p.folds, quenchCd = HeatRules.QUENCH_COOLDOWN, quenches = p.quenches + 1, lastQuench = stage),
+                heatIdle = 0f, whiteTimer = 0f, folds = 0, lastFolds = p.folds, quenchCd = HeatRules.QUENCH_COOLDOWN, quenches = p.quenches + 1, lastQuench = stage).let { TraitRules.redBack(it, stage, caught) },
             enemies = enemies,
             floatingTexts = texts,
             particles = particles,
@@ -1662,7 +1666,7 @@ object ArenaEngine {
                 stillFor = 0f,
                 needStop = TraitRules.anvil(p),
                 drafts = if (back) p.drafts + 1 else p.drafts
-            ).let { if (TraitRules.atLastMoment(p, state.enemies, state.projectiles, state.hazards)) TraitRules.lastStep(it) else it },
+            ).let { if (TraitRules.atLastMoment(p, state.enemies, state.projectiles, state.hazards)) TraitRules.lastStep(it) else it }.let(TraitRules::afterDash),
             particles = particles,
             soundEvent = ArenaSoundEvent(nextId++, RarityTier.COMMON, CombatSfx.DASH),
             nextId = nextId
@@ -1717,7 +1721,7 @@ object ArenaEngine {
             invulnTimer = 0.34f, dashDirX = dx, dashDirY = dy, facingX = dx, facingY = dy,
             dashCd = (p.dashMaxCd / p.attackSpeedMult.coerceAtLeast(1f)).coerceAtLeast(0.75f),
             stillFor = 0f, needStop = true, slams = p.slams + 1
-        ).let { if (TraitRules.atLastMoment(p, state.enemies, state.projectiles, state.hazards)) TraitRules.lastStep(it) else it }
+        ).let { if (TraitRules.atLastMoment(p, state.enemies, state.projectiles, state.hazards)) TraitRules.lastStep(it) else it }.let(TraitRules::afterDash)
         return state.copy(
             player = slammed, enemies = enemies, floatingTexts = texts, particles = particles,
             shakeMagnitude = maxOf(state.shakeMagnitude, 10f),

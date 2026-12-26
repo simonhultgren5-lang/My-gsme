@@ -75,14 +75,14 @@ object HeatRules {
     fun whiteEnds(p: ArenaPlayer, dt: Float): Boolean =
         p.storm == null && stage(p.heat) == HeatStage.WHITE && !TraitRules.holdsWhite(p) && p.whiteTimer + dt >= whiteSeconds(p)
 
-    fun maxFolds(p: ArenaPlayer): Int = if (Keystone.SHALLOW_BUCKET in p.tree) 0 else MAX_FOLDS + p.tree.folds
+    fun maxFolds(p: ArenaPlayer): Int = if (Keystone.SHALLOW_BUCKET in p.tree) 0 else MAX_FOLDS + p.tree.folds + TraitRules.moreFolds(p)
 
     /** How long white heat holds. */
-    fun whiteSeconds(p: ArenaPlayer): Float = (if (TreeRules.valve(p)) TreeRules.VALVE_SECONDS else WHITE_SECONDS) + p.tree.white
+    fun whiteSeconds(p: ArenaPlayer): Float = (if (TreeRules.valve(p)) TreeRules.VALVE_SECONDS else if (TraitRules.lidded(p)) TraitRules.LID_WHITE else WHITE_SECONDS) + p.tree.white
 
     fun swingPower(p: ArenaPlayer, stage: HeatStage = stage(p.heat)): Float = stage.swingPower
 
-    fun quenchPower(p: ArenaPlayer): Float = TraitRules.quenchStage(p).quenchPower * (1f + p.folds * FOLD_POWER)
+    fun quenchPower(p: ArenaPlayer): Float = TraitRules.quenchStage(p).quenchPower * (1f + p.folds * FOLD_POWER) * (1f + p.hold)
 
     /** Quenches that make the dash ready again. */
     fun readiesDash(p: ArenaPlayer, stage: HeatStage): Boolean = stage == HeatStage.RED

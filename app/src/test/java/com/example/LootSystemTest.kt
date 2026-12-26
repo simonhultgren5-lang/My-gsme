@@ -40,8 +40,8 @@ class LootSystemTest {
             (0 until ItemRules.MAX_QUALITY).forEach { q ->
                 assertTrue("$slot $q", ItemRules.number(slot, q + 1, 1) > ItemRules.number(slot, q, 1))
             }
-            // Walking speed is the same at every level
-            if (slot != EquipmentSlot.BOOTS) assertTrue("$slot grows", ItemRules.number(slot, 0, 10) > ItemRules.number(slot, 0, 1))
+            // Boots, helmet and ring are the same at every level
+            if (slot !in setOf(EquipmentSlot.BOOTS, EquipmentSlot.HELMET, EquipmentSlot.RING)) assertTrue("$slot grows", ItemRules.number(slot, 0, 10) > ItemRules.number(slot, 0, 1))
         }
         val worn = EquipmentSlot.entries.associateWith { Item("$it", it) }
         val bare = ArenaPlayer().withGear(mapOf(EquipmentSlot.WEAPON to worn.getValue(EquipmentSlot.WEAPON)))

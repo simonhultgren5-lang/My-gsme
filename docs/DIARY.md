@@ -1,4 +1,13 @@
 # Diary, newest first
+## 26 December, morning: Helmets and rings
+- **Two new places on the body**, from Act 3 on. The first helmet and the first ring come as ordinary finds as soon as he lacks one. The helmet's own number is Resistance, the ring's is all damage, 3 to 6 % each before grade.
+- **Six traits and four uniques** (`TraitRules.kt`, `HeadHandTest.kt`, effects in `web/headhand.js`). Pictures and first ideas by Grok (`docs/from_grok/head_and_hand`, cut out with `tools/check/cut_head_hand.py`).
+- **Changed from Grok's text:** Steady Lid was the same as Gatekeeper, now the next blow after an orange or white quench does nothing. Crowd Strike struck twice at full strength, now 25 and 40 %. Red Chain needed collisions the game does not have, now it gives back heat for each enemy reached, always below red. White Hold loses only what was saved. Quench-Bell reaches 50 % further or 30 % less instead of double or half. His effects were simple sparks and were not used. His quest about the ring was too close to Toby's and was left out.
+- Side quest: First Lid (Edric, The Bell Foundry, pays Resistance).
+- The four uniques are in no way to play yet. The hero is not seen wearing the helmet.
+- **Measured** with the test player, level 17, The Chain Walk, two runs each: without 3 and 3 falls; each new thing 0 to 3 falls, Next Temper 3 and 8 because he does not know how to use it. No errors.
+- **Not checked:** a person, a phone. To go back: 1798262229-a7d3 (a helmet or ring found since then is lost if he does).
+
 ## 26 December, 06:40: a wider view and filters in the bag
 From Grok's list (his handoff of 05:00), only what does not change strength.
 - **View:** everything is drawn 15 to 16 % smaller (`S` in `size()`: 115 instead of 138 upright, 110 instead of 130 sideways), so more of the room is seen. The dark edge starts further out.

@@ -1,7 +1,7 @@
 package com.example.data.models
 
 /** What a favour counts. All of them are counted within one visit to the zone. */
-enum class FavourKind { ROW, UNHURT, CRACK, BIG_QUENCH, MENDER_FIRST, DASH_THROUGH, ROPE_SNAP, POOL_WHITE, FEW_DASHES, DEEP_BOSS, STOPPED_BELL, UNDER_MOULD, BOSS_MOULD }
+enum class FavourKind { ROW, UNHURT, CRACK, BIG_QUENCH, MENDER_FIRST, DASH_THROUGH, ROPE_SNAP, POOL_WHITE, FEW_DASHES, DEEP_BOSS, STOPPED_BELL, UNDER_MOULD, BOSS_MOULD, LIDDED_BELL }
 
 /**
  * Small things the neighbours in Ashford ask for. Each one makes the next visit to a zone play differently, and pays with a point for the tree in Act 1,
@@ -51,7 +51,10 @@ enum class Favour(val title: String, val giver: String, val zone: ActOneZone, va
         "Let falling moulds hit 12 enemies", "Twelve! And your back is fine. I should have been a crane.", PassiveId.CRIT),
     RING_HER_BELL("Ring Her Bell", "Toby", ActOneZone.BLACK_BELFRY, FavourKind.BOSS_MOULD, 2,
         "Everybody hits a bell with a hammer. Bet you two suppers you can hit one with a whole crane. While somebody is wearing it.",
-        "Crack her bell with 2 falling moulds", "I heard it in my teeth! Twice! Edric says I owe you supper for a year.", PassiveId.LEECH);
+        "Crack her bell with 2 falling moulds", "I heard it in my teeth! Twice! Edric says I owe you supper for a year.", PassiveId.LEECH),
+    FIRST_LID("First Lid", "Edric", ActOneZone.BELL_FOUNDRY, FavourKind.LIDDED_BELL, 3,
+        "My father kept his helmet on a nail by the door, and that is where it was when he needed it. If you find one down there, put it on. Then go and make somebody stop ringing.",
+        "Wear a helmet and stop 3 Bell Ringers", "It has a dent already. Good. That one was meant for you.", PassiveId.RESISTANCE);
 
     val reward: ActReward get() = ActReward(shards = 25, xp = 40 + 60 * zone.ordinal)
     companion object { fun fromId(raw: String?): Favour? = entries.firstOrNull { it.name == raw } }
@@ -117,6 +120,7 @@ object FavourRules {
                 FavourKind.FEW_DASHES -> if (dashing && !old.dashing) before + 1 else before
                 FavourKind.DEEP_BOSS -> if (released && FloodRules.deep(was) && was.enemies.any { it.type == ArenaEnemyType.BOSS && it.awake && (left[it.id]?.hp ?: 0f) < it.hp }) before + 1 else before
                 FavourKind.STOPPED_BELL -> before + was.enemies.count { r -> r.move == MobMove.TOLL && r.telegraphTimer > 0.05f && left[r.id].let { it == null || it.hp <= 0f || it.move != MobMove.TOLL } }
+                FavourKind.LIDDED_BELL -> if (EquipmentSlot.HELMET !in now.equipped) before else before + was.enemies.count { r -> r.move == MobMove.TOLL && r.telegraphTimer > 0.05f && left[r.id].let { it == null || it.hp <= 0f || it.move != MobMove.TOLL } }
                 FavourKind.UNDER_MOULD -> before + now.moulds.filter { m -> m.landed && was.moulds.any { it.id == m.id && !it.landed } }.sumOf { m -> was.enemies.count { e -> e.awake && e.hp > 0f && kotlin.math.hypot(e.x - m.x, e.y - m.y) <= ChainRules.R + e.type.radius * 0.4f } }
                 FavourKind.BOSS_MOULD -> before + now.moulds.count { m -> m.landed && was.moulds.any { it.id == m.id && !it.landed } && was.enemies.any { e -> Mother.isIt(e) && e.shell && left[e.id]?.shell == false && kotlin.math.hypot(e.x - m.x, e.y - m.y) <= ChainRules.R + e.type.radius * 0.4f } }
                 FavourKind.DASH_THROUGH -> if (through) before + 1 else before

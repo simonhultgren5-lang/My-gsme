@@ -44,7 +44,7 @@ object TreeRules {
     fun running(s: ArenaState): Boolean = row(s) >= PassiveTree.ROW
 
     /** On everything the hero deals. */
-    fun dealt(s: ArenaState): Float = if (!(s.player has Keystone.RUNNING_THE_KILN)) 1f else if (running(s)) KILN_RUNNING else KILN_STILL
+    fun dealt(s: ArenaState): Float = (1f + s.player.might) * if (!(s.player has Keystone.RUNNING_THE_KILN)) 1f else if (running(s)) KILN_RUNNING else KILN_STILL
     fun reach(s: ArenaState): Float = if (s.player has TreeSkill.BELL_RUNNER && running(s)) BELL_REACH else 1f
     fun pace(s: ArenaState): Float = if (s.player has TreeSkill.MARKET_FEET && running(s)) FEET_PACE else 1f
     fun rowReadiesDash(p: ArenaPlayer, before: Int, after: Int): Boolean = p has TreeSkill.OPEN_ROAD && after / PassiveTree.ROW > before / PassiveTree.ROW
@@ -101,5 +101,5 @@ object TreeRules {
     fun takes(p: ArenaPlayer): Float = (1f - StatRules.shield(p)) * (if (p has TreeSkill.BRACED_BOOTS && p.dashCd > 0f) BOOTS_TAKES else 1f) * if (p.storm != null) StormRules.TAKES else 1f
     fun keepsHeat(p: ArenaPlayer): Boolean = p has TreeSkill.LOW_APRON && p.hp < p.maxHp * 0.5f
     /** What is left of the folds after a heavy blow. */
-    fun foldsAfterHeavy(p: ArenaPlayer): Int = if (p has TreeSkill.LAST_CREASE && p.folds >= CREASE_NEEDS) 1 else 0
+    fun foldsAfterHeavy(p: ArenaPlayer): Int = if (!TraitRules.crowned(p) && p has TreeSkill.LAST_CREASE && p.folds >= CREASE_NEEDS) 1 else 0
 }

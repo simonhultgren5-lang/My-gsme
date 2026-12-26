@@ -8,7 +8,7 @@ import kotlin.random.Random
 /** Act 1 is small on purpose. Everything else waits further on. */
 class SpreadTest {
     @Test fun `Act 1 has one trait for each place and four supports`() {
-        assertEquals(EquipmentSlot.entries.toSet() - EquipmentSlot.BOOTS, TraitId.pool(1).map { it.slot }.toSet())
+        assertEquals(LootRules.places(1).toSet(), TraitId.pool(1).map { it.slot }.toSet())
         assertEquals(4, TraitId.pool(1).size)
         assertEquals(setOf(SupportGemId.KINDLE, SupportGemId.SPLIT, SupportGemId.WIDEN, SupportGemId.CHILL), SupportGemId.entries.filter { it.act == 1 }.toSet())
         assertEquals(TraitId.entries.filter { !it.unique }.toSet(), TraitId.pool(4).toSet())

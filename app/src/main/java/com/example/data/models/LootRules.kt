@@ -50,7 +50,7 @@ object LootRules {
     fun find(act: Int, good: Boolean, random: Random = Random): Item = made(grade(act, good, random), act, random)
 
     fun made(kind: ItemKind, act: Int, random: Random = Random): Item = when {
-        kind == ItemKind.UNIQUE -> roll(TraitId.uniques.random(random), kind, random, tier(act))
+        kind == ItemKind.UNIQUE -> roll(TraitId.uniques(act).random(random), kind, random, tier(act))
         kind == ItemKind.LEGENDARY -> {
             val first = TraitId.pool(act).random(random)
             // The second may come from the act after, or some places would only have one kind
@@ -61,14 +61,15 @@ object LootRules {
         else -> steel(kind, places(act).random(random), random, tier(act))
     }
 
-    /** Where things from this act go. Nobody finds boots in Act 1. */
-    fun places(act: Int): List<EquipmentSlot> = if (act > 1) EquipmentSlot.entries else EquipmentSlot.entries - EquipmentSlot.BOOTS
+    /** Where things from this act go. Nobody finds boots in Act 1, or helmets and rings before Act 3. */
+    fun places(act: Int): List<EquipmentSlot> = EquipmentSlot.entries.filter { act >= when (it) { EquipmentSlot.BOOTS -> 2; EquipmentSlot.HELMET, EquipmentSlot.RING -> 3; else -> 1 } }
 
-    /** Ordinary steel from an enemy. The first in Act 2 is always a pair of boots, so that the new place does not stand empty for long. */
+    /** Ordinary steel from an enemy. A place he has nothing for comes first, so that it does not stand empty for long. */
     fun steelDrop(s: ArenaState, onFloor: List<ArenaGroundLoot> = emptyList(), random: Random = Random): Item {
         val act = act(s.actRun, s.act)
-        val has = (s.equipped.values + s.backpack + s.vault.flatten() + onFloor.mapNotNull { it.item }).any { it.slot == EquipmentSlot.BOOTS }
-        return if (act > 1 && !has) steel(ItemKind.FINE, EquipmentSlot.BOOTS, random, tier(act)) else find(act, good = false, random)
+        val has = (s.equipped.values + s.backpack + s.vault.flatten() + onFloor.mapNotNull { it.item }).map { it.slot }.toSet()
+        val lacks = listOf(EquipmentSlot.BOOTS, EquipmentSlot.HELMET, EquipmentSlot.RING).firstOrNull { it in places(act) && it !in has }
+        return if (lacks != null) steel(ItemKind.FINE, lacks, random, tier(act)) else find(act, good = false, random)
     }
 
     private fun steel(kind: ItemKind, slot: EquipmentSlot, random: Random, tier: Int): Item = StatRules.filled(
@@ -77,7 +78,7 @@ object LootRules {
 
     /** One legendary and one unique to choose between. New uniques first. */
     fun greatPair(found: Set<TraitId>, act: Int, pair: Int, random: Random = Random): List<PendingChoice> = listOf(
-        PendingChoice(roll((TraitId.uniques - found).ifEmpty { TraitId.uniques }.random(random), ItemKind.UNIQUE, random, tier(act)), pair),
+        PendingChoice(roll((TraitId.uniques(act) - found).ifEmpty { TraitId.uniques(act) }.random(random), ItemKind.UNIQUE, random, tier(act)), pair),
         PendingChoice(made(ItemKind.LEGENDARY, act, random), pair)
     )
 

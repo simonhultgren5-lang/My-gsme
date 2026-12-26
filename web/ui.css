@@ -304,3 +304,6 @@ h2{color:#f7e3bf}
 @media(max-aspect-ratio:6/5) and (max-height:620px){.cast .top.signed{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}.cast .sign{padding:4px 20px}.cast .sign h1{font-size:17px}.cast .sign p{font-size:12px}.cast .tabs{padding-bottom:2px}.cast .nav button{min-height:52px;padding:4px 2px 5px;gap:1px}.cast .nav img{width:27px;height:27px}.cast .shelf .grid{gap:9px 8px}}
 
 /* five filters over the bag */.cast .tabs{gap:0;justify-content:space-between;padding:0 8px 4px}.cast .tabs button{padding:0 7px;font-size:14px;min-width:0}.cast .tabs .more{min-width:44px;margin:0}.shelf .body>.melt{width:100%;min-height:44px;margin:12px 0 0;font-size:14px}
+.mould.end{width:54px;height:54px;margin:-27px 0 0 -27px}.mould.end img{width:50px;height:50px}.mould.end span{font-size:12px}
+/* sideways, seven places: smaller, so that four fit above each other */.wcol{gap:7px}.wslot,.wcol{width:50px}.wslot span{font-size:11px;line-height:1.1}
+.doll>div:not(.him){gap:9px}.doll .hook .it{width:50px;height:50px}

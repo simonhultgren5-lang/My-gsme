@@ -45,6 +45,8 @@ fun slotIconFor(slot: EquipmentSlot): ImageVector = when (slot) {
     EquipmentSlot.GLOVES -> Icons.Rounded.FrontHand
     EquipmentSlot.AMULET -> Icons.Rounded.Diamond
     EquipmentSlot.BOOTS -> Icons.Rounded.DirectionsWalk
+    EquipmentSlot.HELMET -> Icons.Rounded.Shield
+    EquipmentSlot.RING -> Icons.Rounded.Diamond
 }
 
 /**

@@ -45,7 +45,7 @@ class ItemAuditTest {
             val got = List(12000) { LootRules.find(act, it % 3 == 0, r) }
             val traits = got.flatMap { listOfNotNull(it.trait, it.also) }.toSet()
             for (t in TraitId.pool(act)) if (t !in traits) bad += "act $act never drops ${t.title}"
-            if (act > 1) for (t in TraitId.uniques) if (t !in traits) bad += "act $act never drops the unique ${t.title}"
+            if (act > 1) for (t in TraitId.uniques(act)) if (t !in traits) bad += "act $act never drops the unique ${t.title}"
             for (s in LootRules.places(act)) for (k in ItemKind.entries) if (LootRules.ODDS[act - 1][k.ordinal] > 0f && got.none { it.slot == s && it.kind == k }) bad += "act $act has no $k for $s"
             if (act == 1 && got.any { it.kind > ItemKind.MARKED || it.slot == EquipmentSlot.BOOTS }) bad += "act 1 drops what belongs to act 2"
             // What is not a legendary may never carry something from a later act
@@ -109,7 +109,7 @@ class ItemAuditTest {
         val ways = PassiveTree.builds
         val worn = ways.flatMap { it.gear + it.unique }.toSet(); val gems = ways.flatMap { w -> w.skills.flatMap { it.second } + w.quenchGem }.toSet()
         // Of the endgame, and three uniques that wait for the ways after the next change of ways
-        val waits = setOf(TraitId.SLAG_EDGE, TraitId.TONGS_GRIP, TraitId.RUNNING_FIRE)
+        val waits = setOf(TraitId.SLAG_EDGE, TraitId.TONGS_GRIP, TraitId.RUNNING_FIRE, TraitId.TEMPER_CROWN, TraitId.STEADY_LID, TraitId.THIRD_BLOW, TraitId.QUENCH_BELL)
         val gemsWait = setOf(SupportGemId.AFTERGLOW, SupportGemId.COLD_CORE)
         assertEquals("traits without a way", waits, TraitId.entries.toSet() - worn - if (TraitId.NIGHT_LEDGER in worn) emptySet() else setOf(TraitId.NIGHT_LEDGER))
         assertEquals("supports without a way", gemsWait, SupportGemId.entries.toSet() - gems)

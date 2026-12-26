@@ -235,7 +235,7 @@ watchDeaths();glowWatch();FX.watch();glowFires();const tx=(p.x-p.y)*S*(LV?1:.8)+
 g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#07050d';g.fillRect(0,0,sw,sh);
 if(LV)WORLD.ready()?WORLD.under():drawPlan();else{walls();for(const[a,b,c]of[[[-1.07,1.07],[1.07,1.07],'#141020'],[[1.07,1.07],[1.07,-1.07],'#0f0c19']]){const x1=sx(...a),y1=sy(...a),x2=sx(...b),y2=sy(...b);poly(c,x1,y1,x2,y2,x2,y2+34*Z,x1,y1+34*Z)}const fw=W0*4*S,ox=sx(0,0),oy=sy(0,0);g.drawImage(floor,ox-fw/2,oy-fw*K/2,fw,fw*K);}
 // warnings lie on the floor, at their real size
-SALT.watch();SALT.floor();MIRE.watch();MIRE.floor();FLOOD.watch();FLOOD.floor();FOUNDRY.watch();FOUNDRY.floor();HINGE.watch();HINGE.floor();MOTHER.watch();MOTHER.floor();BOOTS.watch();BOOTS.floor();FX.floor();glowFloor();drawDust();heroPools();threats();
+SALT.watch();SALT.floor();MIRE.watch();MIRE.floor();FLOOD.watch();FLOOD.floor();FOUNDRY.watch();FOUNDRY.floor();HINGE.watch();HINGE.floor();MOTHER.watch();MOTHER.floor();BOOTS.watch();BOOTS.floor();HEADHAND.watch();HEADHAND.floor();FX.floor();glowFloor();drawDust();heroPools();threats();
 for(const r of v.rifts){g.globalAlpha=Math.min(1,r.k*2);oval(r.x,r.y,r.r,'#5a1fb033','#a86bff',2);oval(r.x,r.y,r.r*(.35+.1*Math.sin(T*9)),'#000c','#d9b8ff',3);g.globalAlpha=1}
 for(const w of v.flames)flameWave(w);watchQuench();drawQuench();STORM.watch();STORM.floor();ABILITIES.watch();ABILITIES.floor();
 for(const a of v.arcs)if(a.nova&&a.c!=='GOLD'){g.globalAlpha=a.k;oval(a.x,a.y,a.r*(1.05-a.k*.35),null,COL[a.c],10*a.k);g.globalAlpha=1}
@@ -264,7 +264,7 @@ for(const t of gathered(v.texts)){const X0=sx(t.x,t.y),Y=sy(t.x,t.y)-34*Z;if(t.l
 g.textAlign='center';g.lineJoin='round';g.font=`700 ${t.loot!=null?12:13}px Cinzel,Georgia,serif`;const w=g.measureText(t.s).width/2+6,X=clamp(X0,w,sw-w);g.globalAlpha=Math.min(1,t.k*2);g.lineWidth=3;g.strokeStyle='#05040a';g.strokeText(t.s,X,Y);g.fillStyle=t.loot!=null?RAR[t.loot]:t.heal?'#7fd88a':t.s[0]==='-'?'#ff5a48':'#e6dcc8';g.fillText(t.s,X,Y)}
 g.globalAlpha=1;
 if(!WORLD.ready()||p.hurt>0||p.hp<p.maxHp*.3){const vg=g.createRadialGradient(sw/2,sh/2,Math.max(sw,sh)*.3,sw/2,sh/2,Math.max(sw,sh)*.72);vg.addColorStop(0,'#0000');vg.addColorStop(1,p.hurt>0?'#a006':p.hp<p.maxHp*.3?`rgba(150,0,10,${.45+.2*Math.sin(T*6)})`:'#000a');g.fillStyle=vg;g.fillRect(0,0,sw,sh)}
-BOOTS.air();FX.draw();
+BOOTS.air();HEADHAND.above();FX.draw();
 // in the middle of all that light the hero is painted once more, so that he is never lost
 if(WORLD.last&&!inHub()){const k=clamp((FX.count()-70)/130,0,1)*.72;if(k>0){g.save();lean(heroLean.X,heroLean.Y,heroLean);g.globalAlpha=k;for(const c of WORLD.last)g.drawImage(...c);g.restore()}WORLD.last=null}if(!(kind&&inVillage)){drawWord();DROPS.words();ABILITIES.words();hud()}camX=cX;camY=cY}
 function bar(x,y,w,h,k,c){g.fillStyle='#000b';g.fillRect(x-2,y-2,w+4,h+4);g.fillStyle=c;g.fillRect(x,y,w*clamp(k,0,1),h)}

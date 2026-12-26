@@ -62,6 +62,8 @@ data class ArenaPlayer(
     val attackSpeedMult: Float = 1.14f,
     val heroDamage: Float = 16f,
     val quenchBonus: Float = 0f,
+    /** More damage of every kind, from the ring. */
+    val might: Float = 0f,
     /** What the passive tree gives. */
     val tree: TreeGain = TreeGain(),
     val stats: HeroStats = HeroStats(),
@@ -134,6 +136,18 @@ data class ArenaPlayer(
     val slams: Int = 0,
     /** Backdraft: how often the Dash has leapt back and fired a wave. */
     val drafts: Int = 0,
+    // Helmets and rings
+    /** Seconds since a blow hurt him, and since somebody fell. */
+    val sinceHurt: Float = 99f,
+    val sinceKill: Float = 99f,
+    /** Next Temper: how many abilities still act one colour hotter. */
+    val temper: Int = 0,
+    /** The Third-Blow Band: blows in a row that landed. */
+    val studs: Int = 0,
+    /** White Hold: what waiting at white has added to the next quench, 0.2 for 20%. */
+    val hold: Float = 0f,
+    /** Steady Lid: the next blow does nothing. */
+    val lid: Boolean = false,
     // Legendary active states. No item gives them in Act 1.
     val bladestormTimer: Float = 0f,
     val bladestormTickCd: Float = 0f,
@@ -550,7 +564,7 @@ data class ArenaState(
 /** The numbers and traits that follow from the hero's level and what is worn. Health stays as it is. */
 fun ArenaPlayer.withGear(equipped: Map<EquipmentSlot, Item>): ArenaPlayer {
     val c = LootBalanceConfig.computeHeroStats(level, equipped)
-    val stats = StatRules.ofLevel(level) + StatRules.ofGear(equipped.values) + StatRules.ofTree(tree) + gemStats
+    val stats = StatRules.ofLevel(level) + StatRules.ofGear(equipped.values) + StatRules.ofTree(tree) + gemStats + HeroStats(resistance = c.guard)
     val blows = StatRules.blows(stats)
     val traits = TraitRules.worn(equipped.values)
     return copy(
@@ -565,12 +579,17 @@ fun ArenaPlayer.withGear(equipped: Map<EquipmentSlot, Item>): ArenaPlayer {
         critMultiplier = c.critMultiplier,
         attackSpeedMult = c.attackSpeedMultiplier + tree.speed,
         quenchBonus = c.quenchBonus + tree.quench,
+        might = c.might,
         maxHp = c.maxHp * StatRules.life(stats),
         traits = traits,
         // A charge does not outlive the item that gave it
         coldBlows = if (TraitId.COLD_BITE in traits) coldBlows else 0,
         redQuenches = if (TraitId.THREE_STRIKES in traits) redQuenches else 0,
         stillFor = if (TraitId.ANVIL_HEEL in traits) stillFor else 0f,
-        needStop = TraitId.ANVIL_HEEL in traits && needStop
+        needStop = TraitId.ANVIL_HEEL in traits && needStop,
+        temper = if (TraitId.NEXT_TEMPER in traits) temper else 0,
+        studs = if (TraitId.THIRD_BLOW in traits) studs else 0,
+        hold = if (TraitId.WHITE_HOLD in traits) hold else 0f,
+        lid = TraitId.STEADY_LID in traits && lid
     )
 }
