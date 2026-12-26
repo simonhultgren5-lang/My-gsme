@@ -1,5 +1,5 @@
 # Diary, newest first
-## 26 December, morning: The Black Belfry and the Bellmother
+## 26 December, 03:10, live `1798250973-6cd8`: The Black Belfry and the Bellmother
 - **Third zone of Act 3 and its boss**, level 16 to 20 (`Mother.kt`, `MotherTest.kt`, `web/mother.js`). Every other room has one channel of bronze, every other has cranes, her room has two channels and cranes.
 - **She:** Gemini's figure with the chest covered, modelled as `bellmother` and `bellmother_bare` in `tools/sprites/bells.py` (sheets `mother`, `mother_bare`, packed at .846 so that a phone can hold them). The bell is her shell: an orange or white quench cracks it (down 1.9 s), and so does a mould that falls on her (2 % of her life). It closes after 8 s.
 - **Rings of sound:** she strikes herself (1.5 s warning), then three rings roll out 0.65 s apart. Each has one gap, 0.42 of an angle to each side, and two gaps after each other always overlap. A pale lane shows the way through the next one. Her bell also starts the bronze and shakes one mould loose. At 68 % the cranes wake and two Bell Ringers come. At 35 % the bell breaks for good and she runs.
@@ -7,7 +7,7 @@
 - **Measured**, level 17, four runs each: The Black Belfry 175, 192, 142, 116 s and 3, 3, 2, 0 falls; The Chain Walk 122, 104, 115, 130 s and 2, 0, 1, 1. She herself takes 35 to 80 s. Old Hinge takes 54 to 70 s at level 16. The first numbers were too hard on the way (8, 2, 4 falls) and she was too short (31 to 45 s at level 18), so the way got lighter and she got more life (x2.4) and hits 15 % harder.
 - With a boss awake and the phone upright the counter of a side quest is one short line under the bar. It lay over the fight.
 - New: `tools/check/mother_photos.js`. The test player walks to the gap in a ring.
-- **Not checked:** a person, a phone, the sounds by ear.
+- **Not checked:** a person, a phone, the sounds by ear. To go back: 1798247317-4795.
 
 ## 26 December, 03:00: The Chain Walk
 - **Second zone of Act 3**, level 15 to 19 (`ChainRules.kt`, `ChainTest.kt`). Iron walks in chains, no walls (`tools/world/chains.py`, floor `plate` in `ground.py`).
