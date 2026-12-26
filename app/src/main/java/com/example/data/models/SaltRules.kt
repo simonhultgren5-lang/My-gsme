@@ -142,7 +142,7 @@ object SaltRules {
 
     private fun opened(s: ArenaState, c: SaltCrust, dice: Random): ArenaState {
         var id = s.nextId
-        val act = LootRules.act(s.actRun)
+        val act = LootRules.act(s.actRun, s.act)
         fun text(t: String, heal: Boolean = false) = ArenaFloatingText(id++, c.x, c.y - 0.14f, t, isCrit = !heal, isHeal = heal, life = 1.2f, maxLife = 1.2f)
         return when (c.holds) {
             CrustHolds.SHARDS -> s.copy(groundLoot = s.groundLoot + ArenaGroundLoot(id++, c.x, c.y, shards = 8 + dice.nextInt(7)), nextId = id)
@@ -150,7 +150,7 @@ object SaltRules {
             CrustHolds.ITEM -> s.copy(groundLoot = s.groundLoot + ArenaGroundLoot(id++, c.x, c.y, item = LootRules.surprise(dice, act, LootRules.tier(act))), nextId = id)
             CrustHolds.SPRING -> {
                 val heal = (s.player.maxHp * SPRING_HEALS).roundToInt()
-                s.copy(player = s.player.copy(hp = (s.player.hp + heal).coerceAtMost(s.player.maxHp)), floatingTexts = s.floatingTexts + text(if (act == 3) "Quenching water +$heal" else "Sweet water +$heal", heal = true), nextId = id)
+                s.copy(player = s.player.copy(hp = (s.player.hp + heal).coerceAtMost(s.player.maxHp)), floatingTexts = s.floatingTexts + text(if (s.actRun?.zone?.act == 3) "Quenching water +$heal" else "Sweet water +$heal", heal = true), nextId = id)
             }
             CrustHolds.AMBUSH -> {
                 val zone = s.actRun?.zone ?: return s

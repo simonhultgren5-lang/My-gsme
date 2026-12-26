@@ -103,7 +103,7 @@ object Game {
         return obj(
             "step" to i.quality, "maxStep" to ShopRules.MAX_STEP, "label" to ItemRules.label(i.slot), "now" to ItemRules.text(i, lv),
             "next" to ShopRules.stepPrice(i)?.let { obj("step" to i.quality + 1, "value" to ItemRules.text(ShopRules.stronger(i), lv), "price" to it) },
-            "traits" to ShopRules.otherTraits(i).filter { it in s.foundTraits || it.act <= LootRules.act(s.firing.done) }.js { t -> val o: dynamic = trait(t, i.living); o.name = ShopRules.withTrait(i, t).name; o.price = ShopRules.TRAIT_PRICE; o.found = t in s.foundTraits; o },
+            "traits" to ShopRules.otherTraits(i).filter { it in s.foundTraits || it.act <= maxOf(LootRules.act(s.firing.done), LootRules.campaign(s.act)) }.js { t -> val o: dynamic = trait(t, i.living); o.name = ShopRules.withTrait(i, t).name; o.price = ShopRules.TRAIT_PRICE; o.found = t in s.foundTraits; o },
             "whet" to (SmithRules.whetstoneOpen(s.act) && s.whetstones > 0 && ArenaEngine.openOffer(s) == null && SmithRules.whetted(i) != null),
             "mark" to (SmithRules.markOpen(s.act) && s.marks > 0 && ArenaEngine.openOffer(s) == null && i.lines.isNotEmpty())
         )
@@ -373,6 +373,7 @@ object Game {
             },
             "actDone" to s.act.isComplete,
             "firing" to obj("open" to FiringRules.isOpen(s.act), "done" to s.firing.done, "steps" to FiringRules.STEPS,
+                "level" to FiringRules.level(s.player.level, s.act), "far" to FiringRules.far((s.firing.done + 1).coerceAtMost(FiringRules.STEPS), s.act), "better" to FiringRules.better((s.firing.done + 1).coerceAtMost(FiringRules.STEPS), s.act),
                 "now" to s.actRun?.firing?.let { card(it) }, "cards" to s.firing.cards.js { card(it) }),
             "merchant" to ShopRules.merchantOpen(s.act), "smith" to ShopRules.forgeOpen(s.act),
             "whetstones" to s.whetstones, "marks" to s.marks, "markOpen" to SmithRules.markOpen(s.act),

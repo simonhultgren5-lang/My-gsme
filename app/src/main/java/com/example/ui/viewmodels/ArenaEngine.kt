@@ -900,7 +900,7 @@ object ArenaEngine {
                     if (living) { if (hinge) hingeGiven = true else if (mother) bellGiven = true else livingGiven = true }
                     val spots = LootRules.beamSpots(e.x, e.y) { x, y -> state.walk(e.x, e.y, x, y) }
                     val fine = state.actRun?.firing?.prize == FiringPrize.FINE_STEEL
-                    LootRules.pair(state.foundTraits, living, act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun))).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
+                    LootRules.pair(state.foundTraits, living, act = LootRules.act(state.actRun, state.act), tier = LootRules.tier(LootRules.act(state.actRun, state.act))).map { if (fine) it.copy(quality = maxOf(it.quality, ItemRules.MAX_QUALITY)) else it }.zip(spots).forEach { (item, at) ->
                         loot.add(ArenaGroundLoot(nextId++, at.first, at.second, item = item, pair = pair))
                     }
                     soundEvent = ArenaSoundEvent(nextId++, if (living) RarityTier.MYTHIC else RarityTier.UNIQUE)
@@ -910,7 +910,7 @@ object ArenaEngine {
                 if (e.gem != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, gem = e.gem, gemKind = e.gemKind))
                 if (e.stone != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, stone = e.stone))
                 if (e.ability != null) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, ability = e.ability))
-                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(act = LootRules.act(state.actRun), tier = LootRules.tier(LootRules.act(state.actRun)))))
+                if (e.surprise) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.surprise(act = LootRules.act(state.actRun, state.act), tier = LootRules.tier(LootRules.act(state.actRun, state.act)))))
                 if (e.steel) loot.add(ArenaGroundLoot(nextId++, e.x, e.y, item = LootRules.steelDrop(state, loot)))
                 if (e.gem != null || e.surprise) soundEvent = ArenaSoundEvent(nextId++, RarityTier.RARE)
             } else {
@@ -1095,14 +1095,14 @@ object ArenaEngine {
         val firstClear = run != null && firing == null && run.zone !in state.act.clearedZones
         val result = run?.let { if (firing != null) ActOneResult(state.act, ActReward(shards = FiringRules.shards(firing))) else ActOneRules.recordZoneClear(state.act, it) }
         val act = FavourRules.arrived(state, result?.progress ?: state.act)
-        val far = LootRules.act(run)
+        val far = LootRules.act(run, state.act)
         val dry = if (far > 1) state.dry + 1 else state.dry
         val great = dry >= LootRules.GREAT_EVERY
         return state.copy(
             phase = ArenaPhase.VICTORY,
             groundLoot = emptyList(),
             dry = if (great) 0 else dry,
-            choice = LootRules.beams(state.groundLoot) + (if (great) LootRules.greatPair(state.foundTraits, far, GREAT_PAIR) else emptyList()) + if (firing?.prize == FiringPrize.LIVING) FiringRules.livingPair(state.foundTraits, firing.step) else emptyList(),
+            choice = LootRules.beams(state.groundLoot) + (if (great) LootRules.greatPair(state.foundTraits, far, GREAT_PAIR) else emptyList()) + if (firing?.prize == FiringPrize.LIVING) FiringRules.livingPair(state.foundTraits, far) else emptyList(),
             firing = if (firing != null) FiringRules.won(state.firing, firing, act) else FiringRules.ready(state.firing, act),
             stock = ShopRules.stock(state.player.level, state.foundTraits, state.equipped, act = LootRules.campaign(act)),
             act = act,
@@ -1961,7 +1961,7 @@ object ArenaEngine {
         val firing = run.firing
         val planned = ActMap.build(zone)
         val map = HordeRules.crowd(planned, HordeRules.extra(zone, firing), MobBrain.dice)
-        val level = if (firing != null) FiringRules.LEVEL else zone.enemyLevel(state.player.level)
+        val level = if (firing != null) FiringRules.level(state.player.level, state.act) else zone.enemyLevel(state.player.level)
         val base = ArenaState.initial(state.toLoadout(), zone.theme).let {
             // Whoever leaves the beams behind gets the shards for them
             melted(it.copy(choice = emptyList(), shards = it.shards + it.choice.sumOf { c -> c.item.kind.melt }, enemyLevel = level, levelUps = state.levelUps, pickups = state.pickups), it.choice.size)
@@ -1969,11 +1969,11 @@ object ArenaEngine {
         val (soft, poles) = MireRules.make(zone, map, MobBrain.dice)
         val crusts = SaltRules.crusts(zone, map, base.gems.owned, MobBrain.dice)
         val (wheels, mouths) = FloodRules.make(zone, map, crusts.map { it.x to it.y }, MobBrain.dice)
-        val enemies = MobRules.muster(zone, map, level, MobBrain.dice).let { if (firing != null) FiringRules.temper(it, map, firing, MobBrain.dice) else it }
+        val enemies = MobRules.muster(zone, map, level, MobBrain.dice).let { if (firing != null) FiringRules.temper(it, map, firing, level, MobBrain.dice) else it }
             .map { if (it.id > planned.spawns.size && it.rank != MobRank.ELITE) it.copy(worth = HordeRules.EXTRA_WORTH, lootWeight = it.lootWeight * HordeRules.EXTRA_WORTH) else it }.map { ActOneRules.hardened(it, zone, firing != null) }.map { Mother.dressed(Hinge.dressed(it, zone), zone) }
         return base.copy(
             player = base.player.copy(x = map.rooms[0].rect.cx + 0.2f, y = map.rooms[0].rect.cy + 0.2f, flaws = firing?.flaws.orEmpty(), pressure = ActOneRules.pressure(zone, firing)),
-            enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned, act = LootRules.act(run), grades = base.gems.grades, ability = AbilityRules.drop(base.gems.abilities, LootRules.act(run), MobBrain.dice)).let { if (firing != null) FiringRules.hide(it, firing, MobBrain.dice) else it },
+            enemies = LootRules.giveLoot(enemies, map, base.foundTraits, base.gems.owned, act = LootRules.act(run, state.act), grades = base.gems.grades, ability = AbilityRules.drop(base.gems.abilities, LootRules.act(run, state.act), MobBrain.dice)).let { if (firing != null) FiringRules.hide(it, firing, MobBrain.dice) else it },
             actRun = run,
             map = map,
             chests = map.chests.map { ArenaChest(it.first, it.second) },

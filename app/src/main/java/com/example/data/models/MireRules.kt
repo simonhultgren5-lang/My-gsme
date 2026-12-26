@@ -96,7 +96,7 @@ object MireRules {
         val fallen = s.poles.filter { it.lies && !it.down && hit(it.x, it.y) }
         if (fallen.isEmpty()) return s
         var id = s.nextId
-        val act = LootRules.act(s.actRun)
+        val act = LootRules.act(s.actRun, s.act)
         val loot = fallen.flatMap { f ->
             // It lies beside the soft ground, on the side where he stands
             val dx = s.player.x - f.x

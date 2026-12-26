@@ -34,6 +34,11 @@ object FiringRules {
     const val STEPS = 12
     /** Everyone here is at least as strong as in the Forge Depths, whatever the zone was before. */
     const val LEVEL = 10
+    /** The forge keeps up with him: how high its enemies go once the Salt Stair is behind him, and once the Hanging Furnace is. */
+    const val LEVEL_ACT_3 = 14
+    const val LEVEL_AFTER = 17
+    /** When Act 3 is done, every step gives like the one this much further on. */
+    const val AHEAD = 4
     const val LIFE_PER_STEP = 1.12f
     const val CROWD_LIFE_PER_STEP = 1.05f
     const val DAMAGE_PER_STEP = 1.055f
@@ -45,6 +50,14 @@ object FiringRules {
     const val PRIZE_PAIR = 3
 
     fun isOpen(act: ActOneProgress): Boolean = act.isComplete
+    private fun pastAct3(act: ActOneProgress): Boolean = ActOneZone.entries.all { it.act != 3 || it in act.clearedZones }
+
+    /** Which act the finds of [step] come from, 4 is the best there is. A hero in Act 3 must not carry home less than from his own road. */
+    fun far(step: Int, act: ActOneProgress): Int = maxOf(LootRules.act(if (pastAct3(act)) step + AHEAD else step), LootRules.campaign(act))
+    /** Follows the hero, between the Forge Depths and the act he has reached. */
+    fun level(hero: Int, act: ActOneProgress): Int = hero.coerceIn(LEVEL, if (pastAct3(act)) LEVEL_AFTER else if (LootRules.campaign(act) >= 3) LEVEL_ACT_3 else LEVEL)
+    /** The next step whose finds are better than those of [step], if there is one. */
+    fun better(step: Int, act: ActOneProgress): Int? = (step + 1..STEPS).firstOrNull { far(it, act) > far(step, act) }
     fun flawCount(step: Int): Int = if (step < 5) 1 else if (step < 9) 2 else 3
     fun shards(f: Firing): Int = (60 + 15 * f.step) * if (f.prize == FiringPrize.PURSE) 2 else 1
     /** Act 1 always, and each later zone once he has cleared it. */
@@ -80,7 +93,7 @@ object FiringRules {
     }
 
     /** The heat of the step, and the flaws that sit in the enemies. */
-    fun temper(enemies: List<ArenaEnemy>, map: ActMap, f: Firing, dice: Random = Random): List<ArenaEnemy> {
+    fun temper(enemies: List<ArenaEnemy>, map: ActMap, f: Firing, level: Int, dice: Random = Random): List<ArenaEnemy> {
         val life = LIFE_PER_STEP.pow(f.step)
         val harm = DAMAGE_PER_STEP.pow(f.step)
         var out = enemies
@@ -94,7 +107,7 @@ object FiringRules {
         if (FiringFlaw.TWO_CROWNS in f.flaws) {
             val taken = out.filter { it.rank == MobRank.ELITE }.map { it.room }.toSet()
             free().values.flatten().filter { it.room !in taken && it.type != ArenaEnemyType.MENDER }.randomOrNull(dice)?.let { e ->
-                val made = MobRules.make(e.id, e.type, e.x, e.y, LEVEL, MobRank.ELITE, MobRules.rollPowers(e.type, f.zone.ordinal, 2, dice), MobRules.name(dice))
+                val made = MobRules.make(e.id, e.type, e.x, e.y, level, MobRank.ELITE, MobRules.rollPowers(e.type, f.zone.ordinal, 2, dice), MobRules.name(dice))
                 out = out.map { if (it.id == e.id) made.copy(awake = false, room = e.room, pack = e.pack, mind = e.mind) else it }
             }
         }
@@ -116,6 +129,6 @@ object FiringRules {
     }
 
     /** Living steel at the end: two different ones, new traits first. */
-    fun livingPair(found: Set<TraitId>, step: Int, dice: Random = Random): List<PendingChoice> =
-        LootRules.pair(found, living = true, random = dice, act = LootRules.act(step), tier = LootRules.tier(LootRules.act(step))).map { PendingChoice(it.copy(kind = ItemKind.LIVING, quality = maxOf(it.quality, 2)), PRIZE_PAIR) }
+    fun livingPair(found: Set<TraitId>, act: Int, dice: Random = Random): List<PendingChoice> =
+        LootRules.pair(found, living = true, random = dice, act = act, tier = LootRules.tier(act)).map { PendingChoice(it.copy(kind = ItemKind.LIVING, quality = maxOf(it.quality, 2)), PRIZE_PAIR) }
 }

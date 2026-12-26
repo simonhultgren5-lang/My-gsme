@@ -20,12 +20,28 @@ class SpreadTest {
         assertTrue("Nothing more to find in Act 1", LootRules.zoneGems(SupportGemId.entries.filter { it.act == 1 }.toSet(), Random(1)).isEmpty())
     }
 
+    @Test fun `the great forge keeps up with the hero`() {
+        fun after(n: Int) = ActOneProgress(clearedZones = ActOneZone.entries.filter { it.act <= n }.toSet())
+        val steps = listOf(1, 4, 5, 8, 9, 12)
+        assertEquals("Act 1 behind him: by the step alone, as before", listOf(2, 2, 3, 3, 4, 4), steps.map { FiringRules.far(it, after(1)) })
+        assertEquals("In Act 3 never less than Act 3", listOf(3, 3, 3, 3, 4, 4), steps.map { FiringRules.far(it, after(2)) })
+        assertEquals("After it the best comes sooner", listOf(3, 3, 4, 4, 4, 4), steps.map { FiringRules.far(it, after(3)) })
+        assertEquals(listOf(5, 9, 5), (1..3).map { FiringRules.better(1, after(it)) })
+        assertEquals(null, FiringRules.better(9, after(1)))
+        assertEquals("The enemies follow him, and no further than his act", listOf(10, 10, 10, 14, 12, 17), listOf(8 to 1, 24 to 1, 9 to 2, 24 to 2, 12 to 3, 24 to 3).map { (l, n) -> FiringRules.level(l, after(n)) })
+        // and it reaches the floor of the zone, not only the numbers
+        val f = Firing(1, ActOneZone.OLD_MINE, emptySet(), FiringPrize.PURSE)
+        val s = com.example.ui.viewmodels.ArenaEngine.startFiring(ArenaState.initial(com.example.data.repository.HeroLoadout(heroLevel = 18, act = after(2), firing = FiringProgress(0, listOf(f, f, f)))), 0)
+        assertEquals(14, s.enemyLevel)
+        assertEquals(3, LootRules.act(s.actRun, s.act))
+    }
+
     @Test fun `the great forge gives the later acts step by step`() {
         assertEquals(listOf(1, 2, 2, 3, 3, 4, 4), listOf(0, 1, 4, 5, 8, 9, 12).map { LootRules.act(it) })
         repeat(300) { seed ->
             val step = seed % 12 + 1
             for (c in FiringRules.cards(step - 1, Random(seed))) assertTrue(c.flaws.all { it.from <= step })
-            assertTrue(FiringRules.livingPair(emptySet(), step, Random(seed)).all { it.item.trait!!.act <= LootRules.act(step) })
+            assertTrue(FiringRules.livingPair(emptySet(), LootRules.act(step), Random(seed)).all { it.item.trait!!.act <= LootRules.act(step) })
         }
     }
 

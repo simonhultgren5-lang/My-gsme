@@ -66,7 +66,7 @@ object LootRules {
 
     /** Ordinary steel from an enemy. The first in Act 2 is always a pair of boots, so that the new place does not stand empty for long. */
     fun steelDrop(s: ArenaState, onFloor: List<ArenaGroundLoot> = emptyList(), random: Random = Random): Item {
-        val act = act(s.actRun)
+        val act = act(s.actRun, s.act)
         val has = (s.equipped.values + s.backpack + s.vault.flatten() + onFloor.mapNotNull { it.item }).any { it.slot == EquipmentSlot.BOOTS }
         return if (act > 1 && !has) steel(ItemKind.FINE, EquipmentSlot.BOOTS, random, tier(act)) else find(act, good = false, random)
     }
@@ -98,9 +98,8 @@ object LootRules {
     /**
      * How far the hero has come: 1 is Act 1, 4 is the endgame. The steps of the great forge count as the acts that they are as hard as.
      */
-    fun act(firing: Firing?): Int = if (firing == null) 1 else act(firing.step)
-    /** What a zone may give: its own act, or the step of the great forge. */
-    fun act(run: ActOneRun?): Int = if (run?.firing != null) act(run.firing) else run?.zone?.act ?: 1
+    /** What a zone may give: its own act. The great forge gives by the step, but never less than the act he has reached. */
+    fun act(run: ActOneRun?, progress: ActOneProgress): Int = if (run?.firing != null) FiringRules.far(run.firing.step, progress) else run?.zone?.act ?: 1
     fun act(step: Int): Int = if (step <= 0) 1 else if (step < 5) 2 else if (step < 9) 3 else 4
 
     /** The act the hero is in: 1 until Act 1 is done, 2 until the Salt Stair is, then 3. */

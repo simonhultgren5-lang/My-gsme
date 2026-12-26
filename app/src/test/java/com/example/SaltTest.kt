@@ -46,8 +46,8 @@ class SaltTest {
     }
 
     @Test fun theFordGivesWhatTheSecondActMayGive() {
-        assertEquals(2, LootRules.act(ActOneRun(ActOneZone.WHITE_FORD)))
-        assertEquals(1, LootRules.act(ActOneRun(ActOneZone.FORGE_DEPTHS)))
+        assertEquals(2, LootRules.act(ActOneRun(ActOneZone.WHITE_FORD), ActOneProgress()))
+        assertEquals(1, LootRules.act(ActOneRun(ActOneZone.FORGE_DEPTHS), ActOneProgress()))
         val s = ArenaEngine.startZone(ArenaState.initial().copy(act = ActOneProgress(actOne)), ActOneZone.WHITE_FORD)
         assertEquals(ActOneZone.WHITE_FORD, s.actRun?.zone)
         assertTrue(s.enemies.any { it.type == ArenaEnemyType.TUGMUSSEL } && s.enemies.none { it.type == ArenaEnemyType.MENDER })
